@@ -110,7 +110,7 @@ export const Saddam: React.FC<SaddamProps> = ({
   const smile = mood === "smile" || mood === "smug";
 
   // ── right arm (viewer's left) waves
-  const armAngle = -wave * 150;
+  const armAngle = wave * 150;
 
   const torsoFill = variant === "uniform" ? "#5a6236" : variant === "suit" ? "#20263a" : captured ? "#3f3b38" : "#e9e1d0";
 
