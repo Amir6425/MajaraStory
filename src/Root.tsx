@@ -22,7 +22,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Soldiers-Sheet" component={SoldierSheet} width={1920} height={1080} fps={30} durationInFrames={160} />
     {/* Video 01: the capture of Saddam (Persian narration), vertical reel */}
     <Composition id="V01-Saddam" component={V01} width={1080} height={1920} fps={30} durationInFrames={V01_FRAMES}
-      defaultProps={{ withAudio: false }} />
+      defaultProps={{ withAudio: true }} />
     {/* your videos */}
   </>
 );

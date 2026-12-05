@@ -639,18 +639,32 @@ const CHUNKS: Chunk[] = (() => {
   return out.map((c, i) => ({ ...c, b: i + 1 < out.length ? out[i + 1].a : c.b + 0.6 }));
 })();
 
+// scenes whose important action sits at the bottom of the frame: captions move to the middle there
+const TOP_CAPTIONS: [number, number][] = [
+  [0, 8.94], // the hideout with Saddam lying inside
+  [29.4, 32.0], // the queue of relatives reaching the bottom
+  [38.86, 46.18], // the map table
+  [50.92, 54.7], // Wolverine One / Two doorways
+  [54.7, 58.9], // the soldier finding the mat over the hatch
+  [66.69, 70.2], // hands up out of the hole
+  [82.22, 86.29], // soldiers walking over the hideout area
+];
+
 const Captions: React.FC = () => {
   const frame = useCurrentFrame();
   const t = (frame / FPS) * SPEED;
   const c = CHUNKS.find((k) => t >= k.a && t < k.b);
   if (!c) return null;
   const pop = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
+  const mid = TOP_CAPTIONS.some(([a, b]) => c.a >= a && c.a < b);
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1150 }}>
-      <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: 92, lineHeight: 1.2, textAlign: "center", padding: "0 80px", transform: `scale(${pop})`,
-        WebkitTextStroke: "14px #000", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(0,0,0,0.45)" }}>
+    <AbsoluteFill style={mid
+      ? { justifyContent: "center", alignItems: "center" }
+      : { justifyContent: "flex-end", alignItems: "center", paddingBottom: 300 }}>
+      <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: 58, lineHeight: 1.25, textAlign: "center", padding: "0 120px", whiteSpace: "nowrap", transform: `scale(${pop})`,
+        WebkitTextStroke: "9px #000", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(0,0,0,0.4)" }}>
         {c.words.map((w, i) => (
-          <span key={i} style={{ color: i === c.key ? "#ffcc33" : "#ffffff" }}>{w}{i < c.words.length - 1 ? " " : ""}</span>
+          <span key={i} style={{ color: i === c.key ? "#ffcc33" : "#ffffff" }}>{w.replace(/[«»]/g, "")}{i < c.words.length - 1 ? " " : ""}</span>
         ))}
       </div>
     </AbsoluteFill>
@@ -665,7 +679,7 @@ export const V01: React.FC<{ withAudio: boolean }> = ({ withAudio }) => {
         <Sequence key={i} from={fr(a)} durationInFrames={fr(b) - fr(a)}><C /></Sequence>
       ))}
       <Captions />
-      {withAudio && <Audio src={staticFile("vo/narration.mp3")} playbackRate={SPEED} />}
+      {withAudio && <Audio src={staticFile("vo/narration-fast.mp3")} />}
       {fps !== FPS && null}
     </AbsoluteFill>
   );
