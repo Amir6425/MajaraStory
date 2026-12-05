@@ -5,6 +5,7 @@ import { Demo, demoSchema } from "./demo/Demo";
 import { CharacterSheet, SaddamCloseup } from "./characters/CharacterSheet";
 import { SoldierSheet } from "./characters/SoldierSheet";
 import { V01, V01_FRAMES } from "./v01/Video";
+import { HAMDEL_FRAMES, HamdelSponsor } from "./sponsor/Hamdel";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -23,6 +24,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Video 01: the capture of Saddam (Persian narration), vertical reel */}
     <Composition id="V01-Saddam" component={V01} width={1080} height={1920} fps={30} durationInFrames={V01_FRAMES}
       defaultProps={{ withAudio: true }} />
+    {/* Sponsor outro: HamdelGap bot */}
+    <Composition id="Sponsor-Hamdel" component={HamdelSponsor} width={1080} height={1920} fps={30} durationInFrames={HAMDEL_FRAMES} />
     {/* your videos */}
   </>
 );
