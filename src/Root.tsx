@@ -4,6 +4,7 @@ import { Composition } from "remotion";
 import { Demo, demoSchema } from "./demo/Demo";
 import { CharacterSheet, SaddamCloseup } from "./characters/CharacterSheet";
 import { SoldierSheet } from "./characters/SoldierSheet";
+import { V01, V01_FRAMES } from "./v01/Video";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -19,6 +20,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Saddam-Face" component={SaddamCloseup} width={1080} height={1080} fps={30} durationInFrames={1}
       defaultProps={{ variant: "uniform" as const, mood: "stern" as const }} />
     <Composition id="Soldiers-Sheet" component={SoldierSheet} width={1920} height={1080} fps={30} durationInFrames={160} />
+    {/* Video 01: the capture of Saddam (Persian narration), vertical reel */}
+    <Composition id="V01-Saddam" component={V01} width={1080} height={1920} fps={30} durationInFrames={V01_FRAMES}
+      defaultProps={{ withAudio: false }} />
     {/* your videos */}
   </>
 );

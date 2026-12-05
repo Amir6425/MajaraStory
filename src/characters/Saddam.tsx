@@ -115,7 +115,7 @@ export const Saddam: React.FC<SaddamProps> = ({
   const torsoFill = variant === "uniform" ? "#5a6236" : variant === "suit" ? "#20263a" : captured ? "#3f3b38" : "#e9e1d0";
 
   return (
-    <svg viewBox="0 0 400 800" height={height} style={{ overflow: "visible", ...style }}>
+    <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible", ...style }}>
       {/* ── legs */}
       <g stroke={INK} strokeWidth={LINE} strokeLinecap="round" fill="none">
         <path d="M 170 650 L 162 760" />

@@ -83,7 +83,7 @@ export const Soldier: React.FC<SoldierProps> = ({
     );
 
   return (
-    <svg viewBox="0 0 400 800" height={height} style={{ overflow: "visible", ...style }}>
+    <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible", ...style }}>
       <defs>
         <Camo id={`dcu-${uid}`} colors={[DCU.base, DCU.mid, DCU.dark]} scale={1.5} />
         <Camo id={`wood-${uid}`} colors={[WOOD.base, WOOD.a, WOOD.b, WOOD.c]} scale={0.8} />
