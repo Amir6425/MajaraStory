@@ -2,6 +2,7 @@ import "./index.css";
 import "./fonts";
 import { Composition } from "remotion";
 import { Demo, demoSchema } from "./demo/Demo";
+import { CharacterSheet, SaddamCloseup } from "./characters/CharacterSheet";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -12,6 +13,10 @@ export const RemotionRoot: React.FC = () => (
     {/* Same scene, horizontal 1920x1080 (YouTube) */}
     <Composition id="Demo-Wide" component={Demo} width={1920} height={1080} fps={30} durationInFrames={240}
       defaultProps={demoSchema} />
+    {/* Character sheet: Saddam variants (blink, talk, wave) */}
+    <Composition id="Saddam-Sheet" component={CharacterSheet} width={1920} height={1080} fps={30} durationInFrames={160} />
+    <Composition id="Saddam-Face" component={SaddamCloseup} width={1080} height={1080} fps={30} durationInFrames={1}
+      defaultProps={{ variant: "uniform" as const, mood: "stern" as const }} />
     {/* your videos */}
   </>
 );
