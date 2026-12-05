@@ -2,9 +2,9 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT_NUM, FONT_TEXT } from "../fonts";
 
-// Sponsor outro: HamdelGap anonymous-chat bot. 1080x1920, ~6.6 s. Cream→yellow theme, soft shapes,
+// Sponsor outro: HamdelGap anonymous-chat bot. 1080x1920, ~5 s. Deep violet theme with smooth light ribbons,
 // a phone in the middle: search "همدل گپ" → open the bot → tap Start.
-export const HAMDEL_FRAMES = 200;
+export const HAMDEL_FRAMES = 152;
 
 const PURPLE = "#8b3dff";
 const PINK = "#ff5c8a";
@@ -22,26 +22,46 @@ const Logo: React.FC<{ size: number; ring?: boolean }> = ({ size, ring }) => (
   </div>
 );
 
-// soft floating shapes in the background
-const Blobs: React.FC<{ t: number }> = ({ t }) => {
-  const items = [
-    { x: 120, y: 260, r: 170, c: "#ffe08a", s: 0.7 }, { x: 960, y: 420, r: 210, c: "#ffd1dc", s: 0.5 },
-    { x: 80, y: 1300, r: 230, c: "#e9dcff", s: 0.6 }, { x: 1000, y: 1550, r: 190, c: "#ffe08a", s: 0.8 },
-    { x: 540, y: 1880, r: 260, c: "#fff0c2", s: 0.4 }, { x: 900, y: 980, r: 120, c: "#ffd1dc", s: 0.9 },
+// background: deep violet with slow, smooth light ribbons in the logo's purple / pink / gold, and fine sparkles
+const Ribbons: React.FC<{ t: number }> = ({ t }) => {
+  const wave = (y: number, amp: number, ph: number, sp: number) => {
+    const pts = Array.from({ length: 7 }, (_, i) => {
+      const x = -100 + i * 213;
+      return [x, y + Math.sin(i * 0.9 + ph + t * sp) * amp];
+    });
+    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1];
+      const [x1, y1] = pts[i];
+      d += ` C ${x0 + 106} ${y0} ${x1 - 106} ${y1} ${x1} ${y1}`;
+    }
+    return d;
+  };
+  const bands: [number, number, number, number, string, number, number][] = [
+    [380, 70, 0, 0.9, "url(#rbA)", 120, 0.55], [700, 90, 1.7, 0.7, "url(#rbB)", 70, 0.45],
+    [1350, 110, 3.1, 0.8, "url(#rbA)", 150, 0.4], [1650, 80, 4.4, 1.0, "url(#rbC)", 90, 0.5], [1050, 60, 2.2, 1.2, "url(#rbC)", 40, 0.35],
   ];
   return (
-    <>
-      {items.map((b, i) => (
-        <div key={i} style={{ position: "absolute", left: b.x - b.r + Math.sin(t * b.s + i) * 30, top: b.y - b.r + Math.cos(t * b.s * 0.8 + i) * 26,
-          width: b.r * 2, height: b.r * 2, borderRadius: "46% 54% 58% 42% / 48% 42% 58% 52%", background: b.c, opacity: 0.75, filter: "blur(2px)",
-          transform: `rotate(${t * 12 * b.s + i * 40}deg)` }} />
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      <defs>
+        <linearGradient id="rbA" x1="0" x2="1"><stop offset="0" stopColor="#8b3dff" stopOpacity={0} /><stop offset="0.5" stopColor="#a95cff" /><stop offset="1" stopColor="#ff5c8a" stopOpacity={0} /></linearGradient>
+        <linearGradient id="rbB" x1="0" x2="1"><stop offset="0" stopColor="#ffcf5a" stopOpacity={0} /><stop offset="0.5" stopColor="#ffcf5a" /><stop offset="1" stopColor="#ff8a5c" stopOpacity={0} /></linearGradient>
+        <linearGradient id="rbC" x1="0" x2="1"><stop offset="0" stopColor="#3a86ff" stopOpacity={0} /><stop offset="0.5" stopColor="#6aa8ff" /><stop offset="1" stopColor="#8b3dff" stopOpacity={0} /></linearGradient>
+        <filter id="soft"><feGaussianBlur stdDeviation="18" /></filter>
+      </defs>
+      {bands.map(([y, a, ph, sp, fill, w, o], i) => (
+        <g key={i} opacity={o}>
+          <path d={wave(y, a, ph, sp)} stroke={fill} strokeWidth={w} fill="none" strokeLinecap="round" filter="url(#soft)" />
+          <path d={wave(y, a, ph, sp)} stroke={fill} strokeWidth={4} fill="none" strokeLinecap="round" />
+        </g>
       ))}
-      {/* little hearts and sparkles */}
-      {[[200, 640, PINK], [880, 700, PURPLE], [150, 1700, PURPLE], [930, 1250, PINK], [520, 120, PINK]].map(([x, y, c], i) => (
-        <div key={`h${i}`} style={{ position: "absolute", left: (x as number) + Math.sin(t * 1.3 + i) * 12, top: (y as number) - ((t * 40 + i * 30) % 60),
-          fontSize: 44, color: c as string, opacity: 0.55, transform: `rotate(${Math.sin(t + i) * 15}deg)` }}>♥</div>
-      ))}
-    </>
+      {Array.from({ length: 36 }, (_, i) => {
+        const x = (i * 263) % 1080;
+        const y = (i * 419) % 1920;
+        const tw = (Math.sin(t * 3 + i * 1.7) + 1) / 2;
+        return <circle key={i} cx={x} cy={y - ((t * 30) % 40)} r={1.5 + tw * 2.5} fill="#fff4cc" opacity={0.2 + tw * 0.6} />;
+      })}
+    </svg>
   );
 };
 
@@ -61,14 +81,14 @@ const ChatRow: React.FC<{ name: string; msg: string; color: string; letter: stri
 
 // the phone screen, driven by time t (seconds)
 const Screen: React.FC<{ t: number }> = ({ t }) => {
-  const typed = Math.floor(lerp(t, 1.35, 2.55, 0, QUERY.length + 0.99));
-  const searching = t > 1.15;
-  const showResult = t > 2.6;
-  const resultIn = lerp(t, 2.6, 2.95, 0, 1);
-  const open = lerp(t, 3.45, 3.85, 0, 1); // slide the bot chat in
-  const pressed = t > 5.05 && t < 5.3;
-  const sent = lerp(t, 5.3, 5.6, 0, 1);
-  const tapRow = t > 3.2 && t < 3.55;
+  const typed = Math.floor(lerp(t, 0.6, 1.35, 0, QUERY.length + 0.99));
+  const searching = t > 0.5;
+  const showResult = t > 1.4;
+  const resultIn = lerp(t, 1.4, 1.65, 0, 1);
+  const open = lerp(t, 2.05, 2.4, 0, 1); // slide the bot chat in
+  const pressed = t > 3.3 && t < 3.5;
+  const sent = lerp(t, 3.5, 3.75, 0, 1);
+  const tapRow = t > 1.8 && t < 2.1;
   return (
     <div style={{ position: "absolute", inset: 0, background: "#fff", overflow: "hidden" }}>
       {/* chat list + search */}
@@ -120,7 +140,7 @@ const Screen: React.FC<{ t: number }> = ({ t }) => {
           </div>
           {/* bot intro card */}
           <div style={{ margin: "60px 40px 0", background: "#fff", borderRadius: 30, padding: "30px 30px 34px", textAlign: "center", boxShadow: "0 10px 30px rgba(139,61,255,0.12)",
-            opacity: lerp(t, 3.8, 4.1, 0, 1), transform: `scale(${lerp(t, 3.8, 4.1, 0.92, 1)})` }}>
+            opacity: lerp(t, 2.35, 2.6, 0, 1), transform: `scale(${lerp(t, 2.35, 2.6, 0.92, 1)})` }}>
             <div style={{ display: "flex", justifyContent: "center" }}><Logo size={170} ring /></div>
             <div style={{ fontFamily: FONT_NUM, fontSize: 34, color: "#1d2433", marginTop: 22, direction: "rtl" }}>همدل‌گپ</div>
             <div style={{ fontFamily: FONT_TEXT, fontSize: 25, color: "#5b6476", marginTop: 12, lineHeight: 1.6, direction: "rtl" }}>
@@ -142,7 +162,7 @@ const Screen: React.FC<{ t: number }> = ({ t }) => {
       )}
 
       {/* touch indicator */}
-      {[[3.2, 3.55, 300, 380], [5.0, 5.35, 280, 1030]].map(([a, b, x, y], i) => {
+      {[[1.8, 2.1, 300, 380], [3.25, 3.55, 280, 1030]].map(([a, b, x, y], i) => {
         const p = lerp(t, a, b, 0, 1);
         return p > 0 && p < 1 ? (
           <div key={i} style={{ position: "absolute", left: x - 45, top: y - 45, width: 90, height: 90, borderRadius: "50%", background: "rgba(139,61,255,0.25)",
@@ -165,12 +185,12 @@ export const HamdelSponsor: React.FC = () => {
   const t = frame / fps;
   const head = spring({ frame, fps, config: { damping: 14 } });
   const head2 = spring({ frame: frame - 6, fps, config: { damping: 14 } });
-  const phone = spring({ frame: frame - 8, fps, config: { damping: 15, mass: 0.9 } });
-  const wink = 1 + Math.sin(Math.max(0, t - 0.5) * 6) * 0.08 * (t < 1.6 ? 1 : 0);
-  const outro = lerp(t, 6.25, 6.6, 1, 0);
+  const phone = spring({ frame: frame - 3, fps, config: { damping: 16, mass: 0.8 } });
+  const wink = 1 + Math.sin(Math.max(0, t - 0.4) * 6) * 0.08 * (t < 1.5 ? 1 : 0);
+  const outro = lerp(t, 4.75, 5.05, 1, 0);
   return (
-    <AbsoluteFill style={{ background: "linear-gradient(170deg, #fff8e6 0%, #ffefc2 45%, #ffd96b 100%)", overflow: "hidden" }}>
-      <Blobs t={t} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 35%, #3a1d6e 0%, #1c0f3a 55%, #0e0820 100%)", overflow: "hidden" }}>
+      <Ribbons t={t} />
       <AbsoluteFill style={{ opacity: outro }}>
         {/* heading */}
         <div style={{ position: "absolute", top: 130, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center",
@@ -178,11 +198,11 @@ export const HamdelSponsor: React.FC = () => {
           <div style={{ display: "flex", flexDirection: "row-reverse", alignItems: "center", gap: 26 }}>
             <Logo size={150} ring />
             <div style={{ direction: "rtl" }}>
-              <div style={{ fontFamily: FONT_NUM, fontSize: 76, color: "#2a1b4d", lineHeight: 1.15 }}>
+              <div style={{ fontFamily: FONT_NUM, fontSize: 76, color: "#ffffff", lineHeight: 1.15, textShadow: "0 6px 24px rgba(139,61,255,0.6)" }}>
                 ناشناس چت کن <span style={{ display: "inline-block", transform: `scale(${wink})` }}>😉</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 6, opacity: head2, transform: `translateX(${(1 - head2) * 40}px)` }}>
-                <span style={{ fontFamily: FONT_NUM, fontSize: 52, background: `linear-gradient(90deg, ${PURPLE}, ${PINK})`, WebkitBackgroundClip: "text", color: "transparent" }}>همدل گپ</span>
+                <span style={{ fontFamily: FONT_NUM, fontSize: 52, background: "linear-gradient(90deg, #ffcf5a, #ff8ab0)", WebkitBackgroundClip: "text", color: "transparent" }}>همدل گپ</span>
                 <span style={{ fontFamily: FONT_TEXT, fontSize: 32, color: "#fff", background: PURPLE, borderRadius: 40, padding: "6px 22px", direction: "ltr" }}>@HamdelGapBot</span>
               </div>
             </div>
@@ -191,7 +211,7 @@ export const HamdelSponsor: React.FC = () => {
 
         {/* phone */}
         <div style={{ position: "absolute", left: 540 - 300, top: 560, width: 600, height: 1220, transform: `translateY(${(1 - phone) * 900}px) rotate(${(1 - phone) * 8}deg)` }}>
-          <div style={{ position: "absolute", inset: 0, borderRadius: 86, background: "#1b1530", boxShadow: "0 40px 80px rgba(80,40,10,0.28), inset 0 0 0 4px #3a3157" }} />
+          <div style={{ position: "absolute", inset: 0, borderRadius: 86, background: "#1b1530", boxShadow: "0 40px 100px rgba(139,61,255,0.45), 0 0 0 3px rgba(255,255,255,0.15), inset 0 0 0 4px #3a3157" }} />
           <div style={{ position: "absolute", inset: 18, borderRadius: 70, overflow: "hidden" }}>
             <Screen t={t} />
           </div>
