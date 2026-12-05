@@ -19,6 +19,29 @@ export type SaddamProps = {
 };
 
 const INK = "#1d1512";
+
+// Scalloped (tufty) outline along an ellipse arc, from angle a0 to a1 (degrees, SVG y-down), n bumps.
+const scallop = (cx: number, cy: number, rx: number, ry: number, a0: number, a1: number, n: number, amp: number, jitter = 0) => {
+  const pt = (a: number, k = 1) => [cx + rx * k * Math.cos((a * Math.PI) / 180), cy + ry * k * Math.sin((a * Math.PI) / 180)];
+  let d = "";
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + ((a1 - a0) * i) / n;
+    const [x, y] = pt(a);
+    if (i === 0) { d += `M ${x.toFixed(1)} ${y.toFixed(1)} `; continue; }
+    const am = a - (a1 - a0) / n / 2;
+    const k = 1 + amp * (1 + jitter * Math.sin(i * 2.7));
+    const [qx, qy] = pt(am, k);
+    d += `Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)} `;
+  }
+  return d;
+};
+// deterministic strand list for beard/hair texture
+const strands = (n: number, seed: number, box: [number, number, number, number]) =>
+  Array.from({ length: n }, (_, i) => {
+    const r = (k: number) => { const v = Math.sin((i + 1) * 12.9898 * k + seed * 78.233) * 43758.5453; return v - Math.floor(v); };
+    const [x0, y0, w, h] = box;
+    return { x: x0 + r(1) * w, y: y0 + r(2) * h, dx: (r(3) - 0.5) * 14, len: 10 + r(4) * 14, light: r(5) > 0.55 };
+  });
 const LINE = 6;
 
 const palette = (v: SaddamVariant) => ({
@@ -26,8 +49,8 @@ const palette = (v: SaddamVariant) => ({
   skinShade: v === "captured" ? "#9a6e4f" : "#a8724d",
   hair: v === "captured" ? "#3e3a36" : "#17110f",
   hairHi: v === "captured" ? "#8a857e" : "#3a2c26",
-  stache: v === "captured" ? "#4a4642" : "#120c0a",
-  brow: v === "captured" ? "#3b3632" : "#120c0a",
+  stache: v === "captured" ? "#211d1a" : "#120c0a",
+  brow: v === "captured" ? "#2b2724" : "#120c0a",
 });
 
 export const Saddam: React.FC<SaddamProps> = ({
@@ -48,7 +71,7 @@ export const Saddam: React.FC<SaddamProps> = ({
   const lid = Math.min(1, Math.max(0, blink));
   const eyeOpen = 16 * (1 - lid);
   const px = look * 5;
-  const lidDrop = mood === "smug" ? 6 : mood === "stern" ? 4 : 2; // heavy upper lids are part of the likeness
+  const lidDrop = (mood === "smug" ? 6 : mood === "stern" ? 4 : 2) + (captured ? 3 : 0); // heavy upper lids are part of the likeness
   const browTilt = mood === "stern" ? 9 : mood === "smug" ? -4 : mood === "smile" ? -6 : 2;
 
   const Eye: React.FC<{ x: number; flip: 1 | -1 }> = ({ x, flip }) => {
@@ -190,27 +213,57 @@ export const Saddam: React.FC<SaddamProps> = ({
       <path d="M 118 300 Q 128 336 152 350" stroke={c.skinShade} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />
       <path d="M 282 300 Q 272 336 248 350" stroke={c.skinShade} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />
 
-      {/* ── captured: big bushy grey beard over the jaw */}
+      {/* ── captured (Dec 2003): long, bushy salt-and-pepper beard — dark round the mouth and chin, white at the sides */}
       {captured && (
-        <path
-          d="M 108 268 C 104 320 116 372 150 404 C 170 424 186 440 200 446 C 214 440 230 424 250 404 C 284 372 296 320 292 268
-             C 284 300 270 322 250 332 C 230 316 170 316 150 332 C 130 322 116 300 108 268 Z"
-          fill="#77716a" stroke={INK} strokeWidth={5} strokeLinejoin="round"
-        />
+        <g>
+          <defs>
+            <radialGradient id="beardGrad" cx={200} cy={380} r={150} gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#2e2a27" />
+              <stop offset="0.22" stopColor="#57514b" />
+              <stop offset="0.5" stopColor="#a39d94" />
+              <stop offset="1" stopColor="#ddd8cf" />
+            </radialGradient>
+          </defs>
+          <path
+            d={scallop(200, 250, 122, 232, 182, -2, 18, 0.07, 0.6) +
+              "L 302 252 Q 290 300 254 320 Q 228 312 200 316 Q 172 312 146 320 Q 110 300 98 252 Z"}
+            fill="url(#beardGrad)" stroke={INK} strokeWidth={5} strokeLinejoin="round"
+          />
+          <g strokeLinecap="round" fill="none">
+            {strands(70, 3, [100, 300, 200, 175]).map((t, i) => {
+              const inside = ((t.x - 200) / 118) ** 2 + ((t.y - 250) / 224) ** 2 < 0.92 && t.y > 322;
+              return inside ? (
+                <path key={i} d={`M ${t.x} ${t.y} q ${t.dx} ${t.len / 2} ${t.dx / 2} ${t.len}`}
+                  stroke={t.light ? "#e4ded4" : "#1c1816"} strokeWidth={2.4} opacity={t.light ? 0.75 : 0.6} />
+              ) : null;
+            })}
+          </g>
+        </g>
       )}
-      {captured &&
-        [[130, 360], [160, 392], [200, 420], [240, 392], [270, 360], [180, 360], [222, 362]].map(([x, y], i) => (
-          <path key={i} d={`M ${x - 8} ${y} q 8 10 16 0`} stroke="#5d5852" strokeWidth={3} fill="none" />
-        ))}
 
-      {/* ── hair: thick, black, combed straight back with a high forehead and short sides */}
+      {/* ── hair: thick, black, combed straight back (captured: long, wild, wavy, falling over the ears) */}
       {captured ? (
-        <path
-          d="M 98 250 C 82 196 96 132 150 104 C 132 96 140 84 160 90 C 170 72 196 70 210 84 C 226 70 252 76 256 94
-             C 276 88 290 102 280 114 C 310 140 318 196 302 250 C 296 214 286 190 268 176 C 250 164 230 158 200 158
-             C 168 158 146 164 130 178 C 114 192 104 216 98 250 Z"
-          fill={c.hair} stroke={INK} strokeWidth={LINE} strokeLinejoin="round"
-        />
+        <g>
+          <defs>
+            <radialGradient id="hairGrad" cx={200} cy={150} r={170} gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#2a2522" />
+              <stop offset="0.7" stopColor="#3a3531" />
+              <stop offset="1" stopColor="#6e6861" />
+            </radialGradient>
+          </defs>
+          <path
+            d={scallop(200, 250, 140, 146, 150, 390, 22, 0.065, 0.9) +
+              "L 300 270 Q 302 204 266 180 Q 232 162 200 166 Q 168 162 134 180 Q 98 204 100 270 Z"}
+            fill="url(#hairGrad)" stroke={INK} strokeWidth={LINE} strokeLinejoin="round"
+          />
+          <g stroke="#8f8981" strokeWidth={3.5} fill="none" strokeLinecap="round" opacity={0.85}>
+            <path d="M 112 200 q 4 -40 40 -66" /><path d="M 152 130 q 30 -18 58 -10" /><path d="M 226 120 q 32 6 46 28" />
+            <path d="M 288 188 q -2 -34 -26 -58" /><path d="M 92 250 q -8 -28 6 -60" /><path d="M 308 250 q 8 -28 -6 -60" />
+          </g>
+          <g stroke="#14110f" strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.8}>
+            <path d="M 130 150 q 20 -26 56 -30" /><path d="M 214 118 q 30 0 54 24" /><path d="M 104 236 q -2 -30 14 -52" />
+          </g>
+        </g>
       ) : (
         <path
           d={young
@@ -218,22 +271,6 @@ export const Saddam: React.FC<SaddamProps> = ({
             : "M 90 236 C 76 160 116 84 204 80 C 292 84 326 160 310 236 C 306 206 298 188 284 178 C 270 168 252 168 236 170 C 222 164 182 164 166 170 C 148 168 130 168 116 178 C 102 188 94 206 90 236 Z"}
           fill={c.hair} stroke={INK} strokeWidth={LINE} strokeLinejoin="round"
         />
-      )}
-      {captured && (
-        <g>
-          <g fill={c.hair} stroke={INK} strokeWidth={4} strokeLinejoin="round">
-            <path d="M 112 150 l -26 -14 l 30 -2 Z" /><path d="M 178 92 l -10 -26 l 24 18 Z" />
-            <path d="M 246 92 l 14 -24 l 2 28 Z" /><path d="M 296 150 l 26 -12 l -22 26 Z" />
-            <path d="M 98 214 l -18 4 l 16 -22 Z" /><path d="M 304 214 l 18 6 l -14 -24 Z" />
-          </g>
-          <g stroke={c.hairHi} strokeWidth={3.5} fill="none" strokeLinecap="round">
-            <path d="M 140 120 q 20 -12 34 4" /><path d="M 214 104 q 18 -6 28 10" /><path d="M 256 130 q 16 2 22 18" />
-            <path d="M 118 180 q 6 -16 22 -20" /><path d="M 270 168 q 14 6 18 22" />
-          </g>
-          <g stroke="#b0aaa2" strokeWidth={2.5} fill="none" strokeLinecap="round" opacity={0.8}>
-            <path d="M 136 352 q 6 10 14 10" /><path d="M 196 404 q 6 10 12 0" /><path d="M 258 350 q -6 12 -14 12" /><path d="M 168 384 q 4 8 10 8" />
-          </g>
-        </g>
       )}
       {/* comb lines + grey temples (uniform/suit) */}
       {!captured && !young && (
@@ -287,11 +324,13 @@ export const Saddam: React.FC<SaddamProps> = ({
           )}
         </g>
       )}
-      {captured && m > 0.05 && <ellipse cx={200} cy={364 + m * 3} rx={14} ry={3 + m * 10} fill="#3a1410" stroke={INK} strokeWidth={3} />}
+      {captured && <ellipse cx={200} cy={388 + m * 4} rx={17} ry={4 + m * 12} fill="#3a1410" stroke={INK} strokeWidth={3} />}
 
       {/* ── the mustache: thick, black, wide, ends turned down past the mouth corners */}
       <path
-        d={young
+        d={captured
+          ? "M 144 360 C 144 340 172 330 200 336 C 228 330 256 340 256 360 C 260 380 250 394 238 386 C 226 374 212 372 200 372 C 188 372 174 374 162 386 C 150 394 140 380 144 360 Z"
+          : young
           ? "M 166 350 C 176 338 190 340 200 344 C 210 340 224 338 234 350 C 224 356 212 354 200 352 C 188 354 176 356 166 350 Z"
           : "M 148 362 C 148 346 170 336 200 340 C 230 336 252 346 252 362 C 254 372 250 378 242 374 C 228 368 214 366 200 366 C 186 366 172 368 158 374 C 150 378 146 372 148 362 Z"}
         fill={c.stache} stroke={INK} strokeWidth={3} strokeLinejoin="round"
