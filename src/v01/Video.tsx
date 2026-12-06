@@ -2,8 +2,10 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT_NUM } from "../fonts";
 import { Saddam } from "../characters/Saddam";
+import { Bremer } from "../characters/Bremer";
+import { HAMDEL_WM, HamdelWatermark } from "../sponsor/HamdelWatermark";
 import {
-  Backdrop, Beam, Cash, CivilianAt, Farmhouse, H, Hideout, INK, Moon, Palace, Palm, Pistol, Portrait, SaddamAt, SoldierAt, Statue, W,
+  Backdrop, Beam, Cash, CivilianAt, Farmhouse, H, Hideout, INK, Moon, Palace, Palm, Pistol, Place, Portrait, SaddamAt, SoldierAt, Statue, W,
 } from "./props";
 import { AUDIO_LEN, WORDS } from "./words";
 
@@ -446,10 +448,10 @@ const S14: React.FC = () => {
         {/* hole */}
         <path d="M 330 1580 L 790 1580 L 860 1700 L 260 1700 Z" fill="#1a1410" stroke={INK} strokeWidth={6} />
         <g clipPath="url(#hole14)">
-          <SaddamAt x={560} y={2140 - rise * 380} h={900} variant="captured" mood="neutral" wave={rise} blink={blinkAt(t, 5)} talk={t > 68.0 && t < 70 ? talkAt(t) : 0} />
+          <SaddamAt x={560} y={2140 - rise * 380} h={900} variant="captured" mood="neutral" surrender={rise} blink={blinkAt(t, 5)} talk={t > 68.0 && t < 70 ? talkAt(t) : 0} />
         </g>
         <defs><clipPath id="hole14"><rect x={0} y={0} width={W} height={1640} /></clipPath></defs>
-        {/* second arm up (mirror) */}
+        {/* front lip of the hole */}
         <path d="M 330 1640 L 790 1640 L 860 1700 L 260 1700 Z" fill="#c9a26a" stroke={INK} strokeWidth={6} />
       </Cam>
       <Vignette o={0.55} />
@@ -510,44 +512,88 @@ const S16b: React.FC = () => {
   );
 };
 
-// S17a 86.29–90.04: that night (top-down), soldiers round the open hatch
-const S17a: React.FC = () => {
+// S17 86.29–91.41: the news goes round the world — Baghdad press conference (14 Dec 2003);
+// the US administrator Paul Bremer at the podium: "Ladies and gentlemen, we got him." Camera flashes everywhere.
+const flashAt = (t: number, i: number) => { const k = (t * 30 + i * 53) % (23 + (i % 5) * 7); return k < 3 ? 1 - k / 3 : 0; };
+const PressRoom: React.FC<{ t: number; talk: number; smile: number; blink: number; flashes: number }> = ({ t, talk, smile, blink, flashes }) => (
+  <g>
+    {/* curtain backdrop */}
+    <rect width={W} height={H} fill="#1d2f5e" />
+    {Array.from({ length: 14 }, (_, i) => <rect key={i} x={i * 80} y={0} width={40} height={H} fill="#24396f" />)}
+    <rect x={0} y={0} width={W} height={H} fill="url(#pressGlow)" />
+    <defs>
+      <radialGradient id="pressGlow" cx={540} cy={700} r={700} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#ffffff" stopOpacity={0.18} />
+        <stop offset="1" stopColor="#000" stopOpacity={0.35} />
+      </radialGradient>
+    </defs>
+    {/* flags on poles */}
+    {[[150, "us"], [930, "iq"]].map(([x, k]) => (
+      <g key={k as string} transform={`translate(${x} 0)`}>
+        <path d="M 0 380 V 1400" stroke="#c9a640" strokeWidth={10} />
+        <circle cx={0} cy={372} r={14} fill="#d4af37" stroke={INK} strokeWidth={3} />
+        {k === "us" ? (
+          <g transform="translate(6 400)">
+            <path d="M 0 0 Q 70 30 150 0 V 300 Q 70 330 0 300 Z" fill="#fff" stroke={INK} strokeWidth={4} />
+            {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M 0 ${i * 43} Q 70 ${30 + i * 43} 150 ${i * 43} V ${i * 43 + 21} Q 70 ${51 + i * 43} 0 ${i * 43 + 21} Z`} fill="#b3261e" />)}
+            <path d="M 0 0 Q 35 16 70 13 V 150 Q 35 152 0 150 Z" fill="#2c4a8a" />
+            {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={12 + (i % 3) * 22} cy={28 + Math.floor(i / 3) * 32} r={4} fill="#fff" />)}
+          </g>
+        ) : (
+          <g transform="translate(-156 400)">
+            <path d="M 0 0 Q 80 30 150 0 V 300 Q 80 330 0 300 Z" fill="#fff" stroke={INK} strokeWidth={4} />
+            <path d="M 0 0 Q 80 30 150 0 V 100 Q 80 130 0 100 Z" fill="#c8202f" />
+            <path d="M 0 200 Q 80 230 150 200 V 300 Q 80 330 0 300 Z" fill="#111" />
+            {[40, 75, 110].map((x) => <path key={x} transform={`translate(${x} ${162}) scale(0.9)`} d="M 0 -14 L 4 -4 L 14 -4 L 6 3 L 9 13 L 0 7 L -9 13 L -6 3 L -14 -4 L -4 -4 Z" fill="#1f7a3a" />)}
+          </g>
+        )}
+      </g>
+    ))}
+    {/* speaker */}
+    <Place x={540} y={1560} h={1100}><Bremer height={1100} talk={talk} smile={smile} blink={blink} look={0.1} /></Place>
+    {/* podium + microphones */}
+    {[-90, -50, -10, 30, 70, 100].map((dx, i) => (
+      <g key={i}>
+        <path d={`M ${540 + dx} 1250 L ${540 + dx * 0.4} 1190`} stroke="#222" strokeWidth={7} />
+        <rect x={540 + dx * 0.4 - 16} y={1150 - (i % 3) * 8} width={32} height={46} rx={14} fill={["#333", "#c0392b", "#1f5fa8", "#444", "#e0b030", "#2a2a2a"][i]} stroke={INK} strokeWidth={4} />
+      </g>
+    ))}
+    <path d="M 330 1250 H 750 L 720 1700 H 360 Z" fill="#6b4426" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+    <rect x={310} y={1230} width={460} height={40} rx={8} fill="#7d522f" stroke={INK} strokeWidth={7} />
+    <circle cx={540} cy={1420} r={70} fill="#c9a640" stroke={INK} strokeWidth={6} opacity={0.85} />
+    <circle cx={540} cy={1420} r={50} fill="none" stroke={INK} strokeWidth={4} opacity={0.5} />
+    {/* press: heads, shoulders and cameras, flashing */}
+    {Array.from({ length: 7 }, (_, i) => {
+      const x = 70 + i * 160 + (i % 2) * 30;
+      const y = 1780 + (i % 3) * 40;
+      const f = flashes * flashAt(t, i);
+      return (
+        <g key={i}>
+          <path d={`M ${x - 110} 1920 Q ${x - 100} ${y + 40} ${x} ${y + 30} Q ${x + 100} ${y + 40} ${x + 110} 1920 Z`} fill="#0d1226" />
+          <circle cx={x} cy={y - 30} r={56} fill="#0d1226" />
+          <g transform={`translate(${x + (i % 2 ? 40 : -60)} ${y - 150}) rotate(${(i % 3 - 1) * 8})`}>
+            <rect x={-46} y={-30} width={92} height={60} rx={10} fill="#141a30" stroke="#2a3150" strokeWidth={4} />
+            <circle cx={0} cy={0} r={18} fill="#0a0d1a" stroke="#3a4266" strokeWidth={4} />
+            <rect x={14} y={-46} width={26} height={16} rx={3} fill="#2a3150" />
+            {f > 0 && <circle cx={27} cy={-38} r={40 + f * 90} fill="#fff" opacity={f} />}
+          </g>
+        </g>
+      );
+    })}
+    {/* whole-frame flash wash */}
+    <rect width={W} height={H} fill="#fff" opacity={flashes * 0.22 * Math.max(...[0, 1, 2, 3, 4, 5, 6].map((i) => flashAt(t, i)))} />
+  </g>
+);
+const S17: React.FC = () => {
   const t = useT(86.29);
+  const close = lerp(t, 89.7, 90.1, 0, 1);
+  const speaking = t > 86.6 && t < 89.4 ? talkAt(t) * 0.6 : t > 90.05 && t < 91.1 ? talkAt(t) : 0;
   return (
     <Stage>
-      <rect width={W} height={H} fill="#3a4062" />
-      {Array.from({ length: 34 }, (_, i) => <ellipse key={i} cx={(i * 197) % W} cy={(i * 311) % H} rx={14} ry={8} fill="#2a2f4d" />)}
-      <Cam z={lerp(t, 86.29, 90.04, 1.25, 1.0)} cy={1000}>
-        <rect x={430} y={900} width={220} height={150} fill="#0c0a10" stroke={INK} strokeWidth={6} />
-        <rect x={650} y={900} width={200} height={150} rx={6} fill="#5a3a24" stroke={INK} strokeWidth={6} transform="rotate(14 650 975)" />
-        {[0, 1, 2, 3, 4].map((i) => {
-          const a = (i / 5) * Math.PI * 2 + 0.4;
-          const x = 540 + Math.cos(a) * 330;
-          const y = 1000 + Math.sin(a) * 300;
-          return (
-            <g key={i}>
-              <Beam x={x} y={y - 120} angle={(Math.atan2(975 - (y - 120), 540 - x) * 180) / Math.PI} len={260} spread={18} id={`s17-${i}`} />
-              <SoldierAt x={x} y={y} h={300} kind={i === 2 ? "operator" : "rifleman"} skin={(["light", "dark", "tan", "brown", "light"] as const)[i]} mood="stern" light />
-            </g>
-          );
-        })}
+      <Cam z={lerp(t, 86.29, 89.7, 1.0, 1.12) + close * 0.75} cy={lerp(t, 86.29, 90.1, 1150, 780)}>
+        <PressRoom t={t} talk={speaking} smile={t > 89.9 ? 1 : 0.2} blink={blinkAt(t, 3)} flashes={t > 89.95 ? 1 : 0.55} />
       </Cam>
-      <Vignette o={0.55} />
-    </Stage>
-  );
-};
-
-// S17b 90.04–91.41: "we got him"
-const S17b: React.FC = () => {
-  const t = useT(90.04);
-  return (
-    <Stage>
-      <Backdrop mood="night" horizon={1500} id="s17b" />
-      {[[120, 1500, 0.9], [900, 1480, 1.0]].map(([x, y, s], i) => <Palm key={i} x={x} y={y} s={s} mood="night" />)}
-      <Cam z={lerp(t, 90.04, 91.41, 1.0, 1.06)} cy={1000}>
-        <SoldierAt x={540} y={2100} h={1500} kind="officer" skin="light" mood="smile" talk={t < 91.2 ? talkAt(t) : 0} blink={blinkAt(t, 9)} />
-      </Cam>
-      <Vignette o={0.45} />
+      <Vignette o={0.4} />
     </Stage>
   );
 };
@@ -574,10 +620,10 @@ const S18: React.FC = () => {
         <River mood="sunset" id="s18" />
         <g transform={`translate(${-150 + swim * 820} ${1150 - swim * 140})`}>
           <g clipPath="url(#water18)">
-            <SaddamAt x={0} y={520} h={560} variant="young" mood="stern" blink={blinkAt(t, 4)} wave={(Math.sin(t * 5) + 1) / 2} />
+            <SaddamAt x={0} y={330 + Math.sin(t * 5) * 8} h={720} variant="young" mood="stern" blink={blinkAt(t, 4)} look={0.4} wave={(Math.sin(t * 5) + 1) / 2} />
           </g>
           <defs><clipPath id="water18"><rect x={-400} y={-600} width={800} height={600} /></clipPath></defs>
-          <ellipse cx={0} cy={0} rx={160} ry={22} fill="#a9d0ff" opacity={0.85} />
+          <ellipse cx={0} cy={0} rx={200} ry={26} fill="#a9d0ff" opacity={0.85} />
           <path d={`M -150 0 q -60 ${8 + Math.sin(t * 6) * 6} -140 0`} stroke="#d6ecff" strokeWidth={6} fill="none" strokeLinecap="round" />
         </g>
       </Cam>
@@ -585,26 +631,71 @@ const S18: React.FC = () => {
   );
 };
 
-// S19 99.89–105.92: forty-four years later — sunset turns to night over the same river, the soldiers' lights close by
+// S19 99.89–end: forty-four years later — on the map: the 1959 crossing point on the Tigris, and the capture spot
+// only a few hundred metres away; then the photo of him coming out of the hole with both hands up.
 const S19: React.FC = () => {
   const t = useT(99.89);
-  const night = lerp(t, 99.9, 101.6, 0, 1);
-  const pan = lerp(t, 101.2, 105.0, 0, 1);
+  const swimPath = lerp(t, 100.1, 100.9, 0, 1);
+  const pin1 = lerp(t, 99.95, 100.35, 0, 1);
+  const pin2 = lerp(t, 101.6, 102.0, 0, 1);
+  const dist = lerp(t, 102.1, 103.0, 0, 1);
+  const photo = lerp(t, 103.9, 104.5, 0, 1);
+  const P1 = [380, 470], P2 = [620, 790];
+  const Pin: React.FC<{ x: number; y: number; k: number; color: string; label: string }> = ({ x, y, k, color, label }) => k > 0 ? (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <path d="M 0 0 C -10 -24 -34 -40 -34 -64 A 34 34 0 1 1 34 -64 C 34 -40 10 -24 0 0 Z" fill={color} stroke={INK} strokeWidth={6} />
+      <circle cx={0} cy={-64} r={13} fill="#fff" stroke={INK} strokeWidth={4} />
+      <g transform="translate(0 -128)">
+        <rect x={-74} y={-30} width={148} height={56} rx={14} fill="#fff" stroke={INK} strokeWidth={5} />
+        <text x={0} y={12} textAnchor="middle" fontFamily={FONT_NUM} fontSize={38} fill={INK}>{label}</text>
+      </g>
+    </g>
+  ) : null;
   return (
     <Stage>
-      <Cam z={1.0} dy={pan * 520}>
-        <River mood="sunset" id="s19a" />
-        <g opacity={night}><River mood="night" id="s19b" /></g>
-        <g opacity={lerp(t, 101.8, 102.8, 0, 1)}>
-          {[0, 1, 2, 3].map((i) => (
-            <g key={i}>
-              <Beam x={560 + i * 110} y={700} angle={160 + i * 8} len={200} spread={20} id={`s19-${i}`} />
-              <SoldierAt x={560 + i * 110} y={790} h={150} kind="rifleman" skin={(["light", "dark", "tan", "brown"] as const)[i]} mood="stern" light />
+      <rect width={W} height={H} fill="#6b5338" />
+      <Cam z={lerp(t, 99.89, 103.6, 1.08, 1.0) - photo * 0.04} cy={900}>
+        {/* the map */}
+        <rect x={50} y={180} width={980} height={1560} rx={18} fill="#f3ecd9" stroke={INK} strokeWidth={8} />
+        {Array.from({ length: 11 }, (_, i) => <path key={`v${i}`} d={`M ${50 + i * 98} 180 V 1740`} stroke="#d9cfb6" strokeWidth={2} />)}
+        {Array.from({ length: 17 }, (_, i) => <path key={`h${i}`} d={`M 50 ${180 + i * 98} H 1030`} stroke="#d9cfb6" strokeWidth={2} />)}
+        <path d="M 50 600 C 250 560 340 700 520 660 C 700 620 820 520 1030 560" stroke="#3a8ad6" strokeWidth={70} fill="none" />
+        <path d="M 50 600 C 250 560 340 700 520 660 C 700 620 820 520 1030 560" stroke="#8cc7f2" strokeWidth={16} fill="none" />
+        <text x={880} y={500} textAnchor="middle" fontFamily={FONT_NUM} fontSize={40} fill="#2f6fae">دجله</text>
+        {Array.from({ length: 30 }, (_, i) => <circle key={i} cx={90 + ((i * 137) % 900)} cy={820 + ((i * 89) % 300)} r={12} fill="#5fb85a" />)}
+        <rect x={700} y={800} width={110} height={80} rx={8} fill="#c89a63" stroke={INK} strokeWidth={6} />
+        {/* 1959: the swim across */}
+        <path d={`M 380 470 L ${380 + swimPath * 30} ${470 + swimPath * 300}`} stroke="#1d4f8a" strokeWidth={8} strokeDasharray="4 18" strokeLinecap="round" fill="none" />
+        <Pin x={P1[0]} y={P1[1]} k={pin1} color="#3a86ff" label="۱۹۵۹" />
+        {/* a few hundred metres apart */}
+        {dist > 0 && (
+          <g opacity={dist}>
+            <path d={`M ${P1[0]} ${P1[1]} L ${P1[0] + (P2[0] - P1[0]) * dist} ${P1[1] + (P2[1] - P1[1]) * dist}`} stroke="#e2372b" strokeWidth={8} strokeDasharray="22 14" strokeLinecap="round" />
+            <g transform={`translate(${(P1[0] + P2[0]) / 2 - 150} ${(P1[1] + P2[1]) / 2 + 40})`}>
+              <rect x={-110} y={-34} width={220} height={60} rx={14} fill="#e2372b" stroke={INK} strokeWidth={5} />
+              <text x={0} y={10} textAnchor="middle" fontFamily={FONT_NUM} fontSize={34} fill="#fff">چند صد متر</text>
             </g>
-          ))}
-        </g>
+          </g>
+        )}
+        <Pin x={P2[0]} y={P2[1]} k={pin2} color="#e2372b" label="۲۰۰۳" />
       </Cam>
-      <Vignette o={0.5} />
+      {/* the photo: hands up out of the hole */}
+      {photo > 0 && (
+        <g transform={`translate(540 1430) rotate(${(1 - photo) * -14 + 3}) scale(${0.6 + photo * 0.4})`} opacity={Math.min(1, photo * 1.6)}>
+          <rect x={-330} y={-330} width={660} height={640} rx={10} fill="#fffdf6" stroke={INK} strokeWidth={6} />
+          <svg x={-300} y={-300} width={600} height={520} viewBox="230 1000 620 540">
+            <Backdrop mood="night" horizon={1300} id="s19p" />
+            <SoldierAt x={330} y={1330} h={300} kind="rifleman" skin="light" mood="stern" light />
+            <path d="M 380 1460 L 720 1460 L 770 1540 L 330 1540 Z" fill="#1a1410" stroke={INK} strokeWidth={6} />
+            <g clipPath="url(#hole19)"><SaddamAt x={550} y={1690} h={620} variant="captured" mood="neutral" surrender={1} /></g>
+            <defs><clipPath id="hole19"><rect x={0} y={0} width={W} height={1500} /></clipPath></defs>
+            <path d="M 380 1500 L 720 1500 L 770 1540 L 330 1540 Z" fill="#c9a26a" stroke={INK} strokeWidth={6} />
+          </svg>
+          <rect x={-300} y={-300} width={600} height={520} fill="none" stroke={INK} strokeWidth={4} />
+          <text x={0} y={280} textAnchor="middle" fontFamily={FONT_NUM} fontSize={40} fill={INK}>۲۰۰۳</text>
+        </g>
+      )}
+      <Vignette o={0.4} />
     </Stage>
   );
 };
@@ -614,7 +705,7 @@ const SCENES: [number, number, React.FC][] = [
   [20.84, 24.86, S5a], [24.86, 26.54, S5b], [26.54, 29.4, S6a], [29.4, 32.0, S6b], [32.0, 35.4, S7], [35.4, 38.86, S8],
   [38.86, 46.18, S9], [46.18, 50.92, S10], [50.92, 52.88, () => <S11 t0={50.92} />], [52.88, 54.7, () => <S11 t0={52.88} second />],
   [54.7, 58.9, S12a], [58.9, 60.22, S12b], [60.22, 66.69, S13], [66.69, 70.2, S14], [70.2, 77.48, S15], [77.48, 82.22, S16a],
-  [82.22, 86.29, S16b], [86.29, 90.04, S17a], [90.04, 91.41, S17b], [91.41, 99.89, S18], [99.89, AUDIO_LEN + TAIL, S19],
+  [82.22, 86.29, S16b], [86.29, 91.41, S17], [91.41, 99.89, S18], [99.89, AUDIO_LEN + TAIL, S19],
 ];
 
 // ─────────────────────────────── captions: 1–3 words, white with a black outline, the key word in yellow
@@ -648,6 +739,7 @@ const TOP_CAPTIONS: [number, number][] = [
   [54.7, 58.9], // the soldier finding the mat over the hatch
   [66.69, 70.2], // hands up out of the hole
   [82.22, 86.29], // soldiers walking over the hideout area
+  [99.89, 200], // the map up top, the hands-up photo at the bottom
 ];
 
 const Captions: React.FC = () => {
@@ -671,14 +763,24 @@ const Captions: React.FC = () => {
   );
 };
 
-// MajaraStory watermark: top-left, 5s on / 10s off from second 1, 0.5s fades; opacity & shadow are baked into the PNG.
-// The 91s slot is skipped: the video ends at ~93.8s, before it could finish.
+// Watermarks, top-left, taking turns: MajaraStory 5s (1–6, 16–21, …) and the HamdelGap sponsor in the 10s gaps
+// between them (6–16, 21–31, …). 0.5s fades inside each slot; opacity & shadow are part of each design.
+// The MajaraStory 91s slot is skipped: the video ends at ~93.8s, before it could finish.
 const WM_SLOTS = [1, 16, 31, 46, 61, 76];
+const SPONSOR_SLOTS = [6, 21, 36, 51, 66, 81];
+const slotOpacity = (t: number, slots: number[], len: number) =>
+  Math.max(0, ...slots.map((k) => Math.min(1, Math.max(0, Math.min((t - k) * 2, (k + len - t) * 2)))));
 const Watermark: React.FC = () => {
   const t = useCurrentFrame() / FPS;
-  const o = Math.max(0, ...WM_SLOTS.map((k) => Math.min(1, Math.max(0, Math.min((t - k) * 2, (k + 5 - t) * 2)))));
-  if (o <= 0) return null;
-  return <Img src={staticFile("watermark/MajaraStory-watermark.png")} style={{ position: "absolute", left: 30, top: 180, width: 268, height: 92, opacity: o }} />;
+  const o = slotOpacity(t, WM_SLOTS, 5);
+  // sponsor steps aside while the bearded man fills the frame up to the top-left corner (inside the hideout)
+  const so = slotOpacity(t, SPONSOR_SLOTS, 10) * (1 - Math.max(0, Math.min(1, Math.min((t - 53.55) * 3, (56.35 - t) * 3))));
+  return (
+    <>
+      {o > 0 && <Img src={staticFile("watermark/MajaraStory-watermark.png")} style={{ position: "absolute", left: 30, top: 180, width: 268, height: 92, opacity: o }} />}
+      {so > 0 && <div style={{ position: "absolute", left: 50, top: 190, opacity: so }}><HamdelWatermark v={HAMDEL_WM} /></div>}
+    </>
+  );
 };
 
 export const V01: React.FC<{ withAudio: boolean }> = ({ withAudio }) => {

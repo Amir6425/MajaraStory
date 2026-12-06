@@ -13,6 +13,8 @@ export type SaddamProps = {
   blink?: number;
   talk?: number;
   wave?: number;
+  /** 0..1 raises BOTH arms (hands up) */
+  surrender?: number;
   look?: number;
   height?: number;
   style?: React.CSSProperties;
@@ -59,6 +61,7 @@ export const Saddam: React.FC<SaddamProps> = ({
   blink = 0,
   talk = 0,
   wave = 0,
+  surrender = 0,
   look = 0,
   height = 800,
   style,
@@ -110,7 +113,7 @@ export const Saddam: React.FC<SaddamProps> = ({
   const smile = mood === "smile" || mood === "smug";
 
   // ── right arm (viewer's left) waves
-  const armAngle = wave * 150;
+  const armAngle = Math.max(wave, surrender) * 150;
 
   const torsoFill = variant === "uniform" ? "#5a6236" : variant === "suit" ? "#20263a" : captured ? "#3f3b38" : "#e9e1d0";
 
@@ -127,8 +130,10 @@ export const Saddam: React.FC<SaddamProps> = ({
       </g>
 
       {/* ── left arm (viewer's right), resting */}
-      <path d="M 300 470 Q 330 540 318 610" stroke={INK} strokeWidth={LINE} fill="none" strokeLinecap="round" />
-      <circle cx={318} cy={614} r={11} fill={c.skin} stroke={INK} strokeWidth={4} />
+      <g transform={`rotate(${-surrender * 150} 300 470)`}>
+        <path d="M 300 470 Q 330 540 318 610" stroke={INK} strokeWidth={LINE} fill="none" strokeLinecap="round" />
+        <circle cx={318} cy={614} r={11} fill={c.skin} stroke={INK} strokeWidth={4} />
+      </g>
 
       {/* ── body */}
       <path
