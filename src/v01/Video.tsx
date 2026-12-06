@@ -763,18 +763,18 @@ const Captions: React.FC = () => {
   );
 };
 
-// Watermarks, top-left, taking turns: MajaraStory 5s (1–6, 16–21, …) and the HamdelGap sponsor in the 10s gaps
-// between them (6–16, 21–31, …). 0.5s fades inside each slot; opacity & shadow are part of each design.
-// The MajaraStory 91s slot is skipped: the video ends at ~93.8s, before it could finish.
+// Watermarks, top-left, in a 15s cycle: MajaraStory 5s, HamdelGap sponsor 5s, then 5s of nothing
+// (MajaraStory 1–6, 16–21, …; HamdelGap 6–11, 21–26, …). 0.5s fades inside each slot.
+// A slot that would sit on a character is dropped whole: HamdelGap 51–56 (the bearded man's head fills the corner).
+// MajaraStory 91 is dropped too: the video ends at ~93.8s, before it could finish.
 const WM_SLOTS = [1, 16, 31, 46, 61, 76];
-const SPONSOR_SLOTS = [6, 21, 36, 51, 66, 81];
+const SPONSOR_SLOTS = [6, 21, 36, 66, 81];
 const slotOpacity = (t: number, slots: number[], len: number) =>
   Math.max(0, ...slots.map((k) => Math.min(1, Math.max(0, Math.min((t - k) * 2, (k + len - t) * 2)))));
 const Watermark: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   const o = slotOpacity(t, WM_SLOTS, 5);
-  // sponsor steps aside while the bearded man fills the frame up to the top-left corner (inside the hideout)
-  const so = slotOpacity(t, SPONSOR_SLOTS, 10) * (1 - Math.max(0, Math.min(1, Math.min((t - 53.55) * 3, (56.35 - t) * 3))));
+  const so = slotOpacity(t, SPONSOR_SLOTS, 5);
   return (
     <>
       {o > 0 && <Img src={staticFile("watermark/MajaraStory-watermark.png")} style={{ position: "absolute", left: 30, top: 180, width: 268, height: 92, opacity: o }} />}
