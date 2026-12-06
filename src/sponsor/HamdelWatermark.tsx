@@ -2,8 +2,8 @@ import React from "react";
 import { AbsoluteFill, staticFile } from "remotion";
 import { FONT_NUM, FONT_TEXT } from "../fonts";
 
-// Sponsor watermark: a hollow (outline-only) heart, one colour, beside the text (RTL):
-// «ربات تلگرام چت ناشناس همدل گپ», a line under it, then @HamdelGapBot. No colour accents.
+// Sponsor watermark (chosen: heart in a chat bubble, outline only, one colour) beside the text (RTL):
+// «همدل گپ ربات چت ناشناس», a line under it, then «تلگرام @HamdelGapBot». No colour accents.
 
 const HEART = "M50 86 C 18 64 6 46 6 30 C 6 16 17 6 30 6 C 39 6 46 11 50 19 C 54 11 61 6 70 6 C 83 6 94 16 94 30 C 94 46 82 64 50 86 Z";
 
@@ -54,26 +54,30 @@ export const HamdelWatermark: React.FC<{ v: WMVariant; scale?: number }> = ({ v,
       filter: "drop-shadow(0 2px 6px rgba(0,0,0,.6))" }}>
       <HeartIcon kind={v.kind} size={76 * s} color={v.color} />
       <div style={{ direction: "rtl", display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-        <div style={{ fontFamily: v.weight === "black" ? FONT_NUM : FONT_TEXT, fontSize: 26 * s, color: v.color, lineHeight: 1.25, whiteSpace: "nowrap" }}>ربات تلگرام چت ناشناس همدل گپ</div>
+        <div style={{ fontFamily: v.weight === "black" ? FONT_NUM : FONT_TEXT, fontSize: 26 * s, color: v.color, lineHeight: 1.25, whiteSpace: "nowrap" }}>همدل گپ ربات چت ناشناس</div>
         <div style={{ width: "100%", height: 2.5 * s, borderRadius: 3 * s, background: v.color, margin: `${5 * s}px 0` }} />
-        <div style={{ fontFamily: FONT_TEXT, fontSize: 24 * s, color: v.color, direction: "ltr", letterSpacing: 0.5 * s, lineHeight: 1.1 }}>@HamdelGapBot</div>
+        <div style={{ display: "flex", flexDirection: "row", alignItems: "baseline", gap: 8 * s, fontFamily: FONT_TEXT, fontSize: 24 * s, color: v.color, lineHeight: 1.1 }}>
+          <span>تلگرام</span>
+          <span style={{ direction: "ltr", letterSpacing: 0.5 * s }}>@HamdelGapBot</span>
+        </div>
       </div>
     </div>
   );
 };
 
 // preview sheet: each variant at real size, left half over a dark patch, right half over a light patch
+export const HAMDEL_WM: WMVariant = { kind: "bubble", color: "#ffffff", op: 0.6, weight: "black" };
+
 export const HamdelWMSheet: React.FC = () => (
-  <AbsoluteFill style={{ background: "#111", display: "grid", gridTemplateColumns: "1fr", gridTemplateRows: `repeat(${WM_VARIANTS.length}, 1fr)` }}>
-    {WM_VARIANTS.map((v, i) => (
+  <AbsoluteFill style={{ background: "#111", display: "grid", gridTemplateColumns: "1fr", gridTemplateRows: "1fr" }}>
+    {[HAMDEL_WM].map((v, i) => (
       <div key={i} style={{ position: "relative", overflow: "hidden", borderBottom: "3px solid #000", display: "flex" }}>
         {["wm-preview/dark.png", "wm-preview/light.png"].map((bg, j) => (
           <div key={j} style={{ position: "relative", width: 540, overflow: "hidden", display: "flex", justifyContent: "center", alignItems: "center",
             backgroundImage: `url(${staticFile(bg)})`, backgroundSize: "1080px auto", backgroundPosition: j ? "-300px -20px" : "-100px -20px" }}>
-            <div style={{ position: "relative" }}><HamdelWatermark v={v} scale={0.95} /></div>
+            <div style={{ position: "relative" }}><HamdelWatermark v={v} scale={1} /></div>
           </div>
         ))}
-        <div style={{ position: "absolute", left: 16, top: 12, color: "#ff0", fontFamily: FONT_NUM, fontSize: 32, background: "#000a", padding: "0 14px", borderRadius: 8 }}>{i + 1}</div>
       </div>
     ))}
   </AbsoluteFill>

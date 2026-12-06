@@ -28,7 +28,7 @@ export const RemotionRoot: React.FC = () => (
     {/* Sponsor outro: HamdelGap bot */}
     <Composition id="Sponsor-Hamdel" component={HamdelSponsor} width={1080} height={1920} fps={30} durationInFrames={HAMDEL_FRAMES} />
     <Composition id="Sponsor-Hamdel-Green" component={HamdelSponsor} width={1080} height={1920} fps={30} durationInFrames={HAMDEL_FRAMES} defaultProps={{ green: true }} />
-    <Composition id="Hamdel-WM-Sheet" component={HamdelWMSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="Hamdel-WM-Sheet" component={HamdelWMSheet} width={1080} height={260} fps={30} durationInFrames={1} />
     {/* your videos */}
   </>
 );
