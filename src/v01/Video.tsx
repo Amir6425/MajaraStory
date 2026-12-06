@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT_NUM } from "../fonts";
 import { Saddam } from "../characters/Saddam";
 import {
@@ -671,6 +671,16 @@ const Captions: React.FC = () => {
   );
 };
 
+// MajaraStory watermark: top-left, 5s on / 10s off from second 1, 0.5s fades; opacity & shadow are baked into the PNG.
+// The 91s slot is skipped: the video ends at ~93.8s, before it could finish.
+const WM_SLOTS = [1, 16, 31, 46, 61, 76];
+const Watermark: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  const o = Math.max(0, ...WM_SLOTS.map((k) => Math.min(1, Math.max(0, Math.min((t - k) * 2, (k + 5 - t) * 2)))));
+  if (o <= 0) return null;
+  return <Img src={staticFile("watermark/MajaraStory-watermark.png")} style={{ position: "absolute", left: 30, top: 180, width: 268, height: 92, opacity: o }} />;
+};
+
 export const V01: React.FC<{ withAudio: boolean }> = ({ withAudio }) => {
   const { fps } = useVideoConfig();
   return (
@@ -679,6 +689,7 @@ export const V01: React.FC<{ withAudio: boolean }> = ({ withAudio }) => {
         <Sequence key={i} from={fr(a)} durationInFrames={fr(b) - fr(a)}><C /></Sequence>
       ))}
       <Captions />
+      <Watermark />
       {withAudio && <Audio src={staticFile("vo/narration-fast.mp3")} />}
       {fps !== FPS && null}
     </AbsoluteFill>
