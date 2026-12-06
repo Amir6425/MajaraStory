@@ -26,6 +26,7 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ withAudio: true }} />
     {/* Sponsor outro: HamdelGap bot */}
     <Composition id="Sponsor-Hamdel" component={HamdelSponsor} width={1080} height={1920} fps={30} durationInFrames={HAMDEL_FRAMES} />
+    <Composition id="Sponsor-Hamdel-Green" component={HamdelSponsor} width={1080} height={1920} fps={30} durationInFrames={HAMDEL_FRAMES} defaultProps={{ green: true }} />
     {/* your videos */}
   </>
 );

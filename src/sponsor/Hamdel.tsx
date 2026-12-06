@@ -179,7 +179,7 @@ const Screen: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-export const HamdelSponsor: React.FC = () => {
+export const HamdelSponsor: React.FC<{ green?: boolean }> = ({ green = false }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -187,13 +187,13 @@ export const HamdelSponsor: React.FC = () => {
   const head2 = spring({ frame: frame - 6, fps, config: { damping: 14 } });
   const phone = spring({ frame: frame - 3, fps, config: { damping: 16, mass: 0.8 } });
   const wink = 1 + Math.sin(Math.max(0, t - 0.4) * 6) * 0.08 * (t < 1.5 ? 1 : 0);
-  const outro = lerp(t, 4.75, 5.05, 1, 0);
+  const outro = green ? 1 : lerp(t, 4.75, 5.05, 1, 0);
   return (
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 35%, #3a1d6e 0%, #1c0f3a 55%, #0e0820 100%)", overflow: "hidden" }}>
-      <Ribbons t={t} />
+    <AbsoluteFill style={{ background: green ? "#00FF00" : "radial-gradient(ellipse at 50% 35%, #3a1d6e 0%, #1c0f3a 55%, #0e0820 100%)", overflow: "hidden" }}>
+      {!green && <Ribbons t={t} />}
       <AbsoluteFill style={{ opacity: outro }}>
         {/* heading */}
-        <div style={{ position: "absolute", top: 130, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center",
+        {!green && <div style={{ position: "absolute", top: 130, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center",
           transform: `translateY(${(1 - head) * -60}px)`, opacity: head }}>
           <div style={{ display: "flex", flexDirection: "row-reverse", alignItems: "center", gap: 26 }}>
             <Logo size={150} ring />
@@ -207,11 +207,11 @@ export const HamdelSponsor: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* phone */}
-        <div style={{ position: "absolute", left: 540 - 300, top: 560, width: 600, height: 1220, transform: `translateY(${(1 - phone) * 900}px) rotate(${(1 - phone) * 8}deg)` }}>
-          <div style={{ position: "absolute", inset: 0, borderRadius: 86, background: "#1b1530", boxShadow: "0 40px 100px rgba(139,61,255,0.45), 0 0 0 3px rgba(255,255,255,0.15), inset 0 0 0 4px #3a3157" }} />
+        <div style={{ position: "absolute", left: 540 - 300, top: green ? 350 : 560, width: 600, height: 1220, transform: `translateY(${(1 - phone) * 900}px) rotate(${(1 - phone) * 8}deg)` }}>
+          <div style={{ position: "absolute", inset: 0, borderRadius: 86, background: "#1b1530", boxShadow: green ? "inset 0 0 0 4px #3a3157" : "0 40px 100px rgba(139,61,255,0.45), 0 0 0 3px rgba(255,255,255,0.15), inset 0 0 0 4px #3a3157" }} />
           <div style={{ position: "absolute", inset: 18, borderRadius: 70, overflow: "hidden" }}>
             <Screen t={t} />
           </div>
