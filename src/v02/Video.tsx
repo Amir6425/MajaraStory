@@ -5,20 +5,31 @@ import { Baghdadi, IsFlag } from "../characters/Baghdadi";
 import { Delta } from "../characters/Delta";
 import { Conan } from "../characters/Conan";
 import { Trump } from "../characters/Trump";
+import { Saddam } from "../characters/Saddam";
 import { HAMDEL_WM, HamdelWatermark } from "../sponsor/HamdelWatermark";
 import { Backdrop, CivilianAt, H, INK, Moon, Palm, Place, SaddamAt, SoldierAt, W } from "../v01/props";
 import { Boom, Card, Compound, Fence, GeoMap, Heli, Helix, Mosque, Olive, Pin, PLACES, Tent, Tower, geo } from "./props";
-import { AUDIO_LEN, WORDS } from "./words";
+import { AUDIO_LEN, TMAP, WORDS } from "./words";
 
 // Video 02 — how Abu Bakr al-Baghdadi was hunted down (Persian narration). 1080x1920, 30 fps.
-// Times below are seconds of the ORIGINAL voice-over take; the voice is played SPEED x faster.
-export const SPEED = 1.15;
+// Scene times below are seconds of the first (Brian) take; TMAP maps them word by word onto the Mark take that plays,
+// so every cue still lands on its word. o2n: old → new seconds, n2o: new → old.
+export const SPEED = 1.0;
 const FPS = 30;
 const TAIL = 1.0;
-export const fr = (t: number) => Math.round((t / SPEED) * FPS);
-export const V02_FRAMES = fr(AUDIO_LEN + TAIL);
+const pl = (t: number, xs: number[], ys: number[]) => {
+  if (t <= xs[0]) return ys[0] + (t - xs[0]);
+  for (let i = 1; i < xs.length; i++) if (t <= xs[i]) return ys[i - 1] + ((t - xs[i - 1]) / (xs[i] - xs[i - 1])) * (ys[i] - ys[i - 1]);
+  return ys[ys.length - 1] + (t - xs[xs.length - 1]);
+};
+const OX = TMAP.map((p) => p[0]), NX = TMAP.map((p) => p[1]);
+const o2n = (t: number) => pl(t, OX, NX);
+const n2o = (t: number) => pl(t, NX, OX);
+export const V02_FRAMES = Math.round(((AUDIO_LEN + TAIL) / SPEED) * FPS);
+export const fr = (t: number) => Math.min(V02_FRAMES, Math.round((o2n(t) / SPEED) * FPS));
 
-const useT = (t0: number) => t0 + (useCurrentFrame() / FPS) * SPEED;
+// scene clock in old-take seconds (t0 = the scene's start, where its <Sequence> begins)
+const useT = (t0: number) => n2o(((useCurrentFrame() + fr(t0)) / FPS) * SPEED);
 const ease = Easing.bezier(0.45, 0, 0.25, 1);
 const lerp = (t: number, a: number, b: number, v0: number, v1: number) =>
   interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
@@ -497,7 +508,7 @@ const SM: React.FC = () => {
       {t < 51.7 && <Card x={540} y={900} text="۲۶ اکتبر ۲۰۱۹" k={pop(t, 48.5, 0.4) * (1 - lerp(t, 51.3, 51.7, 0, 1))} size={110} bg="#fff" />}
       {t > 51.6 && Array.from({ length: 8 }, (_, i) => {
         const row = i % 3, x = 1300 - fly * 1900 + i * 190 + row * 70, y = 560 + row * 220 + (i % 2) * 60;
-        return <Heli key={i} x={x} y={y} s={0.42 + row * 0.08} t={t + i} lights={lights} kind={i % 3 === 0 ? "chinook" : "hawk"} flip />;
+        return <Heli key={i} x={x} y={y} s={0.42 + row * 0.08} t={t + i} lights={lights} kind={i % 3 === 0 ? "chinook" : "hawk"} />;
       })}
       {t > 51.8 && t < 53.2 && <Txt x={540} y={430} s={110} fill="#fff" o={0.9}>۸ هلیکوپتر</Txt>}
     </Stage>
@@ -519,7 +530,7 @@ const SN: React.FC = () => {
         <path d={`M ${ex} ${ey} Q ${(ex + bx) / 2} ${(ey + by) / 2 - 280} ${bx} ${by}`} stroke="#e2372b" strokeWidth={9} strokeDasharray="22 14" fill="none" pathLength={1} strokeDashoffset={0} style={{ strokeDasharray: `${p} 1` }} />
         {/* hills symbols in northern Syria */}
         {Array.from({ length: 7 }, (_, i) => { const [x, y] = geo(36.4 + (i % 2) * 0.25, 36.9 + i * 0.5); return <path key={i} d={`M ${x - 30} ${y} L ${x} ${y - 34} L ${x + 30} ${y} Z`} fill="#9a8a62" stroke={INK} strokeWidth={3} opacity={lerp(t, 56.4, 57.0, 0, 1)} />; })}
-        <Heli x={hx} y={hy} s={0.32} t={t} flip />
+        <Heli x={hx} y={hy} s={0.32} t={t} />
       </g>
       <Vignette o={0.35} />
     </Stage>
@@ -723,31 +734,59 @@ const ST: React.FC = () => {
 // U 93.10–102.20: Conan the military dog goes after him; cornered, he sets off the bomb he carried
 const SU: React.FC = () => {
   const t = useT(93.1);
-  const dog = lerp(t, 93.2, 96.6, -350, 520);
-  const boom = lerp(t, 100.15, 101.4, 0, 1);
-  const after = t > 101.0;
+  const dog = lerp(t, 93.2, 96.6, -350, 560);
+  const boom = lerp(t, 100.15, 101.0, 0, 1);
+  const blown = t > 100.3;
+  // dust: fills the whole tunnel within half a second, then hangs there, thinning only a little
+  const dust = t < 100.15 ? 0 : interpolate(t, [100.15, 100.7, 102.4], [0, 0.97, 0.72], { extrapolateRight: "clamp" });
+  const shake = t > 100.15 && t < 101.2 ? Math.sin(t * 95) * 10 * (1 - (t - 100.15) / 1.05) : 0;
+  const z = t < 96.8 ? 2.0 : t < 100.15 ? lerp(t, 96.8, 100.1, 2.15, 2.4) : 2.0;
+  const cx = t < 96.8 ? lerp(t, 93.2, 96.6, 380, 720) : t < 100.15 ? 800 : 730;
   return (
     <Stage>
-      <Cam z={t < 96.8 ? 2.0 : t < 100.9 ? lerp(t, 96.8, 100.1, 2.2, 2.5) : 1.9} cx={t < 96.8 ? lerp(t, 93.2, 96.6, 380, 700) : t < 100.9 ? 780 : 560} cy={1330}>
-        <Tunnel t={t} end={1}>
-          {!after && <BagAt x={860} y={1540} h={330} variant="hideout" mood="stern" blink={blinkAt(t, 3)} look={-1} />}
-          {!after && <CivilianAt x={930} y={1545} h={200} kind="boy" />}
-          {!after && <CivilianAt x={790} y={1545} h={190} kind="boy" tone={0.5} />}
-          <g transform={`translate(${after ? lerp(t, 101.2, 102.2, 560, 250) : dog} 1405)`}>
-            <g transform={after ? "scale(-1 1)" : ""}>
-              <Conan width={240} running={t < 96.6 || after} run={(t * 1.8) % 1} bark={t > 96.6 && !after ? (Math.sin(t * 12) + 1) / 2 : 0} wag={Math.sin(t * 10)} blink={blinkAt(t, 2)} />
+      <g transform={`translate(${shake} ${shake * 0.7})`}>
+        <Cam z={z} cx={cx} cy={1330}>
+          <Tunnel t={t} end={1}>
+            {!blown && <BagAt x={860} y={1540} h={330} variant="hideout" mood="stern" blink={blinkAt(t, 3)} look={-1} />}
+            {!blown && <CivilianAt x={930} y={1545} h={200} kind="boy" />}
+            {!blown && <CivilianAt x={790} y={1545} h={190} kind="boy" tone={0.5} />}
+            <Boom x={880} y={1380} k={boom} s={0.75} />
+            {dust > 0 && (
+              <g>
+                <defs><clipPath id="tunDust"><path d="M -40 1180 H 960 Q 1010 1180 1010 1230 V 1500 Q 1010 1550 960 1550 H -40 Z" /></clipPath></defs>
+                <g clipPath="url(#tunDust)">
+                  <rect x={-40} y={1180} width={1060} height={370} fill="#9c8a74" opacity={dust * 0.75} />
+                  {Array.from({ length: 34 }, (_, i) => {
+                    const grow = lerp(t, 100.15 + (i % 6) * 0.05, 100.9 + (i % 6) * 0.1, 0.2, 1);
+                    const x = 880 - ((i * 97) % 980) * grow + Math.sin(t * 1.3 + i) * 14;
+                    const y = 1220 + ((i * 53) % 320) + Math.cos(t + i) * 8;
+                    return <circle key={i} cx={x} cy={y} r={(50 + (i % 5) * 22) * (0.6 + grow * 0.6)} fill={i % 3 ? "#b3a28a" : "#8c7b66"} opacity={dust * 0.8} />;
+                  })}
+                </g>
+                {/* dust bursting up through the ground above the dead end */}
+                {Array.from({ length: 8 }, (_, i) => {
+                  const k = lerp(t, 100.25 + i * 0.06, 101.6 + i * 0.1, 0, 1);
+                  return <circle key={`u${i}`} cx={840 + (i % 4) * 45 - 60} cy={1170 - k * (160 + i * 30)} r={40 + k * 60} fill="#a8977f" opacity={(1 - k) * 0.8} />;
+                })}
+              </g>
+            )}
+            {/* Conan: runs in, barks, and after the blast stays where he is, hurt (lying low, no wagging) */}
+            <g transform={`translate(${dog} ${blown ? 1440 : 1405})`}>
+              <g transform={blown ? "rotate(6) scale(1 0.82)" : ""}>
+                <Conan width={240} running={t < 96.6} run={(t * 1.8) % 1} bark={t > 96.6 && !blown ? (Math.sin(t * 12) + 1) / 2 : 0} wag={blown ? 0 : Math.sin(t * 10)} blink={blown ? 0.7 : blinkAt(t, 2)} />
+              </g>
             </g>
-          </g>
-          <Boom x={880} y={1380} k={boom} s={0.75} />
-          {after && <rect x={600} y={1180} width={420} height={370} fill="#8a8580" opacity={lerp(t, 101.0, 102.2, 0.8, 0.3)} />}
-        </Tunnel>
-      </Cam>
+            {blown && <ellipse cx={dog + 20} cy={1470} rx={170} ry={70} fill="#b3a28a" opacity={dust * 0.3} />}
+          </Tunnel>
+        </Cam>
+      </g>
       {t > 94.5 && t < 97 && <g transform={`translate(300 860) scale(${pop(t, 94.55)})`}><rect x={-140} y={-60} width={280} height={110} rx={24} fill="#fff" stroke={INK} strokeWidth={6} /><Txt x={0} y={20} s={64}>کانن</Txt></g>}
-      <Flash t={t} at={100.15} d={0.5} />
+      <Flash t={t} at={100.15} d={0.45} />
       <Vignette o={0.5} />
     </Stage>
   );
 };
+
 
 // V 102.20–108.10: in the morning the US president tells the cameras: "Abu Bakr al-Baghdadi is dead."
 const SV: React.FC = () => {
@@ -850,6 +889,15 @@ const SZ: React.FC = () => {
   const t = useT(117.9);
   const sea = t > 119.9;
   const hand = lerp(t, 118.0, 119.8, 0, 720);
+  // the coffin slides down a board off the ship's deck and drops into the sea
+  const slide = lerp(t, 120.05, 120.6, 0, 1);
+  const fall = interpolate(t, [120.6, 121.0], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.quad) });
+  const sink = lerp(t, 121.0, 122.6, 0, 1);
+  const cx0 = 600, cy0 = 1060, cx1 = 430, cy1 = 1160; // along the board
+  const cx = fall > 0 ? cx1 - fall * 70 : cx0 + (cx1 - cx0) * slide;
+  const cy = fall > 0 ? cy1 + fall * 250 + sink * 60 : cy0 + (cy1 - cy0) * slide;
+  const rot = fall > 0 ? 30 + fall * 50 : 30;
+  const splash = t > 121.0 ? lerp(t, 121.0, 121.7, 0, 1) : 0;
   return (
     <Stage>
       {!sea ? (
@@ -865,23 +913,44 @@ const SZ: React.FC = () => {
           <Card x={540} y={1450} text="۲۴ ساعت بعد" k={pop(t, 118.2)} size={100} bg="#ffcc33" />
         </g>
       ) : (
-        <g>
-          <Backdrop mood="sunset" horizon={1000} id="sz" />
-          <rect x={0} y={1000} width={W} height={1000} fill="#2f5a8a" />
-          {Array.from({ length: 26 }, (_, i) => <path key={i} d={`M ${(i * 173 + t * 30) % 1200 - 60} ${1060 + ((i * 97) % 820)} q 20 -10 40 0`} stroke="#8ab8e8" strokeWidth={5} fill="none" strokeLinecap="round" />)}
-          {/* a warship far off */}
-          <g transform="translate(760 1000)">
-            <path d="M -260 0 L -230 -40 H 240 L 270 0 Z" fill="#4a5568" stroke={INK} strokeWidth={5} />
-            <path d="M -60 -40 V -100 H 60 V -40 M -10 -100 V -150" stroke={INK} strokeWidth={5} fill="#4a5568" />
+        <Cam z={lerp(t, 119.9, 123.2, 1.0, 1.08)} cy={1200}>
+          <Backdrop mood="sunset" horizon={900} id="sz" />
+          <rect x={0} y={900} width={W} height={1100} fill="#2f5a8a" />
+          {Array.from({ length: 26 }, (_, i) => <path key={i} d={`M ${(i * 173 + t * 30) % 1200 - 60} ${940 + ((i * 97) % 940)} q 20 -10 40 0`} stroke="#8ab8e8" strokeWidth={5} fill="none" strokeLinecap="round" />)}
+          {/* the warship, close, side on */}
+          <g>
+            <path d="M 520 1240 L 470 1040 H 1120 V 1240 Z" fill="#59657a" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+            <path d="M 470 1040 H 1120" stroke="#3d4657" strokeWidth={14} />
+            <path d="M 700 1040 V 900 H 940 V 1040 M 780 900 V 820 H 880 V 900 M 830 820 V 720" fill="#6b778c" stroke={INK} strokeWidth={6} />
+            {[740, 800, 860].map((x) => <rect key={x} x={x} y={930} width={34} height={26} rx={4} fill="#c9d6e8" stroke={INK} strokeWidth={3} />)}
+            {Array.from({ length: 6 }, (_, i) => <circle key={i} cx={560 + i * 90} cy={1110} r={10} fill="#3d4657" />)}
+            {/* sailors at the rail */}
+            {[640, 720].map((x, i) => <SoldierAt key={x} x={x} y={1040} h={170} kind="officer" skin={i ? "tan" : "light"} mood="neutral" flip />)}
+            {/* the board */}
+            <path d={`M ${cx0 + 60} ${cy0 - 30} L ${cx1 - 40} ${cy1 + 20}`} stroke="#8a6a44" strokeWidth={16} strokeLinecap="round" />
+            <path d="M 520 1240 Q 800 1270 1120 1240" stroke="#cfe6ff" strokeWidth={6} fill="none" opacity={0.6} />
           </g>
-          {/* ripples where he was lowered */}
-          {[0, 1, 2].map((i) => { const k = ((t - 120.3) * 0.6 + i / 3) % 1; return t > 120.3 ? <ellipse key={i} cx={420} cy={1380} rx={60 + k * 320} ry={16 + k * 80} fill="none" stroke="#cfe6ff" strokeWidth={6} opacity={1 - k} /> : null; })}
-        </g>
+          {/* the coffin, draped in white */}
+          {sink < 1 && (
+            <g transform={`translate(${cx} ${cy}) rotate(${rot})`} opacity={1 - sink}>
+              <path d="M -110 -34 L 110 -34 L 120 0 L 110 34 L -110 34 L -120 0 Z" fill="#6b4426" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+              <path d="M -96 -38 L 96 -38 L 104 6 L -104 6 Z" fill="#f1ece1" stroke={INK} strokeWidth={4} />
+            </g>
+          )}
+          {/* water line over the sinking coffin */}
+          {fall >= 1 && <rect x={200} y={cy1 + 250 - 10} width={400} height={200} fill="#2f5a8a" />}
+          {splash > 0 && splash < 1 && Array.from({ length: 9 }, (_, i) => {
+            const a = Math.PI * (0.15 + (i / 8) * 0.7);
+            return <circle key={i} cx={cx1 - 70 + Math.cos(a) * splash * 170 * (i % 2 ? 1 : -1)} cy={cy1 + 250 - Math.sin(a) * splash * 200 + splash * splash * 160} r={14 + (i % 3) * 6} fill="#e6f3ff" opacity={1 - splash} />;
+          })}
+          {[0, 1, 2].map((i) => { const k = ((t - 121.0) * 0.55 + i / 3) % 1; return t > 121.0 ? <ellipse key={i} cx={cx1 - 70} cy={cy1 + 260} rx={50 + k * 300} ry={14 + k * 70} fill="none" stroke="#cfe6ff" strokeWidth={6} opacity={1 - k} /> : null; })}
+        </Cam>
       )}
       <Vignette o={0.4} />
     </Stage>
   );
 };
+
 
 // OUT 123.20–end: follow the page for more history stories
 const MajaraLogo: React.FC<{ s: number }> = ({ s }) => (
@@ -903,36 +972,57 @@ const MajaraLogo: React.FC<{ s: number }> = ({ s }) => (
     <rect x="340" y="250" width="400" height="520" fill="#F4EAD5" mask="url(#mjm)" />
   </svg>
 );
+const Avatar: React.FC<{ x: number; y: number; r: number; k: number; bg: string; children: React.ReactNode; id: string }> = ({ x, y, r, k, bg, children, id }) => k > 0 ? (
+  <g transform={`translate(${x} ${y}) scale(${k})`}>
+    <defs><clipPath id={id}><circle r={r} /></clipPath></defs>
+    <circle r={r + 7} fill="#F4EAD5" />
+    <circle r={r} fill={bg} />
+    <g clipPath={`url(#${id})`}><svg x={-r} y={-r * 1.05} width={r * 2} height={r * 2.36} viewBox="95 95 210 248">{children}</svg></g>
+  </g>
+) : null;
 const SOut: React.FC = () => {
   const t = useT(123.2);
-  const press = t > 126.5 && t < 126.9;
-  const followed = t > 126.7;
+  const press = t > 126.45 && t < 126.75;
+  const followed = t > 126.6;
+  const tapX = lerp(t, 126.0, 126.45, 820, 600), tapY = lerp(t, 126.0, 126.45, 1420, 1290);
   return (
     <Stage>
-      <rect width={W} height={H} fill="#16121c" />
-      <circle cx={540} cy={900} r={lerp(t, 123.2, 124.2, 0, 760)} fill="#241d30" />
-      <g transform={`translate(540 760) scale(${pop(t, 123.3, 0.5)})`}><MajaraLogo s={1.1} /></g>
-      <text x={540} y={1180} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={96} fill="#F4EAD5" opacity={lerp(t, 123.6, 124.1, 0, 1)}>MajaraStory</text>
-      <g transform={`translate(540 1400) scale(${pop(t, 124.4) * (press ? 0.92 : 1)})`}>
-        <rect x={-260} y={-70} width={520} height={140} rx={34} fill={followed ? "#3a3445" : "#3a86ff"} stroke={INK} strokeWidth={6} />
-        <Txt x={0} y={24} s={66} fill="#fff">{followed ? "فالو شد" : "فالو"}</Txt>
+      <defs>
+        <linearGradient id="outBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b1524" /><stop offset="1" stopColor="#0f0c14" /></linearGradient>
+        <linearGradient id="igBtn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f58529" /><stop offset="0.5" stopColor="#dd2a7b" /><stop offset="1" stopColor="#8134af" /></linearGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#outBg)" />
+      <circle cx={540} cy={900} r={420} fill="#2a2136" opacity={lerp(t, 123.2, 123.8, 0, 0.6)} />
+      {/* the logo: small, simple */}
+      <g transform={`translate(540 640) scale(${pop(t, 123.3, 0.45)})`}><MajaraLogo s={0.42} /></g>
+      <text x={540} y={830} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={60} letterSpacing={1} fill="#F4EAD5" opacity={lerp(t, 123.5, 123.9, 0, 1)}>MajaraStory</text>
+      {/* the cast, three small portraits */}
+      <Avatar x={330} y={1040} r={78} k={pop(t, 123.75)} bg="#5b4a3a" id="avS"><Saddam variant="uniform" mood="neutral" height={800} /></Avatar>
+      <Avatar x={540} y={1040} r={78} k={pop(t, 123.95)} bg="#3a3445" id="avB"><Baghdadi variant="caliph" height={800} /></Avatar>
+      <Avatar x={750} y={1040} r={78} k={pop(t, 124.15)} bg="#2c4a8a" id="avT"><Trump height={800} /></Avatar>
+      <Txt x={540} y={1210} s={40} fill="#cbbfd8" o={lerp(t, 124.4, 124.8, 0, 1)}>داستان‌های واقعی تاریخ</Txt>
+      {/* follow button */}
+      <g transform={`translate(540 1320) scale(${pop(t, 124.7) * (press ? 0.92 : 1)})`}>
+        <rect x={-170} y={-46} width={340} height={92} rx={46} fill={followed ? "#3a3445" : "url(#igBtn)"} />
+        <Txt x={0} y={15} s={42} fill="#fff">{followed ? "فالو شد" : "فالو کنید"}</Txt>
       </g>
-      {t > 126.3 && <g transform={`translate(${lerp(t, 126.3, 126.55, 760, 600)} ${lerp(t, 126.3, 126.55, 1620, 1440)})`}><circle r={44} fill="#fff" opacity={0.5} /><path d="M -10 -10 L 40 80 L 12 70 L 0 100 L -14 94 L -2 64 L -28 70 Z" fill="#fff" stroke={INK} strokeWidth={4} /></g>}
-      {/* the cast */}
-      <g opacity={lerp(t, 124.6, 125.2, 0, 1)}>
-        <svg x={60} y={1540} width={220} height={260} viewBox="90 90 220 260" overflow="hidden"><Baghdadi variant="caliph" height={800} /></svg>
-        <svg x={800} y={1540} width={220} height={260} viewBox="90 90 220 260" overflow="hidden"><Trump height={800} /></svg>
-      </g>
+      {t > 126.0 && t < 127.6 && (
+        <g transform={`translate(${tapX} ${tapY})`}>
+          {press && <circle r={38} fill="#fff" opacity={0.35} />}
+          <path d="M 0 0 L 34 70 L 12 62 L 2 88 L -10 83 L 0 57 L -22 62 Z" fill="#fff" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        </g>
+      )}
     </Stage>
   );
 };
+
 
 const SCENES: [number, number, React.FC][] = [
   [0, 5.3, SA], [5.3, 10.2, SB], [10.2, 12.65, SC], [12.65, 16.3, SD], [16.3, 18.6, SE], [18.6, 24.6, SF],
   [24.6, 27.0, SG], [27.0, 31.2, SH], [31.2, 34.1, SI], [34.1, 37.3, SJ], [37.3, 40.27, SK], [40.27, 48.4, SL],
   [48.4, 55.1, SM], [55.1, 59.0, SN], [59.0, 63.4, SO], [63.4, 68.66, SP], [68.66, 78.98, SQ], [78.98, 82.4, SR],
   [82.4, 88.6, SS], [88.6, 93.1, ST], [93.1, 102.2, SU], [102.2, 108.1, SV], [108.1, 113.6, SX], [113.6, 117.9, SY],
-  [117.9, 123.2, SZ], [123.2, AUDIO_LEN + TAIL, SOut],
+  [117.9, 123.2, SZ], [123.2, 999, SOut],
 ];
 
 // ── captions: ≤3 words, the longest word in yellow; middle of the frame where the action is at the bottom
@@ -968,7 +1058,7 @@ const Captions: React.FC = () => {
   const c = CHUNKS.find((k) => t >= k.a && t < k.b);
   if (!c) return null;
   const pop2 = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
-  const mid = MID_CAPTIONS.some(([a, b]) => c.a >= a && c.a < b);
+  const mid = MID_CAPTIONS.some(([a, b]) => c.a >= o2n(a) && c.a < o2n(b));
   return (
     <AbsoluteFill style={mid ? { justifyContent: "center", alignItems: "center" } : { justifyContent: "flex-end", alignItems: "center", paddingBottom: 300 }}>
       <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: 58, lineHeight: 1.25, textAlign: "center", padding: "0 120px", whiteSpace: "nowrap", transform: `scale(${pop2})`,
@@ -1009,6 +1099,6 @@ export const V02: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
     ))}
     <Captions />
     <Watermark />
-    {withAudio && <Audio src={staticFile("vo2/narration-fast.mp3")} />}
+    {withAudio && <Audio src={staticFile("vo2/narration-mark.mp3")} />}
   </AbsoluteFill>
 );
