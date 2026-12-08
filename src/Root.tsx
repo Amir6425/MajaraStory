@@ -1,6 +1,7 @@
 import { RaidSheet } from "./characters/RaidSheet";
 import { BaghdadiSheet } from "./characters/BaghdadiSheet";
 import { GaddafiSheet } from "./characters/GaddafiSheet";
+import { LibyaSheet } from "./characters/LibyaSheet";
 import { V01Cover } from "./v01/Cover";
 import { HamdelWMSheet } from "./sponsor/HamdelWatermark";
 import "./index.css";
@@ -41,6 +42,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V01-Cover" component={V01Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Baghdadi-Sheet" component={BaghdadiSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
     <Composition id="Gaddafi-Sheet" component={GaddafiSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
+    <Composition id="Libya-Sheet" component={LibyaSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
     <Composition id="Raid-Sheet" component={RaidSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
     {/* your videos */}
   </>
