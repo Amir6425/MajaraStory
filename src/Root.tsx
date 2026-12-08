@@ -4,6 +4,7 @@ import { GaddafiSheet } from "./characters/GaddafiSheet";
 import { LibyaSheet } from "./characters/LibyaSheet";
 import { V01Cover } from "./v01/Cover";
 import { HamdelWMSheet } from "./sponsor/HamdelWatermark";
+import { HamdelWMOverlay } from "./sponsor/HamdelWMOverlay";
 import "./index.css";
 import "./fonts";
 import { Composition } from "remotion";
@@ -36,6 +37,7 @@ export const RemotionRoot: React.FC = () => (
     {/* Sponsor outro: HamdelGap bot */}
     <Composition id="Sponsor-Hamdel" component={HamdelSponsor} width={1080} height={1920} fps={30} durationInFrames={HAMDEL_FRAMES} />
     <Composition id="Sponsor-Hamdel-Green" component={HamdelSponsor} width={1080} height={1920} fps={30} durationInFrames={HAMDEL_FRAMES} defaultProps={{ green: true }} />
+    <Composition id="Hamdel-WM-Overlay" component={HamdelWMOverlay} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Hamdel-WM-Sheet" component={HamdelWMSheet} width={1080} height={260} fps={30} durationInFrames={1} />
     <Composition id="V02-Baghdadi" component={V02} width={1080} height={1920} fps={30} durationInFrames={V02_FRAMES}
       defaultProps={{ withAudio: true }} />
