@@ -321,3 +321,34 @@ export const LibyaFlag: React.FC<{ w: number; t?: number; kind: "green" | "kingd
     </svg>
   );
 };
+
+// a US official in a dark suit (receives the weapons programme in 2003) ----------------------------------------
+export const USOfficial: React.FC<Base & { tone?: number; hair?: "grey" | "brown" | "bald"; glasses?: boolean; tie?: string }> = ({ blink = 0, talk = 0, look = 0, wave = 0, tone = 0, hair = "brown", glasses = false, tie = "#b8282f", height = 800 }) => {
+  const SKIN = ["#f0c8a4", "#e2b48e", "#b07a52"][Math.round(tone * 2)], SHADE = "#c99a74";
+  const open = 12 * (1 - Math.min(1, Math.max(0, blink)));
+  const HC = hair === "grey" ? "#b9b4ac" : "#5a3e2a";
+  return (
+    <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
+      <Legs color="#22283a" shoe="#111" />
+      <Torso fill="#2a3146" />
+      {/* shirt + tie + lapels */}
+      <path d="M 168 404 L 200 520 L 232 404 Z" fill="#f4f4f0" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 192 410 L 208 410 L 214 500 L 200 520 L 186 500 Z" fill={tie} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+      <path d="M 166 404 L 150 470 L 184 450 L 200 524 M 234 404 L 250 470 L 216 450 L 200 524" fill="none" stroke="#1a1f2e" strokeWidth={5} strokeLinejoin="round" />
+      <path d="M 120 470 L 168 470" stroke="#f4f4f0" strokeWidth={6} />
+      <circle cx={262} cy={460} r={9} fill="#2a4fa0" stroke="#d4af37" strokeWidth={3} />
+      <Arms color="#2a3146" skin={SKIN} wave={wave} />
+      <Head skin={SKIN} shade={SHADE} />
+      {hair !== "bald" ? (
+        <path d="M 108 236 C 98 166 146 124 204 124 C 262 126 300 166 292 232 C 286 204 270 186 246 182 C 214 178 190 196 150 190 C 128 196 114 212 108 236 Z" fill={HC} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      ) : (
+        <path d="M 108 250 C 104 226 110 206 120 196 L 128 252 Z M 292 250 C 296 226 290 206 280 196 L 272 252 Z" fill="#9a948c" stroke={INK} strokeWidth={3} />
+      )}
+      <Brows color={hair === "grey" ? "#8a857e" : "#3a2a1e"} y={240} w={8} />
+      {eyesAt(open, look * 4, "#3a5a7a", 268)}
+      {glasses && <g fill="none" stroke={INK} strokeWidth={5}><rect x={136} y={244} width={54} height={42} rx={12} /><rect x={210} y={244} width={54} height={42} rx={12} /><path d="M 190 262 H 210" /></g>}
+      <Nose skin={SKIN} wide={0} />
+      {mouthAt(Math.min(1, talk), 362, "#a65a4e", 18)}
+    </svg>
+  );
+};

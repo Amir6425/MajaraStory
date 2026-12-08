@@ -23,6 +23,8 @@ export type GaddafiProps = {
   blink?: number;
   talk?: number;
   wave?: number;
+  /** 0..1: raises his right forearm with the index finger up (a warning) */
+  point?: number;
   look?: number;
   height?: number;
 };
@@ -48,7 +50,7 @@ const curlArc = (cx: number, cy: number, rx: number, ry: number, a0: number, a1:
   return d;
 };
 
-export const Gaddafi: React.FC<GaddafiProps> = ({ variant = "uniform", mood = "neutral", glasses = false, cap, dirty = false, blink = 0, talk = 0, wave = 0, look = 0, height = 800 }) => {
+export const Gaddafi: React.FC<GaddafiProps> = ({ variant = "uniform", mood = "neutral", glasses = false, cap, dirty = false, blink = 0, talk = 0, wave = 0, point = 0, look = 0, height = 800 }) => {
   const young = variant === "young", uniform = variant === "uniform", robe = variant === "robe", old = variant === "old";
   const wearCap = cap ?? uniform;
   const open = 12 * (1 - Math.min(1, Math.max(0, blink)));
@@ -173,13 +175,29 @@ export const Gaddafi: React.FC<GaddafiProps> = ({ variant = "uniform", mood = "n
       )}
       {dirty && <g><ellipse cx={150} cy={560} rx={60} ry={40} fill={`url(#${id}-dust)`} /><ellipse cx={260} cy={620} rx={50} ry={34} fill={`url(#${id}-dust)`} /></g>}
 
-      {/* right arm (viewer's left): waves / raises a fist */}
+      {/* right arm (viewer's left): waves / raises a fist — or, with `point`, a raised warning finger */}
+      {point > 0 ? (() => {
+        const k = Math.min(1, point);
+        const ex = 104 - 74 * k, ey = 470 + 120 * (1 - k) + 10 * k, hx = ex + (88 - ex) * (1 - k) + 6 * k, hy = 618 * (1 - k) + 330 * k;
+        const sleeve = robe ? "#efe4cc" : shirt;
+        return (
+          <g>
+            <path d={`M 104 470 L ${ex} ${ey} L ${hx} ${hy}`} stroke={sleeve} strokeWidth={26} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M 104 470 L ${ex} ${ey} L ${hx} ${hy}`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.5} />
+            <g transform={`translate(${hx} ${hy - 6})`}>
+              <rect x={-16} y={-18} width={32} height={30} rx={11} fill={SKIN} stroke={INK} strokeWidth={4} />
+              <rect x={-6} y={-60 * k - 14} width={13} height={60 * k + 4} rx={6.5} fill={SKIN} stroke={INK} strokeWidth={4} />
+            </g>
+          </g>
+        );
+      })() : (
       <g transform={`rotate(${armAngle} 104 470)`}>
         <path d="M 104 470 Q 78 540 88 612" stroke={robe ? "#efe4cc" : shirt} strokeWidth={26} fill="none" strokeLinecap="round" />
         <path d="M 104 470 Q 78 540 88 612" stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.5} />
         {uniform && <path d="M 78 590 L 100 594" stroke="#c9a640" strokeWidth={6} />}
         <circle cx={88} cy={618} r={13} fill={SKIN} stroke={INK} strokeWidth={4} />
       </g>
+      )}
 
       {/* neck */}
       <path d="M 170 360 L 170 404 L 230 404 L 230 360 Z" fill={SHADE} stroke={INK} strokeWidth={4} />

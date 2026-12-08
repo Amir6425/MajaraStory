@@ -288,3 +288,66 @@ export const TopCar: React.FC<{ x: number; y: number; s?: number; rot?: number; 
     <rect x={-40} y={-17} width={34} height={34} rx={3} fill="none" stroke="#1a1a1a" strokeWidth={3} />
   </g>
 );
+
+// C-17-style cargo plane, side view, nose to the left; rear ramp lowered (0..1) at the right end. Ground at y=0.
+export const CargoPlane: React.FC<{ x: number; y: number; s?: number; ramp?: number; t?: number }> = ({ x, y, s = 1, ramp = 1, t = 0 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cx={0} cy={6} rx={460} ry={22} fill="#000" opacity={0.18} />
+    {/* landing gear */}
+    {[-300, 40, 110].map((gx) => <g key={gx}><path d={`M ${gx} -70 V -26`} stroke="#3a3a3a" strokeWidth={10} /><circle cx={gx - 14} cy={-16} r={16} fill="#1b1b1f" stroke={INK} strokeWidth={4} /><circle cx={gx + 14} cy={-16} r={16} fill="#1b1b1f" stroke={INK} strokeWidth={4} /></g>)}
+    <path d="M 0 -150 Q 30 -60 0 -40 L 160 -40 Q 150 -90 120 -150 Z" fill="#7c858c" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    {/* fuselage */}
+    <path d="M -440 -110 Q -470 -150 -420 -200 Q -380 -232 -300 -236 L 300 -236 Q 360 -236 400 -270 L 470 -270 L 460 -170 L 300 -110 Z" fill="#8f989f" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+    <path d="M -440 -110 L 300 -110 L 300 -70 L -400 -70 Q -440 -80 -440 -110 Z" fill="#7a838a" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+    {/* T-tail */}
+    <path d="M 330 -250 L 380 -430 L 440 -430 L 460 -270 Z" fill="#87909a" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+    <path d="M 340 -436 L 500 -436 L 500 -416 L 340 -420 Z" fill="#7a838a" stroke={INK} strokeWidth={5} />
+    {/* cockpit windows, door, windows row */}
+    <path d="M -420 -190 L -380 -214 L -340 -214 L -350 -186 Z" fill="#2e4a66" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <path d="M -334 -214 L -296 -214 L -300 -186 L -344 -186 Z" fill="#2e4a66" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <rect x={-270} y={-196} width={44} height={90} rx={8} fill="#7a838a" stroke={INK} strokeWidth={4} />
+    {Array.from({ length: 9 }, (_, i) => <circle key={i} cx={-180 + i * 50} cy={-172} r={9} fill="#2e4a66" stroke={INK} strokeWidth={3} />)}
+    {/* high wing + 2 visible engines */}
+    <path d="M -160 -236 L 160 -236 L 230 -250 L -120 -250 Z" fill="#6f777e" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    {[-90, 90].map((ex) => (
+      <g key={ex} transform={`translate(${ex} -206)`}>
+        <path d="M 0 -30 L 0 -8" stroke="#555" strokeWidth={10} />
+        <rect x={-62} y={-8} width={124} height={44} rx={20} fill="#9aa2a9" stroke={INK} strokeWidth={5} />
+        <ellipse cx={-62} cy={14} rx={10} ry={20} fill="#2a2a2e" stroke={INK} strokeWidth={4} />
+        <ellipse cx={-62} cy={14} rx={4} ry={16 * Math.abs(Math.cos(t * 30))} fill="#777" />
+      </g>
+    ))}
+    {/* US roundel + text */}
+    <g transform="translate(120 -170)">
+      <circle r={30} fill="#1c2f6b" stroke={INK} strokeWidth={3} />
+      <rect x={-56} y={-9} width={112} height={18} fill="#fff" stroke={INK} strokeWidth={2} /><rect x={-56} y={-3} width={112} height={6} fill="#c8202f" />
+      <circle r={26} fill="#1c2f6b" />
+      <path d={Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5; return `${i ? "L" : "M"} ${Math.cos(a) * 22} ${Math.sin(a) * 22}`; }).join(" ") + " Z"} fill="#fff" />
+    </g>
+    <text x={-140} y={-122} fontFamily="Arial" fontWeight={800} fontSize={30} fill="#2a3038" letterSpacing={2}>U.S. AIR FORCE</text>
+    {/* rear ramp, hinged at (300,-110), lowered onto the ground */}
+    <g transform={`rotate(${-62 * (1 - ramp) + 18 * ramp} 300 -110)`}>
+      <path d="M 300 -110 L 470 -110 L 470 -94 L 300 -86 Z" fill="#6f777e" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    </g>
+    <path d="M 300 -110 L 300 -230 L 420 -250 L 460 -170 Z" fill="#2a2e33" opacity={ramp * 0.85} />
+  </g>
+);
+
+// the US flag (13 stripes, canton with stars), waving; top-left at (0,0), optional pole on the left
+export const USFlag: React.FC<{ x: number; y: number; w: number; t?: number; pole?: boolean }> = ({ x, y, w, t = 0, pole = true }) => {
+  const h = w * 0.53;
+  const wv = (px: number) => Math.sin(t * 3 + px / 60) * (px / w) * 10;
+  const band = (y0: number, y1: number, x0 = 0, x1 = w) => `M ${x0} ${y0 + wv(x0)} C ${x0 + (x1 - x0) * 0.33} ${y0 + wv(x0 + (x1 - x0) * 0.33)} ${x0 + (x1 - x0) * 0.66} ${y0 + wv(x0 + (x1 - x0) * 0.66)} ${x1} ${y0 + wv(x1)} L ${x1} ${y1 + wv(x1)} C ${x0 + (x1 - x0) * 0.66} ${y1 + wv(x0 + (x1 - x0) * 0.66)} ${x0 + (x1 - x0) * 0.33} ${y1 + wv(x0 + (x1 - x0) * 0.33)} ${x0} ${y1 + wv(x0)} Z`;
+  const sh = h / 13;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {pole && <path d={`M -10 -20 V ${h * 2.6}`} stroke="#8a7a5a" strokeWidth={10} strokeLinecap="round" />}
+      {pole && <circle cx={-10} cy={-24} r={9} fill="#d4af37" stroke={INK} strokeWidth={3} />}
+      <path d={band(0, h)} fill="#fff" />
+      {Array.from({ length: 7 }, (_, i) => <path key={i} d={band(i * 2 * sh, i * 2 * sh + sh)} fill="#c8202f" />)}
+      <path d={band(0, sh * 7, 0, w * 0.4)} fill="#1c2f6b" />
+      {Array.from({ length: 20 }, (_, i) => { const cx = w * 0.04 + (i % 5) * w * 0.075 + (Math.floor(i / 5) % 2) * w * 0.035, cy = sh * 0.9 + Math.floor(i / 5) * sh * 1.6; return <circle key={`s${i}`} cx={cx} cy={cy + wv(cx)} r={w * 0.012} fill="#fff" />; })}
+      <path d={band(0, h)} fill="none" stroke={INK} strokeWidth={4} />
+    </g>
+  );
+};
