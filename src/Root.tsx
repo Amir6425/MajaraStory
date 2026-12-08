@@ -13,6 +13,7 @@ import { SoldierSheet } from "./characters/SoldierSheet";
 import { V01, V01_FRAMES } from "./v01/Video";
 import { V02, V02_FRAMES } from "./v02/Video";
 import { V02Cover } from "./v02/Cover";
+import { V03, V03_FRAMES } from "./v03/Video";
 import { HAMDEL_FRAMES, HamdelSponsor } from "./sponsor/Hamdel";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
@@ -37,6 +38,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Sponsor-Hamdel-Green" component={HamdelSponsor} width={1080} height={1920} fps={30} durationInFrames={HAMDEL_FRAMES} defaultProps={{ green: true }} />
     <Composition id="Hamdel-WM-Sheet" component={HamdelWMSheet} width={1080} height={260} fps={30} durationInFrames={1} />
     <Composition id="V02-Baghdadi" component={V02} width={1080} height={1920} fps={30} durationInFrames={V02_FRAMES}
+      defaultProps={{ withAudio: true }} />
+    <Composition id="V03-Gaddafi" component={V03} width={1080} height={1920} fps={30} durationInFrames={V03_FRAMES}
       defaultProps={{ withAudio: true }} />
     <Composition id="V02-Cover" component={V02Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V01-Cover" component={V01Cover} width={1080} height={1920} fps={30} durationInFrames={1} />

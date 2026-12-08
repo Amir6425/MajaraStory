@@ -1,0 +1,867 @@
+import React from "react";
+import { AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { FONT_NUM } from "../fonts";
+import { Gaddafi } from "../characters/Gaddafi";
+import { Amazon, Idris, Jibril, LibyaFlag, Loyalist, Rebel } from "../characters/LibyaCast";
+import { Saddam } from "../characters/Saddam";
+import { Baghdadi } from "../characters/Baghdadi";
+import { HAMDEL_WM, HamdelWatermark } from "../sponsor/HamdelWatermark";
+import { Backdrop, H, INK, Moon, Palm, Place, W } from "../v01/props";
+import { Boom, Card } from "../v02/props";
+import { Avatar, MajaraLogo, Polaroid } from "../v02/Video";
+import { BedouinTent, CITIES, Crate, FrontCar, GoldPistol, GreenBook, Jet, LibyaMap, Pin, Pipe, Plane, PredatorSide, Rafale, Rat, Tank, TopCar, TV, geo } from "./props";
+import { AUDIO_LEN, WORDS } from "./words";
+
+// Video 03 — how Gaddafi fell (Persian narration, voice: Mark). 1080x1920, 30 fps. Times = seconds of the voice file.
+const FPS = 30;
+const TAIL = 1.0;
+export const V03_FRAMES = Math.round((AUDIO_LEN + TAIL) * FPS);
+const fr = (t: number) => Math.min(V03_FRAMES, Math.round(t * FPS));
+const useT = (t0: number) => t0 + useCurrentFrame() / FPS;
+const ease = Easing.bezier(0.45, 0, 0.25, 1);
+const lerp = (t: number, a: number, b: number, v0: number, v1: number) =>
+  interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+const pop = (t: number, a: number, d = 0.35) => interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.back(1.8)) });
+const blinkAt = (t: number, seed = 0) => { const k = (t * 30 + seed * 37) % 110; return k < 5 ? 1 - Math.abs(k - 2.5) / 2.5 : 0; };
+const talkAt = (t: number) => (Math.sin(t * 19) + 1) / 2 * (0.6 + 0.4 * Math.sin(t * 7.3));
+const Cam: React.FC<{ z: number; cx?: number; cy?: number; dx?: number; dy?: number; children: React.ReactNode }> = ({ z, cx = W / 2, cy = H / 2, dx = 0, dy = 0, children }) => (
+  <g transform={`translate(${cx + dx} ${cy + dy}) scale(${z}) translate(${-cx} ${-cy})`}>{children}</g>
+);
+const Stage: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <AbsoluteFill><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H}>{children}</svg></AbsoluteFill>
+);
+const Vignette: React.FC<{ o?: number }> = ({ o = 0.45 }) => (
+  <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,${o}) 100%)` }} />
+);
+const Flash: React.FC<{ t: number; at: number; d?: number; color?: string }> = ({ t, at, d = 0.25, color = "#fff" }) => {
+  const o = t >= at && t < at + d ? 1 - (t - at) / d : 0;
+  return o > 0 ? <rect width={W} height={H} fill={color} opacity={o} /> : null;
+};
+const Txt: React.FC<{ x: number; y: number; s: number; children: React.ReactNode; fill?: string; o?: number }> = ({ x, y, s, children, fill = INK, o = 1 }) => (
+  <text x={x} y={y} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={s} fill={fill} opacity={o}>{children}</text>
+);
+const Badge: React.FC<{ x: number; y: number; k: number; text: string; bg?: string; fg?: string; s?: number; rot?: number }> = ({ x, y, k, text, bg = "#e2372b", fg = "#fff", s = 60, rot = 0 }) => k > 0 ? (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${k})`}>
+    <rect x={-(text.length * s * 0.32 + 40)} y={-s * 0.85} width={text.length * s * 0.64 + 80} height={s * 1.5} rx={s * 0.4} fill={bg} stroke={INK} strokeWidth={6} />
+    <Txt x={0} y={s * 0.3} s={s} fill={fg}>{text}</Txt>
+  </g>
+) : null;
+const G: React.FC<{ x: number; y: number; h: number; flip?: boolean; opacity?: number } & React.ComponentProps<typeof Gaddafi>> = ({ x, y, h, flip, opacity, ...p }) => (
+  <Place x={x} y={y} h={h} flip={flip} opacity={opacity}><Gaddafi {...p} height={h} /></Place>
+);
+const At: React.FC<{ x: number; y: number; h: number; flip?: boolean; children: React.ReactElement<{ height?: number }> }> = ({ x, y, h, flip, children }) => (
+  <Place x={x} y={y} h={h} flip={flip}>{React.cloneElement(children, { height: h })}</Place>
+);
+const FlagAt: React.FC<{ x: number; y: number; w: number; t: number; kind: "green" | "kingdom"; pole?: boolean }> = ({ x, y, w, t, kind, pole = true }) => (
+  <g transform={`translate(${x} ${y})`}><LibyaFlag w={w} t={t} kind={kind} pole={pole} /></g>
+);
+// a map view: centre (lat, lon) and zoom
+const MapView: React.FC<{ c: [number, number]; z: number; children?: React.ReactNode; labels?: boolean; hiLibya?: number; red?: { tunisia?: number; egypt?: number; libya?: number }; cy?: number }> = ({ c, z, children, labels, hiLibya, red, cy = 960 }) => {
+  const [x, y] = geo(c[0], c[1]);
+  return <g transform={`translate(540 ${cy}) scale(${z}) translate(${-x} ${-y})`}><LibyaMap labels={labels} hiLibya={hiLibya} red={red} />{children}</g>;
+};
+const Sand: React.FC<{ y: number; night?: boolean }> = ({ y, night }) => (
+  <g>
+    <rect x={0} y={y} width={W} height={H - y} fill={night ? "#3a3550" : "#e0c088"} />
+    {Array.from({ length: 24 }, (_, i) => <path key={i} d={`M ${(i * 193) % W - 40} ${y + 40 + ((i * 89) % (H - y - 60))} q 30 -10 60 0`} stroke={night ? "#4a4566" : "#c9a66c"} strokeWidth={5} fill="none" strokeLinecap="round" />)}
+  </g>
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 0–5.5 hook: the Colonel in white and sunglasses before the green flag; "how did he fall?" — the lens cracks
+const S1: React.FC = () => {
+  const t = useT(0);
+  const crack = t > 4.3;
+  return (
+    <Stage>
+      <Cam z={lerp(t, 0, 5.5, 1.0, 1.12)} cy={900}>
+        <rect width={W} height={H} fill="#0f2a18" />
+        {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M 540 900 L ${540 + Math.cos(i * 0.45) * 1400} ${900 + Math.sin(i * 0.45) * 1400}`} stroke="#1f9a3a" strokeWidth={120} opacity={0.12} />)}
+        <g opacity={1 - lerp(t, 4.3, 5.2, 0, 0.7)}><FlagAt x={170} y={330} w={740} t={t} kind="green" pole={false} /></g>
+        <G x={540} y={2050} h={1450} variant="uniform" mood="proud" glasses look={lerp(t, 0, 3, -0.4, 0.3)} />
+        {crack && (
+          <g stroke="#fff" strokeWidth={4} opacity={0.9} fill="none">
+            <path d="M 355 1035 l 30 25 l -10 30 l 28 22 M 385 1060 l 34 -12 M 375 1090 l -26 20" />
+            <path d="M 690 1030 l -24 30 l 16 26 l -26 24 M 666 1060 l -36 -6" />
+          </g>
+        )}
+      </Cam>
+      <Badge x={780} y={520} k={pop(t, 1.5) * (1 - lerp(t, 3.4, 3.7, 0, 1))} text="۴۲ سال" bg="#ffcc33" fg={INK} s={80} rot={-6} />
+      <Flash t={t} at={4.3} d={0.2} />
+      <Vignette o={0.5} />
+    </Stage>
+  );
+};
+
+// 5.5–7.7 "1969" over a sepia Tripoli seafront
+const S2: React.FC = () => {
+  const t = useT(5.5);
+  return (
+    <Stage>
+      <rect width={W} height={H} fill="#e9d7b0" />
+      <rect x={0} y={1250} width={W} height={700} fill="#b9a27a" />
+      {/* old town: domes and a minaret */}
+      {[[120, 1250, 220], [360, 1250, 300], [640, 1250, 260], [900, 1250, 200]].map(([x, y, h], i) => (
+        <g key={i} fill="#d6c29a" stroke="#8a7350" strokeWidth={5}>
+          <rect x={x - 90} y={y - h} width={180} height={h} />
+          {i % 2 === 0 && <path d={`M ${x - 60} ${y - h} A 60 60 0 0 1 ${x + 60} ${y - h} Z`} />}
+          {[0, 1].map((k) => <rect key={k} x={x - 50 + k * 60} y={y - h + 60} width={36} height={50} fill="#8a7350" />)}
+        </g>
+      ))}
+      <rect x={740} y={760} width={50} height={490} fill="#d6c29a" stroke="#8a7350" strokeWidth={5} />
+      <path d="M 740 760 L 765 700 L 790 760 Z" fill="#d6c29a" stroke="#8a7350" strokeWidth={5} />
+      {Array.from({ length: 20 }, (_, i) => <path key={i} d={`M ${(i * 131) % W} ${1300 + (i * 47) % 600} q 20 -8 40 0`} stroke="#8a7350" strokeWidth={4} fill="none" />)}
+      <Card x={540} y={560} text="۱۹۶۹" k={pop(t, 5.6, 0.4)} size={220} bg="#ffcc33" />
+      <rect width={W} height={H} fill="#8a6a3a" opacity={0.18} />
+      <Vignette o={0.55} />
+    </Stage>
+  );
+};
+
+// 7.7–11.95 King Idris; he flies to Turkey for treatment
+const S3: React.FC = () => {
+  const t = useT(7.7);
+  const p = lerp(t, 9.6, 11.3, 0, 1);
+  const [ax, ay] = geo(...CITIES.tripoli), [bx, by] = geo(...CITIES.turkey);
+  const px = ax + (bx - ax) * p, py = ay + (by - ay) * p - Math.sin(p * Math.PI) * 120;
+  return (
+    <Stage>
+      <MapView c={[34.2, 22]} z={1.0} cy={1000} />
+      <rect width={W} height={H} fill="#000" opacity={0.08} />
+      <g>
+        <path d={`M ${ax} ${ay} Q ${(ax + bx) / 2} ${(ay + by) / 2 - 240} ${bx} ${by}`} transform={`translate(${540 - geo(34.2, 22)[0]} ${1000 - geo(34.2, 22)[1]})`} stroke="#e2372b" strokeWidth={8} strokeDasharray="20 14" fill="none" opacity={p > 0 ? 0.9 : 0} />
+        <g transform={`translate(${540 - geo(34.2, 22)[0]} ${1000 - geo(34.2, 22)[1]})`}>
+          <Pin at={CITIES.tripoli} k={pop(t, 9.2)} label="لیبی" s={0.9} side="down" />
+          <Pin at={CITIES.turkey} k={pop(t, 11.1)} label="ترکیه" s={0.9} />
+          {p > 0 && <Plane x={px} y={py} s={0.35} rot={-28} flip />}
+        </g>
+      </g>
+      {/* the king, bottom left, over the map */}
+      <g>
+        <circle cx={250} cy={1560} r={290} fill="#efe4cc" stroke={INK} strokeWidth={8} />
+        <defs><clipPath id="idc"><circle cx={250} cy={1560} r={286} /></clipPath></defs>
+        <g clipPath="url(#idc)"><At x={250} y={2250} h={1250}><Idris blink={blinkAt(t, 2)} talk={0} look={0.5} /></At></g>
+        <Badge x={250} y={1240} k={pop(t, 7.8)} text="ملک ادریس" bg="#fff" fg={INK} s={50} />
+      </g>
+      <Vignette o={0.35} />
+    </Stage>
+  );
+};
+
+// 11.95–16.4 a 27-year-old captain and a few young officers
+const S4: React.FC = () => {
+  const t = useT(11.95);
+  return (
+    <Stage>
+      <Backdrop mood="night" horizon={1350} id="s4" />
+      <Moon x={860} y={360} />
+      <Sand y={1350} night />
+      <Cam z={lerp(t, 11.95, 16.4, 1.05, 1.15)} cy={1300}>
+        {[[220, 1640, 620, 1], [860, 1650, 620, 2], [330, 1560, 520, 3], [760, 1570, 520, 4]].map(([x, y, h, s], i) => (
+          <g key={i} opacity={t > 15.3 ? 1 : 0.0 + (t > 15.3 ? 1 : 0)}><At x={x} y={y} h={h} flip={i % 2 === 1}><Loyalist blink={blinkAt(t, s)} /></At></g>
+        ))}
+        <G x={540} y={1760} h={900} variant="young" mood="proud" blink={blinkAt(t, 1)} wave={lerp(t, 15.4, 15.8, 0, 0.6)} />
+      </Cam>
+      <Badge x={780} y={560} k={pop(t, 12.7)} text="سروان ۲۷ ساله" bg="#ffcc33" fg={INK} s={56} rot={-5} />
+      <Vignette o={0.5} />
+    </Stage>
+  );
+};
+
+// 16.4–19.85 without a single shot: a tank with flowers before the palace; the king's flag comes down, the green goes up
+const S5: React.FC = () => {
+  const t = useT(16.4);
+  const swap = lerp(t, 18.3, 19.4, 0, 1);
+  return (
+    <Stage>
+      <Backdrop mood="dusk" horizon={1300} id="s5" />
+      <Sand y={1300} />
+      {/* palace front */}
+      <g>
+        <rect x={180} y={820} width={720} height={480} fill="#efe6d2" stroke={INK} strokeWidth={7} />
+        <path d="M 160 820 L 540 640 L 920 820 Z" fill="#d9c7a2" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+        {Array.from({ length: 6 }, (_, i) => <rect key={i} x={230 + i * 112} y={880} width={40} height={420} fill="#e2d6bc" stroke={INK} strokeWidth={4} />)}
+        <path d="M 540 640 V 420" stroke="#5a4a3a" strokeWidth={10} />
+        <g transform={`translate(546 ${430 + swap * 160})`} opacity={1 - swap}><LibyaFlag w={200} t={t} kind="kingdom" pole={false} /></g>
+        <g transform={`translate(546 ${590 - swap * 160})`} opacity={swap}><LibyaFlag w={200} t={t} kind="green" pole={false} /></g>
+      </g>
+      <Tank x={lerp(t, 16.4, 17.8, 1300, 760)} y={1560} s={1.0} flowers />
+      {t > 17.5 && (
+        <g transform={`translate(300 520) scale(${pop(t, 17.6)})`}>
+          <circle r={110} fill="#fff" stroke={INK} strokeWidth={8} />
+          <path d="M -60 20 L 30 20 L 60 0 L 30 -20 L -60 -20 Z" fill="#c9a640" stroke={INK} strokeWidth={5} />
+          <path d="M -80 -80 L 80 80" stroke="#e2372b" strokeWidth={22} strokeLinecap="round" />
+          <Txt x={0} y={160} s={44} fill="#fff">بدون شلیک</Txt>
+        </g>
+      )}
+      <Vignette o={0.4} />
+    </Stage>
+  );
+};
+
+// 19.85–23.85 "Brother Leader" and the Green Book
+const S6: React.FC = () => {
+  const t = useT(19.85);
+  const book = t > 22.3;
+  return (
+    <Stage>
+      <rect width={W} height={H} fill="#e8f0e0" />
+      {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M 540 1000 L ${540 + Math.cos(i * 0.52) * 1500} ${1000 + Math.sin(i * 0.52) * 1500}`} stroke="#1f9a3a" strokeWidth={90} opacity={0.08} />)}
+      <Cam z={book ? 1 : lerp(t, 19.85, 22.3, 1.0, 1.1)} cy={1100}>
+        <G x={book ? 330 : 540} y={1950} h={book ? 1150 : 1350} variant="robe" mood="proud" blink={blinkAt(t, 3)} wave={!book ? lerp(t, 20.3, 20.7, 0, 0.8) : 0} />
+      </Cam>
+      {!book && <Badge x={540} y={480} k={pop(t, 20.6)} text="«برادر رهبر»" bg="#1f8a3a" s={78} />}
+      {book && <GreenBook x={720} y={760} s={1.25} open={lerp(t, 22.6, 23.4, 0, 1)} rot={6} />}
+      <Vignette o={0.3} />
+    </Stage>
+  );
+};
+
+// 23.85–28.0 female bodyguards and his Bedouin tent on every trip
+const S7: React.FC = () => {
+  const t = useT(23.85);
+  return (
+    <Stage>
+      <Backdrop mood="day" horizon={1250} id="s7" />
+      <Sand y={1250} />
+      <g opacity={lerp(t, 25.7, 26.2, 0, 1)}><BedouinTent x={540} y={1300} s={1.3} /></g>
+      <Palm x={90} y={1280} s={0.9} />
+      <Palm x={1010} y={1270} s={0.8} />
+      <Cam z={lerp(t, 23.85, 28, 1.0, 1.06)} cy={1500}>
+        <G x={540} y={1840} h={900} variant="uniform" mood="proud" glasses blink={blinkAt(t, 1)} />
+        <g opacity={lerp(t, 24.7, 25.1, 0, 1)}>
+          <At x={220} y={1860} h={820}><Amazon blink={blinkAt(t, 4)} /></At>
+          <At x={860} y={1860} h={820} flip><Amazon blink={blinkAt(t, 6)} /></At>
+        </g>
+      </Cam>
+      <Badge x={540} y={520} k={pop(t, 24.8)} text="محافظ‌های زن" bg="#b3261e" s={56} />
+      <Vignette o={0.35} />
+    </Stage>
+  );
+};
+
+// 28.0–33.05 2003: Saddam caught in his hole — Gaddafi got scared
+const S8: React.FC = () => {
+  const t = useT(28.0);
+  const scared = t > 31.6;
+  return (
+    <Stage>
+      <rect width={W} height={H} fill="#2a1d18" />
+      <Backdrop mood="dusk" horizon={1500} id="s8" />
+      {!scared ? (
+        <g>
+          <Card x={540} y={430} text="۲۰۰۳" k={pop(t, 28.3, 0.4)} size={170} bg="#ffcc33" />
+          <Polaroid x={lerp(t, 29.1, 29.7, -400, 540)} y={1080} k={t > 29.05 ? 1 : 0} rot={lerp(t, 29.1, 30, -18, -5)} />
+        </g>
+      ) : (
+        <g>
+          <Cam z={lerp(t, 31.6, 33.05, 1.05, 1.25)} cy={900}>
+            <G x={540} y={2200} h={1700} variant="uniform" mood="scared" cap blink={blinkAt(t, 2)} look={lerp(t, 31.7, 32.6, -0.8, 0.8)} />
+          </Cam>
+          {[0, 1].map((i) => { const k = ((t - 31.7) * 0.9 + i * 0.5) % 1; return <path key={i} d={`M ${340 + i * 380} ${820 + k * 160} q 12 18 0 30 q -12 -12 0 -30 Z`} fill="#8ecbff" stroke={INK} strokeWidth={3} opacity={1 - k} />; })}
+        </g>
+      )}
+      <Vignette o={0.45} />
+    </Stage>
+  );
+};
+
+// 33.05–37.35 days later he handed over his weapons programme
+const S9: React.FC = () => {
+  const t = useT(33.05);
+  return (
+    <Stage>
+      <Backdrop mood="day" horizon={1300} id="s9" />
+      <rect x={0} y={1300} width={W} height={700} fill="#9a9a92" />
+      <path d="M 0 1500 H 1080" stroke="#e8e4da" strokeWidth={8} strokeDasharray="70 50" />
+      <Plane x={lerp(t, 33.05, 37.35, 620, 560)} y={1080} s={2.2} color="#b7bcc4" />
+      {[0, 1, 2, 3, 4].map((i) => {
+        const k = lerp(t, 34.3 + i * 0.35, 35.0 + i * 0.35, 0, 1);
+        return <Crate key={i} x={lerp(k, 0, 1, 120 + i * 40, 520 + (i % 3) * 30)} y={lerp(k, 0, 1, 1560, 1160 - (i % 2) * 40)} s={0.75 - k * 0.3} />;
+      })}
+      {t > 36.4 && (
+        <g transform={`translate(540 560) rotate(-10) scale(${pop(t, 36.4, 0.3)})`}>
+          <rect x={-250} y={-80} width={500} height={160} rx={18} fill="none" stroke="#2fa84f" strokeWidth={14} />
+          <Txt x={0} y={30} s={86} fill="#2fa84f">تحویل شد</Txt>
+        </g>
+      )}
+      <Vignette o={0.3} />
+    </Stage>
+  );
+};
+
+// 37.35–41.55 2011: the Arab Spring rolls from Tunisia and Egypt into Libya
+const S10: React.FC = () => {
+  const t = useT(37.35);
+  return (
+    <Stage>
+      <MapView c={[31.5, 20.5]} z={lerp(t, 37.35, 41.55, 0.85, 1.0)} red={{ tunisia: lerp(t, 39.4, 39.9, 0, 1), egypt: lerp(t, 39.9, 40.4, 0, 1), libya: lerp(t, 40.5, 41.0, 0, 1) }} />
+      <Card x={540} y={420} text="۲۰۱۱" k={pop(t, 37.9, 0.4) * (1 - lerp(t, 39.2, 39.5, 0, 1))} size={170} bg="#ffcc33" />
+      {t > 39.3 && <Badge x={540} y={420} k={pop(t, 39.4)} text="بهار عربی" bg="#e2372b" s={70} />}
+      <Vignette o={0.3} />
+    </Stage>
+  );
+};
+
+// 41.55–45.4 Benghazi rises: pin, then the crowd with the old tricolour
+const S11: React.FC = () => {
+  const t = useT(41.55);
+  const crowd = t > 42.9;
+  return (
+    <Stage>
+      {!crowd ? (
+        <MapView c={CITIES.benghazi} z={lerp(t, 41.55, 42.9, 1.2, 2.0)}>
+          <Pin at={CITIES.benghazi} k={pop(t, 41.9)} label="بنغازی" s={0.6} />
+        </MapView>
+      ) : (
+        <g>
+          <Backdrop mood="day" horizon={1200} id="s11" />
+          <rect x={0} y={1200} width={W} height={800} fill="#cdbb98" />
+          <Cam z={lerp(t, 42.9, 45.4, 1.0, 1.08)} cy={1500}>
+            {[[160, 1080], [520, 1000], [880, 1060]].map(([x, y], i) => <FlagAt key={i} x={x - 100} y={y} w={220} t={t + i} kind="kingdom" />)}
+            {Array.from({ length: 7 }, (_, i) => (
+              <At key={i} x={60 + i * 160} y={1720 + (i % 2) * 60} h={560}><Rebel tone={(i % 3) / 2} blink={blinkAt(t, i)} wave={(Math.sin(t * 5 + i) + 1) / 2 * 0.9} rifle={i % 3 === 0} beard={i % 2 === 0} /></At>
+            ))}
+          </Cam>
+        </g>
+      )}
+      <Vignette o={0.35} />
+    </Stage>
+  );
+};
+
+// 45.4–51.15 on TV: "alley by alley, house by house"; he calls them rats
+const S12: React.FC = () => {
+  const t = useT(45.4);
+  const rats = t > 48.9;
+  return (
+    <Stage>
+      <rect width={W} height={H} fill="#2a2320" />
+      <rect x={0} y={1500} width={W} height={420} fill="#4a3a2e" />
+      <TV x={120} y={500} w={840} h={720} id="tv12">
+        <rect width={840} height={720} fill="#1a5a2c" />
+        <g transform="translate(420 1180)"><Place x={0} y={0} h={1100}><Gaddafi variant="robe" mood="stern" height={1100} talk={!rats || t < 50.6 ? talkAt(t) : 0} blink={blinkAt(t, 2)} wave={lerp(t, 45.6, 46.1, 0, 0.75)} /></Place></g>
+        <rect x={0} y={630} width={840} height={90} fill="#c8202f" />
+        <text x={420} y={690} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={46} fill="#fff">«کوچه به کوچه، خونه به خونه»</text>
+      </TV>
+      {rats && [0, 1, 2].map((i) => <Rat key={i} x={lerp(t, 49.0 + i * 0.2, 50.2 + i * 0.2, -150, 260 + i * 260)} y={1640 + (i % 2) * 70} s={0.9} />)}
+      {t > 50.4 && <Badge x={540} y={330} k={pop(t, 50.45)} text="«موش‌ها»" bg="#fff" fg={INK} s={70} />}
+      <Vignette o={0.5} />
+    </Stage>
+  );
+};
+
+// 51.15–56.95 NATO jets join; that summer Tripoli falls
+const S13: React.FC = () => {
+  const t = useT(51.15);
+  return (
+    <Stage>
+      <MapView c={[32.8, 16.5]} z={lerp(t, 51.15, 56.95, 1.6, 2.3)}>
+        <Pin at={CITIES.tripoli} k={pop(t, 55.1)} label="طرابلس" s={0.55} color={t > 55.7 ? "#e2372b" : "#888"} />
+        {t > 55.7 && (() => { const [x, y] = geo(...CITIES.tripoli); return <circle cx={x} cy={y - 30} r={lerp(t, 55.7, 56.6, 0, 120)} fill="none" stroke="#e2372b" strokeWidth={6} opacity={lerp(t, 55.7, 56.6, 1, 0)} />; })()}
+      </MapView>
+      {[0, 1, 2].map((i) => <Jet key={i} x={lerp(t, 51.3 + i * 0.25, 54.8 + i * 0.25, -400, 1500)} y={560 + i * 170} s={0.7 - i * 0.1} rot={-6} flip />)}
+      <Badge x={540} y={470} k={pop(t, 52.0) * (1 - lerp(t, 54.8, 55.0, 0, 1))} text="ناتو" bg="#2c4a8a" s={80} />
+      <Vignette o={0.3} />
+    </Stage>
+  );
+};
+
+// 56.95–62.95 Gaddafi vanished… he had gone to his home town, Sirte
+const S14: React.FC = () => {
+  const t = useT(56.95);
+  const map = t > 58.6;
+  const p = lerp(t, 60.4, 61.7, 0, 1);
+  const [ax, ay] = geo(...CITIES.tripoli), [bx, by] = geo(...CITIES.sirte);
+  return (
+    <Stage>
+      {!map ? (
+        <g>
+          <rect width={W} height={H} fill="#16131c" />
+          <g opacity={1 - lerp(t, 57.4, 58.2, 0, 1)}><G x={540} y={1800} h={1050} variant="old" mood="stern" blink={blinkAt(t)} /></g>
+          <Txt x={540} y={1150} s={260} fill="#fff" o={lerp(t, 57.6, 58.2, 0, 1)}>؟</Txt>
+        </g>
+      ) : (
+        <MapView c={[31.9, 15.2]} z={2.4}>
+          <path d={`M ${ax} ${ay} Q ${(ax + bx) / 2} ${(ay + by) / 2 - 60} ${bx} ${by}`} stroke="#e2372b" strokeWidth={4} strokeDasharray="10 7" fill="none" opacity={p > 0 ? 1 : 0} style={{ strokeDasharray: "10 7" }} />
+          <Pin at={CITIES.tripoli} k={1} label="طرابلس" s={0.45} color="#888" side="left" />
+          <Pin at={CITIES.sirte} k={pop(t, 61.6)} label="سرت" s={0.55} />
+          {p > 0 && p < 1 && (() => { const x = ax + (bx - ax) * p, y = ay + (by - ay) * p - Math.sin(p * Math.PI) * 30; return <circle cx={x} cy={y} r={8} fill="#e2372b" />; })()}
+        </MapView>
+      )}
+      <Vignette o={0.4} />
+    </Stage>
+  );
+};
+
+// 62.95–69.75 20 Oct 2011, dawn over Sirte; then a 75-vehicle convoy races through the desert straight at the camera
+const HZ = 840; // horizon of the convoy road
+const depthY = (d: number) => HZ + 1250 * d * d;
+const depthS = (d: number) => 0.03 + 1.15 * d * d;
+const roadHalf = (d: number) => 14 + 720 * d * d;
+const S15: React.FC = () => {
+  const t = useT(62.95);
+  const road = t > 65.55;
+  const n = Math.round(lerp(t, 66.38, 67.33, 0, 75));
+  if (!road) {
+    const sun = lerp(t, 62.95, 65.55, 0, 1);
+    return (
+      <Stage>
+        <defs>
+          <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2b2d5c" /><stop offset="0.55" stopColor="#c8607a" /><stop offset="0.85" stopColor="#ffb36b" /></linearGradient>
+        </defs>
+        <rect width={W} height={H} fill="url(#dawn)" />
+        {Array.from({ length: 30 }, (_, i) => <circle key={i} cx={(i * 263) % W} cy={(i * 97) % 600} r={2 + (i % 3)} fill="#fff" opacity={0.6 * (1 - sun)} />)}
+        <circle cx={700} cy={1380 - sun * 160} r={110} fill="#ffe08a" />
+        <circle cx={700} cy={1380 - sun * 160} r={180} fill="#ffe08a" opacity={0.25} />
+        {/* Sirte skyline */}
+        <path d="M 0 1400 L 0 1290 L 80 1290 L 80 1250 L 150 1250 L 150 1300 L 220 1300 Q 260 1210 300 1300 L 340 1300 L 340 1120 L 352 1100 L 364 1120 L 364 1300 L 430 1300 L 430 1260 L 520 1260 L 520 1310 L 600 1310 Q 650 1230 700 1310 L 780 1310 L 780 1240 L 880 1240 L 880 1300 L 960 1300 L 960 1270 L 1080 1270 L 1080 1400 Z" fill="#3a2a40" />
+        {[[150, 1300], [910, 1300], [1010, 1270]].map(([x, y], i) => <Palm key={i} x={x} y={y + 10} s={0.55} />)}
+        <path d="M 0 1400 Q 300 1360 540 1400 T 1080 1390 L 1080 1920 L 0 1920 Z" fill="#c98a5a" />
+        <path d="M 0 1560 Q 400 1500 700 1560 T 1080 1540 L 1080 1920 L 0 1920 Z" fill="#b5764a" />
+        {[[180, 1180], [430, 1220], [810, 1200]].map(([x, y], i) => <rect key={`w${i}`} x={x} y={y + 40} width={14} height={18} fill="#ffcc66" opacity={0.8} />)}
+        <Badge x={540} y={1460} k={pop(t, 62.2)} text="سرت" bg="#fff" fg={INK} s={56} />
+        <Card x={540} y={760} text="۲۰ اکتبر ۲۰۱۱" k={pop(t, 63.1, 0.4)} size={110} bg="#fff" />
+        <Vignette o={0.4} />
+      </Stage>
+    );
+  }
+  const tt = t - 65.55;
+  const cars = Array.from({ length: 11 }, (_, i) => {
+    const ph = (i * 0.0909 + tt * 0.085) % 1;
+    return { i, d: 0.04 + ph * 1.12, lane: i % 2 ? 0.42 : -0.38 };
+  }).sort((a, b) => a.d - b.d);
+  const shake = Math.sin(t * 41) * 3;
+  return (
+    <Stage>
+      <defs>
+        <linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5fa6dd" /><stop offset="1" stopColor="#f3dcb0" /></linearGradient>
+        <linearGradient id="dsand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8c88e" /><stop offset="1" stopColor="#d6a463" /></linearGradient>
+      </defs>
+      <g transform={`translate(0 ${shake})`}>
+        <rect width={W} height={HZ + 2} fill="url(#dsky)" />
+        <circle cx={860} cy={300} r={70} fill="#fff7d0" /><circle cx={860} cy={300} r={130} fill="#fff7d0" opacity={0.25} />
+        <path d={`M 0 ${HZ} L 0 ${HZ - 60} L 90 ${HZ - 90} L 170 ${HZ - 50} L 300 ${HZ - 70} L 360 ${HZ - 20} L 700 ${HZ - 30} L 780 ${HZ - 100} L 860 ${HZ - 110} L 940 ${HZ - 60} L 1080 ${HZ - 80} L 1080 ${HZ} Z`} fill="#c99a6a" opacity={0.7} />
+        <rect y={HZ} width={W} height={H - HZ} fill="url(#dsand)" />
+        {/* dunes */}
+        <path d={`M 0 ${HZ + 60} Q 200 ${HZ + 10} 380 ${HZ + 70} L 0 ${HZ + 140} Z`} fill="#dcb67a" />
+        <path d={`M 1080 ${HZ + 80} Q 880 ${HZ + 10} 680 ${HZ + 80} L 1080 ${HZ + 170} Z`} fill="#dcb67a" />
+        <path d={`M 0 ${HZ + 330} Q 160 ${HZ + 200} 300 ${HZ + 320} L 0 ${HZ + 520} Z`} fill="#cf9f60" />
+        <path d={`M 1080 ${HZ + 300} Q 930 ${HZ + 190} 780 ${HZ + 310} L 1080 ${HZ + 520} Z`} fill="#cf9f60" />
+        {/* road in perspective */}
+        <path d={`M ${540 - roadHalf(0)} ${depthY(0)} L ${540 + roadHalf(0)} ${depthY(0)} L ${540 + roadHalf(1.2)} ${depthY(1.2)} L ${540 - roadHalf(1.2)} ${depthY(1.2)} Z`} fill="#6e665c" />
+        <path d={`M ${540 - roadHalf(0)} ${depthY(0)} L ${540 - roadHalf(1.2)} ${depthY(1.2)} M ${540 + roadHalf(0)} ${depthY(0)} L ${540 + roadHalf(1.2)} ${depthY(1.2)}`} stroke="#e8dcc0" strokeWidth={6} />
+        {Array.from({ length: 10 }, (_, i) => {
+          const u = (i / 10 + tt * 0.35) % 1, d0 = u * 1.2, d1 = Math.min(1.2, d0 + 0.05);
+          return <path key={i} d={`M 540 ${depthY(d0)} L 540 ${depthY(d1)}`} stroke="#f2ead6" strokeWidth={2 + 16 * d0 * d0} />;
+        })}
+        {/* roadside stones and scrub, rushing past */}
+        {Array.from({ length: 14 }, (_, i) => {
+          const u = (i / 14 + tt * 0.3) % 1, d = u * 1.15, side = i % 2 ? 1 : -1;
+          const x = 540 + side * roadHalf(d) * (1.35 + (i % 3) * 0.25), y = depthY(d), s = depthS(d);
+          return i % 3 ? <ellipse key={`r${i}`} cx={x} cy={y} rx={60 * s} ry={22 * s} fill="#a98456" /> : <g key={`r${i}`} transform={`translate(${x} ${y}) scale(${s})`}><path d="M 0 0 Q -40 -60 -70 -40 M 0 0 Q -10 -80 10 -90 M 0 0 Q 40 -60 70 -50" stroke="#7a7a3a" strokeWidth={14} fill="none" strokeLinecap="round" /></g>;
+        })}
+        {/* the convoy: from the horizon straight at the camera */}
+        {cars.map(({ i, d, lane }) => (
+          <g key={i} opacity={Math.min(1, (d - 0.04) * 12)}>
+            <circle cx={540 + lane * roadHalf(d)} cy={depthY(d) - 90 * depthS(d)} r={150 * depthS(d)} fill="#ead6aa" opacity={0.35} />
+            <FrontCar x={540 + lane * roadHalf(d)} y={depthY(d)} s={depthS(d)} t={t + i} color={["#ece7dc", "#d9cfb8", "#f2f0ea", "#c9bfa6"][i % 4]} gun={i % 3 === 1} flag={i % 4 === 2} lights={i % 2 === 0} />
+          </g>
+        ))}
+        {/* dust haze over the road */}
+        {Array.from({ length: 6 }, (_, i) => <ellipse key={`h${i}`} cx={(i * 230 + tt * 60) % 1300 - 100} cy={HZ + 40} rx={220} ry={50} fill="#f0dcb0" opacity={0.4} />)}
+      </g>
+      <g transform={`translate(830 420) scale(${pop(t, 66.38)})`}>
+        <rect x={-170} y={-120} width={340} height={210} rx={28} fill="#fff" stroke={INK} strokeWidth={8} />
+        <Txt x={0} y={20} s={124}>{n.toLocaleString("fa-IR")}</Txt>
+        <Txt x={0} y={74} s={42}>ماشین</Txt>
+      </g>
+      <Vignette o={0.35} />
+    </Stage>
+  );
+};
+
+// 69.75–73.75 a US drone, French Rafales, then the drone feed: the convoy is hit
+const S16: React.FC = () => {
+  const t = useT(69.75);
+  const sky = (bg: string) => (
+    <defs>
+      <linearGradient id={bg} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3f86c9" /><stop offset="1" stopColor="#bfe0f5" /></linearGradient>
+    </defs>
+  );
+  if (t < 71.2) {
+    // the drone, flying right (camera tracks it: clouds and ground slide left)
+    const k = t - 69.75;
+    return (
+      <Stage>
+        {sky("s16a")}
+        <rect width={W} height={H} fill="url(#s16a)" />
+        <path d={`M 0 1500 L 1080 1460 L 1080 1920 L 0 1920 Z`} fill="#dcb57a" />
+        {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M ${((i * 260 - k * 160) % 1400 + 1400) % 1400 - 200} ${1530 + (i % 3) * 90} q 60 -30 120 0`} stroke="#c49a5e" strokeWidth={8} fill="none" strokeLinecap="round" />)}
+        {[[200, 420, 1], [760, 700, 0.8], [420, 1100, 1.2], [980, 1250, 0.9]].map(([x, y, s], i) => (
+          <g key={i} transform={`translate(${((x - k * 260 * s) % 1500 + 1500) % 1500 - 200} ${y}) scale(${s})`} opacity={0.9}>
+            <ellipse cx={0} cy={0} rx={130} ry={46} fill="#fff" /><ellipse cx={-60} cy={-20} rx={70} ry={50} fill="#fff" /><ellipse cx={50} cy={-28} rx={80} ry={60} fill="#fff" />
+          </g>
+        ))}
+        <PredatorSide x={lerp(t, 69.75, 71.2, 380, 640)} y={900 + Math.sin(t * 2.4) * 18} s={2.1} rot={-3} t={t} />
+        <Badge x={540} y={560} k={pop(t, 70.08)} text="پهپاد آمریکایی" bg="#1d3f7a" s={58} />
+        <Vignette o={0.3} />
+      </Stage>
+    );
+  }
+  if (t < 72.45) {
+    // two French Rafales scream past, noses first, left to right
+    const k = t - 71.2;
+    return (
+      <Stage>
+        {sky("s16b")}
+        <rect width={W} height={H} fill="url(#s16b)" />
+        <g transform={`rotate(-6 540 960)`}>
+          <path d="M -200 1560 L 1300 1560 L 1300 2200 L -200 2200 Z" fill="#d9b072" />
+          {Array.from({ length: 10 }, (_, i) => <rect key={i} x={((i * 190 - k * 1600) % 1700 + 1700) % 1700 - 300} y={1600 + (i % 4) * 70} width={120} height={8} rx={4} fill="#c39556" />)}
+        </g>
+        {Array.from({ length: 9 }, (_, i) => <rect key={`c${i}`} x={((i * 300 - k * 2600) % 1800 + 1800) % 1800 - 400} y={250 + i * 140} width={260} height={10} rx={5} fill="#fff" opacity={0.6} />)}
+        <path d={`M ${-400 + (t - 71.2) * 1500 - 420} ${1050} L ${-400 + (t - 71.2) * 1500 - 1700} 1080`} stroke="#fff" strokeWidth={12} opacity={0.7} strokeLinecap="round" />
+        <Rafale x={-400 + (t - 71.2) * 1500} y={1080 - (t - 71.2) * 100} s={1.9} rot={-4} t={t} />
+        <Rafale x={-750 + (t - 71.2) * 1500} y={740 - (t - 71.2) * 80} s={1.15} rot={-4} t={t + 0.3} />
+        <g transform={`translate(540 520) scale(${pop(t, 71.3)})`}>
+          <rect x={-190} y={-60} width={380} height={110} rx={24} fill="#fff" stroke={INK} strokeWidth={7} />
+          <rect x={-160} y={-36} width={30} height={62} fill="#2a4fa0" /><rect x={-130} y={-36} width={30} height={62} fill="#fff" stroke="#ddd" strokeWidth={1} /><rect x={-100} y={-36} width={30} height={62} fill="#e2372b" />
+          <Txt x={50} y={20} s={56}>فرانسه</Txt>
+        </g>
+        <Vignette o={0.3} />
+      </Stage>
+    );
+  }
+  // drone feed (greyscale thermal look), lock on, two strikes
+  const k = t - 72.45;
+  const hit1 = lerp(t, 72.95, 73.75, 0, 1), hit2 = lerp(t, 73.2, 73.9, 0, 1);
+  return (
+    <Stage>
+      <rect width={W} height={H} fill="#7c8070" />
+      {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 211) % W} cy={(i * 157) % H} r={20 + (i % 5) * 16} fill={i % 2 ? "#6f7363" : "#888c7c"} />)}
+      <path d="M -100 1500 L 1180 700" stroke="#4a4c44" strokeWidth={150} />
+      <path d="M -100 1500 L 1180 700" stroke="#9a9c90" strokeWidth={4} strokeDasharray="40 40" />
+      {Array.from({ length: 8 }, (_, i) => {
+        const x = 120 + i * 130 + k * 70, y = 1500 - (x + 100) * (800 / 1280);
+        return <TopCar key={i} x={x} y={y + (i % 2 ? 26 : -26)} s={0.9} rot={-32} color={i % 2 ? "#e4e4dc" : "#c8c8c0"} />;
+      })}
+      {/* missile streaks */}
+      {t > 72.75 && t < 72.98 && <path d={`M 1080 0 L ${lerp(t, 72.75, 72.95, 1000, 560)} ${lerp(t, 72.75, 72.95, 80, 1090)}`} stroke="#fff" strokeWidth={8} opacity={0.8} />}
+      {t > 73.02 && t < 73.22 && <path d={`M 1080 200 L ${lerp(t, 73.02, 73.2, 1000, 760)} ${lerp(t, 73.02, 73.2, 260, 960)}`} stroke="#fff" strokeWidth={8} opacity={0.8} />}
+      <Boom x={560} y={1090} k={hit1} s={0.85} />
+      <Boom x={760} y={960} k={hit2} s={0.65} />
+      {/* HUD */}
+      <g stroke="#fff" strokeWidth={4} fill="none" opacity={0.85}>
+        <circle cx={540} cy={960} r={90} /><path d="M 540 820 V 900 M 540 1020 V 1100 M 400 960 H 480 M 600 960 H 680" />
+        <path d="M 60 300 h 80 M 60 300 v 80 M 1020 300 h -80 M 1020 300 v 80 M 60 1500 h 80 M 60 1500 v -80 M 1020 1500 h -80 M 1020 1500 v -80" />
+      </g>
+      {t < 72.95 && <g transform="translate(560 1090)" stroke="#ff3b30" strokeWidth={8} fill="none" opacity={Math.floor(t * 8) % 2 ? 1 : 0.4}><rect x={-130} y={-90} width={260} height={180} /></g>}
+      <text x={90} y={1570} fontFamily="monospace" fontSize={34} fill="#fff">31°12'N  16°35'E</text>
+      <text x={990} y={1570} textAnchor="end" fontFamily="monospace" fontSize={34} fill={t < 72.95 ? "#ff3b30" : "#fff"}>{t < 72.95 ? "TGT LOCK" : "IMPACT"}</text>
+      <circle cx={110} cy={420} r={14} fill="#ff3b30" opacity={Math.floor(t * 3) % 2 ? 1 : 0.2} /><text x={140} y={432} fontFamily="monospace" fontSize={34} fill="#fff">REC</text>
+      {Array.from({ length: 20 }, (_, i) => <rect key={`n${i}`} x={0} y={(i * 97 + Math.floor(t * 30) * 53) % H} width={W} height={2} fill="#fff" opacity={0.08} />)}
+      <Flash t={t} at={72.95} d={0.25} />
+      <Vignette o={0.55} />
+    </Stage>
+  );
+};
+
+// 73.75–80.05 he and a few guards run on foot and hide in two drainage pipes under the road
+const S17: React.FC = () => {
+  const t = useT(73.75);
+  const pipes = t > 76.9;
+  const run = lerp(t, 73.8, 76.9, 0, 1);
+  const crawl = lerp(t, 78.4, 79.6, 0, 1);
+  const bob = Math.abs(Math.sin(t * 9)) * 16;
+  return (
+    <Stage>
+      <Backdrop mood="day" horizon={1100} id="s17" />
+      <Sand y={1100} />
+      {!pipes ? (
+        <Cam z={1.0}>
+          {[0, 1, 2].map((i) => <At key={i} x={-80 + run * 900 - 170 * (i + 1)} y={1700 - bob} h={520}><Loyalist blink={0} /></At>)}
+          <G x={-80 + run * 900} y={1720 - bob} h={600} variant="old" mood="scared" />
+        </Cam>
+      ) : (
+        <g>
+          {/* road embankment in cross-section with two concrete pipes */}
+          <path d="M 0 900 L 1080 900 L 1080 1100 L 0 1100 Z" fill="#6a6258" stroke={INK} strokeWidth={6} />
+          <path d="M 0 905 H 1080" stroke="#e8e4da" strokeWidth={8} strokeDasharray="70 50" />
+          <path d="M -40 1100 L 1120 1100 L 1120 1600 L -40 1600 Z" fill="#c4a36c" stroke={INK} strokeWidth={6} />
+          <Pipe x={340} y={1360} s={1.0} />
+          <Pipe x={740} y={1360} s={1.0} />
+          <g opacity={1 - crawl}><G x={340 + crawl * 0} y={1720} h={460} variant="old" mood="scared" /></g>
+          <g opacity={1 - lerp(t, 78.0, 78.8, 0, 1)}><At x={740} y={1720} h={420}><Loyalist /></At></g>
+          {crawl > 0.5 && <ellipse cx={340} cy={1400} rx={50} ry={34} fill="#3a3028" />}
+          <Sand y={1600} />
+        </g>
+      )}
+      <Vignette o={0.4} />
+    </Stage>
+  );
+};
+
+// 80.05–85.4 the fighters find him — the man who called them rats is now in a pipe
+const S18: React.FC = () => {
+  const t = useT(80.05);
+  const split = t > 81.8;
+  return (
+    <Stage>
+      {!split ? (
+        <g>
+          <Backdrop mood="day" horizon={1000} id="s18" />
+          <path d="M 0 1100 L 1080 1100 L 1080 1920 L 0 1920 Z" fill="#c4a36c" />
+          <Pipe x={540} y={1500} s={1.6} />
+          {[0, 1, 2].map((i) => <At key={i} x={260 + i * 280} y={1140} h={560} flip={i === 2}><Rebel tone={i / 2} blink={blinkAt(t, i)} wave={i === 1 ? lerp(t, 80.8, 81.2, 0, 0.9) : 0} /></At>)}
+        </g>
+      ) : (
+        <g>
+          {/* left: the TV speech; right: the pipe */}
+          <rect width={540} height={H} fill="#1a5a2c" />
+          <Place x={270} y={1700} h={1000}><Gaddafi variant="robe" mood="stern" height={1000} talk={talkAt(t)} /></Place>
+          <Badge x={270} y={500} k={pop(t, 81.9)} text="«موش‌ها»" bg="#fff" fg={INK} s={56} />
+          <rect x={540} width={540} height={H} fill="#c4a36c" />
+          <g transform="translate(810 1000)"><Pipe x={0} y={0} s={2.0} dark={0.9} /></g>
+          <defs><clipPath id="pipeIn"><circle cx={810} cy={1000} r={196} /></clipPath></defs>
+          <g clipPath="url(#pipeIn)"><G x={810} y={1500} h={760} variant="old" mood="scared" dirty blink={blinkAt(t, 3)} look={-0.6} /></g>
+          <path d="M 540 0 V 1920" stroke="#fff" strokeWidth={10} />
+          <Badge x={810} y={1400} k={pop(t, 84.3)} text="توی لوله" bg="#e2372b" s={56} />
+        </g>
+      )}
+      <Vignette o={0.4} />
+    </Stage>
+  );
+};
+
+// 85.4–92.45 a golden pistol; they pull him out; he only asks: "what did I do to you?"
+const S19: React.FC = () => {
+  const t = useT(85.4);
+  const face = t > 87.5;
+  return (
+    <Stage>
+      {!face ? (
+        <g>
+          <rect width={W} height={H} fill="#1a1612" />
+          <circle cx={540} cy={960} r={lerp(t, 85.5, 86.3, 0, 520)} fill="#3a2c18" />
+          <GoldPistol x={540} y={960} s={2.2} rot={lerp(t, 85.5, 87.5, -14, -4)} shine={(Math.sin(t * 6) + 1) / 2} />
+          <Badge x={540} y={460} k={pop(t, 86.0)} text="تفنگ طلایی" bg="#d4af37" fg={INK} s={64} />
+        </g>
+      ) : (
+        <g>
+          <Backdrop mood="day" horizon={1300} id="s19" />
+          <Sand y={1300} />
+          <Cam z={lerp(t, 87.5, 92.45, 1.0, 1.45)} cy={900}>
+            {[[130, 1820], [950, 1820]].map(([x, y], i) => <At key={i} x={x} y={y} h={980} flip={i === 1}><Rebel tone={i / 2} blink={blinkAt(t, i + 4)} rifle={false} /></At>)}
+            <G x={540} y={1900} h={1250} variant="old" mood="scared" dirty blink={blinkAt(t, 2)} talk={t > 90.4 && t < 91.9 ? talkAt(t) : 0} look={0.2} />
+          </Cam>
+          {t > 90.4 && (
+            <g transform={`translate(540 360) scale(${pop(t, 90.45)})`}>
+              <path d="M -330 -90 H 330 Q 350 -90 350 -70 V 60 Q 350 80 330 80 H 40 L 0 130 L -20 80 H -330 Q -350 80 -350 60 V -70 Q -350 -90 -330 -90 Z" fill="#fff" stroke={INK} strokeWidth={7} />
+              <Txt x={0} y={20} s={58}>«من با شما چیکار کردم؟»</Txt>
+            </g>
+          )}
+        </g>
+      )}
+      <Vignette o={0.5} />
+    </Stage>
+  );
+};
+
+// 92.45–97.65 a few hours later: news that he is dead (announced by Mahmoud Jibril); how exactly is still unclear
+const S20: React.FC = () => {
+  const t = useT(92.45);
+  const press = t > 93.9;
+  const flashAt = (i: number) => { const k = (t * 30 + i * 53) % (23 + (i % 5) * 7); return k < 3 ? 1 - k / 3 : 0; };
+  return (
+    <Stage>
+      {!press ? (
+        <g>
+          <rect width={W} height={H} fill="#0d0f14" />
+          <rect x={0} y={900} width={W} height={150} fill="#c8202f" />
+          <rect x={0} y={900} width={260} height={150} fill="#fff" />
+          <Txt x={130} y={995} s={52} fill="#c8202f">فوری</Txt>
+          <Txt x={680} y={998} s={64} fill="#fff" o={lerp(t, 93.4, 93.7, 0, 1)}>قذافی کشته شد</Txt>
+        </g>
+      ) : (
+        <g>
+          <rect width={W} height={H} fill="#1d2a3a" />
+          <FlagAt x={80} y={420} w={300} t={t} kind="kingdom" />
+          <FlagAt x={700} y={420} w={300} t={t + 1} kind="kingdom" />
+          <Cam z={lerp(t, 93.9, 97.65, 1.0, 1.1)} cy={1200}>
+            <Place x={540} y={1600} h={1100}><Jibril height={1100} talk={t > 94.1 && t < 95.3 ? talkAt(t) : 0} blink={blinkAt(t, 4)} /></Place>
+            {[-90, -50, -10, 30, 70, 100].map((dx, i) => (
+              <g key={i}><path d={`M ${540 + dx} 1300 L ${540 + dx * 0.4} 1240`} stroke="#222" strokeWidth={7} /><rect x={540 + dx * 0.4 - 16} y={1200 - (i % 3) * 8} width={32} height={46} rx={14} fill={["#333", "#c0392b", "#1f5fa8", "#444", "#e0b030", "#2a2a2a"][i]} stroke={INK} strokeWidth={4} /></g>
+            ))}
+            <path d="M 300 1300 H 780 L 760 1700 H 320 Z" fill="#5a4630" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+            {Array.from({ length: 6 }, (_, i) => {
+              const x = 90 + i * 180, y = 1800 + (i % 2) * 40, f = flashAt(i);
+              return <g key={i}><circle cx={x} cy={y - 30} r={56} fill="#0d1226" /><path d={`M ${x - 110} 1920 Q ${x} ${y + 30} ${x + 110} 1920 Z`} fill="#0d1226" />{f > 0 && <circle cx={x + 30} cy={y - 170} r={40 + f * 90} fill="#fff" opacity={f} />}</g>;
+            })}
+          </Cam>
+          <Badge x={540} y={300} k={pop(t, 94.0)} text="محمود جبریل" bg="#fff" fg={INK} s={50} />
+          {t > 95.6 && <Txt x={900} y={760} s={200} fill="#ffcc33" o={lerp(t, 95.6, 96.0, 0, 1)}>؟</Txt>}
+        </g>
+      )}
+      <Vignette o={0.4} />
+    </Stage>
+  );
+};
+
+// 97.65–103.85 his body kept for days in a meat market's cold store in Misrata, for people to see
+const S21: React.FC = () => {
+  const t = useT(97.65);
+  const map = t > 100.8;
+  return (
+    <Stage>
+      {!map ? (
+        <g>
+          <rect width={W} height={H} fill="#b8b2a6" />
+          <rect x={0} y={1400} width={W} height={520} fill="#7a746a" />
+          {/* the cold-store door */}
+          <rect x={300} y={600} width={480} height={800} rx={10} fill="#c9ced4" stroke={INK} strokeWidth={8} />
+          {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M 320 ${680 + i * 100} H 760`} stroke="#a9b0b8" strokeWidth={6} />)}
+          <rect x={690} y={960} width={60} height={110} rx={10} fill="#8a9098" stroke={INK} strokeWidth={5} />
+          <g transform="translate(540 540)"><rect x={-150} y={-46} width={300} height={80} rx={12} fill="#3a86ff" stroke={INK} strokeWidth={5} /><text x={0} y={12} textAnchor="middle" fontFamily={FONT_NUM} fontSize={40} fill="#fff">❄ سردخانه</text></g>
+          {/* a queue of people */}
+          {Array.from({ length: 6 }, (_, i) => <g key={i} transform={`translate(${-60 + i * 110 + lerp(t, 97.7, 100.8, 0, 60)} 1660)`}><circle cy={-200} r={44} fill="#2a2a30" /><path d="M -60 0 Q -50 -150 0 -150 Q 50 -150 60 0 Z" fill="#2a2a30" /></g>)}
+        </g>
+      ) : (
+        <MapView c={CITIES.misrata} z={2.4}>
+          <Pin at={CITIES.misrata} k={pop(t, 101.4)} label="مصراته" s={0.55} />
+          <Pin at={CITIES.tripoli} k={1} label="طرابلس" s={0.4} color="#888" side="left" />
+        </MapView>
+      )}
+      <Vignette o={0.4} />
+    </Stage>
+  );
+};
+
+// 103.85–109.95 buried in a secret place in the desert, so no one would ever find him
+const S22: React.FC = () => {
+  const t = useT(103.85);
+  const q = lerp(t, 107.8, 108.4, 0, 1);
+  return (
+    <Stage>
+      <Backdrop mood="night" horizon={1200} id="s22" />
+      <Moon x={820} y={380} />
+      <Sand y={1200} night />
+      <path d="M 0 1300 Q 300 1150 600 1280 Q 820 1200 1080 1290 V 1920 H 0 Z" fill="#45405e" />
+      <Cam z={lerp(t, 103.85, 109.95, 1.0, 1.2)} cy={1500}>
+        <path d="M 340 1560 Q 540 1420 740 1560 Z" fill="#5a5478" stroke="#2a2640" strokeWidth={6} />
+        {Array.from({ length: 10 }, (_, i) => <circle key={i} cx={340 + i * 44} cy={1560 - Math.sin((i / 9) * Math.PI) * 110} r={6} fill="#6a6488" />)}
+        {/* wind blowing sand across the mound */}
+        {Array.from({ length: 14 }, (_, i) => { const k = ((t * 0.5 + i / 14) % 1); return <path key={`w${i}`} d={`M ${-100 + k * 1300} ${1400 + (i * 37) % 300} q 30 -6 60 0`} stroke="#8a84a8" strokeWidth={4} fill="none" opacity={0.6 * (1 - Math.abs(k - 0.5) * 2)} />; })}
+      </Cam>
+      <Txt x={540} y={1060} s={300} fill="#ffcc33" o={q}>؟</Txt>
+      <Vignette o={0.55} />
+    </Stage>
+  );
+};
+
+// 109.95–end follow — same small outro as the Baghdadi video
+const SOut: React.FC = () => {
+  const t = useT(109.95);
+  const press = t > 113.35 && t < 113.65;
+  const followed = t > 113.5;
+  const tapX = lerp(t, 112.9, 113.35, 820, 600), tapY = lerp(t, 112.9, 113.35, 1420, 1290);
+  return (
+    <Stage>
+      <defs>
+        <linearGradient id="o3Bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b1524" /><stop offset="1" stopColor="#0f0c14" /></linearGradient>
+        <linearGradient id="o3Btn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f58529" /><stop offset="0.5" stopColor="#dd2a7b" /><stop offset="1" stopColor="#8134af" /></linearGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#o3Bg)" />
+      <circle cx={540} cy={900} r={420} fill="#2a2136" opacity={lerp(t, 109.95, 110.5, 0, 0.6)} />
+      <g transform={`translate(540 640) scale(${pop(t, 110.05, 0.45)})`}><MajaraLogo s={0.42} /></g>
+      <text x={540} y={830} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={60} letterSpacing={1} fill="#F4EAD5" opacity={lerp(t, 110.2, 110.6, 0, 1)}>MajaraStory</text>
+      <Avatar x={330} y={1040} r={78} k={pop(t, 110.45)} bg="#5b4a3a" id="o3S"><Saddam variant="uniform" mood="neutral" height={800} /></Avatar>
+      <Avatar x={540} y={1040} r={78} k={pop(t, 110.65)} bg="#1f6a36" id="o3G"><Gaddafi variant="uniform" glasses cap={false} height={800} /></Avatar>
+      <Avatar x={750} y={1040} r={78} k={pop(t, 110.85)} bg="#3a3445" id="o3B"><Baghdadi variant="caliph" height={800} /></Avatar>
+      <Txt x={540} y={1210} s={40} fill="#cbbfd8" o={lerp(t, 111.1, 111.5, 0, 1)}>داستان‌های واقعی تاریخ</Txt>
+      <g transform={`translate(540 1320) scale(${pop(t, 111.4) * (press ? 0.92 : 1)})`}>
+        <rect x={-170} y={-46} width={340} height={92} rx={46} fill={followed ? "#3a3445" : "url(#o3Btn)"} />
+        <Txt x={0} y={15} s={42} fill="#fff">{followed ? "فالو شد" : "فالو کنید"}</Txt>
+      </g>
+      {t > 112.9 && t < 114.6 && (
+        <g transform={`translate(${tapX} ${tapY})`}>
+          {press && <circle r={38} fill="#fff" opacity={0.35} />}
+          <path d="M 0 0 L 34 70 L 12 62 L 2 88 L -10 83 L 0 57 L -22 62 Z" fill="#fff" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        </g>
+      )}
+    </Stage>
+  );
+};
+
+const SCENES: [number, number, React.FC][] = [
+  [0, 5.5, S1], [5.5, 7.7, S2], [7.7, 11.95, S3], [11.95, 16.4, S4], [16.4, 19.85, S5], [19.85, 23.85, S6], [23.85, 28.0, S7],
+  [28.0, 33.05, S8], [33.05, 37.35, S9], [37.35, 41.55, S10], [41.55, 45.4, S11], [45.4, 51.15, S12], [51.15, 56.95, S13],
+  [56.95, 62.95, S14], [62.95, 69.75, S15], [69.75, 73.75, S16], [73.75, 80.05, S17], [80.05, 85.4, S18], [85.4, 92.45, S19],
+  [92.45, 97.65, S20], [97.65, 103.85, S21], [103.85, 109.95, S22], [109.95, 999, SOut],
+];
+
+// ── captions (same look as the earlier videos)
+type Chunk = { a: number; b: number; words: string[]; key: number };
+const CHUNKS: Chunk[] = (() => {
+  const out: Chunk[] = [];
+  let cur: [number, number, string][] = [];
+  const clean = (w: string) => w.replace(/[«»،.:؟]/g, "");
+  const flush = () => {
+    if (!cur.length) return;
+    const words = cur.map((w) => w[2]);
+    const key = words.reduce((k, w, i) => (clean(w).length > clean(words[k]).length ? i : k), 0);
+    out.push({ a: cur[0][0], b: cur[cur.length - 1][1], words, key });
+    cur = [];
+  };
+  for (const w of WORDS) {
+    cur.push(w);
+    if (/[،.:»؟]$/.test(w[2]) || cur.length >= 3 || w[1] - cur[0][0] > 1.1) flush();
+  }
+  flush();
+  return out.map((c, i) => ({ ...c, b: i + 1 < out.length ? Math.min(out[i + 1].a, c.b + 1.2) : c.b + 0.6 }));
+})();
+// where the action sits at the bottom of the frame, the caption moves to the middle
+const MID_CAPTIONS: [number, number][] = [[7.7, 16.4], [23.85, 28.0], [41.55, 45.4], [73.75, 80.05], [97.65, 100.8]];
+const Captions: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  const c = CHUNKS.find((k) => t >= k.a && t < k.b);
+  if (!c) return null;
+  const pop2 = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
+  const mid = MID_CAPTIONS.some(([a, b]) => c.a >= a && c.a < b);
+  return (
+    <AbsoluteFill style={mid ? { justifyContent: "center", alignItems: "center" } : { justifyContent: "flex-end", alignItems: "center", paddingBottom: 300 }}>
+      <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: 58, lineHeight: 1.25, textAlign: "center", padding: "0 120px", whiteSpace: "nowrap", transform: `scale(${pop2})`,
+        WebkitTextStroke: "9px #000", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(0,0,0,0.4)" }}>
+        {c.words.map((w, i) => <span key={i} style={{ color: i === c.key ? "#ffcc33" : "#ffffff" }}>{w.replace(/[«»]/g, "")}{i < c.words.length - 1 ? " " : ""}</span>)}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ── watermarks: MajaraStory 5s, HamdelGap 5s, nothing 5s; lower and further in (Instagram frame). SKIP: slots on a face.
+const WM_SLOTS = [1, 16, 31, 46, 61, 76, 91, 106];
+const SPONSOR_SLOTS = [6, 21, 36, 51, 66, 81, 96, 111];
+const SKIP: number[] = [];
+const slotOpacity = (t: number, slots: number[], len: number) =>
+  Math.max(0, ...slots.filter((k) => !SKIP.includes(k)).map((k) => Math.min(1, Math.max(0, Math.min((t - k) * 2, (k + len - t) * 2)))));
+const Watermark: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  const end = V03_FRAMES / FPS;
+  const o = slotOpacity(t, WM_SLOTS.filter((k) => k + 5 <= end), 5);
+  const so = slotOpacity(t, SPONSOR_SLOTS.filter((k) => k + 5 <= end), 5);
+  return (
+    <>
+      {o > 0 && <Img src={staticFile("watermark/MajaraStory-watermark.png")} style={{ position: "absolute", left: 70, top: 250, width: 268, height: 92, opacity: o }} />}
+      {so > 0 && <div style={{ position: "absolute", left: 90, top: 260, opacity: so }}><HamdelWatermark v={HAMDEL_WM} /></div>}
+    </>
+  );
+};
+
+export const V03: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={fr(b) - fr(a)}><C /></Sequence>)}
+    <Captions />
+    <Watermark />
+    {withAudio && <Audio src={staticFile("vo3/narration.mp3")} />}
+  </AbsoluteFill>
+);

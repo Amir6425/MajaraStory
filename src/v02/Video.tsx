@@ -102,7 +102,7 @@ const SA: React.FC = () => {
 };
 
 // B 5.30–10.20: "2004" — a year after Saddam Hussein's capture (the photo from the last video)
-const Polaroid: React.FC<{ x: number; y: number; k: number; rot: number }> = ({ x, y, k, rot }) => k > 0 ? (
+export const Polaroid: React.FC<{ x: number; y: number; k: number; rot: number }> = ({ x, y, k, rot }) => k > 0 ? (
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${k})`}>
     <rect x={-330} y={-330} width={660} height={660} rx={10} fill="#fffdf6" stroke={INK} strokeWidth={6} />
     <svg x={-300} y={-300} width={600} height={520} viewBox="230 1000 620 540">
@@ -953,7 +953,7 @@ const SZ: React.FC = () => {
 
 
 // OUT 123.20–end: follow the page for more history stories
-const MajaraLogo: React.FC<{ s: number }> = ({ s }) => (
+export const MajaraLogo: React.FC<{ s: number }> = ({ s }) => (
   <svg x={-200 * s} y={-260 * s} width={400 * s} height={520 * s} viewBox="340 250 400 520">
     <defs><mask id="mjm" maskUnits="userSpaceOnUse" x="340" y="250" width="400" height="520">
       <rect x="340" y="250" width="400" height="520" fill="black" />
@@ -972,7 +972,7 @@ const MajaraLogo: React.FC<{ s: number }> = ({ s }) => (
     <rect x="340" y="250" width="400" height="520" fill="#F4EAD5" mask="url(#mjm)" />
   </svg>
 );
-const Avatar: React.FC<{ x: number; y: number; r: number; k: number; bg: string; children: React.ReactNode; id: string }> = ({ x, y, r, k, bg, children, id }) => k > 0 ? (
+export const Avatar: React.FC<{ x: number; y: number; r: number; k: number; bg: string; children: React.ReactNode; id: string }> = ({ x, y, r, k, bg, children, id }) => k > 0 ? (
   <g transform={`translate(${x} ${y}) scale(${k})`}>
     <defs><clipPath id={id}><circle r={r} /></clipPath></defs>
     <circle r={r + 7} fill="#F4EAD5" />
