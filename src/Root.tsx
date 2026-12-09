@@ -18,6 +18,7 @@ import { V02, V02_FRAMES } from "./v02/Video";
 import { V02Cover } from "./v02/Cover";
 import { V03, V03_FRAMES } from "./v03/Video";
 import { V04, V04_FRAMES } from "./v04/Video";
+import { RazeWM } from "./brand/RazeWM";
 import { HAMDEL_FRAMES, HamdelSponsor } from "./sponsor/Hamdel";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
@@ -48,6 +49,8 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ withAudio: true }} />
     <Composition id="V04-Assad" component={V04} width={1080} height={1920} fps={30} durationInFrames={V04_FRAMES}
       defaultProps={{ withAudio: true }} />
+    <Composition id="Raze-WM" component={RazeWM} width={600} height={600} fps={30} durationInFrames={1} defaultProps={{ layout: "square" as const }} />
+    <Composition id="Raze-WM-Wide" component={RazeWM} width={1200} height={300} fps={30} durationInFrames={1} defaultProps={{ layout: "wide" as const }} />
     <Composition id="Syria-Sheet" component={SyriaSheet} width={SYRIA_SHEET.w} height={SYRIA_SHEET.h} fps={30} durationInFrames={60} />
     <Composition id="V03-Cover" component={V03Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V02-Cover" component={V02Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
