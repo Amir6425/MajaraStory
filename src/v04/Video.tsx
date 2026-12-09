@@ -921,7 +921,8 @@ const S15: React.FC = () => {
 // Lamborghini, Rolls-Royce light up one by one
 const S16: React.FC = () => {
   const t = useT(63.55);
-  const pan = t < 67.65 ? lerp(t, 66.4, 67.65, 0, -360) : t < 68.3 ? lerp(t, 67.65, 68.3, -360, -980) : lerp(t, 68.3, 69.1, -980, -1600);
+  // one continuous camera move (no stops between the cars): slow drift, faster past the cars, slow again at the end
+  const pan = interpolate(t, [63.55, 66.4, 67.65, 68.3, 69.1, 70.3], [60, -120, -360, -980, -1600, -1720], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const hits = [67.65, 68.3, 69.1];
   const shine = (i: number) => lin(t, hits[i], hits[i] + 0.25, 0, 1) * (1 - lin(t, hits[i] + 0.5, hits[i] + 0.9, 0, 0.6));
   return (
