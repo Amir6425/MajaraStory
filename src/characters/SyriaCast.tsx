@@ -156,6 +156,28 @@ const star = (cx: number, cy: number, r: number) => Array.from({ length: 10 }, (
   return `${i ? "L" : "M"} ${cx + Math.cos(a) * rr} ${cy + Math.sin(a) * rr}`;
 }).join(" ") + " Z";
 
+// an almond-shaped eye: (x,y) centre, w width, h opening, droop = how much lower the outer corner sits, f = side (-1 left, 1 right)
+const Almond: React.FC<{ x: number; y: number; w: number; h: number; droop?: number; f: 1 | -1; iris: string; px?: number; lid?: number; id: string; open?: number }> = ({ x, y, w, h, droop = 0, f, iris, px = 0, lid = 0, id, open = 1 }) => {
+  const ix = x - f * w / 2, ox = x + f * w / 2, hh = h * open;
+  if (open < 0.2) return <path d={`M ${ix} ${y} Q ${x} ${y + 4} ${ox} ${y + droop}`} stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />;
+  const shape = `M ${ix} ${y} Q ${x - f * w * 0.1} ${y - hh * 1.25} ${ox} ${y + droop} Q ${x} ${y + hh * 0.85} ${ix} ${y} Z`;
+  return (
+    <g>
+      <defs><clipPath id={id}><path d={shape} /></clipPath></defs>
+      <path d={shape} fill="#faf5ec" />
+      <g clipPath={`url(#${id})`}>
+        <circle cx={x + px} cy={y + 0.5} r={h * 0.72} fill={iris} />
+        <circle cx={x + px} cy={y + 0.5} r={h * 0.72} fill="none" stroke="#000" strokeWidth={1.5} opacity={0.35} />
+        <circle cx={x + px} cy={y + 0.5} r={h * 0.32} fill="#100a08" />
+        <circle cx={x + px + 2.5} cy={y - 2.5} r={2} fill="#fff" />
+        {lid > 0 && <path d={`M ${ix - 4} ${y - hh * 1.4} L ${ox + 4} ${y - hh * 1.4} L ${ox + 4} ${y + droop - hh * 0.2 + lid * hh * 0.5} Q ${x} ${y - hh * 0.9 + lid * hh * 0.9} ${ix - 4} ${y - hh * 0.2} Z`} fill="#d9a888" />}
+      </g>
+      <path d={`M ${ix - f * 1} ${y} Q ${x - f * w * 0.1} ${y - hh * 1.25} ${ox + f * 2} ${y + droop}`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />
+      <path d={`M ${ix} ${y} Q ${x} ${y + hh * 0.85} ${ox} ${y + droop}`} stroke={INK} strokeWidth={1.8} fill="none" opacity={0.55} />
+    </g>
+  );
+};
+
 // Bashar al-Assad ----------------------------------------------------------------------------------------------
 export const Bashar: React.FC<Base & { variant?: "doctor" | "young" | "power"; mood?: Mood }> = ({ variant = "power", mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const SKIN = "#e6bd9a", SHADE = "#c99a76";
@@ -164,7 +186,6 @@ export const Bashar: React.FC<Base & { variant?: "doctor" | "young" | "power"; m
   const HAIR = "#3a2a20";
   const recede = doctor ? 0 : young ? 0.5 : 1; // the hairline climbs with the years
   const tilt = mood === "stern" ? 6 : mood === "scared" ? -8 : 0;
-  const DY = -22; // long neck: the head sits higher
   return (
     <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
       <Legs color={doctor ? "#3d4048" : young ? "#1c2438" : "#2b2d33"} slim />
@@ -191,46 +212,68 @@ export const Bashar: React.FC<Base & { variant?: "doctor" | "young" | "power"; m
         </g>
       )}
 
-      {/* long neck */}
-      <path d="M 176 330 L 176 404 L 224 404 L 224 330 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
-      <path d="M 186 372 Q 200 380 214 372" stroke={INK} strokeWidth={2} fill="none" opacity={0.3} />
+      {/* long thin neck with an Adam's apple */}
+      <path d="M 180 330 L 177 404 L 223 404 L 220 330 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
+      <path d="M 196 366 Q 201 360 205 368" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.45} strokeLinecap="round" />
+      <path d="M 180 338 Q 200 352 220 338" fill="#000" opacity={0.12} />
       {doctor && <path d="M 172 392 L 200 412 L 228 392 L 228 404 L 200 420 L 172 404 Z" fill="#cfe0ee" stroke={INK} strokeWidth={3} strokeLinejoin="round" />}
       {!doctor && <path d="M 172 392 L 200 414 L 228 392 L 230 406 L 200 424 L 170 406 Z" fill="#f4f4f0" stroke={INK} strokeWidth={3} strokeLinejoin="round" />}
 
-      <g transform={`translate(0 ${DY})`}>
-        {/* ears, standing out a little */}
-        {[112, 288].map((x, i) => (
+      <defs>
+        <radialGradient id={`bsf-${variant}`} cx="0.45" cy="0.42" r="0.65"><stop offset="0.55" stopColor={SKIN} /><stop offset="1" stopColor={SHADE} /></radialGradient>
+      </defs>
+      {/* ears that stand out */}
+      {[118, 282].map((x, i) => {
+        const f = i ? 1 : -1;
+        return (
           <g key={x}>
-            <path d={`M ${x} 244 C ${x + (i ? 26 : -26)} 236 ${x + (i ? 30 : -30)} 280 ${x + (i ? 8 : -8)} 304 Z`} fill={SKIN} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
-            <path d={`M ${x + (i ? 6 : -6)} 256 C ${x + (i ? 18 : -18)} 256 ${x + (i ? 18 : -18)} 282 ${x + (i ? 6 : -6)} 292`} fill="none" stroke={INK} strokeWidth={2.5} opacity={0.5} />
+            <path d={`M ${x} 214 C ${x + f * 30} 200 ${x + f * 34} 258 ${x + f * 12} 280 C ${x + f * 6} 284 ${x} 278 ${x} 272 Z`} fill={SKIN} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+            <path d={`M ${x + f * 8} 224 C ${x + f * 22} 224 ${x + f * 22} 254 ${x + f * 8} 266`} fill="none" stroke={INK} strokeWidth={2.5} opacity={0.5} />
           </g>
-        ))}
-        {/* long narrow face, small receding chin */}
-        <path d="M 200 118 C 254 118 282 160 282 226 C 282 290 274 334 258 364 C 244 392 224 408 200 410 C 176 408 156 392 142 364 C 126 334 118 290 118 226 C 118 160 146 118 200 118 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
-        <path d="M 150 364 C 168 392 186 402 200 402 C 214 402 232 392 250 364 C 236 384 220 396 200 398 C 180 396 164 384 150 364 Z" fill={SHADE} opacity={0.5} />
-        {/* hair: combed straight back, the hairline high and receding at the temples */}
-        <path d={`M 118 232 C 110 156 146 106 200 106 C 254 106 290 156 282 232 L 276 232 C ${274 - recede * 2} ${196 - recede * 8} ${268 - recede * 4} ${170 - recede * 10} ${252 - recede * 6} ${156 - recede * 8}
-          C 236 ${146 - recede * 8} 220 ${148 - recede * 6} 200 ${146 - recede * 8} C 180 ${148 - recede * 6} 164 ${146 - recede * 8} ${148 + recede * 6} ${156 - recede * 8}
-          C ${132 + recede * 4} ${170 - recede * 10} ${126 + recede * 2} ${196 - recede * 8} 124 232 Z`} fill={HAIR} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
-        {/* combed-back strands and shine */}
-        <path d="M 162 124 Q 200 114 238 124 M 150 136 Q 200 124 250 136" stroke="#5a4636" strokeWidth={3} fill="none" opacity={0.8} />
-        {power && <path d="M 122 226 C 118 200 124 180 134 170 M 278 226 C 282 200 276 180 266 170" stroke="#a8a49e" strokeWidth={9} strokeLinecap="round" fill="none" />}
-        {power && <path d="M 170 130 Q 200 120 230 130" stroke="#8c8781" strokeWidth={4} fill="none" opacity={0.7} />}
-        {/* forehead lines when older */}
-        {!doctor && <path d={`M 166 ${188 - recede * 4} Q 200 ${182 - recede * 4} 234 ${188 - recede * 4}`} stroke={SHADE} strokeWidth={2.5} fill="none" opacity={0.7} />}
-        <Brow color="#3a2a20" y={236 - tilt * 0.4} dx={38} w={7} tilt={tilt} len={24} arch={6} />
-        <Eyes open={open} px={look * 4} iris="#6a92b4" y={262} dx={38} rx={14} bags={power} mood={mood} />
-        {/* long thin nose */}
-        <path d="M 196 260 C 195 286 190 304 186 318 C 190 330 210 330 214 318 C 210 304 205 286 204 260" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 189 322 q 5 4 9 0 M 202 322 q 5 4 9 0" stroke={INK} strokeWidth={2.6} fill="none" strokeLinecap="round" />
-        <Blush y={304} dx={56} o={0.18} />
-        {power && <path d="M 150 300 Q 158 330 172 344 M 250 300 Q 242 330 228 344" stroke={SHADE} strokeWidth={3} fill="none" strokeLinecap="round" />}
-        {/* thin trimmed moustache */}
-        <path d="M 162 342 C 172 332 188 330 200 333 C 212 330 228 332 238 342 C 232 346 224 344 216 342 C 208 340 204 341 200 342 C 196 341 192 340 184 342 C 176 344 168 346 162 342 Z" fill={power ? "#4a3a30" : HAIR} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
-        <Mouth m={cl(talk)} y={354} w={17} mood={mood} />
-        {/* small chin */}
-        <path d="M 188 384 Q 200 390 212 384" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.45} strokeLinecap="round" />
+        );
+      })}
+      {/* face: widest at the temples, tapering to a small chin */}
+      <path d="M 200 92 C 258 92 286 136 284 200 C 283 246 276 282 262 314 C 248 348 228 378 200 384 C 172 378 152 348 138 314 C 124 282 117 246 116 200 C 114 136 142 92 200 92 Z" fill={`url(#bsf-${variant})`} stroke={INK} strokeWidth={LINE} />
+      {/* hollow under the cheekbones */}
+      <path d="M 140 286 Q 152 318 170 334 M 260 286 Q 248 318 230 334" stroke={SHADE} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.7} />
+      {/* short hair close to the skull, side parting, M-shaped receding hairline (higher with the years) */}
+      <path d={`M 116 206 C 106 128 146 78 200 78 C 254 78 294 128 284 206 L 278 206
+        C 276 ${176 - recede * 6} 270 ${154 - recede * 10} 258 ${142 - recede * 8} C 250 ${132 - recede * 8} 240 ${132 - recede * 8} 232 ${138 - recede * 6}
+        C 224 ${124 - recede * 4} 212 ${120 - recede * 4} 200 ${122 - recede * 4} C 188 ${120 - recede * 4} 176 ${124 - recede * 4} 168 ${138 - recede * 6}
+        C 160 ${132 - recede * 8} 150 ${132 - recede * 8} 142 ${142 - recede * 8} C 130 ${154 - recede * 10} 124 ${176 - recede * 6} 122 206 Z`} fill={HAIR} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
+      <path d="M 168 112 C 160 100 152 94 140 92" stroke="#6a5444" strokeWidth={3} fill="none" />
+      <path d="M 176 100 Q 214 86 252 104 M 172 116 Q 212 100 256 120" stroke="#5e4a3a" strokeWidth={2.5} fill="none" opacity={0.8} />
+      {power && <path d="M 120 202 C 116 178 120 160 128 148 M 280 202 C 284 178 280 160 272 148" stroke="#b0aca6" strokeWidth={9} strokeLinecap="round" fill="none" />}
+      {power && <path d="M 150 96 Q 200 80 250 96" stroke="#9c978f" strokeWidth={5} fill="none" opacity={0.7} />}
+      {/* forehead lines when older */}
+      {!doctor && <path d="M 168 162 Q 200 156 232 162" stroke={SHADE} strokeWidth={2.4} fill="none" opacity={0.75} />}
+      {power && <path d="M 172 176 Q 200 172 228 176" stroke={SHADE} strokeWidth={2.2} fill="none" opacity={0.6} />}
+      {/* thin brows, raised at the inner ends (his slightly worried look) */}
+      <g stroke="#3a2a20" strokeWidth={6.5} strokeLinecap="round" fill="none">
+        <path d={`M 138 ${214 + tilt * 0.3} Q 158 ${204 + tilt * 0.3} ${184} ${200 + tilt}`} />
+        <path d={`M 262 ${214 + tilt * 0.3} Q 242 ${204 + tilt * 0.3} ${216} ${200 + tilt}`} />
       </g>
+      {/* almond eyes, light blue-green, the outer corners turned down */}
+      <Almond x={162} y={232} w={36} h={11} droop={4} f={-1} iris="#6f9fb8" px={look * 4} id={`bse-l-${variant}`} open={open / 12 * (mood === "scared" ? 1.25 : 1)} />
+      <Almond x={238} y={232} w={36} h={11} droop={4} f={1} iris="#6f9fb8" px={look * 4} id={`bse-r-${variant}`} open={open / 12 * (mood === "scared" ? 1.25 : 1)} />
+      <path d="M 146 222 Q 162 214 178 220 M 254 222 Q 238 214 222 220" stroke={INK} strokeWidth={2} fill="none" opacity={0.3} />
+      {power && <path d="M 146 246 Q 162 252 176 246 M 254 246 Q 238 252 224 246 M 128 236 l -8 3 M 272 236 l 8 3" stroke={INK} strokeWidth={2} fill="none" opacity={0.4} />}
+      {/* long straight nose */}
+      <path d="M 195 232 C 194 260 190 280 185 292 C 188 304 212 304 215 292 C 210 280 206 260 205 232" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M 188 296 q 5 4 9 0 M 203 296 q 5 4 9 0" stroke={INK} strokeWidth={2.6} fill="none" strokeLinecap="round" />
+      <path d="M 199 240 L 199 282" stroke="#fff" strokeWidth={3} opacity={0.25} strokeLinecap="round" />
+      <Blush y={276} dx={54} o={0.16} />
+      {/* trimmed moustache */}
+      <path d="M 170 314 C 180 305 192 304 200 307 C 208 304 220 305 230 314 C 224 318 216 316 210 315 C 205 314 203 315 200 315 C 197 315 195 314 190 315 C 184 316 176 318 170 314 Z" fill={power ? "#4e3e34" : HAIR} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+      {/* small mouth, thin lips */}
+      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={326} w={14} /> : (
+        <g>
+          <path d={mood === "smile" ? "M 182 324 Q 200 336 218 324" : mood === "scared" ? "M 184 330 Q 200 322 216 330" : "M 184 326 Q 200 331 216 326"} stroke={INK} strokeWidth={3.6} fill="none" strokeLinecap="round" />
+          <path d="M 190 335 Q 200 338 210 335" stroke="#b46a5a" strokeWidth={3} fill="none" opacity={0.6} strokeLinecap="round" />
+        </g>
+      )}
+      {/* small, slightly receding chin */}
+      <path d="M 190 362 Q 200 368 210 362" stroke={INK} strokeWidth={2.4} fill="none" opacity={0.4} strokeLinecap="round" />
     </svg>
   );
 };
@@ -446,43 +489,68 @@ export const Fighter: React.FC<Base & { gear?: "band" | "cap" | "keffiyeh" | "ma
 
 // Vladimir Putin -----------------------------------------------------------------------------------------------
 export const Putin: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
-  const SKIN = "#efc9a8", SHADE = "#d4a684";
-  const open = 10 * (1 - cl(blink));
+  const SKIN = "#f0caa9", SHADE = "#d6a886";
+  const open = 1 - cl(blink);
+  const smirk = mood === "smile" ? 1 : 0.35;
   return (
     <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
       <Legs color="#1e2230" />
-      <Suit jacket="#22283a" lapel="#1c2132" tie="#7a1f2e" />
+      <Suit jacket="#22283a" lapel="#1c2132" tie="#7a1f2e" broad />
       <Arms color="#22283a" skin={SKIN} wave={wave} cuff="#f4f4f0" />
-      <path d="M 172 356 L 172 404 L 228 404 L 228 356 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
-      <path d="M 166 392 L 200 414 L 234 392 L 236 406 L 200 424 L 164 406 Z" fill="#f4f4f0" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-      {/* ears, slightly pointed at the top */}
-      {[106, 294].map((x, i) => <path key={x} d={`M ${x} 246 C ${x + (i ? 22 : -22)} 232 ${x + (i ? 28 : -28)} 280 ${x + (i ? 6 : -6)} 300 Z`} fill={SKIN} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />)}
-      {/* face: wide cheekbones, narrower jaw, firm small chin */}
-      <path d="M 200 120 C 260 120 288 162 290 226 C 292 270 286 300 276 326 C 264 362 236 404 200 406 C 164 404 136 362 124 326 C 114 300 108 270 110 226 C 112 162 140 120 200 120 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
-      <ellipse cx={180} cy={162} rx={30} ry={12} fill="#fff" opacity={0.25} />
-      {/* thin light hair, receding at the temples, combed to the side */}
-      <path d="M 112 228 C 104 160 140 108 198 106 C 258 106 298 156 288 228 C 284 198 278 180 268 170 C 260 156 250 150 240 150 C 224 146 212 150 200 156 C 186 148 170 144 156 150 C 138 158 120 186 112 228 Z" fill="#b8a888" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-      <path d="M 150 140 Q 196 120 262 138 M 136 160 Q 180 136 236 144" stroke="#d6c8aa" strokeWidth={3} fill="none" />
-      <path d="M 116 222 C 114 206 118 192 126 182 M 284 222 C 286 206 282 192 274 182" stroke="#a8a090" strokeWidth={6} strokeLinecap="round" fill="none" />
-      <path d="M 160 192 Q 200 186 240 192" stroke={SHADE} strokeWidth={2.5} fill="none" />
-      {/* thin brows, lowered toward the outside */}
-      <Brow color="#9a8466" y={240} dx={40} w={6} tilt={mood === "stern" ? 7 : 4} len={24} arch={3} />
-      {/* narrow, light-blue eyes with heavy lids and puffy lower lids */}
-      <Eyes open={open * 0.85} px={look * 4} iris="#7aa6c4" y={264} dx={40} rx={14} lid={1} bags mood={mood} />
-      <path d="M 196 262 C 195 286 190 302 186 314 C 190 328 210 328 214 314 C 210 302 205 286 204 262" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M 186 318 q 6 5 10 0 M 204 318 q 6 5 10 0" stroke={INK} strokeWidth={2.8} fill="none" strokeLinecap="round" />
-      {/* cheekbones and the deep lines beside the mouth */}
-      <path d="M 134 286 Q 150 296 168 292 M 266 286 Q 250 296 232 292" stroke={SHADE} strokeWidth={3} fill="none" strokeLinecap="round" />
-      <path d="M 172 322 Q 160 344 168 364 M 228 322 Q 240 344 232 364" stroke={SHADE} strokeWidth={3.2} fill="none" strokeLinecap="round" />
-      <Blush y={306} dx={54} o={0.3} />
-      {/* thin lips, a slight smirk */}
-      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={350} w={16} /> : (
+      <path d="M 168 352 L 168 404 L 232 404 L 232 352 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
+      <path d="M 164 392 L 200 414 L 236 392 L 238 406 L 200 424 L 162 406 Z" fill="#f4f4f0" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+      <defs>
+        <radialGradient id="ptf" cx="0.5" cy="0.45" r="0.62"><stop offset="0.5" stopColor={SKIN} /><stop offset="1" stopColor={SHADE} /></radialGradient>
+        <radialGradient id="ptc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#fff" stopOpacity={0.35} /><stop offset="1" stopColor="#fff" stopOpacity={0} /></radialGradient>
+      </defs>
+      {/* ears, set back, slightly pointed at the top */}
+      {[112, 288].map((x, i) => {
+        const f = i ? 1 : -1;
+        return (
+          <g key={x}>
+            <path d={`M ${x} 236 C ${x + f * 22} 218 ${x + f * 28} 272 ${x + f * 8} 296 C ${x + f * 2} 298 ${x} 292 ${x} 286 Z`} fill={SKIN} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+            <path d={`M ${x + f * 7} 246 C ${x + f * 18} 248 ${x + f * 17} 274 ${x + f * 7} 284`} fill="none" stroke={INK} strokeWidth={2.5} opacity={0.5} />
+          </g>
+        );
+      })}
+      {/* face: broad, full cheekbones; the jaw tapers to a small pointed chin */}
+      <path d="M 200 112 C 258 112 290 152 292 210 C 294 250 292 282 284 306 C 272 344 244 388 200 396 C 156 388 128 344 116 306 C 108 282 106 250 108 210 C 110 152 142 112 200 112 Z" fill="url(#ptf)" stroke={INK} strokeWidth={LINE} />
+      <ellipse cx={146} cy={292} rx={30} ry={22} fill="url(#ptc)" /><ellipse cx={254} cy={292} rx={30} ry={22} fill="url(#ptc)" />
+      {/* very thin, light hair: the scalp shows through; deeply receded temples, a thin front swept to the side */}
+      <path d="M 111 214 C 106 152 142 114 200 114 C 258 114 294 152 289 214 C 287 188 283 170 275 160 C 267 148 256 144 246 146 C 232 140 214 140 200 146 C 184 140 166 142 152 150 C 138 158 120 180 111 214 Z" fill="#c4b496" opacity={0.78} />
+      <path d="M 289 214 C 287 188 283 170 275 160 C 267 148 256 144 246 146 C 232 140 214 140 200 146 C 184 140 166 142 152 150 C 138 158 120 180 111 214" stroke="#a89878" strokeWidth={2.5} fill="none" />
+      <path d="M 150 134 Q 196 118 262 132 M 146 148 Q 190 128 250 138 M 140 162 Q 170 146 214 144" stroke="#e2d6bc" strokeWidth={2.5} fill="none" />
+      <path d="M 170 124 Q 200 118 232 124" stroke={SKIN} strokeWidth={6} fill="none" opacity={0.5} />
+      <path d="M 112 210 C 110 192 114 178 122 168 M 288 210 C 290 192 286 178 278 168" stroke="#b3aa98" strokeWidth={7} strokeLinecap="round" fill="none" />
+      {/* forehead lines */}
+      <path d="M 160 176 Q 200 170 240 176 M 168 192 Q 200 188 232 192" stroke={SHADE} strokeWidth={2.2} fill="none" opacity={0.7} />
+      {/* faint thin brows */}
+      <g stroke="#a48e70" strokeWidth={5} strokeLinecap="round" fill="none">
+        <path d={`M 136 ${232} Q 158 ${222} 184 ${226 + (mood === "stern" ? 4 : 0)}`} />
+        <path d={`M 264 ${232} Q 242 ${222} 216 ${226 + (mood === "stern" ? 4 : 0)}`} />
+      </g>
+      {/* small, deep-set light-blue eyes; heavy upper lids drooping at the outer corners; puffy lower lids */}
+      <Almond x={162} y={252} w={31} h={9.5} droop={5} f={-1} iris="#7fa8c2" px={look * 3} lid={0.4} id="pt-el" open={open} />
+      <Almond x={238} y={252} w={31} h={9.5} droop={5} f={1} iris="#7fa8c2" px={look * 3} lid={0.4} id="pt-er" open={open} />
+      <path d="M 144 240 Q 160 232 180 238 M 256 240 Q 240 232 220 238" stroke={INK} strokeWidth={2.4} fill="none" opacity={0.4} />
+      <path d="M 148 264 Q 162 272 178 264 M 252 264 Q 238 272 222 264" stroke={INK} strokeWidth={2.2} fill="none" opacity={0.45} />
+      <path d="M 150 270 Q 164 280 180 272 M 250 270 Q 236 280 220 272" stroke={SHADE} strokeWidth={3} fill="none" opacity={0.6} />
+      {/* straight nose, slightly broad tip */}
+      <path d="M 195 250 C 194 274 189 292 184 304 C 188 318 212 318 216 304 C 211 292 206 274 205 250" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M 185 308 q 6 5 11 0 M 204 308 q 6 5 11 0" stroke={INK} strokeWidth={2.6} fill="none" strokeLinecap="round" />
+      <path d="M 199 258 L 199 296" stroke="#fff" strokeWidth={3} opacity={0.3} strokeLinecap="round" />
+      {/* deep lines from the nose to the mouth */}
+      <path d="M 180 310 Q 164 326 170 352 M 220 310 Q 236 326 230 352" stroke={SHADE} strokeWidth={3.4} fill="none" strokeLinecap="round" />
+      <Blush y={298} dx={56} o={0.28} />
+      {/* thin lips, narrow mouth, a one-sided smirk */}
+      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={340} w={15} /> : (
         <g>
-          <path d={mood === "smile" ? "M 180 348 Q 200 360 222 344" : "M 182 350 Q 200 354 220 347"} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />
-          <path d="M 188 358 Q 200 361 212 358" stroke="#c4806e" strokeWidth={3} fill="none" opacity={0.6} strokeLinecap="round" />
+          <path d={`M 182 ${342 + 2 * (1 - smirk)} Q 198 ${346} 218 ${338 - smirk * 4}`} stroke={INK} strokeWidth={3.8} fill="none" strokeLinecap="round" />
+          <path d="M 188 351 Q 200 354 212 350" stroke="#c4806e" strokeWidth={3} fill="none" opacity={0.6} strokeLinecap="round" />
         </g>
       )}
-      <path d="M 188 382 Q 200 388 212 382" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.4} strokeLinecap="round" />
+      {/* small pointed chin */}
+      <path d="M 190 376 Q 200 382 210 376" stroke={INK} strokeWidth={2.4} fill="none" opacity={0.4} strokeLinecap="round" />
     </svg>
   );
 };
