@@ -16,6 +16,7 @@ import { SoldierSheet } from "./characters/SoldierSheet";
 import { V01, V01_FRAMES } from "./v01/Video";
 import { V02, V02_FRAMES } from "./v02/Video";
 import { V02Cover } from "./v02/Cover";
+import { V04Cover } from "./v04/Cover";
 import { V03, V03_FRAMES } from "./v03/Video";
 import { V04, V04_FRAMES } from "./v04/Video";
 import { RazeWM } from "./brand/RazeWM";
@@ -54,6 +55,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Syria-Sheet" component={SyriaSheet} width={SYRIA_SHEET.w} height={SYRIA_SHEET.h} fps={30} durationInFrames={60} />
     <Composition id="V03-Cover" component={V03Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V02-Cover" component={V02Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V04-Cover" component={V04Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V01-Cover" component={V01Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Baghdadi-Sheet" component={BaghdadiSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
     <Composition id="Gaddafi-Sheet" component={GaddafiSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
