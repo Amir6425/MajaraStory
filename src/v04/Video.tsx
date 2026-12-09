@@ -21,18 +21,30 @@ const TAIL = 1.5;
 export const V04_FRAMES = Math.round((AUDIO_LEN + TAIL) * FPS);
 const fr = (t: number) => Math.min(V04_FRAMES, Math.round(t * FPS));
 // Scene animation times are written in seconds of the first take (OLD_STARTS); they are carried word by word onto
-// the final narration. o2n: old -> new seconds, n2o: new -> old.
-const pl = (t: number, xs: number[], ys: number[]) => {
-  if (t <= xs[0]) return ys[0] + (t - xs[0]);
-  const n = xs.length - 1;
-  if (t >= xs[n]) return ys[n] + (t - xs[n]);
-  let lo = 0, hi = n;
-  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (xs[mid] <= t) lo = mid; else hi = mid; }
-  const k = xs[hi] === xs[lo] ? 0 : (t - xs[lo]) / (xs[hi] - xs[lo]);
-  return ys[lo] + k * (ys[hi] - ys[lo]);
-};
+// the final narration. n2o: new -> old seconds.
 const NEW_STARTS = WORDS.map((w) => w[0]);
-const n2o = (t: number) => pl(t, NEW_STARTS, OLD_STARTS);
+// monotone cubic (Fritsch–Carlson) through the word starts: animation speed changes smoothly instead of jumping at every word
+const PCH = (() => {
+  const xs: number[] = [], ys: number[] = [];
+  NEW_STARTS.forEach((x, i) => { if (!xs.length || x > xs[xs.length - 1] + 1e-3) { xs.push(x); ys.push(OLD_STARTS[i]); } });
+  const n = xs.length, dl = xs.slice(1).map((x, i) => (ys[i + 1] - ys[i]) / (x - xs[i]));
+  const m = xs.map((_, i) => (i === 0 ? dl[0] : i === n - 1 ? dl[n - 2] : dl[i - 1] * dl[i] <= 0 ? 0 : (dl[i - 1] + dl[i]) / 2));
+  for (let i = 0; i < n - 1; i++) {
+    if (dl[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+    const a = m[i] / dl[i], b = m[i + 1] / dl[i], h = a * a + b * b;
+    if (h > 9) { const k = 3 / Math.sqrt(h); m[i] = k * a * dl[i]; m[i + 1] = k * b * dl[i]; }
+  }
+  return { xs, ys, m };
+})();
+const n2o = (t: number) => {
+  const { xs, ys, m } = PCH;
+  if (t <= xs[0]) return ys[0] + (t - xs[0]) * m[0];
+  if (t >= xs[xs.length - 1]) return ys[ys.length - 1] + (t - xs[xs.length - 1]) * m[m.length - 1];
+  let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (xs[mid] <= t) lo = mid; else hi = mid; }
+  const hh = xs[hi] - xs[lo], u = (t - xs[lo]) / hh, u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * ys[lo] + (u3 - 2 * u2 + u) * hh * m[lo] + (-2 * u3 + 3 * u2) * ys[hi] + (u3 - u2) * hh * m[hi];
+};
 // a scene cut: in the pause just before the word that starts near old second tOld (the last word before it has ended)
 const cutAt = (tOld: number) => {
   let i = 0;
