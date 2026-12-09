@@ -371,8 +371,8 @@ const S6: React.FC = () => {
         {t > 24.8 && t < 26.1 && <circle cx={sprayX - 70} cy={720 - write * 30} r={26} fill="#c0201a" opacity={0.35} />}
         <At x={200} y={1560} h={820} opacity={fade(t, 22.0, 22.3)}><Civilian kind="boy" tone={2} blink={blinkAt(t, 2)} robe="#6a8a3a" /></At>
       </Cam>
-      <Card x={540} y={330} text="۲۰۱۱" k={pop(t, 20.5) * (1 - fade(t, 22.9, 23.1))} size={120} bg="#fff" />
-      <Badge x={540} y={330} k={t > 23.1 ? pop(t, 23.15) : 0} text="دَرعا" bg="#2b6fb0" s={60} />
+      <Card x={540} y={450} text="۲۰۱۱" k={pop(t, 20.5) * (1 - fade(t, 22.9, 23.1))} size={120} bg="#fff" />
+      <Badge x={540} y={450} k={t > 23.1 ? pop(t, 23.15) : 0} text="دَرعا" bg="#2b6fb0" s={60} />
       <Vignette o={0.45} />
     </Stage>
   );
