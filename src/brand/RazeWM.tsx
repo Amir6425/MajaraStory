@@ -1,21 +1,12 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 
-// Raze.Dastan watermark: an open book with a keyhole on it (the "secret of the story"), white with a soft dark
-// edge so it reads on any frame. Transparent background.
+// Raze.Dastan watermark: the YouTube play button and the name in white with a soft dark edge. Transparent background.
+// the YouTube play button: red rounded rectangle with a white triangle
 const Icon: React.FC<{ s: number }> = ({ s }) => (
   <g transform={`scale(${s})`}>
-    {/* pages */}
-    <path d="M 0 -20 C -40 -44 -96 -46 -140 -30 L -140 70 C -96 54 -40 56 0 80 Z" fill="#fff" />
-    <path d="M 0 -20 C 40 -44 96 -46 140 -30 L 140 70 C 96 54 40 56 0 80 Z" fill="#fff" />
-    <path d="M -150 -22 L -150 84 C -100 66 -40 68 0 94 C 40 68 100 66 150 84 L 150 -22" fill="none" stroke="#fff" strokeWidth={10} strokeLinejoin="round" />
-    {/* lines of text on the pages */}
-    {[0, 22, 44].map((y) => <path key={`l${y}`} d={`M -118 ${-10 + y} C -84 ${-22 + y} -50 ${-20 + y} -22 ${-6 + y}`} stroke="#1b1524" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.35} />)}
-    {[0, 22, 44].map((y) => <path key={`r${y}`} d={`M 118 ${-10 + y} C 84 ${-22 + y} 50 ${-20 + y} 22 ${-6 + y}`} stroke="#1b1524" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.35} />)}
-    {/* keyhole badge above the spine */}
-    <circle cx={0} cy={-92} r={50} fill="#fff" />
-    <circle cx={0} cy={-104} r={15} fill="#1b1524" />
-    <path d="M -9 -96 L -16 -62 L 16 -62 L 9 -96 Z" fill="#1b1524" />
+    <path d="M -150 -64 C -150 -96 -128 -104 -100 -106 C -60 -109 -30 -110 0 -110 C 30 -110 60 -109 100 -106 C 128 -104 150 -96 150 -64 L 150 64 C 150 96 128 104 100 106 C 60 109 30 110 0 110 C -30 110 -60 109 -100 106 C -128 104 -150 96 -150 64 Z" fill="#ff0033" />
+    <path d="M -38 -50 L 56 0 L -38 50 Z" fill="#fff" />
   </g>
 );
 export const RazeWM: React.FC<{ layout: "square" | "wide" }> = ({ layout }) => (
@@ -28,12 +19,12 @@ export const RazeWM: React.FC<{ layout: "square" | "wide" }> = ({ layout }) => (
       </defs>
       {layout === "square" ? (
         <g filter="url(#sh)">
-          <g transform="translate(300 250)"><Icon s={1.35} /></g>
+          <g transform="translate(300 235)"><Icon s={1.3} /></g>
           <text x={300} y={520} textAnchor="middle" fontFamily="sans-serif" fontWeight={900} fontSize={86} fill="#fff" letterSpacing={1}>Raze.Dastan</text>
         </g>
       ) : (
         <g filter="url(#sh)">
-          <g transform="translate(150 165)"><Icon s={0.78} /></g>
+          <g transform="translate(160 150)"><Icon s={0.62} /></g>
           <text x={300} y={188} fontFamily="sans-serif" fontWeight={900} fontSize={118} fill="#fff" letterSpacing={2}>Raze.Dastan</text>
         </g>
       )}
