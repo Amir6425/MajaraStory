@@ -37,7 +37,7 @@ const n2o = (t: number) => pl(t, NEW_STARTS, OLD_STARTS);
 const cutAt = (tOld: number) => {
   let i = 0;
   OLD_STARTS.forEach((s, k) => { if (Math.abs(s - tOld) < Math.abs(OLD_STARTS[i] - tOld)) i = k; });
-  return i === 0 ? 0 : (WORDS[i - 1][1] + WORDS[i][0]) / 2;
+  return i === 0 ? 0 : Math.max(WORDS[i - 1][1] + 0.05, WORDS[i][0] - 0.08); // the sentence has ended; cut right before the next one
 };
 const SceneStart = React.createContext(0);
 // current time of a scene, in old seconds (the argument only documents where the scene starts)
@@ -366,7 +366,7 @@ const S5: React.FC = () => {
 };
 
 // a teenager seen from behind (facing the wall): hoodie, jeans, sneakers; one arm can reach up to (hx, hy)
-const TeenBack: React.FC<{ x: number; y: number; h: number; hoodie: string; hair?: string; hand?: [number, number]; lean?: number; cap?: boolean }> = ({ x, y, h, hoodie, hair = "#241a14", hand, lean = 0, cap }) => {
+const TeenBack: React.FC<{ x: number; y: number; h: number; hoodie: string; hair?: string; hand?: [number, number]; lean?: number; cap?: boolean; bag?: string }> = ({ x, y, h, hoodie, hair = "#241a14", hand, lean = 0, cap, bag }) => {
   const u = h / 100;
   const sx = x + 13 * u, sy = y - 72 * u; // right shoulder
   return (
@@ -378,6 +378,18 @@ const TeenBack: React.FC<{ x: number; y: number; h: number; hoodie: string; hair
       {/* hoodie body */}
       <path d={`M ${x - 18 * u} ${y - 74 * u} Q ${x} ${y - 80 * u} ${x + 18 * u} ${y - 74 * u} L ${x + 20 * u} ${y - 38 * u} Q ${x} ${y - 34 * u} ${x - 20 * u} ${y - 38 * u} Z`} fill={hoodie} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
       <path d={`M ${x - 10 * u} ${y - 76 * u} Q ${x} ${y - 66 * u} ${x + 10 * u} ${y - 76 * u}`} fill="none" stroke={INK} strokeWidth={4} />
+      {/* hood folds, seam and pocket band */}
+      <path d={`M ${x - 12 * u} ${y - 75 * u} Q ${x - 8 * u} ${y - 62 * u} ${x} ${y - 60 * u} Q ${x + 8 * u} ${y - 62 * u} ${x + 12 * u} ${y - 75 * u}`} fill="#000" opacity={0.18} />
+      <path d={`M ${x} ${y - 60 * u} V ${y - 37 * u}`} stroke="#000" strokeWidth={3} opacity={0.25} />
+      <path d={`M ${x - 19 * u} ${y - 42 * u} Q ${x} ${y - 38 * u} ${x + 19 * u} ${y - 42 * u}`} stroke="#000" strokeWidth={6} opacity={0.22} fill="none" />
+      {bag && (
+        <g>
+          <path d={`M ${x - 9 * u} ${y - 74 * u} L ${x - 11 * u} ${y - 58 * u} M ${x + 9 * u} ${y - 74 * u} L ${x + 11 * u} ${y - 58 * u}`} stroke="#222" strokeWidth={3 * u} strokeLinecap="round" />
+          <rect x={x - 12 * u} y={y - 68 * u} width={24 * u} height={26 * u} rx={6 * u} fill={bag} stroke={INK} strokeWidth={4} />
+          <rect x={x - 8 * u} y={y - 56 * u} width={16 * u} height={10 * u} rx={3 * u} fill="#000" opacity={0.2} stroke={INK} strokeWidth={3} />
+          <path d={`M ${x - 10 * u} ${y - 62 * u} H ${x + 10 * u}`} stroke="#e8d040" strokeWidth={2.5} />
+        </g>
+      )}
       {/* left arm hanging */}
       <path d={`M ${x - 16 * u} ${y - 70 * u} Q ${x - 22 * u} ${y - 56 * u} ${x - 21 * u} ${y - 44 * u}`} stroke={hoodie} strokeWidth={9 * u} fill="none" strokeLinecap="round" />
       <path d={`M ${x - 16 * u} ${y - 70 * u} Q ${x - 22 * u} ${y - 56 * u} ${x - 21 * u} ${y - 44 * u}`} stroke={INK} strokeWidth={9 * u + 8} fill="none" strokeLinecap="round" opacity={0} />
@@ -410,16 +422,16 @@ const TeenBack: React.FC<{ x: number; y: number; h: number; hoodie: string; hair
 // «نوبت توئه دکتر!» right to left in big red letters while the other keeps watch
 const S6: React.FC = () => {
   const t = useT(20.45);
-  const write = lin(t, 23.7, 26.1, 0, 1);
+  const write = lin(t, 23.0, 24.95, 0, 1);
   const tx0 = 960, tx1 = 130; // the text runs from right to left
   const pen = tx0 - write * (tx0 - tx1);
   const penY = 700 + Math.sin(write * 40) * 26;
-  const teenX = Math.max(440, Math.min(840, pen + 150));
+  const teenX = Math.max(70, Math.min(650, pen - 120)); // the writer stands LEFT of the spray, so his arm never hides what is written
   return (
     <Stage>
       <defs>
         <linearGradient id="s6sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a2e5a" /><stop offset="1" stopColor="#d88a5a" /></linearGradient>
-        <clipPath id="s6txt"><rect x={pen - 10} y={520} width={tx0 - pen + 60} height={320} /></clipPath>
+        <clipPath id="s6txt"><rect x={pen - 10} y={520} width={(tx0 - pen + 70) * Math.min(1, write * 20)} height={320} /></clipPath>
       </defs>
       <Cam z={lerp(t, 20.45, 26.4, 1.0, 1.06)} cy={900}>
         <rect width={W} height={H} fill="url(#s6sky)" />
@@ -432,14 +444,19 @@ const S6: React.FC = () => {
         <path d="M 540 420 v 40 h 60" stroke="#2a2a2a" strokeWidth={8} fill="none" /><circle cx={610} cy={470} r={16} fill="#ffe6a0" /><ellipse cx={610} cy={560} rx={260} ry={150} fill="#ffe6a0" opacity={0.18} />
         {/* the slogan, sprayed as the hand moves */}
         <g clipPath="url(#s6txt)">
-          <text x={545} y={750} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={128} fill="#c0201a" transform="rotate(-3 545 750)">نوبت توئه دکتر!</text>
+          <text x={545} y={752} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontWeight={800} fontSize={140} fill="none" stroke="#c0201a" strokeWidth={22} opacity={0.18} transform="rotate(-3 545 750)">نوبت توئه دکتر!</text>
+          <text x={545} y={750} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontWeight={800} fontSize={140} fill="#d0221a" stroke="#7a0f0a" strokeWidth={3} transform="rotate(-3 545 750)">نوبت توئه دکتر!</text>
           {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${170 + i * 66} ${772 + (i % 3) * 6} v ${30 + (i * 17) % 50}`} stroke="#c0201a" strokeWidth={6} strokeLinecap="round" />)}
         </g>
-        {t > 23.7 && t < 26.15 && <circle cx={pen} cy={penY} r={36} fill="#c0201a" opacity={0.3} />}
+        {t > 23.0 && t < 25.0 && <g><circle cx={pen} cy={penY} r={40} fill="#c0201a" opacity={0.25} />{Array.from({ length: 8 }, (_, i) => <circle key={i} cx={pen + Math.sin(i * 2.3 + t * 30) * 34} cy={penY + Math.cos(i * 1.7 + t * 25) * 30} r={4} fill="#c0201a" opacity={0.6} />)}</g>}
+        {/* cans, a schoolbag and a ball on the pavement */}
+        <g><rect x={300} y={1300} width={30} height={64} rx={8} fill="#2a8a3a" stroke={INK} strokeWidth={5} /><rect x={340} y={1310} width={30} height={54} rx={8} fill="#e8b020" stroke={INK} strokeWidth={5} transform="rotate(70 355 1337)" />
+        <circle cx={1000} cy={1330} r={34} fill="#f4f0e6" stroke={INK} strokeWidth={5} /><path d="M 972 1318 Q 1000 1340 1028 1318 M 1000 1296 V 1364" stroke={INK} strokeWidth={4} fill="none" /></g>
         {/* the lookout on the left, the writer at the wall */}
-        <TeenBack x={150} y={1560} h={600} hoodie="#6a8a3a" lean={Math.sin(t * 1.5) * 2} cap />
-        <TeenBack x={teenX} y={1600} h={640} hoodie="#2f5a9a" hand={t > 23.5 ? [pen + 18, penY + 22] : undefined} />
-        {t > 23.5 && <Spray x={pen + 10} y={penY + 30} rot={-70} s={1.5} />}
+        {/* the lookout stands back on the right, turning his head to the street; only the other one writes */}
+        <g transform={`translate(${Math.sin(t * 1.2) * 6} 0)`}><TeenBack x={975} y={1640} h={520} hoodie="#6a8a3a" lean={-4 + Math.sin(t * 1.5) * 3} cap bag="#b0402a" /></g>
+        <TeenBack x={teenX} y={1600} h={640} hoodie="#2f5a9a" bag="#3a3a44" hand={t > 22.85 && t < 25.25 ? [pen - 14, penY + 26] : undefined} />
+        {t > 22.85 && t < 25.25 && <Spray x={pen - 6} y={penY + 30} rot={-70} s={1.5} />}
       </Cam>
       <Card x={540} y={420} text="۲۰۱۱" k={pop(t, 20.5) * (1 - fade(t, 22.9, 23.1))} size={110} bg="#fff" />
       <Badge x={540} y={420} k={t > 23.1 ? pop(t, 23.15) * (1 - fade(t, 23.6, 23.8)) : 0} text="دَرعا" bg="#2b6fb0" s={60} />
@@ -1134,7 +1151,11 @@ const WM_SLOTS = [1, 16, 31, 46, 61, 76];
 const SPONSOR_SLOTS = [6, 21, 36, 51, 66];
 const slotOpacity = (t: number, slots: number[], len: number) =>
   Math.max(0, ...slots.map((k) => Math.min(1, Math.max(0, Math.min((t - k) * 2, (k + len - t) * 2)))));
-const Watermark: React.FC = () => {
+const Watermark: React.FC<{ kind: "insta" | "none" }> = ({ kind }) => {
+  if (kind === "none") return null;
+  return <WatermarkInsta />;
+};
+const WatermarkInsta: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   const o = slotOpacity(t, WM_SLOTS, 5);
   const so = slotOpacity(t, SPONSOR_SLOTS, 5);
@@ -1146,11 +1167,11 @@ const Watermark: React.FC = () => {
   );
 };
 
-export const V04: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
+export const V04: React.FC<{ withAudio: boolean; wm?: "insta" | "none" }> = ({ withAudio, wm = "insta" }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={fr(b) - fr(a)}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
     <Captions />
-    <Watermark />
+    <Watermark kind={wm} />
     {withAudio && <Audio src={staticFile("vo4/narration.mp3")} />}
   </AbsoluteFill>
 );
