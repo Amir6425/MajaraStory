@@ -6,6 +6,7 @@ import { V01Cover } from "./v01/Cover";
 import { HamdelWMSheet } from "./sponsor/HamdelWatermark";
 import { HamdelWMOverlay } from "./sponsor/HamdelWMOverlay";
 import { V03Cover } from "./v03/Cover";
+import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import "./index.css";
 import "./fonts";
 import { Composition } from "remotion";
@@ -44,6 +45,7 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ withAudio: true }} />
     <Composition id="V03-Gaddafi" component={V03} width={1080} height={1920} fps={30} durationInFrames={V03_FRAMES}
       defaultProps={{ withAudio: true }} />
+    <Composition id="Syria-Sheet" component={SyriaSheet} width={SYRIA_SHEET.w} height={SYRIA_SHEET.h} fps={30} durationInFrames={60} />
     <Composition id="V03-Cover" component={V03Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V02-Cover" component={V02Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V01-Cover" component={V01Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
