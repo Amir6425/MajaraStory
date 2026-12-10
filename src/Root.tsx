@@ -20,6 +20,7 @@ import { V04Cover } from "./v04/Cover";
 import { BalconyClose, BalconyWide, ElenaSheet, RomaniaSheet } from "./v05/Preview";
 import { V03, V03_FRAMES } from "./v03/Video";
 import { V04, V04_FRAMES } from "./v04/Video";
+import { V05, V05_FRAMES } from "./v05/Video";
 import { RazeWM } from "./brand/RazeWM";
 import { HAMDEL_FRAMES, HamdelSponsor } from "./sponsor/Hamdel";
 
@@ -51,6 +52,8 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ withAudio: true }} />
     <Composition id="V04-Assad" component={V04} width={1080} height={1920} fps={30} durationInFrames={V04_FRAMES}
       defaultProps={{ withAudio: true }} />
+    <Composition id="V05-Ceausescu" component={V05} width={1080} height={1920} fps={30} durationInFrames={V05_FRAMES}
+      defaultProps={{ withAudio: true, wm: "none" as const }} />
     <Composition id="Raze-WM" component={RazeWM} width={600} height={600} fps={30} durationInFrames={1} defaultProps={{ layout: "square" as const }} />
     <Composition id="Raze-WM-Wide" component={RazeWM} width={1200} height={300} fps={30} durationInFrames={1} defaultProps={{ layout: "wide" as const }} />
     <Composition id="Syria-Sheet" component={SyriaSheet} width={SYRIA_SHEET.w} height={SYRIA_SHEET.h} fps={30} durationInFrames={60} />

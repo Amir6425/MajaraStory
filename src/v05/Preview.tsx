@@ -9,12 +9,12 @@ import { Ceausescu, Elena, Official, RomaniaFlag } from "../characters/RomaniaCa
 const INK = "#1d1512";
 const STONE = "#cbc2ae", STONE_D = "#a99f8a", STONE_L = "#ddd5c3";
 
-const Fig: React.FC<{ x: number; y: number; h: number; children: React.ReactElement<{ height?: number }> }> = ({ x, y, h, children }) => (
+export const Fig: React.FC<{ x: number; y: number; h: number; children: React.ReactElement<{ height?: number }> }> = ({ x, y, h, children }) => (
   <g transform={`translate(${x - h / 4} ${y - h * 0.96})`}><foreignObject width={h / 2} height={h} style={{ overflow: "visible" }}>{React.cloneElement(children, { height: h })}</foreignObject></g>
 );
 
 // a bundle of 1980s microphones on stands, foam covers in different colours
-const Mics: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
+export const Mics: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     {[[-60, -150, "#222"], [-30, -170, "#c22"], [0, -178, "#222"], [30, -168, "#333"], [58, -148, "#2a4aa0"], [-14, -140, "#555"], [16, -146, "#111"]].map(([dx, dy, c], i) => (
       <g key={i}>
@@ -27,7 +27,7 @@ const Mics: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
 );
 
 // facade of the Central Committee building, seen from the square
-const Facade: React.FC<{ x0: number; y0: number; w: number; h: number; s: number; children?: React.ReactNode }> = ({ x0, y0, w, h, s, children }) => {
+export const Facade: React.FC<{ x0: number; y0: number; w: number; h: number; s: number; children?: React.ReactNode }> = ({ x0, y0, w, h, s, children }) => {
   const floors = 6, bayW = 86 * s, floorH = h / (floors + 0.6);
   const bays = Math.ceil(w / bayW) + 1;
   const cx = x0 + w / 2;
@@ -60,7 +60,7 @@ const Facade: React.FC<{ x0: number; y0: number; w: number; h: number; s: number
 };
 
 // a person in the crowd, from behind or three-quarter: just head, hat and shoulders
-const Head: React.FC<{ x: number; y: number; s: number; i: number }> = ({ x, y, s, i }) => {
+export const Head: React.FC<{ x: number; y: number; s: number; i: number }> = ({ x, y, s, i }) => {
   const coat = ["#2a2a30", "#3a3028", "#2c3440", "#4a3a2e", "#202024", "#3a3a3a"][i % 6];
   const hat = i % 4 === 0 ? "#1a1a1a" : i % 4 === 1 ? "#5a4636" : i % 4 === 2 ? "none" : "#2a2a2a";
   const hair = ["#2a2018", "#4a3a2a", "#6a6058", "#1a1410"][i % 4];
@@ -74,7 +74,7 @@ const Head: React.FC<{ x: number; y: number; s: number; i: number }> = ({ x, y, 
 };
 
 // a placard / portrait held up on a stick
-const Placard: React.FC<{ x: number; y: number; s: number; kind: "portrait" | "text" | "red"; rot?: number }> = ({ x, y, s, kind, rot = 0 }) => (
+export const Placard: React.FC<{ x: number; y: number; s: number; kind: "portrait" | "text" | "red"; rot?: number }> = ({ x, y, s, kind, rot = 0 }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
     <path d="M 0 0 V 120" stroke="#6b5236" strokeWidth={7} />
     {kind === "portrait" ? (
@@ -93,7 +93,7 @@ const Placard: React.FC<{ x: number; y: number; s: number; kind: "portrait" | "t
   </g>
 );
 
-const Sky: React.FC = () => (
+export const Sky: React.FC = () => (
   <>
     <defs><linearGradient id="v5sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8e96a0" /><stop offset="1" stopColor="#c6c8c6" /></linearGradient></defs>
     <rect width={1080} height={1920} fill="url(#v5sky)" />

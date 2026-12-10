@@ -329,3 +329,123 @@ export const Official: React.FC<Base & { tone?: number; glasses?: boolean; hat?:
     </svg>
   );
 };
+
+// ordinary Romanians of the 1980s and soldiers of 1989 (crowds, queues, the trial guards).
+//   kind "man"    — winter coat, fur ushanka or flat cap, scarf
+//        "woman"  — coat, knitted headscarf (basma) or fur hat, scarf
+//        "soldier"— olive-khaki uniform of the Romanian army (greatcoat, belt, peaked cap or helmet), AKM on a sling
+//   seed varies colours and hat; back = seen from behind (for crowds facing the balcony); rifle raises the AKM.
+export const Romanian: React.FC<Base & { kind?: "man" | "woman" | "soldier"; seed?: number; mood?: Mood; back?: boolean; fist?: number; candle?: boolean; helmet?: boolean; rifle?: number }> = ({ kind = "man", seed = 0, mood = "neutral", back, fist = 0, candle, helmet, rifle = 0, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const woman = kind === "woman", soldier = kind === "soldier";
+  const SKIN = ["#e8c2a2", "#dcae8a", "#d0a07c", "#e6bc98"][seed % 4], SHADE = "#b8866a";
+  const coat = soldier ? "#5a5a3a" : woman ? ["#6a2e30", "#3a4a5a", "#5a4a3a", "#2e3a34", "#7a6a5a"][seed % 5] : ["#2e2e32", "#4a3e32", "#3a4048", "#2a2a24", "#5a5048"][seed % 5];
+  const hair = ["#3a2a1e", "#1e1814", "#6a5a4a", "#8a8078"][seed % 4];
+  const hatKind = soldier ? (helmet ? "helmet" : "cap") : woman ? (seed % 3 === 2 ? "fur" : "scarf") : ["ushanka", "cap", "ushanka", "none", "beret"][seed % 5];
+  const scarfC = ["#8a2a2a", "#c8b48a", "#3a5a7a", "#6a6a6a", "#b85a2a"][seed % 5];
+  const open = (1 - cl(blink)) * (mood === "scared" ? 1.3 : 1);
+  const id = `ro-${kind}-${seed}-${back ? "b" : "f"}`;
+  const head = "M 200 112 C 260 112 288 150 288 212 C 288 270 276 318 252 348 C 236 368 218 376 200 376 C 182 376 164 368 148 348 C 124 318 112 270 112 212 C 112 150 140 112 200 112 Z";
+  const Hat = () => hatKind === "ushanka" ? (
+    <g>
+      <Curls id={`${id}-ush`} base={seed % 2 ? "#4a3a2a" : "#2a2622"} hi={seed % 2 ? "#7a6448" : "#5a544c"} r={7} d="M 104 196 C 98 140 128 90 200 88 C 272 90 302 140 296 196 C 270 176 240 170 200 170 C 160 170 130 176 104 196 Z" />
+      <path d="M 104 196 C 96 230 98 268 112 290 L 128 280 C 120 256 120 222 126 200 Z M 296 196 C 304 230 302 268 288 290 L 272 280 C 280 256 280 222 274 200 Z" fill={seed % 2 ? "#4a3a2a" : "#2a2622"} stroke={INK} strokeWidth={4} />
+    </g>
+  ) : hatKind === "cap" ? (
+    soldier ? (
+      <g>
+        <path d="M 112 176 C 108 130 140 100 200 100 C 260 100 292 130 288 176 Z" fill="#55573a" stroke={INK} strokeWidth={4.5} />
+        <rect x={116} y={160} width={168} height={22} fill="#4a4c30" stroke={INK} strokeWidth={4} />
+        <path d="M 126 180 Q 200 214 274 180 L 270 192 Q 200 226 130 192 Z" fill="#2a2a1a" stroke={INK} strokeWidth={4} />
+        <circle cx={200} cy={150} r={11} fill="#d9a520" stroke={INK} strokeWidth={2.5} /><circle cx={200} cy={150} r={5} fill="#ce1126" />
+      </g>
+    ) : (
+      <path d="M 110 180 C 110 130 150 108 204 108 C 262 108 294 136 294 170 L 300 186 Q 210 200 110 186 Z" fill={["#4a4a4a", "#5a4a3a", "#3a3a40"][seed % 3]} stroke={INK} strokeWidth={4.5} />
+    )
+  ) : hatKind === "helmet" ? (
+    <path d="M 100 200 C 96 130 140 92 200 92 C 260 92 304 130 300 200 Q 200 186 100 200 Z" fill="#4e5236" stroke={INK} strokeWidth={5} />
+  ) : hatKind === "beret" ? (
+    <path d="M 110 176 C 100 130 160 100 212 104 C 270 108 300 140 290 176 Q 200 160 110 176 Z" fill="#2a2a2e" stroke={INK} strokeWidth={4.5} />
+  ) : hatKind === "fur" ? (
+    <Curls id={`${id}-fh`} base="#6a4a30" hi="#9a7650" r={7} d="M 108 186 C 100 140 130 92 200 90 C 270 92 300 140 292 186 C 260 172 140 172 108 186 Z" />
+  ) : hatKind === "scarf" ? (
+    <g>
+      <path d="M 200 92 C 120 92 96 160 104 240 C 108 300 124 340 140 360 L 160 352 C 140 300 134 240 140 196 C 150 150 176 136 200 136 C 224 136 250 150 260 196 C 266 240 260 300 240 352 L 260 360 C 276 340 292 300 296 240 C 304 160 280 92 200 92 Z" fill={scarfC} stroke={INK} strokeWidth={5} />
+      <path d="M 150 120 Q 200 104 250 120 M 124 170 Q 200 150 276 170" stroke="#000" strokeWidth={2} opacity={0.2} fill="none" />
+      <path d="M 196 372 L 176 410 L 210 404 Z" fill={scarfC} stroke={INK} strokeWidth={3.5} />
+    </g>
+  ) : null;
+  return (
+    <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
+      <Legs color={soldier ? "#4a4a30" : "#24242a"} shoe={soldier ? "#141410" : "#1a1612"} />
+      {/* coat (to the knees) */}
+      <path d="M 200 396 C 296 396 314 482 310 566 C 308 640 302 690 294 722 L 106 722 C 98 690 92 640 90 566 C 86 482 104 396 200 396 Z" fill={coat} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+      {!back && <path d="M 200 410 L 204 722" stroke={INK} strokeWidth={3.5} opacity={0.5} />}
+      {!back && !soldier && [540, 600, 660].map((y) => <circle key={y} cx={190} cy={y} r={6} fill="#141414" />)}
+      {soldier && <g><rect x={92} y={560} width={216} height={22} fill="#3a2a1a" stroke={INK} strokeWidth={3.5} /><rect x={186} y={558} width={28} height={26} fill="#a08a4a" stroke={INK} strokeWidth={3} /></g>}
+      {soldier && !back && <g fill="#4a4a2c" stroke={INK} strokeWidth={3}><rect x={120} y={470} width={50} height={36} /><rect x={230} y={470} width={50} height={36} /></g>}
+      {soldier && <g><path d="M 108 404 L 140 404 M 260 404 L 292 404" stroke="#7a2a2a" strokeWidth={8} /></g>}
+      {/* scarf / collar */}
+      {!soldier && !back && <path d="M 160 396 Q 200 424 240 396 L 244 414 Q 200 444 156 414 Z M 214 424 L 224 500 L 206 502 L 200 432 Z" fill={scarfC} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />}
+      {soldier && !back && <path d="M 166 398 L 200 440 L 234 398 Z" fill="#4a4c30" stroke={INK} strokeWidth={3.5} />}
+      {/* AKM: on the sling, or raised and aimed (pointing right, the way the soldier faces) */}
+      {soldier && (rifle > 0.5 ? (
+        <g transform="translate(250 470)"><path d="M -60 10 L 150 -4 L 152 6 L -40 22 L -70 40 Z" fill="#2a2420" stroke={INK} strokeWidth={4} /><path d="M 20 12 L 30 52 L 44 50 L 38 10 Z" fill="#2a2420" stroke={INK} strokeWidth={3} /><path d="M -60 12 L -92 30 L -84 46 L -50 30 Z" fill="#6a4a2a" stroke={INK} strokeWidth={3} /></g>
+      ) : (
+        <g transform="rotate(-18 300 480)"><rect x={290} y={400} width={14} height={220} fill="#2a2420" stroke={INK} strokeWidth={3} /><rect x={286} y={560} width={22} height={70} rx={4} fill="#6a4a2a" stroke={INK} strokeWidth={3} /></g>
+      ))}
+      <Arms color={coat} skin={SKIN} wave={wave} />
+      {fist > 0 && <g transform={`rotate(${-150 * fist} 296 470)`}><path d="M 296 470 Q 320 540 310 612" stroke={coat} strokeWidth={26} fill="none" strokeLinecap="round" /><circle cx={310} cy={622} r={16} fill={SKIN} stroke={INK} strokeWidth={4} /></g>}
+      {candle && <g><rect x={300} y={560} width={14} height={60} fill="#f4ecd8" stroke={INK} strokeWidth={2.5} /><path d="M 307 556 Q 296 536 307 516 Q 318 536 307 556 Z" fill="#ffcc4a" /><circle cx={307} cy={540} r={34} fill="#ffcc4a" opacity={0.25} /></g>}
+      <path d="M 172 330 L 170 400 L 230 400 L 228 330 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
+      {[108, 292].map((x, i) => <ellipse key={x} cx={x} cy={246} rx={14} ry={22} fill={SKIN} stroke={INK} strokeWidth={4.5} transform={`rotate(${i ? 8 : -8} ${x} 246)`} />)}
+      {back ? (
+        <g>
+          <path d={head} fill={hair} stroke={INK} strokeWidth={LINE} />
+          <path d="M 150 330 Q 200 350 250 330 L 246 360 Q 200 380 154 360 Z" fill={SKIN} opacity={0.9} />
+          {!soldier && <path d="M 150 392 Q 200 420 250 392 L 252 410 Q 200 438 148 410 Z" fill={scarfC} stroke={INK} strokeWidth={3.5} />}
+          <Hat />
+        </g>
+      ) : (
+        <g>
+          <path d={head} fill={SKIN} stroke={INK} strokeWidth={LINE} />
+          {hatKind !== "scarf" && <path d="M 114 206 C 110 146 148 106 200 106 C 252 106 290 146 286 206 C 268 166 240 152 200 154 C 160 152 132 166 114 206 Z" fill={hair} stroke={INK} strokeWidth={4} />}
+          <Hat />
+          <g stroke={woman ? hair : "#3a2a20"} strokeWidth={woman ? 4.5 : 7} strokeLinecap="round" fill="none">
+            <path d={mood === "scared" ? "M 140 226 Q 160 210 184 216" : "M 140 222 Q 160 214 184 220"} /><path d={mood === "scared" ? "M 260 226 Q 240 210 216 216" : "M 260 222 Q 240 214 216 220"} />
+          </g>
+          <Almond x={162} y={242} w={28} h={10} f={-1} iris="#4a3a2c" px={look * 3} lid={0.25} id={`${id}-el`} open={open} />
+          <Almond x={238} y={242} w={28} h={10} f={1} iris="#4a3a2c" px={look * 3} lid={0.25} id={`${id}-er`} open={open} />
+          <path d="M 195 238 C 194 262 190 278 184 290 C 188 300 212 300 216 290 C 210 278 206 262 205 238" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+          {woman && <Blush y={300} dx={56} o={0.25} />}
+          {!woman && !soldier && seed % 3 === 1 && <path d="M 166 312 Q 200 302 234 312 Q 220 320 200 318 Q 180 320 166 312 Z" fill={hair} stroke={INK} strokeWidth={2.5} />}
+          <Mouth m={cl(talk)} y={326} w={16} mood={mood === "scared" ? "scared" : mood === "smile" ? "smile" : "neutral"} lip={woman ? "#b0443e" : "#b46a5a"} />
+        </g>
+      )}
+    </svg>
+  );
+};
+
+// Gheorghe Gheorghiu-Dej (party leader 1947–1965): heavy face, thick dark wavy hair combed back, dark suit
+export const Dej: React.FC<Base & { mood?: Mood; prison?: boolean }> = ({ mood = "neutral", prison, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const SKIN = "#dcae8a", SHADE = "#b8866a";
+  const open = 1 - cl(blink);
+  return (
+    <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
+      <Legs color={prison ? "#5a5a5e" : "#1e1e22"} />
+      {prison ? <g><path d="M 200 396 C 300 396 320 482 314 566 C 310 640 268 678 200 678 C 132 678 90 640 86 566 C 80 482 100 396 200 396 Z" fill="#6a6a70" stroke={INK} strokeWidth={LINE} />{[440, 500, 560, 620].map((y) => <path key={y} d={`M 90 ${y} H 310`} stroke="#4a4a50" strokeWidth={12} opacity={0.6} />)}</g>
+        : <Suit jacket="#232328" lapel="#2c2c32" tie="#4a2a2a" broad />}
+      <Arms color={prison ? "#6a6a70" : "#232328"} skin={SKIN} wave={wave} cuff={prison ? undefined : "#f4f4f0"} />
+      <path d="M 168 330 L 166 400 L 234 400 L 232 330 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
+      {[104, 296].map((x, i) => <ellipse key={x} cx={x} cy={248} rx={16} ry={25} fill={SKIN} stroke={INK} strokeWidth={4.5} transform={`rotate(${i ? 8 : -8} ${x} 248)`} />)}
+      <path d="M 200 106 C 266 106 296 150 296 214 C 296 276 284 326 258 356 C 240 376 222 384 200 384 C 178 384 160 376 142 356 C 116 326 104 276 104 214 C 104 150 134 106 200 106 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      <path d="M 106 214 C 96 130 140 80 204 80 C 268 80 306 130 294 214 C 288 170 270 150 250 142 C 230 160 180 158 150 140 C 128 152 112 180 106 214 Z" fill="#2a2420" stroke={INK} strokeWidth={4.5} />
+      <path d="M 150 110 Q 200 92 252 112 M 140 132 Q 200 112 262 134" stroke="#5a4a3a" strokeWidth={3} fill="none" />
+      <g stroke="#2a2420" strokeWidth={9} strokeLinecap="round" fill="none"><path d="M 138 222 Q 160 210 186 218" /><path d="M 262 222 Q 240 210 214 218" /></g>
+      <Almond x={162} y={242} w={30} h={10} f={-1} iris="#3a2a1c" px={look * 3} lid={0.4} id="dej-el" open={open} />
+      <Almond x={238} y={242} w={30} h={10} f={1} iris="#3a2a1c" px={look * 3} lid={0.4} id="dej-er" open={open} />
+      <path d="M 194 238 C 192 262 186 280 180 292 C 186 304 214 304 220 292 C 214 280 208 262 206 238" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+      <path d="M 156 300 Q 150 330 164 352 M 244 300 Q 250 330 236 352" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.35} />
+      <Mouth m={cl(talk)} y={330} w={20} mood={mood === "smile" ? "smile" : "neutral"} />
+    </svg>
+  );
+};
