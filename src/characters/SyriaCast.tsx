@@ -54,7 +54,7 @@ const Brow: React.FC<{ color: string; y: number; dx?: number; w?: number; tilt?:
     <path d={`M ${200 + dx + len} ${y + 5} Q ${200 + dx} ${y - arch} ${200 + dx - len + 2} ${y + tilt}`} />
   </g>
 );
-const Mouth: React.FC<{ m: number; y: number; w?: number; mood?: Mood; lip?: string }> = ({ m, y, w = 20, mood = "neutral", lip = "#b46a5a" }) => m > 0.05 ? (
+export const Mouth: React.FC<{ m: number; y: number; w?: number; mood?: Mood; lip?: string }> = ({ m, y, w = 20, mood = "neutral", lip = "#b46a5a" }) => m > 0.05 ? (
   <g>
     <ellipse cx={200} cy={y + m * 4} rx={w * 0.8} ry={3 + m * 11} fill="#4a1914" stroke={INK} strokeWidth={3.5} />
     {m > 0.4 && <path d={`M ${200 - w * 0.5} ${y + m * 4 - 2 - m * 8} h ${w}`} stroke="#fff" strokeWidth={4} opacity={0.9} />}
@@ -71,22 +71,22 @@ const Mouth: React.FC<{ m: number; y: number; w?: number; mood?: Mood; lip?: str
     <path d={`M ${200 - w * 0.6} ${y + 9} Q 200 ${y + 13} ${200 + w * 0.6} ${y + 9}`} stroke={lip} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} />
   </g>
 );
-const Blush: React.FC<{ y?: number; dx?: number; o?: number }> = ({ y = 312, dx = 58, o = 0.22 }) => (
+export const Blush: React.FC<{ y?: number; dx?: number; o?: number }> = ({ y = 312, dx = 58, o = 0.22 }) => (
   <g fill="#e07a68" opacity={o}><ellipse cx={200 - dx} cy={y} rx={22} ry={12} /><ellipse cx={200 + dx} cy={y} rx={22} ry={12} /></g>
 );
-const Legs: React.FC<{ color: string; shoe?: string; slim?: boolean }> = ({ color, shoe = "#121212", slim }) => (
+export const Legs: React.FC<{ color: string; shoe?: string; slim?: boolean }> = ({ color, shoe = "#121212", slim }) => (
   <g>
     <path d={`M ${slim ? 178 : 172} 650 L ${slim ? 172 : 166} 760 M ${slim ? 222 : 228} 650 L ${slim ? 228 : 234} 760`} stroke={color} strokeWidth={slim ? 20 : 23} strokeLinecap="round" />
     <path d={`M ${slim ? 178 : 172} 650 L ${slim ? 172 : 166} 760 M ${slim ? 222 : 228} 650 L ${slim ? 228 : 234} 760`} stroke={INK} strokeWidth={2} strokeLinecap="round" opacity={0.25} />
     <g fill={shoe} stroke={INK} strokeWidth={2}><ellipse cx={slim ? 162 : 156} cy={766} rx={24} ry={10} /><ellipse cx={slim ? 240 : 246} cy={766} rx={24} ry={10} /></g>
   </g>
 );
-const torsoPath = (slim?: boolean, broad?: boolean) => slim
+export const torsoPath = (slim?: boolean, broad?: boolean) => slim
   ? "M 200 398 C 278 398 296 480 292 566 C 288 640 256 676 200 676 C 144 676 112 640 108 566 C 104 480 122 398 200 398 Z"
   : broad
     ? "M 200 396 C 300 396 320 482 314 566 C 310 640 268 678 200 678 C 132 678 90 640 86 566 C 80 482 100 396 200 396 Z"
     : "M 200 398 C 292 398 312 482 308 566 C 304 640 264 676 200 676 C 136 676 96 640 92 566 C 88 482 108 398 200 398 Z";
-const Arms: React.FC<{ color: string; skin: string; wave: number; vSign?: boolean; slim?: boolean; cuff?: string }> = ({ color, skin, wave, vSign, slim, cuff }) => {
+export const Arms: React.FC<{ color: string; skin: string; wave: number; vSign?: boolean; slim?: boolean; cuff?: string }> = ({ color, skin, wave, vSign, slim, cuff }) => {
   const L = slim ? 112 : 104, R = slim ? 288 : 296;
   return (
     <g>
@@ -105,7 +105,7 @@ const Arms: React.FC<{ color: string; skin: string; wave: number; vSign?: boolea
   );
 };
 // a suit jacket over a shirt and tie
-const Suit: React.FC<{ jacket: string; lapel: string; tie: string; shirt?: string; slim?: boolean; broad?: boolean; tieless?: boolean; pin?: boolean }> = ({ jacket, lapel, tie, shirt = "#f4f4f0", slim, broad, tieless, pin }) => (
+export const Suit: React.FC<{ jacket: string; lapel: string; tie: string; shirt?: string; slim?: boolean; broad?: boolean; tieless?: boolean; pin?: boolean }> = ({ jacket, lapel, tie, shirt = "#f4f4f0", slim, broad, tieless, pin }) => (
   <g>
     <path d={torsoPath(slim, broad)} fill={jacket} stroke={INK} strokeWidth={LINE} />
     <path d="M 170 402 L 200 500 L 230 402 Z" fill={shirt} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
@@ -157,7 +157,7 @@ const star = (cx: number, cy: number, r: number) => Array.from({ length: 10 }, (
 }).join(" ") + " Z";
 
 // an almond-shaped eye: (x,y) centre, w width, h opening, droop = how much lower the outer corner sits, f = side (-1 left, 1 right)
-const Almond: React.FC<{ x: number; y: number; w: number; h: number; droop?: number; f: 1 | -1; iris: string; px?: number; lid?: number; id: string; open?: number }> = ({ x, y, w, h, droop = 0, f, iris, px = 0, lid = 0, id, open = 1 }) => {
+export const Almond: React.FC<{ x: number; y: number; w: number; h: number; droop?: number; f: 1 | -1; iris: string; px?: number; lid?: number; id: string; open?: number }> = ({ x, y, w, h, droop = 0, f, iris, px = 0, lid = 0, id, open = 1 }) => {
   const ix = x - f * w / 2, ox = x + f * w / 2, hh = h * open;
   if (open < 0.2) return <path d={`M ${ix} ${y} Q ${x} ${y + 4} ${ox} ${y + droop}`} stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />;
   const shape = `M ${ix} ${y} Q ${x - f * w * 0.1} ${y - hh * 1.25} ${ox} ${y + droop} Q ${x} ${y + hh * 0.85} ${ix} ${y} Z`;
