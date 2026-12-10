@@ -188,3 +188,21 @@ export const RomaniaSheet: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+// Elena close-ups: the three outfits, big, plus the couple on the balcony
+export const ElenaSheet: React.FC = () => (
+  <AbsoluteFill style={{ background: "#efe9dc" }}>
+    <div style={{ display: "flex", justifyContent: "center", gap: 0, paddingTop: 40 }}>
+      {(["leader", "rally", "trial"] as const).map((v) => (
+        <div key={v} style={{ width: 360, display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <Elena variant={v} mood={v === "trial" ? "scared" : v === "leader" ? "neutral" : "stern"} height={900} />
+          <div style={{ fontFamily: FONT_NUM, fontSize: 36, direction: "rtl", color: "#222" }}>{v === "leader" ? "النا، رسمی" : v === "rally" ? "سخنرانی ۱۹۸۹" : "دادگاه"}</div>
+        </div>
+      ))}
+    </div>
+    <div style={{ position: "absolute", bottom: 40, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
+      <Elena variant="rally" height={820} look={0.6} />
+      <Ceausescu variant="rally" height={900} />
+    </div>
+  </AbsoluteFill>
+);

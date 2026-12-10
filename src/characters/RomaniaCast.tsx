@@ -182,70 +182,93 @@ export const Ceausescu: React.FC<Base & { variant?: "young" | "leader" | "rally"
 // Elena Ceaușescu -----------------------------------------------------------------------------------------------
 export const Elena: React.FC<Base & { variant?: "leader" | "rally" | "trial"; mood?: Mood }> = ({ variant = "rally", mood = "stern", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const rally = variant === "rally", leader = variant === "leader";
-  const SKIN = "#e4b896", SHADE = "#c49272";
-  const HAIR = "#3a2a22";
+  const SKIN = "#ecc4a2", SHADE = "#cf9e7e";
+  const HAIR = "#3e2a20", HAIR_HI = "#6e5244";
   const open = (1 - cl(blink)) * (mood === "scared" ? 1.3 : 1);
   const id = `ele-${variant}`;
+  const lift = mood === "scared" ? -6 : 0;
+  // big rounded waves of the bouffant, drawn as a scalloped outline
+  const bump = (cx: number, cy: number, r: number) => `M ${cx - r} ${cy} a ${r} ${r} 0 0 1 ${r * 2} 0`;
   return (
     <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
-      <Legs color={leader ? "#d8b89a" : "#3a2a22"} shoe="#1a120e" />
+      <Legs color={leader ? "#d8b89a" : "#2a1e18"} shoe="#1a120e" slim />
       {leader ? (
         <g>
-          {/* dark suit-dress with a brooch */}
-          <path d="M 200 398 C 300 398 318 482 314 566 C 310 640 300 700 290 726 L 110 726 C 100 700 90 640 86 566 C 82 482 100 398 200 398 Z" fill="#2c3040" stroke={INK} strokeWidth={LINE} />
-          <path d="M 170 402 L 200 450 L 230 402" fill="#e8e4dc" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
-          <circle cx={244} cy={470} r={10} fill="#d4af37" stroke={INK} strokeWidth={2.5} />
-          <Arms color="#2c3040" skin={SKIN} wave={wave} />
+          {/* dark suit-dress, fitted at the waist, flared skirt; pearl necklace and a gold brooch */}
+          <path d="M 200 398 C 290 398 304 470 296 540 C 292 566 284 580 282 590 C 300 640 306 690 300 726 L 100 726 C 94 690 100 640 118 590 C 116 580 108 566 104 540 C 96 470 110 398 200 398 Z" fill="#2a2e44" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+          <path d="M 120 588 Q 200 602 280 588" stroke={INK} strokeWidth={3.5} fill="none" opacity={0.55} />
+          <path d="M 168 402 Q 200 446 232 402" fill={SKIN} stroke={INK} strokeWidth={3.5} />
+          {Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (0.12 + i * 0.076); return <circle key={i} cx={200 - Math.cos(a) * 30} cy={404 + Math.sin(a) * 30} r={4.5} fill="#f6f2ea" stroke="#9a948a" strokeWidth={1.2} />; })}
+          <g transform="translate(250 476)"><circle r={11} fill="#d4af37" stroke={INK} strokeWidth={2.5} /><circle r={5} fill="#7a1e2a" /></g>
+          <Arms color="#2a2e44" skin={SKIN} wave={wave} slim />
         </g>
       ) : (
         <g>
-          <path d="M 200 396 C 302 396 320 482 316 566 C 314 640 308 690 300 726 L 100 726 C 92 690 86 640 84 566 C 80 482 98 396 200 396 Z" fill="#4a3428" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
-          <path d="M 200 470 L 204 726" stroke={INK} strokeWidth={3.5} opacity={0.55} />
-          {[540, 610, 680].map((y) => <circle key={y} cx={212} cy={y} r={6} fill="#2a1a12" stroke="#7a5a48" strokeWidth={1.5} />)}
-          {/* brown fur collar */}
-          <Curls id={`${id}-col`} base="#6a4a34" hi="#a07a5c" r={6}
-            d="M 150 392 C 176 404 224 404 250 392 C 276 402 292 416 296 432 L 250 486 L 206 470 L 194 470 L 150 486 L 104 432 C 108 416 124 402 150 392 Z" />
-          <Arms color="#4a3428" skin={SKIN} wave={wave} />
+          {/* dark-brown wool coat, fitted then flared, with a wide brown fur collar */}
+          <path d="M 200 396 C 292 396 308 470 300 540 C 296 570 290 586 288 596 C 304 646 310 694 302 728 L 98 728 C 90 694 96 646 112 596 C 110 586 104 570 100 540 C 92 470 108 396 200 396 Z" fill="#4a3226" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+          <path d="M 116 592 Q 200 608 284 592" stroke="#2a1a12" strokeWidth={8} fill="none" />
+          <path d="M 200 480 L 204 728" stroke={INK} strokeWidth={3.5} opacity={0.5} />
+          {[520, 640, 690].map((y) => <circle key={y} cx={214} cy={y} r={6} fill="#2a1a12" stroke="#8a6a54" strokeWidth={1.5} />)}
+          <Curls id={`${id}-col`} base="#7a5a42" hi="#b8946e" r={6}
+            d="M 146 390 C 172 404 228 404 254 390 C 282 400 300 416 302 436 L 252 494 L 210 476 L 190 476 L 148 494 L 98 436 C 100 416 118 400 146 390 Z" />
+          <Arms color="#4a3226" skin={SKIN} wave={wave} slim />
         </g>
       )}
-      <path d="M 176 344 L 174 400 L 226 400 L 224 344 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
+      <path d="M 178 344 L 176 400 L 224 400 L 222 344 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
       <defs>
-        <radialGradient id={`${id}-sk`} cx="0.45" cy="0.42" r="0.66"><stop offset="0.5" stopColor={SKIN} /><stop offset="1" stopColor={SHADE} /></radialGradient>
+        <radialGradient id={`${id}-sk`} cx="0.45" cy="0.42" r="0.66"><stop offset="0.55" stopColor={SKIN} /><stop offset="1" stopColor={SHADE} /></radialGradient>
       </defs>
-      {[112, 288].map((x, i) => <ellipse key={x} cx={x} cy={262} rx={14} ry={22} fill={SKIN} stroke={INK} strokeWidth={4.5} transform={`rotate(${i ? 8 : -8} ${x} 262)`} />)}
-      {/* round, full face with heavy cheeks and a double chin */}
-      <path d="M 200 110 C 258 110 290 150 292 212 C 294 262 290 300 276 330 C 262 362 236 386 200 388 C 164 386 138 362 124 330 C 110 300 106 262 108 212 C 110 150 142 110 200 110 Z" fill={`url(#${id}-sk)`} stroke={INK} strokeWidth={LINE} />
-      <path d="M 158 382 Q 200 404 242 382" stroke={INK} strokeWidth={3} fill="none" opacity={0.45} strokeLinecap="round" />
-      <path d="M 132 300 Q 146 336 170 352 M 268 300 Q 254 336 230 352" stroke={SHADE} strokeWidth={4} fill="none" opacity={0.6} strokeLinecap="round" />
-      {/* hair pulled back, parted at the side; under the hat only the front shows */}
-      <path d="M 110 214 C 104 146 146 96 200 96 C 256 96 298 146 290 214 L 280 212 C 278 176 262 150 240 140 C 220 150 180 146 158 138 C 136 150 122 176 120 212 Z" fill={HAIR} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
-      <path d="M 158 138 C 176 120 210 116 240 140" stroke="#6a5244" strokeWidth={3} fill="none" />
-      {rally && (
+      {/* hair at the back of the head, behind the face */}
+      {!rally && <path d="M 92 250 C 70 170 110 86 200 80 C 290 86 330 170 308 250 Z" fill={HAIR} stroke={INK} strokeWidth={4.5} />}
+      {[114, 286].map((x, i) => (
+        <g key={x}>
+          <ellipse cx={x} cy={264} rx={13} ry={21} fill={SKIN} stroke={INK} strokeWidth={4} transform={`rotate(${i ? 8 : -8} ${x} 264)`} />
+          <circle cx={x + (i ? 4 : -4)} cy={290} r={7} fill="#f2ece0" stroke="#8a8478" strokeWidth={2} />
+        </g>
+      ))}
+      {/* broad face, full cheeks, soft jowls and a double chin */}
+      <path d="M 200 112 C 258 112 290 152 292 214 C 294 264 288 300 276 330 C 262 362 238 386 200 388 C 162 386 138 362 124 330 C 112 300 106 264 108 214 C 110 152 142 112 200 112 Z" fill={`url(#${id}-sk)`} stroke={INK} strokeWidth={LINE} />
+      <path d="M 156 376 Q 200 402 244 376" stroke={INK} strokeWidth={2.8} fill="none" opacity={0.35} strokeLinecap="round" />
+      <path d="M 134 306 Q 146 340 170 354 M 266 306 Q 254 340 230 354" stroke={SHADE} strokeWidth={4} fill="none" opacity={0.45} strokeLinecap="round" />
+      {/* the bouffant: full, rounded waves high on the head and over the temples, side parting */}
+      {!rally ? (
         <g>
-          {/* round brown fur hat */}
-          <Curls id={`${id}-hat`} base="#5e4230" hi="#9a785c" r={6.5} d="M 104 172 C 96 120 130 70 200 66 C 270 70 304 120 296 172 C 256 186 144 186 104 172 Z" />
-          <path d="M 106 170 C 146 184 254 184 294 170" stroke="#000" strokeWidth={6} fill="none" opacity={0.4} />
+          <path d="M 104 232 C 92 196 96 150 120 120 C 140 92 170 76 200 74 C 236 74 268 88 288 116 C 308 146 312 196 296 232 C 292 206 284 184 270 168 C 258 158 246 154 232 154 C 220 136 194 128 170 138 C 150 146 130 160 120 182 C 112 198 106 214 104 232 Z" fill={HAIR} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
+          <g fill="none" stroke={HAIR_HI} strokeWidth={4} strokeLinecap="round" opacity={0.9}>
+            <path d={bump(132, 120, 16)} /><path d={bump(166, 96, 18)} /><path d={bump(206, 88, 18)} /><path d={bump(246, 98, 18)} /><path d={bump(276, 128, 16)} />
+            <path d={bump(112, 172, 12)} /><path d={bump(290, 176, 12)} />
+          </g>
+          {/* the side-swept front wave */}
+          <path d="M 232 154 C 216 132 186 126 164 142 C 150 152 140 168 136 186 C 150 168 172 154 200 152 C 214 152 226 154 232 154 Z" fill="#4e3628" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <path d="M 236 156 C 246 134 262 120 280 118" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.5} />
+        </g>
+      ) : (
+        <g>
+          <path d="M 104 240 C 96 214 100 190 112 174 L 130 180 C 122 198 120 218 122 238 Z M 296 240 C 304 214 300 190 288 174 L 270 180 C 278 198 280 218 278 238 Z" fill={HAIR} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+          {/* round, high brown fur hat */}
+          <Curls id={`${id}-hat`} base="#5e4230" hi="#a07e60" r={6.5} d="M 102 176 C 92 120 128 64 200 60 C 272 64 308 120 298 176 C 256 190 144 190 102 176 Z" />
+          <path d="M 104 174 C 146 188 254 188 296 174" stroke="#000" strokeWidth={6} fill="none" opacity={0.35} />
         </g>
       )}
-      {/* thin arched brows */}
-      <g stroke="#3a2a22" strokeWidth={5.5} strokeLinecap="round" fill="none">
-        <path d={`M 142 226 Q 160 ${212 + (mood === "scared" ? -4 : 0)} 184 ${220 + (mood === "stern" ? 4 : 0)}`} />
-        <path d={`M 258 226 Q 240 ${212 + (mood === "scared" ? -4 : 0)} 216 ${220 + (mood === "stern" ? 4 : 0)}`} />
+      {/* thin, high-arched pencilled brows */}
+      <g stroke="#3a2620" strokeWidth={4.5} strokeLinecap="round" fill="none">
+        <path d={`M 140 ${228 + lift * 0.3} Q 160 ${208 + lift} 186 ${220 + (mood === "stern" ? 3 : 0)}`} />
+        <path d={`M 260 ${228 + lift * 0.3} Q 240 ${208 + lift} 214 ${220 + (mood === "stern" ? 3 : 0)}`} />
       </g>
-      {/* small narrow dark eyes, heavy lids */}
-      <Almond x={164} y={244} w={28} h={8} droop={1} f={-1} iris="#3a2418" px={look * 3} lid={0.45} id={`${id}-el`} open={open} />
-      <Almond x={236} y={244} w={28} h={8} droop={1} f={1} iris="#3a2418" px={look * 3} lid={0.45} id={`${id}-er`} open={open} />
-      <path d="M 150 258 Q 164 264 178 258 M 250 258 Q 236 264 222 258" stroke={INK} strokeWidth={2} fill="none" opacity={0.4} strokeLinecap="round" />
-      {/* prominent nose */}
-      <path d="M 195 240 C 194 266 190 284 182 298 C 182 310 194 314 200 312 C 206 314 218 310 218 298 C 210 284 206 266 205 240" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M 187 302 q 5 5 10 1 M 203 303 q 5 4 10 -1" stroke={INK} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      <Blush y={292} dx={60} o={0.2} />
-      <path d="M 174 302 Q 160 322 168 344 M 226 302 Q 240 322 232 344" stroke={INK} strokeWidth={2.4} fill="none" opacity={0.42} strokeLinecap="round" />
-      {/* thin, pursed lips */}
-      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={336} w={16} /> : (
+      {/* small dark eyes with heavy lids, a touch of eyeliner and lashes */}
+      <Almond x={164} y={246} w={28} h={8.5} droop={1} f={-1} iris="#3a2418" px={look * 3} lid={0.4} id={`${id}-el`} open={open} />
+      <Almond x={236} y={246} w={28} h={8.5} droop={1} f={1} iris="#3a2418" px={look * 3} lid={0.4} id={`${id}-er`} open={open} />
+      <path d="M 148 242 l -6 -4 M 252 242 l 6 -4 M 151 238 l -4 -5 M 249 238 l 4 -5" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
+      <path d="M 152 258 Q 164 263 176 258 M 248 258 Q 236 263 224 258" stroke={INK} strokeWidth={1.8} fill="none" opacity={0.35} strokeLinecap="round" />
+      {/* long, prominent nose with a rounded tip */}
+      <path d="M 196 242 C 195 268 191 288 183 302 C 182 314 194 318 200 316 C 206 318 218 314 217 302 C 209 288 205 268 204 242" fill={SKIN} stroke={INK} strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M 188 307 q 5 4 9 1 M 203 308 q 5 3 9 -1" stroke={INK} strokeWidth={2.3} fill="none" strokeLinecap="round" />
+      <Blush y={292} dx={58} o={0.28} />
+      {/* thin lips with red lipstick, pressed together */}
+      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={340} w={16} /> : (
         <g>
-          <path d={mood === "scared" ? "M 182 342 Q 200 332 218 342" : "M 182 338 Q 200 334 218 338"} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />
-          <path d="M 188 345 Q 200 349 212 345" stroke="#b05a52" strokeWidth={3.5} fill="none" opacity={0.7} strokeLinecap="round" />
+          <path d={mood === "scared" ? "M 180 344 Q 200 334 220 344 Q 200 352 180 344 Z" : "M 180 342 Q 190 336 200 339 Q 210 336 220 342 Q 200 352 180 342 Z"} fill="#b8424a" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <path d="M 182 342 Q 200 345 218 342" stroke="#7a2228" strokeWidth={2} fill="none" />
         </g>
       )}
     </svg>

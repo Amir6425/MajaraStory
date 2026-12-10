@@ -17,7 +17,7 @@ import { V01, V01_FRAMES } from "./v01/Video";
 import { V02, V02_FRAMES } from "./v02/Video";
 import { V02Cover } from "./v02/Cover";
 import { V04Cover } from "./v04/Cover";
-import { BalconyClose, BalconyWide, RomaniaSheet } from "./v05/Preview";
+import { BalconyClose, BalconyWide, ElenaSheet, RomaniaSheet } from "./v05/Preview";
 import { V03, V03_FRAMES } from "./v03/Video";
 import { V04, V04_FRAMES } from "./v04/Video";
 import { RazeWM } from "./brand/RazeWM";
@@ -57,6 +57,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V03-Cover" component={V03Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V02-Cover" component={V02Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Romania-Sheet" component={RomaniaSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="Elena-Sheet" component={ElenaSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V05-BalconyWide" component={BalconyWide} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V05-BalconyClose" component={BalconyClose} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V04-Cover" component={V04Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
