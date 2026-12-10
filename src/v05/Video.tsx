@@ -1070,57 +1070,68 @@ const S17: React.FC = () => {
 };
 
 // ── S18 «روزِ کریسمس، یه دادگاهِ نظامی تشکیل شد که کمتر از یه ساعت طول کشید»
-// a bare room in the Târgoviște barracks: three military judges at a table, the two accused at a small table in the
-// corner, soldiers along the walls, onlookers in front of us (from behind); the clock runs
-const SeatedBack: React.FC<{ x: number; y: number; s: number; i: number }> = ({ x, y, s, i }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <rect x={-60} y={40} width={120} height={140} fill="#6a4a2e" stroke={INK} strokeWidth={4} />
-    <CrowdHead x={0} y={0} s={1.2} i={i} />
-  </g>
+// a courtroom: the judge in a black gown behind the raised wooden bench, the two accused in the dock behind a railing,
+// two soldiers guarding them, the public on benches in front of us (from behind); the wall clock runs
+const Judge: React.FC<{ x: number; y: number; h: number; t: number; talk: number }> = ({ x, y, h, t, talk }) => (
+  <>
+    <At x={x} y={y} h={h}><Official seed={2} hat={false} glasses talk={talk} blink={blinkAt(t, 4)} /></At>
+    <Place x={x} y={y} h={h}>
+      <svg viewBox="0 0 400 800" width={h / 2} height={h} style={{ overflow: "visible" }}>
+        {/* black gown with wide sleeves over the shoulders, white bands at the neck */}
+        <path d="M 200 392 C 306 392 330 470 330 560 L 336 760 L 64 760 L 70 560 C 70 470 94 392 200 392 Z" fill="#141418" stroke={INK} strokeWidth={6} />
+        <path d="M 120 430 Q 90 520 96 640 M 280 430 Q 310 520 304 640" stroke="#26262c" strokeWidth={10} fill="none" />
+        <path d="M 160 396 Q 200 420 240 396 L 236 418 Q 200 440 164 418 Z" fill="#f4f4f0" stroke={INK} strokeWidth={3} />
+        <path d="M 188 420 L 182 476 L 198 476 L 200 430 L 202 476 L 218 476 L 212 420 Z" fill="#fbfbf8" stroke={INK} strokeWidth={3} />
+        <path d="M 200 440 V 760" stroke="#2a2a30" strokeWidth={4} />
+      </svg>
+    </Place>
+  </>
 );
 const S18: React.FC = () => {
   const t = useT();
   const [, te] = useSpan();
   const talkJ = t > ws(253) && t < ws(258) ? talkAt(t) * 0.6 : 0;
+  const gavel = Math.max(0, Math.sin((t - ws(256)) * 14)) * (t > ws(256) && t < ws(256) + 0.45 ? 1 : 0);
   return (
     <>
       <Stage>
-        <rect width={W} height={H} fill="#bdb5a2" />
-        <rect x={0} y={0} width={W} height={220} fill="#d2cab6" />
-        <rect x={0} y={1130} width={W} height={790} fill="#8a7a62" />
-        {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${i * 100 - 40} 1130 L ${i * 140 - 300} 1920`} stroke="#7a6a52" strokeWidth={3} />)}
-        {/* window with winter light, radiator */}
-        <rect x={80} y={300} width={230} height={380} fill="#c8d4dc" stroke="#5a4a3a" strokeWidth={12} />
-        <path d="M 195 300 V 680 M 80 490 H 310" stroke="#5a4a3a" strokeWidth={8} />
-        <Clock x={860} y={420} r={95} m={lin(t, ws(253), te, 0, 55)} h={2} />
-        <CalPage x={600} y={430} s={pop(t, ws(251), 0.4) * 0.5} day="25" month="دسامبر" rot={-4} red />
-        <Cam z={lerp(t, cut(250), te, 1.0, 1.05)} cy={1300}>
-          {/* soldiers along the back wall */}
-          <At x={60} y={1260} h={620}><Romanian kind="soldier" seed={3} blink={blinkAt(t, 6)} /></At>
-          <At x={1030} y={1260} h={620}><Romanian kind="soldier" seed={4} blink={blinkAt(t, 8)} /></At>
-          {/* the judges' table (green cloth) and the three officers */}
-          <At x={570} y={1240} h={600}><Romanian kind="soldier" seed={0} talk={0} blink={blinkAt(t, 1)} /></At>
-          <At x={890} y={1240} h={600}><Romanian kind="soldier" seed={2} blink={blinkAt(t, 3)} /></At>
-          <At x={730} y={1250} h={640}><Romanian kind="soldier" seed={1} talk={talkJ} blink={blinkAt(t, 2)} /></At>
-          <rect x={460} y={1060} width={540} height={40} fill="#2e5a3a" stroke={INK} strokeWidth={5} />
-          <rect x={470} y={1100} width={520} height={170} fill="#264a30" stroke={INK} strokeWidth={5} />
-          {[560, 740, 900].map((px) => <rect key={px} x={px} y={1044} width={70} height={18} fill="#f4f0e4" stroke={INK} strokeWidth={2} />)}
-          {/* the accused, at their own small table in the corner */}
-          <At x={150} y={1700} h={960}><Elena variant="trial" mood="stern" look={0.6} blink={blinkAt(t, 3)} /></At>
-          <At x={370} y={1690} h={1020}><Ceausescu variant="trial" mood="stern" look={0.6} blink={blinkAt(t, 2)} talk={t > ws(258) && t < ws(261) ? talkAt(t) * 0.5 : 0} /></At>
-          <rect x={20} y={1380} width={520} height={44} fill="#6a4a2e" stroke={INK} strokeWidth={6} />
-          <rect x={40} y={1424} width={480} height={300} fill="#5a3e26" stroke={INK} strokeWidth={6} />
-          {/* onlookers, in front of us */}
-          {[[640, 1760, 1.7, 3], [840, 1790, 1.8, 6], [1030, 1770, 1.75, 9]].map(([x, y, s, i]) => <SeatedBack key={i} x={x} y={y} s={s} i={i} />)}
+        {/* wood-panelled courtroom */}
+        <rect width={W} height={H} fill="#cfc4ae" />
+        <rect x={0} y={0} width={W} height={200} fill="#bdb29a" />
+        {Array.from({ length: 7 }, (_, i) => <rect key={i} x={i * 160 - 20} y={560} width={150} height={560} fill="#8a6a46" stroke="#6a4e32" strokeWidth={6} />)}
+        <rect x={0} y={540} width={W} height={24} fill="#6a4e32" />
+        <rect x={0} y={1110} width={W} height={810} fill="#7a6650" />
+        <Clock x={150} y={380} r={95} m={lin(t, ws(253), te, 0, 55)} h={2} />
+        <CalPage x={930} y={360} s={pop(t, ws(251), 0.4) * 0.5} day="25" month="دسامبر" rot={4} red />
+        <Cam z={lerp(t, cut(250), te, 1.0, 1.05)} cy={1200}>
+          {/* the judge's bench: raised, panelled, with the gavel */}
+          <Judge x={540} y={1180} h={760} t={t} talk={talkJ} />
+          <rect x={250} y={880} width={580} height={36} fill="#5a3a22" stroke={INK} strokeWidth={6} />
+          <rect x={270} y={916} width={540} height={330} fill="#6e4a2c" stroke={INK} strokeWidth={6} />
+          {[290, 450, 630].map((px) => <rect key={px} x={px} y={950} width={160} height={260} fill="none" stroke="#5a3a22" strokeWidth={6} />)}
+          <g transform={`translate(700 880) rotate(${-40 + gavel * 40} 0 0)`}><rect x={-6} y={-90} width={12} height={90} fill="#5a3a22" stroke={INK} strokeWidth={3} /><rect x={-30} y={-112} width={60} height={30} rx={8} fill="#4a2e1a" stroke={INK} strokeWidth={4} /></g>
+          <rect x={400} y={866} width={90} height={16} fill="#f4f0e4" stroke={INK} strokeWidth={2} />
+          {/* the dock: the two accused behind a wooden railing, a soldier on each side */}
+          <At x={60} y={1640} h={820}><Romanian kind="soldier" seed={3} blink={blinkAt(t, 6)} /></At>
+          <At x={1020} y={1640} h={820}><Romanian kind="soldier" seed={4} blink={blinkAt(t, 8)} /></At>
+          <At x={380} y={1660} h={760}><Elena variant="trial" mood="stern" look={0.5} blink={blinkAt(t, 3)} /></At>
+          <At x={680} y={1650} h={800}><Ceausescu variant="trial" mood="stern" look={-0.3} blink={blinkAt(t, 2)} talk={t > ws(258) && t < ws(261) ? talkAt(t) * 0.5 : 0} /></At>
+          <rect x={180} y={1300} width={720} height={26} rx={10} fill="#5a3a22" stroke={INK} strokeWidth={5} />
+          {Array.from({ length: 13 }, (_, i) => <rect key={i} x={196 + i * 54} y={1326} width={16} height={190} fill="#6e4a2c" stroke={INK} strokeWidth={3} />)}
+          <rect x={180} y={1510} width={720} height={40} fill="#5a3a22" stroke={INK} strokeWidth={5} />
+          {/* the public on the benches, in front of us */}
+          <rect x={-20} y={1760} width={1120} height={40} fill="#5a3a22" stroke={INK} strokeWidth={5} />
+          {[[120, 1660, 1.9, 3], [380, 1690, 2.0, 6], [700, 1690, 2.0, 9], [960, 1660, 1.9, 12]].map(([x, y, s, i]) => <CrowdHead key={i} x={x} y={y} s={s} i={i} />)}
+          <rect x={-20} y={1800} width={1120} height={140} fill="#6e4a2c" stroke={INK} strokeWidth={5} />
         </Cam>
         <Badge x={540} y={330} k={pop(t, ws(253))} text="دادگاه نظامی" bg="#2a3a5a" s={58} rot={-2} />
         <g opacity={fade(t, ws(254), ws(255))}>
-          <Badge x={760} y={1180} k={1} text="قاضی‌ها" bg="#1e3a26" s={40} />
-          <Badge x={280} y={690} k={1} text="متهم‌ها" s={40} />
+          <Badge x={830} y={760} k={1} text="قاضی" bg="#1a1a1a" s={40} />
+          <Badge x={540} y={1300} k={1} text="متهم‌ها" s={40} />
         </g>
-        <Badge x={860} y={620} k={pop(t, ws(258))} text="کمتر از ۱ ساعت" s={44} rot={4} />
+        <Badge x={830} y={560} k={pop(t, ws(258))} text="کمتر از ۱ ساعت" s={44} rot={4} />
       </Stage>
-      <Grade o={0.14} />
+      <Grade o={0.1} warm />
       <Vignette o={0.55} />
     </>
   );
