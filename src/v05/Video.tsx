@@ -820,6 +820,7 @@ const S16: React.FC = () => {
     <>
       <Stage>
         <WinterSky id="s16sky2" top="#6e7888" bot="#b8bab6" />
+        <Cam z={lerp(t, cut(226), 87.9, 1.1, 1.0)} cy={1200}>
         <Blocks y={1300} lit={0.05} c="#7a7a78" />
         <rect x={-40} y={1260} width={1160} height={700} fill="#a49c8a" stroke={INK} strokeWidth={6} />
         <rect x={-40} y={1240} width={1160} height={30} fill="#c2b8a4" stroke={INK} strokeWidth={5} />
@@ -830,6 +831,8 @@ const S16: React.FC = () => {
         <rect x={110} y={1100} width={120} height={170} fill="#1a1a1a" />
         {t > ws(232) && [0, 1].map((i) => <At key={i} x={130 + i * 90} y={1290} h={lerp(t, ws(232) + i * 0.2, 87.8, 160, 260)}><Romanian kind="man" seed={i + 2} fist={1} mood="neutral" /></At>)}
         <Heli x={hx} y={hy} s={0.9} t={t} tilt={lerp(t, ws(232), ws(233), 0, 9)} />
+        <Snow t={t} n={40} o={0.7} />
+        </Cam>
         {/* faces at the cabin windows */}
         <Badge x={540} y={330} k={pop(t, ws(230))} text="فرار با هلیکوپتر" s={58} rot={-2} />
       </Stage>
@@ -937,6 +940,7 @@ const S19: React.FC = () => {
   return (
     <>
       <Stage grey={0.55} id="s19">
+        <Cam z={lerp(t, cut(264), 101.2, 1.0, 1.12)} cy={900}>
         <rect width={W} height={H} fill="#9ea2a4" />
         <rect x={0} y={300} width={W} height={1000} fill="#c8bca6" />
         {Array.from({ length: 10 }, (_, r) => <path key={r} d={`M 0 ${320 + r * 100} H ${W}`} stroke="#b0a48e" strokeWidth={4} />)}
@@ -950,6 +954,7 @@ const S19: React.FC = () => {
             <path d={`M ${i % 2 ? 50 : -50} -480 L ${i % 2 ? 70 : -70} -610`} stroke="#14161a" strokeWidth={26} strokeLinecap="round" /><path d="M -80 -610 Q 0 -680 80 -610 Z" />
           </g>
         ))}
+        </Cam>
         {[0, 0.12, 0.26].map((d, i) => <Flash key={i} t={t} at={ws(272) + d} d={0.1} />)}
       </Stage>
       <Vignette o={0.6} />
