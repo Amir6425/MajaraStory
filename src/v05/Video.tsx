@@ -341,7 +341,7 @@ const DejPortrait: React.FC<{ x: number; y: number; k: number; grey: number; rib
     <rect x={-208} y={-258} width={416} height={516} fill="#e2c27a" />
     <g clipPath="url(#dejP)" filter="url(#dejG)">
       <rect x={-200} y={-250} width={400} height={500} fill="#8a9aa8" />
-      <At x={0} y={760} h={1150}><Dej mood="neutral" /></At>
+      <At x={0} y={520} h={850}><Dej mood="neutral" /></At>
     </g>
     {ribbon > 0 && <g opacity={ribbon}><path d="M 90 -272 L 222 -272 L 222 -140 Z" fill="#111" /><path d="M 110 -272 L 222 -160" stroke="#333" strokeWidth={6} /></g>}
   </g>
@@ -399,7 +399,7 @@ const S6: React.FC = () => {
             <rect x={-260} y={-330} width={520} height={640} fill="#c4161c" stroke={INK} strokeWidth={8} />
             <rect x={-230} y={-300} width={460} height={580} fill="#e8dcc0" stroke={INK} strokeWidth={5} />
             <defs><clipPath id="s6p"><rect x={-230} y={-300} width={460} height={580} /></clipPath></defs>
-            <g clipPath="url(#s6p)"><At x={0} y={1000} h={1500}><Ceausescu variant="leader" mood="smile" /></At></g>
+            <g clipPath="url(#s6p)"><At x={0} y={610} h={1030}><Ceausescu variant="leader" mood="smile" /></At></g>
           </g>
           <rect x={0} y={1250} width={W} height={700} fill="#6a645a" />
           {Array.from({ length: 5 }, (_, row) => Array.from({ length: 15 }, (_, c) => <CrowdHead key={`${row}-${c}`} x={c * 78 - 30 + (row % 2) * 39} y={1290 + row * 120} s={0.7 + row * 0.2} i={row * 15 + c + 2} fist={0} t={t} />))}
@@ -752,7 +752,7 @@ const S15: React.FC = () => {
   const t = useT();
   const off = t >= ws(218) - 0.05;
   const z = lerp(t, cut(208), ws(213), 1.0, 1.55);
-  const zin = lerp(t, cut(208), ws(215), 0.62, 0.9);
+  const zin = lerp(t, cut(208), ws(215), 0.62, 0.78);
   return (
     <>
       <Stage>
@@ -761,7 +761,7 @@ const S15: React.FC = () => {
           <OldTV x={150} y={420} w={600} h={600} id="s15tv">
             {!off ? (
               <g>
-                <g transform={`translate(${300 - 620 * zin} ${330 - 770 * zin}) scale(${zin})`}>
+                <g transform={`translate(${300 - 620 * zin} ${300 - 786 * zin}) scale(${zin})`}>
                   <BalconyClose t={t} scared={t > ws(213) - 0.15 ? 1 : 0} wave={0.55} talk={t < ws(212) ? talkAt(t) * 0.6 : 0} />
                 </g>
                 <LiveBug x={24} y={24} s={0.75} t={t} />

@@ -80,7 +80,7 @@ export const Placard: React.FC<{ x: number; y: number; s: number; kind: "portrai
     {kind === "portrait" ? (
       <g>
         <rect x={-46} y={-118} width={92} height={118} fill="#f2ede2" stroke={INK} strokeWidth={4} />
-        <foreignObject x={-40} y={-112} width={80} height={106}><div style={{ width: 80, height: 106, overflow: "hidden" }}><div style={{ marginLeft: -12, marginTop: -6 }}><Ceausescu variant="leader" mood="neutral" height={210} /></div></div></foreignObject>
+        <foreignObject x={-40} y={-112} width={80} height={106}><div style={{ width: 80, height: 106, overflow: "hidden" }}><div style={{ marginLeft: -8, marginTop: -20 }}><Ceausescu variant="leader" mood="neutral" height={190} /></div></div></foreignObject>
       </g>
     ) : kind === "text" ? (
       <g>
