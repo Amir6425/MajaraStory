@@ -176,7 +176,7 @@ const SquareWide: React.FC<{ t: number; boo?: number; live?: number }> = ({ t, b
 };
 
 // the balcony close: Ceaușescu at the microphones, Elena beside him, officials behind
-const BalconyClose: React.FC<{ t: number; scared?: number; wave?: number; talk?: number; flags?: boolean }> = ({ t, scared = 0, wave = 0, talk = 0, flags }) => (
+export const BalconyClose: React.FC<{ t: number; scared?: number; wave?: number; talk?: number; flags?: boolean }> = ({ t, scared = 0, wave = 0, talk = 0, flags }) => (
   <g>
     <WinterSky id="bcSky" />
     <rect x={0} y={200} width={W} height={1300} fill="#cbc2ae" />
