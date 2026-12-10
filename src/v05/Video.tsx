@@ -27,7 +27,7 @@ const fr = (t: number) => Math.min(V05_FRAMES, Math.round(t * FPS));
 const O = (i: number) => (i >= 79 ? i + 1 : i);
 const ws = (i: number) => WORDS[O(i)][0];
 // a scene cut before word i: 0.25 s after the narrator has finished the last word (never later than just before the next one)
-const cut = (i: number) => (i === 0 ? 0 : Math.min(WORDS[O(i) - 1][1] + 0.25, WORDS[O(i)][0] - 0.12));
+const cut = (i: number) => (i === 0 ? 0 : Math.min(WORDS[O(i) - 1][1] + 0.04, WORDS[O(i)][0] - 0.02));
 const SceneStart = React.createContext(0);
 const SceneSpan = React.createContext<[number, number]>([0, 0]);
 const useT = () => React.useContext(SceneStart) + useCurrentFrame() / FPS;
@@ -367,7 +367,7 @@ const S5: React.FC = () => {
   const [, te] = useSpan();
   const year = Math.round(lin(t, ws(67), ws(71) + 0.3, 1965, 1989));
   const fa = (n: number) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
-  const lead = t >= cut(61) - 0.4;
+  const lead = t >= cut(61);
   return (
     <>
       <Stage>
@@ -381,7 +381,7 @@ const S5: React.FC = () => {
         ) : (
           <>
             <FlagAt x={130} y={380} w={820} t={t} pole={false} />
-            <Cam z={lerp(t, cut(61) - 0.4, te, 1.0, 1.08)} cy={1200}>
+            <Cam z={lerp(t, cut(61), te, 1.0, 1.08)} cy={1200}>
               <At x={200} y={1700} h={900}><Official seed={1} hat={false} blink={blinkAt(t, 4)} /></At>
               <At x={880} y={1700} h={900}><Official seed={2} hat={false} glasses blink={blinkAt(t, 6)} /></At>
               <At x={540} y={1760} h={1300}><Ceausescu variant="leader" mood={t > ws(66) ? "smile" : "neutral"} wave={lerp(t, ws(62), ws(64), 0, 0.5)} blink={blinkAt(t, 2)} /></At>
@@ -438,7 +438,7 @@ const S6: React.FC = () => {
 const S7: React.FC = () => {
   const t = useT();
   const [, te] = useSpan();
-  const dip = t >= ws(85) - 0.1;
+  const dip = t >= cut(85);
   return (
     <>
       <Stage>
@@ -452,7 +452,7 @@ const S7: React.FC = () => {
           <At x={330} y={1790} h={1200}><Elena variant="leader" mood={dip ? "smile" : "neutral"} look={t > ws(91) ? 0.6 : 0} blink={blinkAt(t, 3)} /></At>
         </Cam>
         <Badge x={330} y={330} k={pop(t, ws(82)) * (dip ? 0 : 1)} text="نفر دوم" s={60} />
-        {dip && <Diploma x={lerp(t, ws(85) - 0.1, ws(86) + 0.2, 1400, 700)} y={980} s={1.05} rot={-6} q={fade(t, ws(92), ws(93))} />}
+        {dip && <Diploma x={lerp(t, cut(85), ws(86) + 0.2, 1400, 700)} y={980} s={1.05} rot={-6} q={fade(t, ws(92), ws(93))} />}
       </Stage>
       <Grade o={0.06} warm />
       <Vignette o={0.5} />
@@ -511,7 +511,7 @@ const S8: React.FC = () => {
 const S9: React.FC = () => {
   const t = useT();
   const [, te] = useSpan();
-  const part = t < cut(119) ? 0 : t < ws(122) - 0.1 ? 1 : t < cut(126) ? 2 : 3;
+  const part = t < cut(119) ? 0 : t < cut(122) ? 1 : t < cut(126) ? 2 : 3;
   if (part === 0) {
     return (
       <>
@@ -541,7 +541,7 @@ const S9: React.FC = () => {
             ))}
           </Cam>
           <Badge x={540} y={480} k={pop(t, ws(120))} text="مغازه‌های خالی" s={58} rot={-2} />
-          {part === 2 && <Coupon x={540} y={lerp(t, ws(122) - 0.1, ws(123), 2300, 1000)} s={1.6} rot={-5} />}
+          {part === 2 && <Coupon x={540} y={lerp(t, cut(122), ws(123), 2300, 1000)} s={1.6} rot={-5} />}
         </Stage>
         <Grade o={0.14} />
         <Vignette o={0.5} />
@@ -581,7 +581,7 @@ const S9: React.FC = () => {
 const S10: React.FC = () => {
   const t = useT();
   const [, te] = useSpan();
-  const two = t > ws(136) - 0.1;
+  const two = t > cut(136);
   return (
     <>
       <Stage>
@@ -614,7 +614,7 @@ const S10: React.FC = () => {
 const S11: React.FC = () => {
   const t = useT();
   const [, te] = useSpan();
-  const palace = t >= ws(152) - 0.1;
+  const palace = t >= cut(152);
   if (!palace) {
     const dz = lin(t, cut(140), ws(152), -300, 380);
     const crumble = (a: number) => lerp(t, a, a + 0.6, 0, 1);
@@ -643,7 +643,7 @@ const S11: React.FC = () => {
       <Stage>
         <WinterSky id="s11sky2" top="#9aa4b0" bot="#e4ddcc" />
         <Cam z={lerp(t, ws(152), te, 1.35, 0.95)} cy={1150}>
-          <Palace x={540} y={1300} s={0.62} build={lerp(t, ws(152) - 0.1, ws(157), 0.2, 1)} />
+          <Palace x={540} y={1300} s={0.62} build={lerp(t, cut(152), ws(157), 0.2, 1)} />
           <rect x={0} y={1300} width={W} height={700} fill="#8a8678" />
           <path d="M 340 1300 L 120 1920 L 960 1920 L 740 1300 Z" fill="#a29e90" />
           {/* tiny people for scale */}
@@ -677,7 +677,7 @@ const muzzle = (x: number, y: number, h: number, tx: number, ty: number): [numbe
 const S12: React.FC = () => {
   const t = useT();
   const [ts, te] = useSpan();
-  const fire = t >= ws(176) - 0.1;
+  const fire = t >= cut(176);
   if (!fire) {
     const chant = (k: number) => 0.72 + 0.28 * Math.max(0, Math.sin(t * 5.2 + k * 0.6));
     return (
