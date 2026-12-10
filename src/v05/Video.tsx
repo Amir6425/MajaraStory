@@ -27,7 +27,7 @@ const fr = (t: number) => Math.min(V05_FRAMES, Math.round(t * FPS));
 const O = (i: number) => (i >= 79 ? i + 1 : i);
 const ws = (i: number) => WORDS[O(i)][0];
 // a scene cut before word i: 0.25 s after the narrator has finished the last word (never later than just before the next one)
-const cut = (i: number) => (i === 0 ? 0 : Math.min(WORDS[O(i) - 1][1] + 0.04, WORDS[O(i)][0] - 0.02));
+const cut = (i: number) => (i === 0 ? 0 : Math.max(WORDS[O(i) - 1][1] + 0.05, WORDS[O(i)][0] - 0.03));
 const SceneStart = React.createContext(0);
 const SceneSpan = React.createContext<[number, number]>([0, 0]);
 const useT = () => React.useContext(SceneStart) + useCurrentFrame() / FPS;
