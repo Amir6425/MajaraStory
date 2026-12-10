@@ -23,11 +23,15 @@ const FPS = 30;
 const TAIL = 1.5;
 export const V05_FRAMES = Math.round((AUDIO_LEN + TAIL) * FPS);
 const fr = (t: number) => Math.min(V05_FRAMES, Math.round(t * FPS));
-const ws = (i: number) => WORDS[i][0];
-// a scene cut before word i: in the pause, after the last word has ended, just before the next sentence starts
-const cut = (i: number) => (i === 0 ? 0 : Math.max(WORDS[i - 1][1] + 0.05, WORDS[i][0] - 0.08));
+// scene code numbers words as in the first take; the «نابغه‌ی کارپات» sentence gained a word, so later indices move by one
+const O = (i: number) => (i >= 79 ? i + 1 : i);
+const ws = (i: number) => WORDS[O(i)][0];
+// a scene cut before word i: 0.25 s after the narrator has finished the last word (never later than just before the next one)
+const cut = (i: number) => (i === 0 ? 0 : Math.min(WORDS[O(i) - 1][1] + 0.25, WORDS[O(i)][0] - 0.12));
 const SceneStart = React.createContext(0);
+const SceneSpan = React.createContext<[number, number]>([0, 0]);
 const useT = () => React.useContext(SceneStart) + useCurrentFrame() / FPS;
+const useSpan = () => React.useContext(SceneSpan);
 const ease = Easing.bezier(0.45, 0, 0.25, 1);
 const lerp = (t: number, a: number, b: number, v0: number, v1: number) =>
   interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
@@ -71,6 +75,13 @@ const Badge: React.FC<{ x: number; y: number; k: number; text: string; bg?: stri
 const At: React.FC<{ x: number; y: number; h: number; flip?: boolean; rot?: number; opacity?: number; children: React.ReactElement<{ height?: number }> }> = ({ x, y, h, flip, rot, opacity, children }) => (
   <Place x={x} y={y} h={h} flip={flip} rot={rot} opacity={opacity}>{React.cloneElement(children, { height: h })}</Place>
 );
+// a person walking toward the camera: grows and comes down the frame, with a step bob (always moves the way it faces)
+const Walker: React.FC<{ t: number; t0: number; t1: number; x0: number; x1?: number; y0: number; y1: number; h0: number; h1: number; seed?: number; children: React.ReactElement<{ height?: number }> }> = ({ t, t0, t1, x0, x1, y0, y1, h0, h1, seed = 0, children }) => {
+  const k = lin(t, t0, t1, 0, 1);
+  const h = h0 + (h1 - h0) * k;
+  const bob = Math.abs(Math.sin(t * 7 + seed)) * h * 0.02;
+  return <At x={x0 + ((x1 ?? x0) - x0) * k} y={y0 + (y1 - y0) * k - bob} h={h} rot={Math.sin(t * 7 + seed) * 2.5}>{children}</At>;
+};
 const FlagAt: React.FC<{ x: number; y: number; w: number; t: number; hole?: boolean; pole?: boolean; rot?: number }> = ({ x, y, w, t, hole, pole = true, rot = 0 }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot})`}><RomaniaFlag w={w} t={t} hole={hole} pole={pole} /></g>
 );
@@ -133,9 +144,9 @@ const SquareWide: React.FC<{ t: number; boo?: number; live?: number }> = ({ t, b
         <At x={730} y={895} h={160}><Official seed={2} blink={blinkAt(t, 6)} /></At>
         <At x={640} y={895} h={164}><Official seed={1} blink={blinkAt(t, 1)} /></At>
         <At x={448} y={897} h={164}><Elena variant="rally" mood="stern" look={0.6} blink={blinkAt(t, 3)} /></At>
-        <At x={540} y={899} h={184}><Ceausescu variant="rally" mood={boo > 0.5 ? "scared" : "stern"} wave={speaking ? 0.32 + Math.sin(t * 2.2) * 0.12 : 0.55} talk={speaking ? talkAt(t) : 0} blink={blinkAt(t, 2)} /></At>
+        <At x={540} y={872} h={184}><Ceausescu variant="rally" mood={boo > 0.5 ? "scared" : "stern"} wave={speaking ? 0.32 + Math.sin(t * 2.2) * 0.12 : 0.55} talk={speaking ? talkAt(t) : 0} blink={blinkAt(t, 2)} /></At>
       </Facade>
-      <Mics x={540} y={817} s={0.3} />
+      <Mics x={540} y={824} s={0.2} />
       {/* portraits and red banners hung on the facade */}
       {[150, 930].map((bx) => <g key={bx}><rect x={bx - 70} y={980} width={140} height={210} fill="#c4161c" stroke={INK} strokeWidth={3} /><text x={bx} y={1110} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={900} fontSize={22} fill="#f7d116">PCR</text><path d={`M ${bx - 30} 1030 l 30 -20 l 30 20`} stroke="#f7d116" strokeWidth={6} fill="none" /></g>)}
       <rect x={230} y={1205} width={620} height={10} fill="#7a7468" />
@@ -165,18 +176,19 @@ const SquareWide: React.FC<{ t: number; boo?: number; live?: number }> = ({ t, b
 };
 
 // the balcony close: Ceaușescu at the microphones, Elena beside him, officials behind
-const BalconyClose: React.FC<{ t: number; scared?: number; wave?: number; talk?: number }> = ({ t, scared = 0, wave = 0, talk = 0 }) => (
+const BalconyClose: React.FC<{ t: number; scared?: number; wave?: number; talk?: number; flags?: boolean }> = ({ t, scared = 0, wave = 0, talk = 0, flags }) => (
   <g>
     <WinterSky id="bcSky" />
     <rect x={0} y={200} width={W} height={1300} fill="#cbc2ae" />
     {[60, 380, 700].map((x) => <g key={x}><rect x={x} y={360} width={320} height={820} fill="#3e444c" stroke={INK} strokeWidth={5} /><path d={`M ${x + 160} 360 V 1180 M ${x} 700 H ${x + 320}`} stroke="#8a8e94" strokeWidth={6} /><rect x={x - 20} y={330} width={360} height={36} fill="#ddd5c3" stroke={INK} strokeWidth={4} /></g>)}
     {Array.from({ length: 4 }, (_, i) => <rect key={i} x={20 + i * 320} y={200} width={40} height={1300} fill="#a99f8a" opacity={0.5} />)}
+    {flags && <><FlagAt x={40} y={225} w={330} t={t} /><FlagAt x={720} y={225} w={330} t={t + 1.3} /></>}
     <At x={110} y={1500} h={1000}><Official seed={0} glasses blink={blinkAt(t, 5)} look={scared > 0.5 ? 0.6 : 0} /></At>
     <At x={970} y={1500} h={1000}><Official seed={1} tone={0.4} blink={blinkAt(t, 7)} look={scared > 0.5 ? -0.6 : 0} /></At>
     <rect width={W} height={H} fill="#000" opacity={0.22} />
-    <At x={300} y={1690} h={1150}><Elena variant="rally" mood={scared > 0.5 ? "scared" : "stern"} look={0.6} blink={blinkAt(t, 3)} /></At>
-    <At x={620} y={1640} h={1320}><Ceausescu variant="rally" mood={scared > 0.5 ? "scared" : "stern"} wave={wave} talk={talk} blink={scared > 0.5 ? 0 : blinkAt(t, 2)} /></At>
-    <Mics x={620} y={1252} s={1.05} />
+    <At x={210} y={1690} h={1150}><Elena variant="rally" mood={scared > 0.5 ? "scared" : "stern"} look={0.6} blink={blinkAt(t, 3)} /></At>
+    <At x={650} y={1585} h={1320}><Ceausescu variant="rally" mood={scared > 0.5 ? "scared" : "stern"} wave={wave} talk={talk} blink={scared > 0.5 ? 0 : blinkAt(t, 2)} /></At>
+    <Mics x={650} y={1252} s={0.8} />
     <rect x={-20} y={1250} width={1120} height={60} fill="#ddd5c3" stroke={INK} strokeWidth={6} />
     <rect x={-20} y={1310} width={1120} height={620} fill="#cbc2ae" stroke={INK} strokeWidth={6} />
     <path d="M -20 1340 H 1100" stroke="#ddd5c3" strokeWidth={8} />
@@ -188,14 +200,15 @@ const BalconyClose: React.FC<{ t: number; scared?: number; wave?: number; talk?:
 // «چهار روز بعد» — the calendar turns to 25 December.
 const S1: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const freeze = ws(13) - 0.05;
   const tt = Math.min(t, freeze);
   const grey = lerp(t, freeze, freeze + 0.5, 0, 1);
   return (
     <>
       <Stage grey={grey} id="s1">
-        <Cam z={lerp(t, 0, freeze, 1.0, 1.12) + lerp(t, freeze, 7.8, 0, 0.06)} cy={900}>
-          <BalconyClose t={tt} wave={0.4 + Math.sin(tt * 2.4) * 0.12} talk={tt < freeze ? talkAt(tt) : 0} />
+        <Cam z={lerp(t, 0, freeze, 1.0, 1.12) + lerp(t, freeze, te, 0, 0.06)} cy={900}>
+          <BalconyClose t={tt} flags wave={0.92 + Math.sin(tt * 2.4) * 0.05} talk={tt < freeze ? talkAt(tt) : 0} />
         </Cam>
         <rect width={W} height={H} fill="#000" opacity={lerp(t, ws(17), ws(19), 0, 0.45)} />
       </Stage>
@@ -216,6 +229,7 @@ const S1: React.FC = () => {
 // ── S2 «پسرِ یه خانواده‌ی فقیرِ روستایی» → village (Scornicești); «نوجوونیش شاگردِ کفاش» → the cobbler's workshop
 const S2: React.FC = () => {
   const t = useT();
+  const [ts, te] = useSpan();
   const shop = t >= cut(26);
   if (!shop) {
     return (
@@ -223,7 +237,7 @@ const S2: React.FC = () => {
         <Stage>
           <defs><linearGradient id="s2sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9aa8b0" /><stop offset="1" stopColor="#e2dccb" /></linearGradient></defs>
           <rect width={W} height={H} fill="url(#s2sky)" />
-          <Cam z={lerp(t, 7.8, 10.2, 1.0, 1.1)} cy={1100}>
+          <Cam z={lerp(t, ts, te, 1.0, 1.1)} cy={1100}>
             <path d="M -50 1000 Q 300 880 600 960 T 1130 940 V 1300 H -50 Z" fill="#7a8a5a" />
             <path d="M -50 1100 Q 400 1040 1130 1080 V 1920 H -50 Z" fill="#8a7a54" />
             {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${-50 + i * 140} 1920 L ${300 + i * 60} 1110`} stroke="#6a5a3a" strokeWidth={3} opacity={0.5} />)}
@@ -251,7 +265,7 @@ const S2: React.FC = () => {
         <path d="M 760 200 L 380 1600 L 1080 1600 L 1080 200 Z" fill="#f4e2b0" opacity={0.08} />
         {/* boots hanging on the wall */}
         {[[160, 520, "#4a2e1e"], [300, 540, "#2a1e16"], [440, 515, "#5a3a24"], [580, 545, "#3a2a1e"]].map(([bx, by, c], i) => <g key={i}><path d={`M ${bx} 380 V ${(by as number) - 120}`} stroke="#2a1a10" strokeWidth={3} /><Boot x={bx as number} y={by as number} s={0.9} c={c as string} rot={i % 2 ? 4 : -4} /></g>)}
-        <Cam z={lerp(t, cut(26), 12.0, 1.04, 1.12)} cy={1200}>
+        <Cam z={lerp(t, cut(26), te, 1.04, 1.12)} cy={1200}>
           <At x={540} y={1700} h={1250}><Ceausescu variant="young" mood="neutral" wave={0.2 + hit * 0.35} blink={blinkAt(t, 2)} look={-0.5} /></At>
           {/* bench in front: the boot on the last, nails, the hammer coming down */}
           <rect x={60} y={1380} width={960} height={70} fill="#7a5232" stroke={INK} strokeWidth={6} />
@@ -271,6 +285,7 @@ const S2: React.FC = () => {
 // ── S3 «به حزبِ کمونیست پیوست و چند بار زندانی شد»: under a red flag at night, then the bars come down; the years stamp in
 const S3: React.FC = () => {
   const t = useT();
+  const [ts, te] = useSpan();
   const bars = lerp(t, ws(40) - 0.1, ws(40) + 0.25, -2100, 0);
   return (
     <>
@@ -286,7 +301,7 @@ const S3: React.FC = () => {
             <path d="M 112 -6 l 6 13 l 14 1 l -11 9 l 4 14 l -13 -8 l -12 8 l 4 -14 l -11 -9 l 14 -1 Z" />
           </g>
         </g>
-        <Cam z={lerp(t, 12, 15.6, 1.0, 1.08)} cy={1300}>
+        <Cam z={lerp(t, ts, te, 1.0, 1.08)} cy={1300}>
           <At x={540} y={1760} h={1200}><Ceausescu variant="young" mood={t > ws(38) ? "stern" : "neutral"} wave={lerp(t, ws(34), ws(36), 0, 0.85) * (t < ws(38) ? 1 : 0)} blink={blinkAt(t, 2)} /></At>
         </Cam>
         <Badge x={540} y={330} k={pop(t, ws(34))} text="حزب کمونیست" s={60} rot={-2} />
@@ -309,6 +324,7 @@ const S3: React.FC = () => {
 // ── S4 «همون‌جا با رهبرِ آینده‌ی حزب رفیق شد»: the cell; young Ceaușescu beside Gheorghiu-Dej
 const S4: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   return (
     <>
       <Stage>
@@ -318,7 +334,7 @@ const S4: React.FC = () => {
         <Bars x={640} y={260} w={260} h={300} n={4} />
         <path d="M 640 560 L 900 560 L 760 1700 L 160 1700 Z" fill="#f4ecd0" opacity={0.12} />
         <rect x={0} y={1560} width={W} height={360} fill="#3a3834" />
-        <Cam z={lerp(t, cut(42), 18.3, 1.0, 1.07)} cy={1100}>
+        <Cam z={lerp(t, cut(42), te, 1.0, 1.07)} cy={1100}>
           <At x={330} y={1720} h={1200}><Ceausescu variant="young" mood="neutral" look={0.6} blink={blinkAt(t, 2)} /></At>
           <At x={760} y={1740} h={1280}><Dej prison mood={t > ws(47) ? "smile" : "neutral"} look={-0.6} talk={t > ws(43) && t < ws(46) ? talkAt(t) * 0.5 : 0} blink={blinkAt(t, 5)} /></At>
         </Cam>
@@ -348,6 +364,7 @@ const DejPortrait: React.FC<{ x: number; y: number; k: number; grey: number; rib
 ) : null;
 const S5: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const year = Math.round(lin(t, ws(67), ws(71) + 0.3, 1965, 1989));
   const fa = (n: number) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
   const lead = t >= cut(61) - 0.4;
@@ -364,7 +381,7 @@ const S5: React.FC = () => {
         ) : (
           <>
             <FlagAt x={130} y={380} w={820} t={t} pole={false} />
-            <Cam z={lerp(t, cut(61) - 0.4, 26, 1.0, 1.08)} cy={1200}>
+            <Cam z={lerp(t, cut(61) - 0.4, te, 1.0, 1.08)} cy={1200}>
               <At x={200} y={1700} h={900}><Official seed={1} hat={false} blink={blinkAt(t, 4)} /></At>
               <At x={880} y={1700} h={900}><Official seed={2} hat={false} glasses blink={blinkAt(t, 6)} /></At>
               <At x={540} y={1760} h={1300}><Ceausescu variant="leader" mood={t > ws(66) ? "smile" : "neutral"} wave={lerp(t, ws(62), ws(64), 0, 0.5)} blink={blinkAt(t, 2)} /></At>
@@ -387,11 +404,12 @@ const S5: React.FC = () => {
 // ── S6 «کم‌کم به خودش لقب داد: نابغه‌ی کارپات» — the mountains, a giant portrait over a parade
 const S6: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   return (
     <>
       <Stage>
         <WinterSky id="s6sky" top="#7a8ea4" bot="#e8dcc4" />
-        <Cam z={lerp(t, cut(72), 29.4, 1.18, 1.0)} cy={900}>
+        <Cam z={lerp(t, cut(72), te, 1.18, 1.0)} cy={900}>
           <Carpathians y={900} />
           <Blocks y={1250} lit={0} c="#9a9890" />
           {/* the giant portrait hung on the block, framed in red */}
@@ -405,7 +423,7 @@ const S6: React.FC = () => {
           {Array.from({ length: 5 }, (_, row) => Array.from({ length: 15 }, (_, c) => <CrowdHead key={`${row}-${c}`} x={c * 78 - 30 + (row % 2) * 39} y={1290 + row * 120} s={0.7 + row * 0.2} i={row * 15 + c + 2} fist={0} t={t} />))}
           {[100, 330, 760, 980].map((fx, i) => <FlagAt key={fx} x={fx} y={1180 + (i % 2) * 40} w={150} t={t + i} />)}
         </Cam>
-        <g transform={`translate(540 ${330}) scale(${pop(t, ws(77), 0.45)})`}>
+        <g transform={`translate(540 ${330}) scale(${pop(t, WORDS[76][0], 0.45)})`}>
           <rect x={-420} y={-90} width={840} height={150} rx={30} fill="#1a1410" opacity={0.75} />
           <Txt x={0} y={30} s={92} fill="#f7c84a" stroke="#5a3a10" sw={4}>نابغه‌ی کارپات</Txt>
         </g>
@@ -419,6 +437,7 @@ const S6: React.FC = () => {
 // ── S7 «زنش، اِلنا، شد نفرِ دومِ کشور؛ با یه مدرکِ دکترای شیمی که همه می‌دونستن واقعی نیست»
 const S7: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const dip = t >= ws(85) - 0.1;
   return (
     <>
@@ -428,7 +447,7 @@ const S7: React.FC = () => {
         {/* the office: wood panelling, a red velvet curtain, the coat of arms */}
         {Array.from({ length: 6 }, (_, i) => <rect key={i} x={i * 190 - 20} y={200} width={170} height={1200} fill="#6a5038" stroke="#4a3626" strokeWidth={6} />)}
         <path d="M 0 200 L 0 1400 Q 160 900 120 200 Z M 1080 200 L 1080 1400 Q 920 900 960 200 Z" fill="#8a1a18" stroke={INK} strokeWidth={5} />
-        <Cam z={lerp(t, cut(79), 35.7, 1.0, 1.1)} cx={dip ? 300 : 540} cy={1100}>
+        <Cam z={lerp(t, cut(79), te, 1.0, 1.1)} cx={dip ? 300 : 540} cy={1100}>
           <At x={760} y={1760} h={1240}><Ceausescu variant="leader" mood="neutral" look={-0.5} blink={blinkAt(t, 2)} /></At>
           <At x={330} y={1790} h={1200}><Elena variant="leader" mood={dip ? "smile" : "neutral"} look={t > ws(91) ? 0.6 : 0} blink={blinkAt(t, 3)} /></At>
         </Cam>
@@ -444,6 +463,7 @@ const S7: React.FC = () => {
 // ── S8 «پلیسِ مخفی‌ش همه‌جا گوش داشت؛ حتی ماشین‌تحریرها باید پیشِ پلیس ثبت می‌شدن»
 const S8: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const tw = t >= cut(100);
   if (tw) {
     return (
@@ -452,7 +472,7 @@ const S8: React.FC = () => {
           <rect width={W} height={H} fill="#3a3630" />
           <rect x={0} y={1300} width={W} height={620} fill="#5a4630" />
           <circle cx={540} cy={900} r={700} fill="#f4dca0" opacity={0.12} />
-          <Cam z={lerp(t, cut(100), 40.7, 1.0, 1.1)} cy={1100}>
+          <Cam z={lerp(t, cut(100), te, 1.0, 1.1)} cy={1100}>
             <Typewriter x={540} y={1450} s={1.6} tag={pop(t, ws(104), 0.4)} t={t} />
           </Cam>
           <Badge x={540} y={330} k={pop(t, ws(101))} text="ثبت در پلیس" bg="#2a3a5a" s={58} />
@@ -490,6 +510,7 @@ const S8: React.FC = () => {
 // ── S9 food exported by train → the empty shop and the queue → the ration card → the cold flat
 const S9: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const part = t < cut(119) ? 0 : t < ws(122) - 0.1 ? 1 : t < cut(126) ? 2 : 3;
   if (part === 0) {
     return (
@@ -541,7 +562,7 @@ const S9: React.FC = () => {
         {Array.from({ length: 7 }, (_, i) => <rect key={i} x={76 + i * 40} y={1160} width={26} height={150} rx={8} fill="#a8acb2" stroke={INK} strokeWidth={3} />)}
         <g transform="translate(130 900)"><rect x={-24} y={-150} width={48} height={260} rx={24} fill="#f4f4f0" stroke={INK} strokeWidth={4} /><rect x={-8} y={20} width={16} height={60} fill="#3a7ac8" /><circle cx={0} cy={90} r={22} fill="#3a7ac8" stroke={INK} strokeWidth={3} /><Txt x={0} y={-170} s={40} fill="#cde">۵°</Txt></g>
         <rect x={0} y={1500} width={W} height={420} fill="#3a3028" />
-        <Cam z={lerp(t, cut(126), 49, 1.0, 1.06)} cy={1300}>
+        <Cam z={lerp(t, cut(126), te, 1.0, 1.06)} cy={1300}>
           <At x={340} y={1820} h={1050}><Romanian kind="woman" seed={2} mood="neutral" blink={blinkAt(t, 1)} candle /></At>
           <At x={720} y={1840} h={1120}><Romanian kind="man" seed={0} mood="neutral" blink={blinkAt(t, 3)} /></At>
           <At x={540} y={1880} h={700}><Romanian kind="woman" seed={1} mood="neutral" blink={blinkAt(t, 5)} /></At>
@@ -559,6 +580,7 @@ const S9: React.FC = () => {
 // ── S10 «تلویزیون روزی دو ساعت برنامه داشت؛ بیشترش هم درباره‌ی خودش»
 const S10: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const two = t > ws(136) - 0.1;
   return (
     <>
@@ -566,7 +588,7 @@ const S10: React.FC = () => {
         <rect width={W} height={H} fill="#3a3430" />
         {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${i * 100} 0 V 1300`} stroke="#4a4038" strokeWidth={40} opacity={0.5} />)}
         <rect x={0} y={1300} width={W} height={620} fill="#4a3424" />
-        <Cam z={lerp(t, cut(130), 52.9, 1.0, 1.12)} cy={780}>
+        <Cam z={lerp(t, cut(130), te, 1.0, 1.12)} cy={780}>
           <OldTV x={150} y={520} w={600} h={460} id="s10tv">
             <rect width={600} height={460} fill="#7a1e1a" />
             <rect x={0} y={0} width={600} height={160} fill="#0b3c9e" opacity={0.4} />
@@ -574,7 +596,7 @@ const S10: React.FC = () => {
             {two && <At x={150} y={760} h={680}><Elena variant="leader" mood="smile" /></At>}
             <LiveBug x={20} y={20} s={0.8} t={0} />
           </OldTV>
-          <Clock x={890} y={330} r={90} m={lin(t, cut(130), 52.9, 0, 120) % 60} h={20} />
+          <Clock x={890} y={330} r={90} m={lin(t, cut(130), te, 0, 120) % 60} h={20} />
         </Cam>
         {/* the family on the sofa, from behind */}
         <rect x={60} y={1450} width={960} height={300} rx={50} fill="#6a3a2a" stroke={INK} strokeWidth={6} />
@@ -591,6 +613,7 @@ const S10: React.FC = () => {
 // ── S11 «وسطِ همین فقر، یه تیکه‌ی بزرگ از بخارست رو خراب کرد تا… بزرگ‌ترین کاخ‌های دنیا رو بسازه»
 const S11: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const palace = t >= ws(152) - 0.1;
   if (!palace) {
     const dz = lin(t, cut(140), ws(152), -300, 380);
@@ -619,7 +642,7 @@ const S11: React.FC = () => {
     <>
       <Stage>
         <WinterSky id="s11sky2" top="#9aa4b0" bot="#e4ddcc" />
-        <Cam z={lerp(t, ws(152), 60.2, 1.35, 0.95)} cy={1150}>
+        <Cam z={lerp(t, ws(152), te, 1.35, 0.95)} cy={1150}>
           <Palace x={540} y={1300} s={0.62} build={lerp(t, ws(152) - 0.1, ws(157), 0.2, 1)} />
           <rect x={0} y={1300} width={W} height={700} fill="#8a8678" />
           <path d="M 340 1300 L 120 1920 L 960 1920 L 740 1300 Z" fill="#a29e90" />
@@ -634,47 +657,120 @@ const S11: React.FC = () => {
   );
 };
 
-// ── S12 «دسامبرِ ۱۹۸۹، اعتراض‌ها از شهرِ تیمیشوآرا شروع شد، و جوابِ ارتش گلوله بود» — night, snow, candles, then gunfire
+// ── S12 «دسامبرِ ۱۹۸۹، اعتراض‌ها از شهرِ تیمیشوآرا شروع شد، و جوابِ ارتش گلوله بود»
+// night, snow: the crowd chants with fists in the air («Jos Ceaușescu!»); then a street — protesters at the far end,
+// the army in the foreground (from behind) firing toward them
+const Rifle: React.FC<{ x: number; y: number; h: number; tx: number; ty: number }> = ({ x, y, h, tx, ty }) => {
+  // a rifle held at the shoulder (x, y), pointing toward (tx, ty); returns the muzzle via the drawing only
+  const a = Math.atan2(ty - y, tx - x), L = h * 0.42;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${(a * 180) / Math.PI})`}>
+      <path d={`M ${-L * 0.25} ${-h * 0.012} L ${L} ${-h * 0.008} L ${L} ${h * 0.008} L ${-L * 0.25} ${h * 0.03} Z`} fill="#0c0c0a" stroke="#000" strokeWidth={3} />
+      <path d={`M ${L * 0.2} 0 L ${L * 0.26} ${h * 0.05} L ${L * 0.31} ${h * 0.045} L ${L * 0.27} 0 Z`} fill="#0c0c0a" />
+    </g>
+  );
+};
+const muzzle = (x: number, y: number, h: number, tx: number, ty: number): [number, number] => {
+  const a = Math.atan2(ty - y, tx - x), L = h * 0.42;
+  return [x + Math.cos(a) * L, y + Math.sin(a) * L];
+};
 const S12: React.FC = () => {
   const t = useT();
+  const [ts, te] = useSpan();
   const fire = t >= ws(176) - 0.1;
-  const shots = [ws(178), ws(178) + 0.22, ws(179), ws(179) + 0.3, ws(180) + 0.1];
+  if (!fire) {
+    const chant = (k: number) => 0.72 + 0.28 * Math.max(0, Math.sin(t * 5.2 + k * 0.6));
+    return (
+      <>
+        <Stage>
+          <rect width={W} height={H} fill="#0e1424" />
+          {/* the Orthodox cathedral of Timișoara at the end of the square */}
+          <g transform="translate(540 1000)" fill="#1e2638" stroke="#0a0e18" strokeWidth={4}>
+            <rect x={-260} y={-300} width={520} height={300} /><rect x={-70} y={-520} width={140} height={220} />
+            <path d="M -80 -520 Q 0 -640 80 -520 Z" /><path d="M 0 -640 V -700 M -20 -680 H 20" stroke="#3a4258" strokeWidth={8} />
+            {[-200, 200].map((dx) => <g key={dx}><rect x={dx - 40} y={-420} width={80} height={120} /><path d={`M ${dx - 46} -420 Q ${dx} -500 ${dx + 46} -420 Z`} /></g>)}
+            {[-170, -90, 90, 170].map((wx) => <rect key={wx} x={wx - 16} y={-220} width={32} height={70} fill="#ffcf7a" opacity={0.5} />)}
+          </g>
+          <Snow t={t} n={70} o={0.8} />
+          <rect x={0} y={1000} width={W} height={920} fill="#1a2030" />
+          <Cam z={lerp(t, ts, ws(176), 1.0, 1.1)} cy={1250}>
+            <FlagAt x={90} y={900} w={200} t={t} hole />
+            <FlagAt x={790} y={880} w={210} t={t + 1} hole />
+            {/* «JOS CEAUȘESCU!» banner held over the heads */}
+            <g transform={`translate(540 ${1040 + Math.sin(t * 3) * 6}) rotate(${Math.sin(t * 2) * 2})`}>
+              <path d="M -300 0 V 260 M 300 0 V 260" stroke="#5a4632" strokeWidth={10} />
+              <rect x={-320} y={-70} width={640} height={110} fill="#f2ece0" stroke={INK} strokeWidth={5} />
+              <text x={0} y={8} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={900} fontSize={60} fill="#b0161e">JOS CEAUȘESCU!</text>
+            </g>
+            {Array.from({ length: 3 }, (_, row) => Array.from({ length: 6 }, (_, c) => {
+              const k = row * 6 + c;
+              return <At key={k} x={c * 190 + 70 + (row % 2) * 95} y={1260 + row * 230 + Math.max(0, Math.sin(t * 5.2 + k)) * 8} h={420 + row * 170}><Romanian kind={(row + c) % 2 ? "woman" : "man"} seed={k} fist={chant(k)} mood="neutral" talk={talkAt(t * 1.3 + k)} blink={blinkAt(t, k)} /></At>;
+            }))}
+          </Cam>
+          {/* the chant, rising */}
+          {[0, 1, 2].map((i) => {
+            const a = ws(170) + i * 0.7, p = lin(t, a, a + 1.4, 0, 1);
+            return p > 0 && p < 1 ? <g key={i} opacity={1 - p} transform={`translate(${[260, 800, 520][i]} ${700 - p * 160})`}><rect x={-170} y={-50} width={340} height={80} rx={36} fill="#fff" stroke={INK} strokeWidth={5} /><text x={0} y={8} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={900} fontSize={34} fill="#b0161e">JOS CEAUȘESCU!</text></g> : null;
+          })}
+          <Badge x={540} y={330} k={pop(t, ws(170))} text="تیمیشوآرا" bg="#2a3a5a" s={62} rot={-2} />
+          <CalPage x={860} y={560} s={pop(t, ws(162), 0.4) * 0.6 * (1 - fade(t, ws(170) - 0.2, ws(170)))} day="16" month="دسامبر" rot={6} />
+        </Stage>
+        <Vignette o={0.6} />
+      </>
+    );
+  }
+  // the street: protesters at the far end, soldiers firing from the foreground
+  const VX = 540;
+  const shots = [ws(178) - 0.05, ws(178) + 0.2, ws(179), ws(179) + 0.25, ws(180) + 0.05, ws(180) + 0.3];
+  const flashOn = (k: number) => shots.some((s, i) => i % 4 === k % 4 && t > s && t < s + 0.09);
+  const anyFlash = shots.some((s) => t > s && t < s + 0.09);
+  const scatter = lin(t, ws(178), te, 0, 1);
+  const soldiers = [[130, 1990, 820], [390, 2010, 860], [690, 2010, 860], [950, 1990, 820]];
   return (
     <>
       <Stage>
-        <rect width={W} height={H} fill="#0e1424" />
-        {/* the Orthodox cathedral of Timișoara on the far side of the square */}
-        <g transform="translate(540 1050)" fill="#1e2638" stroke="#0a0e18" strokeWidth={4}>
-          <rect x={-260} y={-300} width={520} height={300} /><rect x={-70} y={-520} width={140} height={220} />
-          <path d="M -80 -520 Q 0 -640 80 -520 Z" /><path d="M 0 -640 V -700 M -20 -680 H 20" stroke="#3a4258" strokeWidth={8} />
-          {[-200, 200].map((dx) => <g key={dx}><rect x={dx - 40} y={-420} width={80} height={120} /><path d={`M ${dx - 46} -420 Q ${dx} -500 ${dx + 46} -420 Z`} /></g>)}
-        </g>
-        <Snow t={t} n={70} o={0.8} />
-        <rect x={0} y={1060} width={W} height={860} fill="#1a2030" />
-        {/* the crowd with candles and tricolours with the arms cut out */}
-        {!fire ? (
-          <Cam z={lerp(t, cut(162), ws(176), 1.0, 1.08)} cy={1300}>
-            {Array.from({ length: 3 }, (_, row) => Array.from({ length: 6 }, (_, c) => (
-              <At key={`${row}${c}`} x={c * 190 + 70 + (row % 2) * 95} y={1260 + row * 220} h={420 + row * 160}><Romanian kind={(row + c) % 2 ? "woman" : "man"} seed={row * 6 + c} candle={(row + c) % 3 !== 1} fist={(row + c) % 3 === 1 ? 1 : 0} talk={(row + c) % 4 === 0 ? talkAt(t + c) : 0} blink={blinkAt(t, row * 6 + c)} /></At>
-            )))}
-            <FlagAt x={120} y={980} w={190} t={t} hole />
-            <FlagAt x={790} y={960} w={200} t={t + 1} hole />
-          </Cam>
-        ) : (
-          <g>
-            {/* soldiers' silhouettes in a line, rifles raised toward the square (they face right) */}
-            {Array.from({ length: 5 }, (_, i) => (
-              <g key={i} transform={`translate(${-60 + i * 240} ${1700 + (i % 2) * 40})`} fill="#05070c">
-                <circle cx={0} cy={-410} r={50} /><path d="M -70 -420 Q -66 -500 0 -502 Q 66 -500 70 -420 Z" />
-                <path d="M -96 0 L -84 -350 Q 0 -384 84 -350 L 96 0 Z" />
-                <path d="M 10 -330 L 220 -356 L 224 -338 L 20 -306 Z" /><path d="M 60 -322 L 64 -290 L 80 -292 L 76 -326 Z" />
-              </g>
-            ))}
-            {shots.map((s, i) => { const k = [1, 3, 0, 2, 4][i]; const mx = -60 + k * 240 + 236, my = 1700 + (k % 2) * 40 - 347; return t > s && t < s + 0.12 ? <g key={i}><path d={`M ${mx} ${my} l 70 -30 l -20 30 l 70 0 l -70 22 l 26 26 Z`} fill="#ffd25a" /><circle cx={mx + 20} cy={my} r={34} fill="#fff6c0" /><rect width={W} height={H} fill="#ffcf6a" opacity={0.2} /></g> : null; })}
+        <rect width={W} height={H} fill="#0c111e" />
+        {/* buildings on both sides in perspective, lit windows */}
+        {[-1, 1].map((sd) => {
+          const xo = sd < 0 ? 0 : W, xi = VX + sd * 170;
+          return (
+            <g key={sd}>
+              <path d={`M ${xo} 150 L ${xi} 700 L ${xi} 1010 L ${xo} 1500 Z`} fill={sd < 0 ? "#252a36" : "#2c3140"} stroke="#0a0c12" strokeWidth={4} />
+              {Array.from({ length: 6 }, (_, r) => Array.from({ length: 4 }, (_, c) => {
+                const u = (c + 0.3) / 4.4, x = xo + (xi - xo) * u, top = 150 + (700 - 150) * u, bot = 1500 + (1010 - 1500) * u;
+                const y = top + (bot - top) * (0.08 + r * 0.14), hh = (bot - top) * 0.08, ww = (xi - xo) * 0.09;
+                return <rect key={`${r}${c}`} x={Math.min(x, x + ww)} y={y} width={Math.abs(ww)} height={hh} fill={(r + c + (sd > 0 ? 1 : 0)) % 3 === 0 ? "#ffcf7a" : "#3a4050"} opacity={0.85} />;
+              }))}
+            </g>
+          );
+        })}
+        <path d={`M 0 1500 L ${VX - 170} 1010 L ${VX + 170} 1010 L ${W} 1500 V ${H} H 0 Z`} fill="#2a2e36" />
+        <path d={`M ${VX} 1010 L ${VX - 30} ${H} M ${VX} 1010 L ${VX + 30} ${H}`} stroke="#3e434c" strokeWidth={6} />
+        {[0, 1].map((k) => <g key={k}><path d={`M ${k ? 860 : 220} 1500 L ${k ? 760 : 320} 760`} stroke="#3a3e48" strokeWidth={10} /><circle cx={k ? 760 : 320} cy={760} r={18} fill="#ffe2a0" /><circle cx={k ? 760 : 320} cy={760} r={80} fill="#ffe2a0" opacity={0.12} /></g>)}
+        <Snow t={t} n={40} o={0.6} />
+        {/* the protesters at the far end: fists, the flags with the hole; they scatter when the shooting starts */}
+        {Array.from({ length: 9 }, (_, i) => {
+          const x0 = 300 + i * 60, dir = i < 4 ? -1 : 1;
+          return <At key={i} x={x0 + dir * scatter * (40 + i * 12)} y={1150 + (i % 3) * 16} h={330 + (i % 3) * 26} rot={scatter > 0.2 ? dir * scatter * 14 : 0}><Romanian kind={i % 2 ? "woman" : "man"} seed={i + 3} fist={scatter < 0.2 ? 1 : 0} mood={scatter > 0.1 ? "scared" : "neutral"} /></At>;
+        })}
+        <FlagAt x={350 - scatter * 60} y={880} w={140} t={t} hole />
+        <FlagAt x={620 + scatter * 60} y={870} w={110} t={t + 1} hole />
+        {/* tracers toward the crowd */}
+        {soldiers.map(([x, y, h], k) => {
+          const [mx, my] = muzzle(x + h * 0.12, y - h * 0.47, h, VX + (k - 1.5) * 60, 1050);
+          return flashOn(k) ? <path key={k} d={`M ${mx} ${my} L ${VX + (k - 1.5) * 60} 1060`} stroke="#ffe08a" strokeWidth={4} opacity={0.8} /> : null;
+        })}
+        {/* the soldiers, from behind: helmets, greatcoats, rifles aimed down the street */}
+        {soldiers.map(([x, y, h], k) => (
+          <g key={k}>
+            <At x={x} y={y} h={h}><Romanian kind="soldier" seed={k} back helmet /></At>
+            <Rifle x={x + h * 0.12} y={y - h * 0.47} h={h} tx={VX + (k - 1.5) * 60} ty={1050} />
+            {flashOn(k) && (() => { const [mx, my] = muzzle(x + h * 0.12, y - h * 0.47, h, VX + (k - 1.5) * 60, 1050); return <g><circle cx={mx} cy={my} r={46} fill="#fff4b0" /><circle cx={mx} cy={my} r={90} fill="#ffcf6a" opacity={0.35} /></g>; })()}
           </g>
-        )}
-        <Badge x={540} y={330} k={pop(t, ws(170))} text="تیمیشوآرا" bg="#2a3a5a" s={62} rot={-2} />
-        {!fire && <CalPage x={850} y={560} s={pop(t, ws(162), 0.4) * 0.6} day="16" month="دسامبر" rot={6} />}
+        ))}
+        <rect width={W} height={H} fill="#000" opacity={0.25} />
+        {anyFlash && <rect width={W} height={H} fill="#ffcf6a" opacity={0.16} />}
+        <Badge x={540} y={330} k={pop(t, ws(177))} text="گلوله" s={64} rot={-2} />
       </Stage>
       <Vignette o={0.6} />
     </>
@@ -684,6 +780,7 @@ const S12: React.FC = () => {
 // ── S13 «چائوشسکو فکر می‌کرد هنوز همه‌چیز دستشه» (sure of himself) → «بیست‌ویکِ دسامبر… سخنرانیِ بزرگ… زنده از تلویزیون»
 const S13: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const rally = t >= cut(187);
   if (!rally) {
     return (
@@ -702,11 +799,11 @@ const S13: React.FC = () => {
     );
   }
   // the rally: from far over the crowd, the camera glides in toward the balcony
-  const z = lerp(t, cut(187), 74.0, 1.0, 1.45);
+  const z = lerp(t, cut(187), te, 1.0, 1.45);
   return (
     <>
       <Stage>
-        <Cam z={z} cy={lerp(t, cut(187), 74.0, 1100, 900)}>
+        <Cam z={z} cy={lerp(t, cut(187), te, 1100, 900)}>
           <SquareWide t={t} live={0} />
         </Cam>
         {/* TV camera in the foreground, and the live bug of the broadcast */}
@@ -761,8 +858,8 @@ const S15: React.FC = () => {
           <OldTV x={150} y={420} w={600} h={600} id="s15tv">
             {!off ? (
               <g>
-                <g transform={`translate(${300 - 620 * zin} ${300 - 786 * zin}) scale(${zin})`}>
-                  <BalconyClose t={t} scared={t > ws(213) - 0.15 ? 1 : 0} wave={0.55} talk={t < ws(212) ? talkAt(t) * 0.6 : 0} />
+                <g transform={`translate(${300 - 650 * zin} ${300 - 731 * zin}) scale(${zin})`}>
+                  <BalconyClose t={t} scared={t > ws(213) - 0.15 ? 1 : 0} wave={0.92} talk={t < ws(212) ? talkAt(t) * 0.6 : 0} />
                 </g>
                 <LiveBug x={24} y={24} s={0.75} t={t} />
               </g>
@@ -783,57 +880,122 @@ const S15: React.FC = () => {
 };
 
 // ── S16 «فرداش، مردم ریختن توی ساختمونِ حزب. چائو و النا با هلیکوپتر از پشت‌بوم فرار کردن.»
+// inside the Central Committee building: a marble hall full of portraits and party banners, the crowd pouring in
+// (walking toward us); then the roof: the two climb into the helicopter (seen from behind), it lifts off and flies away
+const PartyPortrait: React.FC<{ x: number; y: number; w: number; rot?: number; o?: number }> = ({ x, y, w, rot = 0, o = 1 }) => {
+  const h = w * 1.3, s = w / 400;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`} opacity={o}>
+      <rect x={-w / 2 - 22 * s} y={-h / 2 - 22 * s} width={w + 44 * s} height={h + 44 * s} fill="#b8902e" stroke={INK} strokeWidth={5} />
+      <rect x={-w / 2 - 8 * s} y={-h / 2 - 8 * s} width={w + 16 * s} height={h + 16 * s} fill="#e8cc78" />
+      <svg x={-w / 2} y={-h / 2} width={w} height={h} viewBox="80 60 240 312" preserveAspectRatio="xMidYMin slice">
+        <rect x={0} y={0} width={400} height={800} fill="#9aa8b4" />
+        <Ceausescu variant="leader" mood="neutral" height={800} />
+      </svg>
+    </g>
+  );
+};
+const Paper: React.FC<{ t: number; i: number }> = ({ t, i }) => {
+  const p = (t * 0.35 + i * 0.17) % 1;
+  return <rect x={(i * 173) % W + Math.sin(t * 2 + i) * 40} y={200 + p * 1500} width={46} height={60} fill="#f4f0e4" stroke="#8a8478" strokeWidth={2} transform={`rotate(${t * 90 + i * 40} ${(i * 173) % W} ${200 + p * 1500})`} opacity={0.9} />;
+};
+// one of the couple seen from behind, walking away from us (toward the helicopter): coat, hat, legs stepping
+const BackWalk: React.FC<{ x: number; y: number; h: number; t: number; who: "nicu" | "elena" }> = ({ x, y, h, t, who }) => {
+  const st = Math.sin(t * 9) * 10;
+  const coat = who === "nicu" ? "#1c1c20" : "#4a3020";
+  return (
+    <Place x={x} y={y} h={h}>
+      <svg viewBox="0 0 400 800" width={h / 2} height={h} style={{ overflow: "visible" }}>
+        <path d={`M 170 640 L ${168 + st} 760 M 230 640 L ${232 - st} 760`} stroke="#141416" strokeWidth={24} strokeLinecap="round" />
+        <path d="M 200 396 C 296 396 314 482 310 566 C 308 640 302 690 294 722 L 106 722 C 98 690 92 640 90 566 C 86 482 104 396 200 396 Z" fill={coat} stroke={INK} strokeWidth={6} />
+        <path d={`M 100 470 Q ${80 - st} 560 ${92 - st} 630 M 300 470 Q ${320 + st} 560 ${308 + st} 630`} stroke={coat} strokeWidth={26} fill="none" strokeLinecap="round" />
+        {who === "nicu" ? <path d="M 150 396 Q 200 430 250 396 L 256 420 Q 200 450 144 420 Z" fill="#2a2622" stroke={INK} strokeWidth={4} /> : <path d="M 140 396 Q 200 440 260 396 L 266 424 Q 200 460 134 424 Z" fill="#7a5a3a" stroke={INK} strokeWidth={4} />}
+        <path d="M 200 112 C 260 112 288 150 288 212 C 288 270 276 318 252 348 C 236 368 218 376 200 376 C 182 376 164 368 148 348 C 124 318 112 270 112 212 C 112 150 140 112 200 112 Z" fill={who === "nicu" ? "#e2dfd8" : "#3a2a1e"} stroke={INK} strokeWidth={6} />
+        {who === "nicu" ? <path d="M 112 176 C 108 136 112 104 120 80 C 150 70 250 70 280 80 C 288 104 292 136 288 176 C 250 186 150 186 112 176 Z" fill="#141414" stroke={INK} strokeWidth={5} />
+          : <path d="M 106 190 C 98 140 130 92 200 90 C 270 92 302 140 294 190 C 260 176 140 176 106 190 Z" fill="#6a4a30" stroke={INK} strokeWidth={5} />}
+      </svg>
+    </Place>
+  );
+};
 const S16: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const roof = t >= cut(226);
   if (!roof) {
-    const surge = lin(t, cut(220), cut(226), 0, 1);
+    const t0 = cut(220);
     return (
       <>
         <Stage>
-          <WinterSky id="s16sky" top="#7a8290" bot="#bcbcb6" />
-          <Cam z={lerp(t, cut(220), cut(226), 1.0, 1.1)} cy={1000}>
-            <Facade x0={-60} y0={300} w={1200} h={900} s={1.1} />
-            <Mics x={540} y={817} s={0.3} />
-            <rect x={0} y={1200} width={W} height={720} fill="#5e5a54" />
-            {/* the crowd pours forward into the building (seen from behind, moving away from us) */}
-            {Array.from({ length: 7 }, (_, row) => Array.from({ length: 14 }, (_, c) => {
-              const y0 = 1240 + row * 110;
-              const y = y0 - surge * 120 * (1 + row * 0.15);
-              return <CrowdHead key={`${row}-${c}`} x={c * 82 - 30 + (row % 2) * 41} y={y} s={0.62 + row * 0.18} i={row * 14 + c + 3} fist={(row + c) % 3 === 0 ? 1 : 0} t={t} />;
-            }))}
-            <FlagAt x={120} y={1060 - surge * 60} w={200} t={t} hole />
-            <FlagAt x={760} y={1080 - surge * 80} w={200} t={t + 1} hole />
-          </Cam>
-          <Badge x={540} y={330} k={pop(t, ws(220))} text="۲۲ دسامبر" bg="#2a3a5a" s={60} rot={-2} />
+          <rect width={W} height={H} fill="#d8cdb6" />
+          {/* coffered ceiling and a chandelier */}
+          <rect x={0} y={0} width={W} height={300} fill="#c8bb9e" />
+          {Array.from({ length: 6 }, (_, i) => <rect key={i} x={i * 190 - 30} y={40} width={150} height={200} fill="#b8aa8c" stroke="#a0926e" strokeWidth={4} />)}
+          <g transform="translate(540 190)"><path d="M 0 -190 V 0" stroke="#8a7030" strokeWidth={6} />{[-120, -60, 0, 60, 120].map((dx) => <g key={dx}><path d={`M 0 0 Q ${dx} 30 ${dx} 60`} stroke="#c8a040" strokeWidth={5} fill="none" /><circle cx={dx} cy={70} r={14} fill="#fff3c0" /><circle cx={dx} cy={70} r={40} fill="#fff3c0" opacity={0.25} /></g>)}</g>
+          {/* back wall: doorway, the huge portrait above it, banners on both sides */}
+          <rect x={150} y={300} width={780} height={900} fill="#e8dfcc" stroke={INK} strokeWidth={5} />
+          <rect x={390} y={820} width={300} height={380} fill="#3a2a1e" stroke={INK} strokeWidth={6} />
+          <PartyPortrait x={540} y={540} w={260} />
+          {[230, 850].map((bx, i) => (
+            <g key={bx}>
+              <rect x={bx - 70} y={330} width={140} height={520} fill="#b8161c" stroke={INK} strokeWidth={4} />
+              <g transform={`translate(${bx} 450) scale(1.2)`} fill="#f7d116"><path d="M -14 -24 A 30 30 0 1 0 16 16 L 8 14 A 22 22 0 1 1 -10 -16 Z" /><path d="M -24 36 L -20 40 L 14 -4 L 10 -8 Z" /><path d="M 2 -14 L 20 4 L 26 -2 L 8 -20 Z" /></g>
+              <text x={bx} y={600} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={900} fontSize={34} fill="#f7d116">{i ? "PCR" : "1989"}</text>
+              <text x={bx} y={700} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={800} fontSize={24} fill="#f2e6c8">TRĂIASCĂ</text>
+            </g>
+          ))}
+          {/* side walls with columns and more portraits (one is being pulled down) */}
+          <path d="M 0 0 L 150 300 L 150 1200 L 0 1500 Z" fill="#cfc4ac" stroke={INK} strokeWidth={4} />
+          <path d="M 1080 0 L 930 300 L 930 1200 L 1080 1500 Z" fill="#cfc4ac" stroke={INK} strokeWidth={4} />
+          <PartyPortrait x={70} y={700} w={110} />
+          <PartyPortrait x={1010} y={lerp(t, ws(222), ws(224), 700, 1180)} w={110} rot={lerp(t, ws(222), ws(224), 0, 38)} />
+          <rect x={150} y={1200} width={780} height={20} fill="#8a7e66" />
+          {/* marble floor with a red runner coming at us */}
+          <path d="M 0 1500 L 150 1200 L 930 1200 L 1080 1500 V 1920 H 0 Z" fill="#efe6d6" />
+          {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${150 + i * 97.5} 1200 L ${-400 + i * 235} 1920`} stroke="#d4c8b0" strokeWidth={3} />)}
+          {[1260, 1360, 1500, 1690].map((y) => <path key={y} d={`M 0 ${y} H ${W}`} stroke="#d4c8b0" strokeWidth={3} />)}
+          <path d="M 440 1200 L 640 1200 L 860 1920 L 220 1920 Z" fill="#9a1a1e" />
+          {/* the crowd: people coming in through the doorway and walking toward us */}
+          {Array.from({ length: 7 }, (_, i) => {
+            const a = t0 + i * 0.42, k = lin(t, a, a + 3.2, 0, 1);
+            if (t < a) return null;
+            const x = 540 + [0, -160, 150, -60, 230, -230, 80][i] * (0.4 + k);
+            return <g key={i} opacity={fade(t, a, a + 0.25)}><Walker t={t} t0={a} t1={a + 3.2} x0={540 + [0, -40, 40, -20, 60, -60, 20][i]} x1={x} y0={1205} y1={2200} h0={360} h1={1500} seed={i}><Romanian kind={i % 3 === 1 ? "woman" : "man"} seed={i + 1} fist={i % 2 ? 1 : 0} mood="neutral" talk={i % 2 ? talkAt(t + i) : 0} /></Walker></g>;
+          })}
+          {Array.from({ length: 10 }, (_, i) => <Paper key={i} t={t} i={i} />)}
+          <g transform={`translate(${lerp(t, t0 + 0.6, t0 + 3.6, 520, 330)} ${lerp(t, t0 + 0.6, t0 + 3.6, 980, 1250)}) scale(${lerp(t, t0 + 0.6, t0 + 3.6, 0.5, 1.2)})`} opacity={fade(t, t0 + 0.6, t0 + 0.9)}><RomaniaFlag w={240} t={t} hole /></g>
         </Stage>
-        <Grade o={0.1} />
+        <Badge x={540} y={330} k={pop(t, ws(221))} text="ساختمان حزب، ۲۲ دسامبر" bg="#2a3a5a" s={54} rot={-2} />
+        <Grade o={0.06} warm />
         <Vignette o={0.45} />
       </>
     );
   }
-  // the roof: the helicopter lifts off and flies away to the right (nose first)
-  const lift = lerp(t, ws(230), ws(233), 0, 1);
-  const hx = 520 + lerp(t, ws(232), 87.9, 0, 900);
-  const hy = 1180 - lift * 380 - lerp(t, ws(232), 87.9, 0, 260);
+  // the roof: they walk to the helicopter and climb in; it lifts off and flies away to the right (nose first)
+  const board = ws(230) + 0.3; // inside by «هلیکوپتر»
+  const lift = lerp(t, board + 0.15, board + 0.9, 0, 1);
+  const fly = lerp(t, board + 0.7, te, 0, 1);
+  const hx = 600 + fly * 950, hy = 1120 - lift * 300 - fly * 260;
   return (
     <>
       <Stage>
         <WinterSky id="s16sky2" top="#6e7888" bot="#b8bab6" />
-        <Cam z={lerp(t, cut(226), 87.9, 1.1, 1.0)} cy={1200}>
-        <Blocks y={1300} lit={0.05} c="#7a7a78" />
-        <rect x={-40} y={1260} width={1160} height={700} fill="#a49c8a" stroke={INK} strokeWidth={6} />
-        <rect x={-40} y={1240} width={1160} height={30} fill="#c2b8a4" stroke={INK} strokeWidth={5} />
-        <circle cx={520} cy={1400} r={170} fill="none" stroke="#f4efe4" strokeWidth={10} opacity={0.7} />
-        <text x={520} y={1440} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={900} fontSize={110} fill="#f4efe4" opacity={0.7}>H</text>
-        {/* people bursting out of the roof door */}
-        <rect x={60} y={1060} width={220} height={210} fill="#8a8272" stroke={INK} strokeWidth={5} />
-        <rect x={110} y={1100} width={120} height={170} fill="#1a1a1a" />
-        {t > ws(232) && [0, 1].map((i) => <At key={i} x={130 + i * 90} y={1290} h={lerp(t, ws(232) + i * 0.2, 87.8, 160, 260)}><Romanian kind="man" seed={i + 2} fist={1} mood="neutral" /></At>)}
-        <Heli x={hx} y={hy} s={0.9} t={t} tilt={lerp(t, ws(232), ws(233), 0, 9)} />
-        <Snow t={t} n={40} o={0.7} />
+        <Cam z={lerp(t, cut(226), te, 1.06, 1.0)} cy={1200}>
+          <Blocks y={1300} lit={0.05} c="#7a7a78" />
+          <rect x={-40} y={1260} width={1160} height={700} fill="#a49c8a" stroke={INK} strokeWidth={6} />
+          <rect x={-40} y={1240} width={1160} height={30} fill="#c2b8a4" stroke={INK} strokeWidth={5} />
+          <ellipse cx={600} cy={1330} rx={260} ry={60} fill="none" stroke="#f4efe4" strokeWidth={8} opacity={0.7} />
+          <Heli x={hx} y={hy} s={0.95} t={t} tilt={fly * 9} />
+          {/* the cabin door: open until they are in */}
+          {t < board + 0.1 && <rect x={hx - 0.95 * 40} y={hy - 0.95 * 100} width={0.95 * 70} height={0.95 * 96} fill="#1a1a1a" stroke={INK} strokeWidth={3} />}
+          {/* the two, from behind, walking to the door (away from us) */}
+          {t < board && <BackWalk x={lerp(t, cut(226), board - 0.05, 470, 590)} y={lerp(t, cut(226), board - 0.05, 1900, 1180)} h={lerp(t, cut(226), board - 0.05, 900, 230)} t={t} who="elena" />}
+          {t < board + 0.05 && <g opacity={1 - fade(t, board - 0.05, board + 0.05)}><BackWalk x={lerp(t, cut(226), board, 700, 610)} y={lerp(t, cut(226), board, 1920, 1180)} h={lerp(t, cut(226), board, 980, 240)} t={t + 0.5} who="nicu" /></g>}
+          {/* people bursting onto the roof behind them */}
+          <rect x={20} y={1050} width={200} height={220} fill="#8a8272" stroke={INK} strokeWidth={5} />
+          <rect x={60} y={1090} width={120} height={180} fill="#1a1a1a" />
+          {t > board + 0.4 && [0, 1].map((i) => <At key={i} x={90 + i * 70} y={1280} h={lin(t, board + 0.4 + i * 0.2, te, 160, 230)}><Romanian kind="man" seed={i + 2} fist={1} mood="neutral" /></At>)}
+          <Snow t={t} n={40} o={0.7} />
         </Cam>
-        {/* faces at the cabin windows */}
         <Badge x={540} y={330} k={pop(t, ws(230))} text="فرار با هلیکوپتر" s={58} rot={-2} />
       </Stage>
       <Grade o={0.1} />
@@ -845,6 +1007,7 @@ const S16: React.FC = () => {
 // ── S17 «ولی خلبان وسطِ راه فرودشون آورد. ماشین عوض کردن، دست‌به‌دست شدن، و آخرش گیر افتادن.»
 const S17: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
   const part = t < cut(241) ? 0 : t < cut(246) ? 1 : 2;
   if (part === 0) {
     const land = lerp(t, ws(237), ws(240) + 0.1, 0, 1);
@@ -892,7 +1055,7 @@ const S17: React.FC = () => {
       <Stage>
         <rect width={W} height={H} fill="#5a5a52" />
         <rect x={0} y={1400} width={W} height={520} fill="#3e3e38" />
-        <Cam z={lerp(t, cut(246), 93.4, 1.06, 1.0)} cy={1200}>
+        <Cam z={lerp(t, cut(246), te, 1.06, 1.0)} cy={1200}>
           <At x={120} y={1760} h={1000}><Romanian kind="soldier" seed={0} /></At>
           <At x={960} y={1760} h={1000}><Romanian kind="soldier" seed={1} /></At>
           <At x={380} y={1760} h={1060}><Elena variant="trial" mood="scared" blink={blinkAt(t, 3)} /></At>
@@ -906,26 +1069,56 @@ const S17: React.FC = () => {
   );
 };
 
-// ── S18 «روزِ کریسمس، یه دادگاهِ نظامی تشکیل شد که کمتر از یه ساعت طول کشید» — a classroom-like room in a barracks
+// ── S18 «روزِ کریسمس، یه دادگاهِ نظامی تشکیل شد که کمتر از یه ساعت طول کشید»
+// a bare room in the Târgoviște barracks: three military judges at a table, the two accused at a small table in the
+// corner, soldiers along the walls, onlookers in front of us (from behind); the clock runs
+const SeatedBack: React.FC<{ x: number; y: number; s: number; i: number }> = ({ x, y, s, i }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <rect x={-60} y={40} width={120} height={140} fill="#6a4a2e" stroke={INK} strokeWidth={4} />
+    <CrowdHead x={0} y={0} s={1.2} i={i} />
+  </g>
+);
 const S18: React.FC = () => {
   const t = useT();
+  const [, te] = useSpan();
+  const talkJ = t > ws(253) && t < ws(258) ? talkAt(t) * 0.6 : 0;
   return (
     <>
       <Stage>
-        <rect width={W} height={H} fill="#b8b0a0" />
-        <rect x={0} y={0} width={W} height={260} fill="#cfc8b8" />
-        <rect x={0} y={1180} width={W} height={740} fill="#8a7a62" />
-        <Clock x={820} y={470} r={110} m={lin(t, ws(253), ws(263), 0, 55)} h={2} />
-        <CalPage x={250} y={500} s={pop(t, ws(251), 0.4) * 0.62} day="25" month="دسامبر" rot={-5} red />
-        <Cam z={lerp(t, cut(250), 97.9, 1.0, 1.06)} cy={1300}>
-          <At x={980} y={1640} h={900}><Romanian kind="soldier" seed={2} /></At>
-          <At x={370} y={1640} h={1000}><Elena variant="trial" mood="stern" look={0.5} blink={blinkAt(t, 3)} talk={t > ws(256) && t < ws(258) ? talkAt(t) * 0.5 : 0} /></At>
-          <At x={680} y={1630} h={1080}><Ceausescu variant="trial" mood="stern" look={-0.3} blink={blinkAt(t, 2)} talk={t > ws(253) && t < ws(255) ? talkAt(t) * 0.6 : 0} /></At>
-          <rect x={160} y={1370} width={760} height={46} fill="#6a4a2e" stroke={INK} strokeWidth={6} />
-          <rect x={180} y={1416} width={720} height={330} fill="#5a3e26" stroke={INK} strokeWidth={6} />
+        <rect width={W} height={H} fill="#bdb5a2" />
+        <rect x={0} y={0} width={W} height={220} fill="#d2cab6" />
+        <rect x={0} y={1130} width={W} height={790} fill="#8a7a62" />
+        {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${i * 100 - 40} 1130 L ${i * 140 - 300} 1920`} stroke="#7a6a52" strokeWidth={3} />)}
+        {/* window with winter light, radiator */}
+        <rect x={80} y={300} width={230} height={380} fill="#c8d4dc" stroke="#5a4a3a" strokeWidth={12} />
+        <path d="M 195 300 V 680 M 80 490 H 310" stroke="#5a4a3a" strokeWidth={8} />
+        <Clock x={860} y={420} r={95} m={lin(t, ws(253), te, 0, 55)} h={2} />
+        <CalPage x={600} y={430} s={pop(t, ws(251), 0.4) * 0.5} day="25" month="دسامبر" rot={-4} red />
+        <Cam z={lerp(t, cut(250), te, 1.0, 1.05)} cy={1300}>
+          {/* soldiers along the back wall */}
+          <At x={60} y={1260} h={620}><Romanian kind="soldier" seed={3} blink={blinkAt(t, 6)} /></At>
+          <At x={1030} y={1260} h={620}><Romanian kind="soldier" seed={4} blink={blinkAt(t, 8)} /></At>
+          {/* the judges' table (green cloth) and the three officers */}
+          <At x={570} y={1240} h={600}><Romanian kind="soldier" seed={0} talk={0} blink={blinkAt(t, 1)} /></At>
+          <At x={890} y={1240} h={600}><Romanian kind="soldier" seed={2} blink={blinkAt(t, 3)} /></At>
+          <At x={730} y={1250} h={640}><Romanian kind="soldier" seed={1} talk={talkJ} blink={blinkAt(t, 2)} /></At>
+          <rect x={460} y={1060} width={540} height={40} fill="#2e5a3a" stroke={INK} strokeWidth={5} />
+          <rect x={470} y={1100} width={520} height={170} fill="#264a30" stroke={INK} strokeWidth={5} />
+          {[560, 740, 900].map((px) => <rect key={px} x={px} y={1044} width={70} height={18} fill="#f4f0e4" stroke={INK} strokeWidth={2} />)}
+          {/* the accused, at their own small table in the corner */}
+          <At x={150} y={1700} h={960}><Elena variant="trial" mood="stern" look={0.6} blink={blinkAt(t, 3)} /></At>
+          <At x={370} y={1690} h={1020}><Ceausescu variant="trial" mood="stern" look={0.6} blink={blinkAt(t, 2)} talk={t > ws(258) && t < ws(261) ? talkAt(t) * 0.5 : 0} /></At>
+          <rect x={20} y={1380} width={520} height={44} fill="#6a4a2e" stroke={INK} strokeWidth={6} />
+          <rect x={40} y={1424} width={480} height={300} fill="#5a3e26" stroke={INK} strokeWidth={6} />
+          {/* onlookers, in front of us */}
+          {[[640, 1760, 1.7, 3], [840, 1790, 1.8, 6], [1030, 1770, 1.75, 9]].map(([x, y, s, i]) => <SeatedBack key={i} x={x} y={y} s={s} i={i} />)}
         </Cam>
         <Badge x={540} y={330} k={pop(t, ws(253))} text="دادگاه نظامی" bg="#2a3a5a" s={58} rot={-2} />
-        <Badge x={820} y={720} k={pop(t, ws(258))} text="کمتر از ۱ ساعت" s={48} rot={4} />
+        <g opacity={fade(t, ws(254), ws(255))}>
+          <Badge x={760} y={1180} k={1} text="قاضی‌ها" bg="#1e3a26" s={40} />
+          <Badge x={280} y={690} k={1} text="متهم‌ها" s={40} />
+        </g>
+        <Badge x={860} y={620} k={pop(t, ws(258))} text="کمتر از ۱ ساعت" s={44} rot={4} />
       </Stage>
       <Grade o={0.14} />
       <Vignette o={0.55} />
@@ -933,29 +1126,75 @@ const S18: React.FC = () => {
   );
 };
 
-// ── S19 «چند دقیقه بعد، هر دوشون رو کنارِ دیوار تیربارون کردن.» — the courtyard wall; flashes; the empty wall
+// ── S19 «چند دقیقه بعد، هر دوشون رو کنارِ دیوار تیربارون کردن.» — the courtyard wall; black hoods; the firing squad
+const Hood: React.FC<{ x: number; y: number; h: number; drop: number }> = ({ x, y, h, drop }) => drop > 0 ? (
+  <Place x={x} y={y} h={h}>
+    <svg viewBox="0 0 400 800" width={h / 2} height={h} style={{ overflow: "visible" }}>
+      <g transform={`translate(0 ${(1 - drop) * -420})`} opacity={Math.min(1, drop * 3)}>
+        <path d="M 96 410 C 84 300 90 200 112 150 C 140 84 260 84 288 150 C 310 200 316 300 304 410 Q 200 432 96 410 Z" fill="#111" stroke="#000" strokeWidth={6} />
+        <path d="M 140 140 Q 160 260 150 400 M 250 150 Q 236 270 252 402 M 110 300 Q 200 320 290 296" stroke="#2a2a2a" strokeWidth={5} fill="none" />
+        <path d="M 100 396 Q 200 420 300 396" stroke="#3a3020" strokeWidth={8} fill="none" />
+      </g>
+    </svg>
+  </Place>
+) : null;
 const S19: React.FC = () => {
   const t = useT();
-  const after = t > ws(272) + 0.35;
+  const [, te] = useSpan();
+  const squad = t >= ws(271) - 0.1;
+  const drop = lerp(t, ws(267), ws(268) + 0.15, 0, 1);
+  const shots = [ws(272), ws(272) + 0.14, ws(272) + 0.3];
+  const fired = t > ws(272) + 0.42;
+  const Wall = () => (
+    <>
+      <rect width={W} height={H} fill="#9ea2a4" />
+      <rect x={0} y={300} width={W} height={1000} fill="#c8bca6" />
+      {Array.from({ length: 10 }, (_, r) => <path key={r} d={`M 0 ${320 + r * 100} H ${W}`} stroke="#b0a48e" strokeWidth={4} />)}
+      {Array.from({ length: 30 }, (_, i) => <path key={i} d={`M ${((i * 137) % 1080) + ((Math.floor(i / 3) % 2) * 50)} ${320 + (i % 10) * 100} v 100`} stroke="#b0a48e" strokeWidth={4} />)}
+      <rect x={0} y={1300} width={W} height={620} fill="#e4e4e2" />
+    </>
+  );
+  if (!squad) {
+    return (
+      <>
+        <Stage grey={0.55} id="s19a">
+          <Wall />
+          <Cam z={lerp(t, cut(264), ws(271), 1.0, 1.08)} cy={1100}>
+            <At x={130} y={1640} h={950} opacity={1 - fade(t, ws(269), ws(270))}><Romanian kind="soldier" seed={1} /></At>
+            <At x={950} y={1640} h={950} opacity={1 - fade(t, ws(269), ws(270))}><Romanian kind="soldier" seed={2} /></At>
+            <At x={390} y={1620} h={980}><Elena variant="trial" mood="scared" blink={blinkAt(t, 3)} /></At>
+            <At x={680} y={1610} h={1060}><Ceausescu variant="trial" mood="scared" blink={blinkAt(t, 2)} /></At>
+            <Hood x={390} y={1620} h={980} drop={drop} />
+            <Hood x={680} y={1610} h={1060} drop={lerp(t, ws(267) + 0.2, ws(268) + 0.35, 0, 1)} />
+          </Cam>
+          <Snow t={t} n={50} o={0.9} />
+        </Stage>
+        <Vignette o={0.6} />
+      </>
+    );
+  }
+  // the firing squad, from behind; the two small against the wall
+  const sq = [[140, 1990, 860], [400, 2010, 900], [680, 2010, 900], [940, 1990, 860]];
   return (
     <>
-      <Stage grey={0.55} id="s19">
-        <Cam z={lerp(t, cut(264), 101.2, 1.0, 1.12)} cy={900}>
-        <rect width={W} height={H} fill="#9ea2a4" />
-        <rect x={0} y={300} width={W} height={1000} fill="#c8bca6" />
-        {Array.from({ length: 10 }, (_, r) => <path key={r} d={`M 0 ${320 + r * 100} H ${W}`} stroke="#b0a48e" strokeWidth={4} />)}
-        <rect x={0} y={1300} width={W} height={620} fill="#e4e4e2" />
-        <Snow t={t} n={60} o={0.9} />
-        {after && Array.from({ length: 14 }, (_, i) => <circle key={i} cx={300 + ((i * 97) % 500)} cy={720 + ((i * 53) % 300)} r={8} fill="#4a4036" />)}
-        {/* soldiers' silhouettes in the foreground, from behind */}
-        {!after && Array.from({ length: 4 }, (_, i) => (
-          <g key={i} transform={`translate(${170 + i * 250} 1920)`} fill="#14161a">
-            <circle cx={0} cy={-560} r={70} /><path d="M -130 0 L -120 -480 Q 0 -520 120 -480 L 130 0 Z" />
-            <path d={`M ${i % 2 ? 50 : -50} -480 L ${i % 2 ? 70 : -70} -610`} stroke="#14161a" strokeWidth={26} strokeLinecap="round" /><path d="M -80 -610 Q 0 -680 80 -610 Z" />
-          </g>
-        ))}
+      <Stage grey={0.55} id="s19b">
+        <Wall />
+        <Cam z={lerp(t, ws(271) - 0.1, te, 1.0, 1.05)} cy={1000}>
+          <At x={470} y={1330} h={400}><Elena variant="trial" mood="scared" /></At>
+          <At x={600} y={1325} h={430}><Ceausescu variant="trial" mood="scared" /></At>
+          <Hood x={470} y={1330} h={400} drop={1} />
+          <Hood x={600} y={1325} h={430} drop={1} />
+          {fired && <rect width={W} height={H} fill="#000" opacity={lin(t, ws(272) + 0.42, te, 0.1, 0.7)} />}
+          {sq.map(([x, y, h], k) => (
+            <g key={k}>
+              <At x={x} y={y} h={h}><Romanian kind="soldier" seed={k} back helmet /></At>
+              <Rifle x={x + h * 0.12} y={y - h * 0.47} h={h} tx={535} ty={1150} />
+              {shots.some((s, i) => (i + k) % 2 === 0 && t > s && t < s + 0.08) && (() => { const [mx, my] = muzzle(x + h * 0.12, y - h * 0.47, h, 535, 1150); return <g><circle cx={mx} cy={my} r={50} fill="#fff4b0" /><circle cx={mx} cy={my} r={100} fill="#ffcf6a" opacity={0.35} /></g>; })()}
+            </g>
+          ))}
+          <Snow t={t} n={50} o={0.9} />
         </Cam>
-        {[0, 0.12, 0.26].map((d, i) => <Flash key={i} t={t} at={ws(272) + d} d={0.1} />)}
+        {shots.map((s, i) => <Flash key={i} t={t} at={s} d={0.09} />)}
       </Stage>
       <Vignette o={0.6} />
     </>
@@ -963,8 +1202,20 @@ const S19: React.FC = () => {
 };
 
 // ── S20 «مردی که ۲۴ سال به مردمش می‌گفت چی بگن، چی بخورن، چی بپوشن… آخرش با قدرتِ همون مردم سقوط کرد.»
+const Fire: React.FC<{ x: number; y: number; s: number; t: number }> = ({ x, y, s, t }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cx={0} cy={-120} rx={340} ry={260} fill="#ff8a2a" opacity={0.18} />
+    {Array.from({ length: 9 }, (_, i) => {
+      const k = Math.sin(t * 11 + i * 1.7), hh = 180 + (i % 3) * 70 + k * 40, dx = (i - 4) * 34, w = 60 + (i % 2) * 20;
+      return <path key={i} d={`M ${dx - w} 0 Q ${dx - w * 0.6} ${-hh * 0.5} ${dx + k * 18} ${-hh} Q ${dx + w * 0.6} ${-hh * 0.5} ${dx + w} 0 Z`} fill={i % 2 ? "#ff9a2a" : "#ffcf4a"} opacity={0.92} />;
+    })}
+    {Array.from({ length: 5 }, (_, i) => { const k = Math.sin(t * 13 + i * 2.3); return <path key={i} d={`M ${(i - 2) * 40 - 30} 0 Q ${(i - 2) * 40} ${-110 - k * 20} ${(i - 2) * 40 + 30} 0 Z`} fill="#fff2b0" />; })}
+    {Array.from({ length: 12 }, (_, i) => { const p = (t * 0.6 + i / 12) % 1; return <circle key={i} cx={(i - 6) * 22 + Math.sin(t * 3 + i) * 30} cy={-p * 520} r={5 - p * 3} fill="#ffd27a" opacity={1 - p} />; })}
+  </g>
+);
 const S20: React.FC = () => {
   const t = useT();
+  const [ts, te] = useSpan();
   const end = t >= cut(287);
   if (!end) {
     const icon = (a: number, x: number, y: number, children: React.ReactNode) => (
@@ -978,7 +1229,7 @@ const S20: React.FC = () => {
         <Stage>
           <defs><radialGradient id="s20bg" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stopColor="#5a1a16" /><stop offset="1" stopColor="#1a0806" /></radialGradient></defs>
           <rect width={W} height={H} fill="url(#s20bg)" />
-          <Cam z={lerp(t, cut(274), cut(287), 1.0, 1.08)} cy={1200}>
+          <Cam z={lerp(t, ts, cut(287), 1.0, 1.08)} cy={1200}>
             <At x={540} y={2020} h={1450}><Ceausescu variant="leader" mood="stern" wave={0.45 + Math.sin(t * 3) * 0.08} talk={talkAt(t)} blink={blinkAt(t, 2)} /></At>
             <path d="M 280 1500 L 800 1500 L 760 1920 L 320 1920 Z" fill="#6a3a22" stroke={INK} strokeWidth={6} />
           </Cam>
@@ -991,58 +1242,81 @@ const S20: React.FC = () => {
       </>
     );
   }
-  // the square afterwards: the balcony is empty, the crowd waves the flags with the arms cut out
+  // the streets afterwards: his portraits burning, the toppled statue, the flags with the hole held high
+  const t0 = cut(287);
   return (
     <>
       <Stage>
-        <WinterSky id="s20sky" top="#8aa0b8" bot="#ece2cc" />
-        <Cam z={lerp(t, cut(287), 109.3, 1.12, 1.0)} cy={1000}>
-          <Facade x0={-60} y0={300} w={1200} h={900} s={1.1} />
-          <Mics x={540} y={817} s={0.3} />
-          <rect x={0} y={1200} width={W} height={720} fill="#6a665e" />
-          {Array.from({ length: 6 }, (_, row) => Array.from({ length: 15 }, (_, c) => <CrowdHead key={`${row}-${c}`} x={c * 78 - 30 + (row % 2) * 39} y={1235 + row * 112} s={0.62 + row * 0.17} i={row * 15 + c} fist={(row * 3 + c) % 4 === 0 ? 1 : 0} t={t} />))}
-          {[60, 300, 560, 820].map((fx, i) => <FlagAt key={fx} x={fx} y={1080 + (i % 2) * 60} w={210} t={t + i} hole rot={Math.sin(t * 2 + i) * 4} />)}
+        <defs><linearGradient id="s20sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1e1a2a" /><stop offset="0.6" stopColor="#6a3a2a" /><stop offset="1" stopColor="#c86a32" /></linearGradient></defs>
+        <rect width={W} height={H} fill="url(#s20sky)" />
+        <Blocks y={1150} lit={0.35} c="#3a3438" />
+        {/* smoke rising */}
+        {Array.from({ length: 7 }, (_, i) => { const p = (t * 0.25 + i / 7) % 1; return <circle key={i} cx={560 + Math.sin(i * 2 + t) * 60 + p * 120} cy={1200 - p * 900} r={90 + p * 160} fill="#2a2228" opacity={0.45 * (1 - p)} />; })}
+        <rect x={0} y={1150} width={W} height={770} fill="#4a3a32" />
+        <Cam z={lerp(t, t0, te, 1.12, 1.0)} cy={1300}>
+          {/* the toppled statue: plinth, and the bronze figure lying on the ground */}
+          <rect x={800} y={1010} width={200} height={190} fill="#8a8478" stroke={INK} strokeWidth={5} />
+          <g transform="translate(860 1240) rotate(-8)"><rect x={-40} y={-40} width={300} height={70} rx={30} fill="#5a6a5a" stroke={INK} strokeWidth={5} /><circle cx={280} cy={-8} r={40} fill="#5a6a5a" stroke={INK} strokeWidth={5} /></g>
+          {/* the bonfire of portraits */}
+          {[[-120, -20, -30], [100, -30, 24], [0, -60, 6], [-40, -100, -50]].map(([dx, dy, r], i) => (
+            <g key={i} transform={`translate(${470 + dx} ${1330 + dy})`} opacity={1 - lin(t, t0 + i * 0.4, te + 1, 0, 0.6)}><PartyPortrait x={0} y={0} w={130} rot={r} /></g>
+          ))}
+          <Fire x={470} y={1420} s={1.1} t={t} />
+          {/* the crowd around it: fists up, the flags with the hole */}
+          {Array.from({ length: 8 }, (_, i) => {
+            const x = [80, 230, 720, 900, 1040, 160, 820, 980][i], y = i < 5 ? 1560 : 1880, h = i < 5 ? 700 : 1000;
+            return <At key={i} x={x} y={y + Math.max(0, Math.sin(t * 5 + i)) * 8} h={h}><Romanian kind={i % 3 === 1 ? "woman" : "man"} seed={i + 4} fist={0.8 + 0.2 * Math.sin(t * 5 + i)} talk={talkAt(t + i)} /></At>;
+          })}
+          <FlagAt x={250} y={760} w={260} t={t} hole rot={-4} />
+          <FlagAt x={700} y={700} w={240} t={t + 1} hole rot={5} />
         </Cam>
-        <Badge x={540} y={330} k={pop(t, ws(291))} text="قدرت مردم" s={62} rot={-2} />
+        <Badge x={540} y={330} k={pop(t, ws(289))} text="قدرت مردم" s={62} rot={-2} />
       </Stage>
       <Grade o={0.06} warm />
-      <Vignette o={0.4} />
+      <Vignette o={0.45} />
     </>
   );
 };
 
-// ── outro: logo, then Saddam, Gaddafi and Bashar standing in a row
-const SOut: React.FC = () => {
+// ── outro. YouTube: the Raze.Dastan logo and a subscribe button. Instagram: MajaraStory and a follow button.
+const SOut: React.FC<{ yt: boolean }> = ({ yt }) => {
   const t = useT();
   const t0 = cut(294);
   const press = t > t0 + 3.1 && t < t0 + 3.4;
-  const followed = t > t0 + 3.25;
+  const done = t > t0 + 3.25;
   const tapX = lerp(t, t0 + 2.6, t0 + 3.1, 820, 600), tapY = lerp(t, t0 + 2.6, t0 + 3.1, 1560, 1430);
   const rise = (a: number) => lerp(t, t0 + a, t0 + a + 0.45, 120, 0);
   const op = (a: number) => fade(t, t0 + a, t0 + a + 0.3);
   return (
     <Stage>
       <defs>
-        <linearGradient id="o5Bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b1524" /><stop offset="1" stopColor="#0f0c14" /></linearGradient>
+        <linearGradient id="o5Bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={yt ? "#160a0a" : "#1b1524"} /><stop offset="1" stopColor={yt ? "#070505" : "#0f0c14"} /></linearGradient>
         <linearGradient id="o5Btn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f58529" /><stop offset="0.5" stopColor="#dd2a7b" /><stop offset="1" stopColor="#8134af" /></linearGradient>
-        <linearGradient id="o5Fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#120e18" stopOpacity="0" /><stop offset="1" stopColor="#120e18" stopOpacity="1" /></linearGradient>
+        <linearGradient id="o5Fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c0808" stopOpacity="0" /><stop offset="1" stopColor="#0c0808" stopOpacity="1" /></linearGradient>
         <clipPath id="o5Clip"><rect x={0} y={0} width={W} height={1320} /></clipPath>
+        <clipPath id="o5Logo"><rect x={-180} y={-180} width={360} height={360} rx={44} /></clipPath>
       </defs>
       <rect width={W} height={H} fill="url(#o5Bg)" />
-      <ellipse cx={540} cy={1000} rx={560} ry={380} fill="#2a2136" opacity={lerp(t, t0, t0 + 0.5, 0, 0.7)} />
-      <g transform={`translate(540 360) scale(${pop(t, t0 + 0.05, 0.45)})`}><MajaraLogo s={0.36} /></g>
-      <text x={540} y={530} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={58} letterSpacing={1} fill="#F4EAD5" opacity={lerp(t, t0 + 0.2, t0 + 0.6, 0, 1)}>MajaraStory</text>
+      <ellipse cx={540} cy={1000} rx={560} ry={380} fill={yt ? "#3a1212" : "#2a2136"} opacity={lerp(t, t0, t0 + 0.5, 0, 0.7)} />
+      {yt ? (
+        <g transform={`translate(540 320) scale(${pop(t, t0 + 0.05, 0.45)})`}>
+          <rect x={-184} y={-184} width={368} height={368} rx={48} fill="#050505" stroke="#7a1a14" strokeWidth={6} />
+          <g clipPath="url(#o5Logo)"><image href={staticFile("brand/raze-logo.png")} x={-180} y={-180} width={360} height={360} /></g>
+        </g>
+      ) : <g transform={`translate(540 360) scale(${pop(t, t0 + 0.05, 0.45)})`}><MajaraLogo s={0.36} /></g>}
+      <text x={540} y={590} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={58} letterSpacing={1} fill="#F4EAD5" opacity={lerp(t, t0 + 0.2, t0 + 0.6, 0, 1)}>{yt ? "Raze.Dastan" : "MajaraStory"}</text>
       <g clipPath="url(#o5Clip)">
         <g opacity={op(0.45)} transform={`translate(0 ${rise(0.45)})`}><At x={225} y={1500} h={840}><Saddam variant="uniform" mood="neutral" blink={blinkAt(t, 1)} /></At></g>
         <g opacity={op(0.7)} transform={`translate(0 ${rise(0.7)})`}><At x={855} y={1500} h={840}><Bashar variant="power" mood="neutral" blink={blinkAt(t, 3)} /></At></g>
         <g opacity={op(0.6)} transform={`translate(0 ${rise(0.6)})`}><At x={540} y={1530} h={880}><Gaddafi variant="old" mood="neutral" blink={blinkAt(t, 2)} /></At></g>
         <rect x={0} y={1180} width={W} height={140} fill="url(#o5Fade)" />
       </g>
-      <rect x={0} y={1320} width={W} height={600} fill="#120e18" />
-      <Txt x={540} y={1400} s={42} fill="#cbbfd8" o={lerp(t, t0 + 1.1, t0 + 1.5, 0, 1)}>داستان‌های واقعی تاریخ</Txt>
+      <rect x={0} y={1320} width={W} height={600} fill="#0c0808" />
+      <Txt x={540} y={1400} s={42} fill="#d8c8c0" o={lerp(t, t0 + 1.1, t0 + 1.5, 0, 1)}>داستان‌های واقعی تاریخ</Txt>
       <g transform={`translate(540 1500) scale(${pop(t, t0 + 1.4) * (press ? 0.92 : 1)})`}>
-        <rect x={-180} y={-48} width={360} height={96} rx={48} fill={followed ? "#3a3445" : "url(#o5Btn)"} />
-        <Txt x={0} y={16} s={44} fill="#fff">{followed ? "فالو شد" : "فالو کنید"}</Txt>
+        <rect x={-200} y={-48} width={400} height={96} rx={yt ? 20 : 48} fill={done ? "#3a3445" : yt ? "#e01e1e" : "url(#o5Btn)"} />
+        {yt && !done && <path d="M -150 -20 L -150 20 L -116 0 Z" fill="#fff" />}
+        <Txt x={yt && !done ? 20 : 0} y={16} s={44} fill="#fff">{yt ? (done ? "سابسکرایب شد" : "سابسکرایب") : done ? "فالو شد" : "فالو کنید"}</Txt>
       </g>
       {t > t0 + 2.6 && t < t0 + 4.5 && (
         <g transform={`translate(${tapX} ${tapY})`}>
@@ -1053,13 +1327,18 @@ const SOut: React.FC = () => {
     </Stage>
   );
 };
+const SOutYT: React.FC = () => <SOut yt />;
+const SOutInsta: React.FC = () => <SOut yt={false} />;
 
-// scenes start at the first word of their sentence (cut just before it)
 const SCENE_LIST: [number, React.FC][] = [
   [0, S1], [20, S2], [30, S3], [42, S4], [49, S5], [72, S6], [79, S7], [95, S8], [107, S9], [130, S10], [140, S11],
-  [162, S12], [181, S13], [199, S14], [208, S15], [220, S16], [235, S17], [250, S18], [264, S19], [274, S20], [294, SOut],
+  [162, S12], [181, S13], [199, S14], [208, S15], [220, S16], [235, S17], [250, S18], [264, S19], [274, S20],
 ];
-const SCENES: [number, number, React.FC][] = SCENE_LIST.map(([i, C], k) => [cut(i), k + 1 < SCENE_LIST.length ? cut(SCENE_LIST[k + 1][0]) : V05_FRAMES / FPS + 1, C]);
+const sceneTable = (out: React.FC): [number, number, React.FC][] => {
+  const L: [number, React.FC][] = [...SCENE_LIST, [294, out]];
+  return L.map(([i, C], k) => [cut(i), k + 1 < L.length ? cut(L[k + 1][0]) : V05_FRAMES / FPS + 1, C]);
+};
+const SCENES_YT = sceneTable(SOutYT), SCENES_INSTA = sceneTable(SOutInsta);
 const OUTRO = cut(294);
 
 // ── captions (same look as the earlier videos)
@@ -1089,9 +1368,10 @@ const Captions: React.FC = () => {
   const c = CHUNKS.find((k) => t >= k.a && t < k.b);
   if (!c) return null;
   const pop2 = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
+  const top = c === CHUNKS[0];
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 300 }}>
-      <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: 58, lineHeight: 1.25, textAlign: "center", padding: "0 120px", whiteSpace: "nowrap", transform: `scale(${pop2})`,
+    <AbsoluteFill style={top ? { justifyContent: "flex-start", alignItems: "center", paddingTop: 225 } : { justifyContent: "flex-end", alignItems: "center", paddingBottom: 300 }}>
+      <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: top ? 92 : 58, lineHeight: 1.25, textAlign: "center", padding: "0 120px", whiteSpace: "nowrap", transform: `scale(${pop2})`,
         WebkitTextStroke: "9px #000", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(0,0,0,0.4)" }}>
         {c.words.map((w, i) => <span key={i} style={{ color: i === c.key ? "#ffcc33" : "#ffffff" }}>{show(w)}{i < c.words.length - 1 ? " " : ""}</span>)}
       </div>
@@ -1116,11 +1396,11 @@ const WatermarkInsta: React.FC = () => {
   );
 };
 
-export const V05: React.FC<{ withAudio: boolean; wm?: "insta" | "none" }> = ({ withAudio, wm = "none" }) => (
+export const V05: React.FC<{ withAudio: boolean; wm?: "insta" | "none"; version?: "youtube" | "insta" }> = ({ withAudio, wm = "none", version = "youtube" }) => (
   <AbsoluteFill style={{ background: "#000" }}>
-    {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={fr(b) - fr(a)}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
+    {(version === "youtube" ? SCENES_YT : SCENES_INSTA).map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={fr(b) - fr(a)}><SceneStart.Provider value={fr(a) / FPS}><SceneSpan.Provider value={[a, b]}><C /></SceneSpan.Provider></SceneStart.Provider></Sequence>)}
     <Captions />
     {wm === "insta" && <WatermarkInsta />}
-    {withAudio && <Audio src={staticFile("vo5/narration.mp3")} />}
+    {withAudio && <Audio src={staticFile(version === "youtube" ? "vo5/narration-yt.mp3" : "vo5/narration-insta.mp3")} />}
   </AbsoluteFill>
 );
