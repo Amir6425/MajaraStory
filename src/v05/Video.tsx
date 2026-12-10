@@ -900,23 +900,6 @@ const Paper: React.FC<{ t: number; i: number }> = ({ t, i }) => {
   return <rect x={(i * 173) % W + Math.sin(t * 2 + i) * 40} y={200 + p * 1500} width={46} height={60} fill="#f4f0e4" stroke="#8a8478" strokeWidth={2} transform={`rotate(${t * 90 + i * 40} ${(i * 173) % W} ${200 + p * 1500})`} opacity={0.9} />;
 };
 // one of the couple seen from behind, walking away from us (toward the helicopter): coat, hat, legs stepping
-const BackWalk: React.FC<{ x: number; y: number; h: number; t: number; who: "nicu" | "elena" }> = ({ x, y, h, t, who }) => {
-  const st = Math.sin(t * 9) * 10;
-  const coat = who === "nicu" ? "#1c1c20" : "#4a3020";
-  return (
-    <Place x={x} y={y} h={h}>
-      <svg viewBox="0 0 400 800" width={h / 2} height={h} style={{ overflow: "visible" }}>
-        <path d={`M 170 640 L ${168 + st} 760 M 230 640 L ${232 - st} 760`} stroke="#141416" strokeWidth={24} strokeLinecap="round" />
-        <path d="M 200 396 C 296 396 314 482 310 566 C 308 640 302 690 294 722 L 106 722 C 98 690 92 640 90 566 C 86 482 104 396 200 396 Z" fill={coat} stroke={INK} strokeWidth={6} />
-        <path d={`M 100 470 Q ${80 - st} 560 ${92 - st} 630 M 300 470 Q ${320 + st} 560 ${308 + st} 630`} stroke={coat} strokeWidth={26} fill="none" strokeLinecap="round" />
-        {who === "nicu" ? <path d="M 150 396 Q 200 430 250 396 L 256 420 Q 200 450 144 420 Z" fill="#2a2622" stroke={INK} strokeWidth={4} /> : <path d="M 140 396 Q 200 440 260 396 L 266 424 Q 200 460 134 424 Z" fill="#7a5a3a" stroke={INK} strokeWidth={4} />}
-        <path d="M 200 112 C 260 112 288 150 288 212 C 288 270 276 318 252 348 C 236 368 218 376 200 376 C 182 376 164 368 148 348 C 124 318 112 270 112 212 C 112 150 140 112 200 112 Z" fill={who === "nicu" ? "#e2dfd8" : "#3a2a1e"} stroke={INK} strokeWidth={6} />
-        {who === "nicu" ? <path d="M 112 176 C 108 136 112 104 120 80 C 150 70 250 70 280 80 C 288 104 292 136 288 176 C 250 186 150 186 112 176 Z" fill="#141414" stroke={INK} strokeWidth={5} />
-          : <path d="M 106 190 C 98 140 130 92 200 90 C 270 92 302 140 294 190 C 260 176 140 176 106 190 Z" fill="#6a4a30" stroke={INK} strokeWidth={5} />}
-      </svg>
-    </Place>
-  );
-};
 const S16: React.FC = () => {
   const t = useT();
   const [, te] = useSpan();
@@ -970,30 +953,44 @@ const S16: React.FC = () => {
       </>
     );
   }
-  // the roof: they walk to the helicopter and climb in; it lifts off and flies away to the right (nose first)
-  const board = ws(230) + 0.3; // inside by «هلیکوپتر»
-  const lift = lerp(t, board + 0.15, board + 0.9, 0, 1);
-  const fly = lerp(t, board + 0.7, te, 0, 1);
-  const hx = 600 + fly * 950, hy = 1120 - lift * 300 - fly * 260;
+  // the roof (side view): the two walk from the stair door to the helicopter (left → right), climb in,
+  // the door shuts, it lifts off and flies away to the right, nose first. Only one of each is ever on screen.
+  const t0 = cut(226), board = Math.max(t0 + 1.3, ws(230) + 0.25);
+  const lift = lerp(t, board + 0.25, board + 1.0, 0, 1);
+  const fly = lerp(t, board + 0.8, te, 0, 1);
+  const HX = 700, HY = 1330, HS = 1.15;
+  const hx = HX + fly * 1000, hy = HY - lift * 320 - fly * 300;
+  const doorX = HX - 50 * HS; // cabin door (left half of the cabin)
+  const ex = lin(t, t0, board - 0.35, 330, doorX), cx = lin(t, t0, board, 200, doorX);
+  const inE = t >= board - 0.35, inC = t >= board;
+  const climb = (tIn: number) => (t > tIn - 0.25 ? lin(t, tIn - 0.25, tIn, 0, 40) : 0);
   return (
     <>
       <Stage>
         <WinterSky id="s16sky2" top="#6e7888" bot="#b8bab6" />
-        <Cam z={lerp(t, cut(226), te, 1.06, 1.0)} cy={1200}>
+        <Cam z={lerp(t, t0, board + 0.6, 1.55, 1.42)} cx={lerp(t, board + 0.6, te, 520, 700)} cy={lerp(t, board + 0.6, te, 1290, 1150)}>
           <Blocks y={1300} lit={0.05} c="#7a7a78" />
-          <rect x={-40} y={1260} width={1160} height={700} fill="#a49c8a" stroke={INK} strokeWidth={6} />
-          <rect x={-40} y={1240} width={1160} height={30} fill="#c2b8a4" stroke={INK} strokeWidth={5} />
-          <ellipse cx={600} cy={1330} rx={260} ry={60} fill="none" stroke="#f4efe4" strokeWidth={8} opacity={0.7} />
-          <Heli x={hx} y={hy} s={0.95} t={t} tilt={fly * 9} />
-          {/* the cabin door: open until they are in */}
-          {t < board + 0.1 && <rect x={hx - 0.95 * 40} y={hy - 0.95 * 100} width={0.95 * 70} height={0.95 * 96} fill="#1a1a1a" stroke={INK} strokeWidth={3} />}
-          {/* the two, from behind, walking to the door (away from us) */}
-          {t < board && <BackWalk x={lerp(t, cut(226), board - 0.05, 470, 590)} y={lerp(t, cut(226), board - 0.05, 1900, 1180)} h={lerp(t, cut(226), board - 0.05, 900, 230)} t={t} who="elena" />}
-          {t < board + 0.05 && <g opacity={1 - fade(t, board - 0.05, board + 0.05)}><BackWalk x={lerp(t, cut(226), board, 700, 610)} y={lerp(t, cut(226), board, 1920, 1180)} h={lerp(t, cut(226), board, 980, 240)} t={t + 0.5} who="nicu" /></g>}
-          {/* people bursting onto the roof behind them */}
-          <rect x={20} y={1050} width={200} height={220} fill="#8a8272" stroke={INK} strokeWidth={5} />
-          <rect x={60} y={1090} width={120} height={180} fill="#1a1a1a" />
-          {t > board + 0.4 && [0, 1].map((i) => <At key={i} x={90 + i * 70} y={1280} h={lin(t, board + 0.4 + i * 0.2, te, 160, 230)}><Romanian kind="man" seed={i + 2} fist={1} mood="neutral" /></At>)}
+          {/* roof slab, parapet and the H pad */}
+          <rect x={-40} y={1380} width={1160} height={600} fill="#a49c8a" stroke={INK} strokeWidth={6} />
+          <rect x={-40} y={1366} width={1160} height={26} fill="#c2b8a4" stroke={INK} strokeWidth={5} />
+          <ellipse cx={HX} cy={1440} rx={300} ry={46} fill="none" stroke="#f4efe4" strokeWidth={8} opacity={0.75} />
+          <text x={HX} y={1462} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={900} fontSize={60} fill="#f4efe4" opacity={0.75}>H</text>
+          {/* stair door on the left */}
+          <rect x={10} y={1110} width={200} height={270} fill="#8a8272" stroke={INK} strokeWidth={5} />
+          <rect x={50} y={1160} width={120} height={220} fill="#1a1a1a" />
+          {/* a guard holding the door, facing the pad */}
+          <At x={930} y={1400} h={310}><Romanian kind="soldier" seed={1} mood="neutral" look={-0.6} /></At>
+          {/* the helicopter; the open door stays dark until they are both in */}
+          <Heli x={hx} y={hy} s={HS} t={t} tilt={fly * 9} />
+          {t < board + 0.3 && <rect x={hx - 92 * HS} y={hy - 104 * HS} width={64 * HS} height={98 * HS} rx={6} fill="#141414" stroke={INK} strokeWidth={3} />}
+          {/* Elena first, then Ceaușescu, walking right toward the door */}
+          {!inE && <At x={ex} y={1400 - climb(board - 0.35)} h={300}><Elena variant="rally" mood="scared" look={0.8} blink={blinkAt(t, 3)} /></At>}
+          {!inC && <At x={cx} y={1404 - climb(board)} h={330}><Ceausescu variant="rally" mood="scared" look={0.8} blink={blinkAt(t, 2)} /></At>}
+          {/* protesters burst out of the stair door after it has lifted off */}
+          {t > board + 0.5 && [0, 1, 5].map((sd, i) => {
+            const a = board + 0.5 + i * 0.25;
+            return t > a ? <At key={sd} x={lin(t, a, te, 110, 300 + i * 90)} y={1400} h={290}><Romanian kind="man" seed={sd} fist={1} mood="neutral" talk={talkAt(t + i)} /></At> : null;
+          })}
           <Snow t={t} n={40} o={0.7} />
         </Cam>
         <Badge x={540} y={330} k={pop(t, ws(230))} text="فرار با هلیکوپتر" s={58} rot={-2} />
