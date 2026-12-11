@@ -863,32 +863,56 @@ const S18: React.FC = () => {
 const S19: React.FC = () => {
   const t = useT();
   const a = cut(141);
-  // walks back and forth along the garden path, always facing where he walks
-  const cyc = ((t - a) % 3.2) / 3.2;
+  // he walks back and forth along the garden path under the tarp
+  const cyc = ((t - a) % 3.0) / 3.0;
+  const p = cyc < 0.5 ? cyc * 2 : (1 - cyc) * 2;
+  const pe = 0.5 - 0.5 * Math.cos(p * Math.PI);
+  const mx = 300 + pe * 480;
+  const bob = Math.abs(Math.sin(t * 6.5)) * 14;
   const fwd = cyc < 0.5;
-  const p = fwd ? cyc * 2 : (1 - cyc) * 2;
-  const x = 360 + p * 360, y = 1080;
+  const sx = 160 + pe * 120, sy = 170;
   return (
     <Stage>
-      <rect width={W} height={H} fill="#5a6a44" />
-      <g transform="translate(540 960) scale(2.1) translate(-540 -960)">
-        <HideoutTop x={540} y={900} s={1} />
+      <Sky top="#e8875a" bot="#f7d2a0" id="s19sky" h={900} />
+      <circle cx={820} cy={640} r={90} fill="#fff0c8" opacity={0.85} />
+      {/* the house at the back, the high walls on both sides */}
+      <rect x={180} y={420} width={720} height={720} fill="#d8c8a2" stroke={INK} strokeWidth={6} />
+      {[[260, 520], [600, 520], [260, 760], [600, 760]].map(([x, y], i) => <rect key={i} x={x} y={y} width={90} height={80} fill="#4a4436" stroke={INK} strokeWidth={5} />)}
+      <path d="M -40 300 L 200 380 L 200 1260 L -40 1320 Z M 1120 300 L 880 380 L 880 1260 L 1120 1320 Z" fill="#cbb98e" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+      {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M ${-40 + i * 40} ${300 + i * 13} V ${1320 - i * 10} M ${1120 - i * 40} ${300 + i * 13} V ${1320 - i * 10}`} stroke="#b4a274" strokeWidth={3} />)}
+      {Array.from({ length: 8 }, (_, i) => <circle key={i} cx={-20 + i * 30} cy={300 + i * 10} r={10} fill="none" stroke="#6a6a62" strokeWidth={3} />)}
+      {Array.from({ length: 8 }, (_, i) => <circle key={i} cx={1100 - i * 30} cy={300 + i * 10} r={10} fill="none" stroke="#6a6a62" strokeWidth={3} />)}
+      {/* ground, vegetable rows, a tree, the path */}
+      <path d="M 200 1140 H 880 L 1120 1320 V 1920 H -40 V 1320 Z" fill="#8a7a54" />
+      {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M ${230 + i * 70} 1180 L ${60 + i * 60} 1900`} stroke="#5a7a34" strokeWidth={26} strokeLinecap="round" strokeDasharray="30 18" />)}
+      <path d="M 560 1140 L 1000 1900 H 1100 L 680 1140 Z" fill="#b4a27a" opacity={0.6} />
+      <g transform="translate(940 1250)"><path d="M -12 0 Q -18 -150 0 -260 Q 12 -150 12 0 Z" fill="#6a4a2a" stroke={INK} strokeWidth={4} /><circle cx={0} cy={-300} r={110} fill="#4e6a32" stroke={INK} strokeWidth={4} /><circle cx={-60} cy={-250} r={70} fill="#5a7a3a" /></g>
+      {/* his long shadow */}
+      <ellipse cx={mx + 60} cy={1710} rx={170} ry={22} fill="#000" opacity={0.25} />
+      <At x={mx} y={1710 - bob} h={860} rot={Math.sin(t * 6.5) * 2}><BinLaden variant="home" blink={blinkAt(t, 3)} look={fwd ? 0.8 : -0.8} /></At>
+      {/* the tarp stretched over the path: its shadow always hides his face */}
+      <path d="M 120 760 L 960 720 L 1000 820 L 100 860 Z" fill="#3a5a7a" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+      <path d="M 120 760 L 100 860 M 960 720 L 1000 820" stroke={INK} strokeWidth={4} />
+      <rect x={-50} y={850} width={W + 100} height={470} fill="#0a0a10" opacity={0.8} />
+      <rect x={-50} y={1318} width={W + 100} height={70} fill="#0a0a10" opacity={0.35} />
+      {/* the satellite inset, tracking him from above */}
+      <g transform="translate(760 270)">
+        <rect x={-10} y={-10} width={300} height={300} fill="#111" />
+        <svg x={0} y={0} width={280} height={280} viewBox="0 0 280 280">
+          <rect width={280} height={280} fill="#9aa47a" />
+          <g transform="translate(140 140) scale(0.45)"><HideoutTop x={0} y={0} s={1} /></g>
+          <TopMan x={sx} y={sy} s={0.45} rot={fwd ? 0 : 180} cap="#18181c" t={t} />
+          <rect x={sx - 28} y={sy - 28} width={56} height={56} fill="none" stroke="#ffcc33" strokeWidth={3} />
+          {Array.from({ length: 8 }, (_, i) => <rect key={i} x={0} y={i * 35 + ((t * 40) % 35)} width={280} height={2} fill="#fff" opacity={0.15} />)}
+        </svg>
+        <rect x={0} y={0} width={280} height={280} fill="none" stroke="#5dff7a" strokeWidth={4} />
+        <circle cx={18} cy={20} r={7} fill="#ff3b30" opacity={(Math.sin(t * 8) + 1) / 2} />
+        <Latin x={32} y={28} s={20} fill="#fff" anchor="start" mono>SAT LIVE</Latin>
+        <Latin x={140} y={268} s={20} fill="#ffcc33" mono>THE PACER</Latin>
       </g>
-      <TopMan x={x} y={y} s={1.2} rot={fwd ? 0 : 180} cap="#18181c" t={t} />
-      {/* tracking reticle */}
-      <g transform={`translate(${x} ${y})`}>
-        <rect x={-80} y={-80} width={160} height={160} fill="none" stroke="#ffcc33" strokeWidth={5} strokeDasharray="30 100" />
-        <path d="M -100 0 h 30 M 70 0 h 30 M 0 -100 v 30 M 0 70 v 30" stroke="#ffcc33" strokeWidth={5} />
-        <g opacity={fade(t, ws(145) - 0.1, ws(145) + 0.1)}>
-          <rect x={90} y={-150} width={260} height={70} rx={10} fill="#111" opacity={0.85} />
-          <Latin x={220} y={-102} s={34} fill="#ffcc33" mono>THE PACER</Latin>
-        </g>
-      </g>
-      <g opacity={0.85}>
-        <rect x={50} y={240} width={980} height={70} fill="#000" opacity={0.6} />
-        <Latin x={80} y={288} s={34} fill="#5dff7a" anchor="start" mono>SAT FEED · ABBOTTABAD · DAY {fa(Math.floor(lin(t, a, a + 3, 1, 90)))}</Latin>
-      </g>
-      <Badge x={540} y={1380} k={pop(t, ws(145) - 0.1)} text="قد: حدودِ ۱۹۳ سانت" bg="#fff" fg={INK} s={48} />
+      <Badge x={300} y={420} k={pop(t, ws(142) - 0.1)} text="هر روز" bg="#fff" fg={INK} s={50} />
+      <Badge x={360} y={600} k={pop(t, ws(145) - 0.1)} text="قد: حدودِ ۱۹۳ سانت" bg="#ffcc33" fg={INK} s={48} />
+      <Grade o={0.08} color="140,80,40" />
       <Vignette o={0.45} />
     </Stage>
   );
@@ -1008,22 +1032,58 @@ const S22: React.FC = () => {
   );
 };
 
-// S23 «ولی عملیات ادامه پیدا کرد.» — the team gets out and blows the gate
+const Tracer: React.FC<{ t: number; x0: number; y0: number; x1: number; y1: number; ph: number; color?: string; rate?: number }> = ({ t, x0, y0, x1, y1, ph, color = "#ffd04a", rate = 3.2 }) => {
+  const p = ((t * rate + ph) % 1 + 1) % 1;
+  const q = Math.max(0, p - 0.12);
+  return <path d={`M ${x0 + (x1 - x0) * q} ${y0 + (y1 - y0) * q} L ${x0 + (x1 - x0) * p} ${y0 + (y1 - y0) * p}`} stroke={color} strokeWidth={6} strokeLinecap="round" opacity={0.95} />;
+};
+const Muzzle: React.FC<{ x: number; y: number; t: number; ph: number; dir: 1 | -1; s?: number }> = ({ x, y, t, ph, dir, s = 1 }) => {
+  const on = Math.sin(t * 38 + ph) > 0.2;
+  return on ? (
+    <g transform={`translate(${x} ${y}) scale(${dir * s} ${s})`}>
+      <path d="M 0 0 L 60 -18 L 40 0 L 60 18 Z" fill="#ffe08a" />
+      <circle r={16} fill="#fff6c0" />
+      <circle r={40} fill="#ffcc33" opacity={0.25} />
+    </g>
+  ) : null;
+};
+// S23 «ولی عملیات ادامه پیدا کرد.» — firefight in the courtyard: the courier fires from the guest house, the SEALs fire back
 const S23: React.FC = () => {
   const t = useT();
   const a = cut(179);
-  const bang = ws(181);
+  const bang = ws(182);
   return (
     <Stage>
       <Sky top="#050a14" bot="#1a2436" id="s23sky" h={1400} />
-      <rect x={0} y={1200} width={W} height={720} fill="#22261e" />
-      <g opacity={0.9}><Hideout x={760} y={1300} s={0.7} night /></g>
-      <Boom x={600} y={1200} k={lin(t, bang, bang + 0.9, 0, 1)} s={1.2} />
-      <Walker t={t} t0={a} t1={a + 2.2} x0={120} x1={300} y0={1620} y1={1760} h0={760} h1={920} seed={1}><Delta id="ta" nvgDown laser mood="stern" /></Walker>
-      <Walker t={t} t0={a} t1={a + 2.2} x0={430} x1={560} y0={1560} y1={1680} h0={640} h1={760} seed={2}><Delta id="tb" nvgDown laser skin="tan" mood="stern" /></Walker>
-      <Walker t={t} t0={a} t1={a + 2.2} x0={760} x1={880} y0={1640} y1={1790} h0={760} h1={940} seed={3}><Delta id="tc" nvgDown laser mood="stern" /></Walker>
+      <Stars n={40} o={0.5} />
+      <rect x={0} y={1150} width={W} height={770} fill="#22261e" />
+      {/* the guest house on the right, its door open, a gunman inside */}
+      <rect x={640} y={640} width={460} height={540} fill="#4e5248" stroke={INK} strokeWidth={6} />
+      <rect x={630} y={620} width={480} height={30} fill="#3e4238" stroke={INK} strokeWidth={5} />
+      <rect x={700} y={820} width={190} height={360} fill="#0c0e0a" stroke={INK} strokeWidth={6} />
+      <rect x={950} y={760} width={110} height={100} fill="#ffcf7a" opacity={0.25 + 0.1 * Math.sin(t * 30)} stroke={INK} strokeWidth={5} />
+      <g opacity={t < bang ? 1 : lin(t, bang, bang + 0.3, 1, 0.3)}>
+        <At x={795} y={1180} h={360}><Courier blink={blinkAt(t, 1)} /></At>
+        <g transform="translate(740 1010) rotate(180) scale(0.55)"><path d="M -150 -14 L 190 -24 L 190 -10 L -146 10 Z" fill="#2e2e30" stroke={INK} strokeWidth={6} /></g>
+        <Muzzle x={642} y={1010} t={t} ph={0} dir={-1} />
+        {[0, 0.35, 0.7].map((ph) => <Tracer key={ph} t={t} x0={640} y0={1010} x1={-60} y1={1160 + ph * 80} ph={ph} />)}
+      </g>
+      {/* the SEALs behind the wrecked helicopter and the wall, firing back with lasers */}
+      <StealthHawk x={180} y={1080} s={0.55} t={0} rot={-16} broken={1} />
+      <At x={170} y={1720} h={760}><Delta id="ta" nvgDown laser mood="stern" /></At>
+      <At x={440} y={1780} h={840}><Delta id="tb" nvgDown laser skin="tan" mood="stern" /></At>
+      {[[250, 1290, 0.1], [520, 1340, 0.55]].map(([x, y, ph], i) => (
+        <g key={i}>
+          <path d={`M ${x} ${y} L 800 1000`} stroke="#5dff7a" strokeWidth={3} opacity={0.6} />
+          <Muzzle x={x + 30} y={y - 8} t={t} ph={ph * 7} dir={1} s={1.1} />
+          {[0, 0.5].map((q) => <Tracer key={q} t={t} x0={x + 40} y0={y - 10} x1={800} y1={1000} ph={q + ph} color="#ff7a3a" rate={3.6} />)}
+        </g>
+      ))}
+      <Boom x={860} y={900} k={lin(t, bang, bang + 0.9, 0, 1)} s={1.1} />
       <rect width={W} height={H} fill="#2aff5a" opacity={0.06} />
+      <Badge x={540} y={420} k={pop(t, a + 0.05)} text="درگیری توی حیاط" bg="#111" fg="#ffcc33" s={56} />
       <Flash t={t} at={bang} d={0.2} color="#fff4c8" />
+      <g opacity={0.5}><Flash t={t} at={a + 0.4} d={0.08} color="#ffe" /></g>
       <Vignette o={0.6} />
     </Stage>
   );
@@ -1048,7 +1108,7 @@ const S24: React.FC = () => {
         const x0 = fi % 2 ? 540 + 140 * 1.3 : 540 - 150 * 1.3, x1 = fi % 2 ? 540 - 10 * 1.3 : 540;
         const y = 1500 - (fi * 186 + 6 + fp * 174) * 1.3;
         const x = x0 + (x1 - x0) * fp;
-        return <g key={i}><circle cx={x} cy={y - 30} r={18} fill="#5dff7a" /><path d={`M ${x} ${y - 30} l ${fi % 2 ? -90 : 90} -20`} stroke="#ff3b30" strokeWidth={3} /></g>;
+        return <g key={i}><circle cx={x} cy={y - 30} r={18} fill="#5dff7a" /><path d={`M ${x} ${y - 30} l ${fi % 2 ? -90 : 90} -20`} stroke="#ff3b30" strokeWidth={3} />{i === 0 && <Muzzle x={x + (fi % 2 ? -30 : 30)} y={y - 40} t={t} ph={1} dir={fi % 2 ? -1 : 1} s={0.8} />}</g>;
       })}
       <Badge x={540} y={330} k={pop(t, a)} text={`طبقه‌ی ${fa(floor)}`} bg="#111" fg="#ffcc33" s={64} />
       <Vignette o={0.5} />
