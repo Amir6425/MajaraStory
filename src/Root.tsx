@@ -22,6 +22,7 @@ import { V06Cover } from "./v06/Cover";
 import { BinLadenSheet } from "./characters/BinLadenSheet";
 import { FamilySheet } from "./characters/FamilySheet";
 import { HitlerSheet } from "./characters/HitlerSheet";
+import { JULANI_SHEET, JulaniSheet } from "./characters/JulaniSheet";
 import { BalconyClose, BalconyWide, ElenaSheet, RomaniaSheet } from "./v05/Preview";
 import { V03, V03_FRAMES } from "./v03/Video";
 import { V04, V04_FRAMES } from "./v04/Video";
@@ -79,6 +80,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V06-BinLaden" component={V06} width={1080} height={1920} fps={30} durationInFrames={V06_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V07-Hitler" component={V07} width={1080} height={1920} fps={30} durationInFrames={V07_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V07-Hitler-YT" component={V07} width={1080} height={1920} fps={30} durationInFrames={V07_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
+    <Composition id="Julani-Sheet" component={JulaniSheet} width={JULANI_SHEET.w} height={JULANI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V07-Cover" component={V07Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V04-Cover" component={V04Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V01-Cover" component={V01Cover} width={1080} height={1920} fps={30} durationInFrames={1} />

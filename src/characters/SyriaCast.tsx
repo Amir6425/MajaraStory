@@ -25,7 +25,7 @@ type Mood = "neutral" | "smile" | "stern" | "scared";
 const cl = (v: number) => Math.min(1, Math.max(0, v));
 
 // shared pieces ------------------------------------------------------------------------------------------------
-const Eyes: React.FC<{ open: number; px: number; iris: string; y?: number; dx?: number; rx?: number; lid?: number; bags?: boolean; mood?: Mood }> = ({ open, px, iris, y = 262, dx = 40, rx = 15, lid = 0, bags, mood = "neutral" }) => (
+export const Eyes: React.FC<{ open: number; px: number; iris: string; y?: number; dx?: number; rx?: number; lid?: number; bags?: boolean; mood?: Mood }> = ({ open, px, iris, y = 262, dx = 40, rx = 15, lid = 0, bags, mood = "neutral" }) => (
   <g>
     {[200 - dx, 200 + dx].map((x, i) => {
       const f = i ? 1 : -1;
@@ -48,7 +48,7 @@ const Eyes: React.FC<{ open: number; px: number; iris: string; y?: number; dx?: 
     })}
   </g>
 );
-const Brow: React.FC<{ color: string; y: number; dx?: number; w?: number; tilt?: number; len?: number; arch?: number }> = ({ color, y, dx = 40, w = 8, tilt = 0, len = 25, arch = 7 }) => (
+export const Brow: React.FC<{ color: string; y: number; dx?: number; w?: number; tilt?: number; len?: number; arch?: number }> = ({ color, y, dx = 40, w = 8, tilt = 0, len = 25, arch = 7 }) => (
   <g stroke={color} strokeWidth={w} strokeLinecap="round" fill="none">
     <path d={`M ${200 - dx - len} ${y + 5} Q ${200 - dx} ${y - arch} ${200 - dx + len - 2} ${y + tilt}`} />
     <path d={`M ${200 + dx + len} ${y + 5} Q ${200 + dx} ${y - arch} ${200 + dx - len + 2} ${y + tilt}`} />
@@ -127,11 +127,11 @@ export const Suit: React.FC<{ jacket: string; lapel: string; tie: string; shirt?
     {pin && <circle cx={150} cy={480} r={6} fill="#d4af37" stroke={INK} strokeWidth={2} />}
   </g>
 );
-const camoBlobs = (cols: string[], seed = 0) => Array.from({ length: 18 }, (_, i) => {
+export const camoBlobs = (cols: string[], seed = 0) => Array.from({ length: 18 }, (_, i) => {
   const x = 110 + ((i * 53 + seed * 31) % 190), y = 420 + ((i * 89 + seed * 17) % 240);
   return <ellipse key={i} cx={x} cy={y} rx={18 + (i % 3) * 8} ry={10 + (i % 4) * 4} transform={`rotate(${(i * 37) % 180} ${x} ${y})`} fill={cols[i % cols.length]} />;
 });
-const Rifle: React.FC<{ x?: number; y?: number; rot?: number }> = ({ x = 70, y = 560, rot = -28 }) => (
+export const Rifle: React.FC<{ x?: number; y?: number; rot?: number }> = ({ x = 70, y = 560, rot = -28 }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot})`}>
     <rect x={0} y={-10} width={230} height={22} rx={5} fill="#2a2622" stroke={INK} strokeWidth={4} />
     <rect x={-60} y={-8} width={70} height={30} rx={6} fill="#6b4a2e" stroke={INK} strokeWidth={4} />
