@@ -38,17 +38,17 @@ export const AK: React.FC<{ s?: number; short?: boolean }> = ({ s = 1, short }) 
 );
 
 // ── Osama bin Laden ─────────────────────────────────────────────────────────────────────────────────────────
-export type BinLadenVariant = "young" | "leader" | "home";
+export type BinLadenVariant = "young" | "leader" | "home" | "student";
 export const BinLaden: React.FC<Common & { variant?: BinLadenVariant; mood?: "neutral" | "stern" | "smile"; rifle?: boolean }> = ({
   variant = "leader", mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, rifle, height = 800,
 }) => {
-  const young = variant === "young", leader = variant === "leader", home = variant === "home";
+  const young = variant === "young", leader = variant === "leader", home = variant === "home", student = variant === "student";
   const SKIN = "#d4a47e", SHADE = "#b3825e";
   const open = 12 * (1 - clamp(blink));
   const m = clamp(talk);
   const px = look * 4;
   const id = `ubl-${variant}`;
-  const beardBottom = young ? 470 : leader ? 545 : 560;
+  const beardBottom = student ? 414 : young ? 470 : leader ? 545 : 560;
   const brow = mood === "stern" ? 6 : 0;
   const Eye: React.FC<{ x: number; f: 1 | -1 }> = ({ x, f }) => (
     <g>
@@ -67,12 +67,12 @@ export const BinLaden: React.FC<Common & { variant?: BinLadenVariant; mood?: "ne
       <path d={`M ${x - 13 * f} 281 Q ${x} 286 ${x + 12 * f} 279`} fill="none" stroke={SHADE} strokeWidth={3} strokeLinecap="round" />
     </g>
   );
-  const jacket = young ? "#5d6440" : leader ? `url(#${id}-wl)` : "#6a4a32";
+  const jacket = student ? "#f4f2ec" : young ? "#5d6440" : leader ? `url(#${id}-wl)` : "#6a4a32";
   return (
     <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
       <defs>
         <linearGradient id={`${id}-beard`} x1="0" y1="0" x2="0" y2="1">
-          {young && (<><stop offset="0" stopColor="#1c1410" /><stop offset="1" stopColor="#120d0a" /></>)}
+          {(young || student) && (<><stop offset="0" stopColor="#1c1410" /><stop offset="1" stopColor="#120d0a" /></>)}
           {leader && (<><stop offset="0" stopColor="#1e1814" /><stop offset="0.6" stopColor="#3a332e" /><stop offset="1" stopColor="#8a837c" /></>)}
           {home && (<><stop offset="0" stopColor="#8e8780" /><stop offset="0.5" stopColor="#c9c3bb" /><stop offset="1" stopColor="#ebe7e1" /></>)}
         </linearGradient>
@@ -86,7 +86,7 @@ export const BinLaden: React.FC<Common & { variant?: BinLadenVariant; mood?: "ne
       </defs>
 
       {/* legs / long thobe */}
-      {leader ? (
+      {leader || student ? (
         <path d="M 120 640 L 108 768 L 292 768 L 280 640 Z" fill="#f2efe6" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
       ) : (
         <path d="M 172 650 L 166 762 M 228 650 L 234 762" stroke={young ? "#3e4230" : "#d8d0c0"} strokeWidth={24} strokeLinecap="round" />
@@ -114,14 +114,17 @@ export const BinLaden: React.FC<Common & { variant?: BinLadenVariant; mood?: "ne
         </g>
       ) : (
         <g>
+          {student && <path d="M 182 398 L 182 470 M 218 398 L 218 470" stroke="#d8d4ca" strokeWidth={4} />}
           {leader && <path d="M 150 400 L 200 470 L 250 400 Z" fill="#f2efe6" stroke={INK} strokeWidth={4} />}
           <path d="M 200 396 C 290 396 310 480 308 566 C 306 620 300 650 292 668 L 108 668 C 100 650 94 620 92 566 C 90 480 110 396 200 396 Z"
             fill={jacket} stroke={INK} strokeWidth={LINE} />
+          {!student && <>
           {/* open jacket front over the white thobe / shirt */}
           <path d="M 176 404 L 186 668 L 214 668 L 224 404 Z" fill={young ? "#d8d2c2" : "#f2efe6"} stroke={INK} strokeWidth={4} />
           <path d="M 150 404 L 182 470 L 170 410 Z M 250 404 L 218 470 L 230 410 Z" fill={young ? "#4c5234" : "#5c5c3a"} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
           {[[118, 500], [234, 500]].map(([x, y], i) => <rect key={i} x={x} y={y} width={48} height={44} rx={5} fill="none" stroke={INK} strokeWidth={3} opacity={0.55} />)}
           {young && <path d="M 130 410 L 276 640" stroke="#3a2a1a" strokeWidth={9} />}
+          </>}
         </g>
       )}
 
@@ -152,6 +155,20 @@ export const BinLaden: React.FC<Common & { variant?: BinLadenVariant; mood?: "ne
           <path d="M 98 226 C 80 150 126 86 200 84 C 274 86 320 150 302 226 C 274 206 240 198 200 198 C 160 198 126 206 98 226 Z" fill="#e9e6de" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
           <path d="M 110 196 C 160 156 240 140 292 168 M 124 150 C 170 116 236 106 278 124" stroke="#8a8a90" strokeWidth={5} fill="none" strokeDasharray="10 8" />
           <path d="M 286 200 C 320 240 322 330 300 420 L 276 418 C 292 340 290 270 268 220 Z" fill="#e2dfd6" stroke={INK} strokeWidth={4} />
+        </g>
+      )}
+      {student && (
+        <g>
+          <defs>
+            <pattern id={`${id}-shm`} width={26} height={26} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width={26} height={26} fill="#f6f4ee" /><rect width={26} height={7} fill="#c8282e" /><rect width={7} height={26} fill="#c8282e" />
+            </pattern>
+          </defs>
+          {/* cloth falls past the cheeks to the shoulders */}
+          <path d="M 96 214 C 80 140 124 80 200 78 C 276 80 320 140 304 214 L 320 420 L 268 430 C 286 340 284 270 270 214 C 250 202 226 198 200 198 C 174 198 150 202 130 214 C 116 270 114 340 132 430 L 80 420 Z"
+            fill={`url(#${id}-shm)`} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+          <path d="M 102 178 C 150 150 250 150 298 178" stroke="#141214" strokeWidth={14} fill="none" strokeLinecap="round" />
+          <path d="M 104 196 C 150 168 250 168 296 196" stroke="#141214" strokeWidth={12} fill="none" strokeLinecap="round" />
         </g>
       )}
       {leader && (
@@ -385,6 +402,110 @@ export const Courier: React.FC<Common> = ({ blink = 0, talk = 0, look = 0, wave 
       {/* short, neat beard */}
       <path d="M 112 252 C 114 300 126 344 150 376 C 170 404 230 404 250 376 C 274 344 286 300 288 252 C 280 296 266 320 246 330 C 230 324 214 322 200 324 C 186 322 170 324 154 330 C 134 320 120 296 112 252 Z" fill="#1e1814" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
       {m > 0.05 ? <ellipse cx={200} cy={350 + m * 3} rx={13} ry={3 + m * 9} fill="#4a1914" stroke={INK} strokeWidth={3} /> : <path d="M 186 350 Q 200 353 214 350" stroke="#c8a888" strokeWidth={3} fill="none" />}
+    </svg>
+  );
+};
+
+// ── the family in Saudi Arabia, 1960s ───────────────────────────────────────────────────────────────────────
+// "father" — Mohammed bin Awad bin Laden: the builder. Heavy-set, round face, short grey beard and moustache,
+//            white ghutra and black agal, a brown bisht with gold trim over the white thobe.
+// "mother" — Alia Ghanem, from Latakia in Syria: a young woman in a light headscarf and a long dark dress.
+// "kid"    — little Osama (about 6): white thobe and a white kufi cap, big dark eyes, already long-faced.
+// "sib"    — one of his many half-brothers and half-sisters (seed picks the look).
+export const Family: React.FC<Common & { kind: "father" | "mother" | "kid" | "sib"; seed?: number; smile?: boolean }> = ({
+  kind, seed = 0, smile = false, blink = 0, talk = 0, look = 0, wave = 0, height = 800,
+}) => {
+  const father = kind === "father", mother = kind === "mother", child = kind === "kid" || kind === "sib";
+  const girl = kind === "sib" && seed % 2 === 1;
+  const SKIN = ["#d4a47e", "#c99468", "#deb08a", "#b98257"][(father ? 1 : mother ? 2 : seed) % 4];
+  const open = 12 * (1 - clamp(blink));
+  const m = clamp(talk);
+  const px = look * 4;
+  const robe = father ? "#f4f2ec" : mother ? ["#2e2a3a", "#3a2a2a"][seed % 2] : girl ? ["#c25b7a", "#7a5bc2", "#d08a3a"][seed % 3] : "#f4f2ec";
+  // children: big head on a small body (drawn in the same 400x800 box, feet at 772)
+  const hs = child ? 1.1 : 1;
+  const hy = child ? 110 : 0;
+  return (
+    <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
+      {/* body */}
+      {child ? (
+        <g>
+          <path d="M 200 540 C 262 540 278 600 282 768 H 118 C 122 600 138 540 200 540 Z" fill={robe} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+          <g transform={`rotate(${wave * 140} 146 570)`}><path d="M 146 570 Q 124 620 132 668" stroke={robe} strokeWidth={22} fill="none" strokeLinecap="round" /><circle cx={132} cy={674} r={11} fill={SKIN} stroke={INK} strokeWidth={4} /></g>
+          <path d="M 254 570 Q 276 620 268 668" stroke={robe} strokeWidth={22} fill="none" strokeLinecap="round" /><circle cx={268} cy={674} r={11} fill={SKIN} stroke={INK} strokeWidth={4} />
+        </g>
+      ) : (
+        <g>
+          <path d={mother ? "M 200 380 C 284 380 300 520 318 768 H 82 C 100 520 116 380 200 380 Z" : "M 200 388 C 300 388 322 500 318 768 H 82 C 78 500 100 388 200 388 Z"} fill={robe} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+          {father && (
+            <g>
+              {/* bisht: open brown cloak with gold edging */}
+              <path d="M 120 400 C 80 470 70 620 76 768 H 156 C 150 600 160 470 176 404 Z M 280 400 C 320 470 330 620 324 768 H 244 C 250 600 240 470 224 404 Z" fill="#6b4a2a" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+              <path d="M 176 404 C 160 470 150 600 156 768 M 224 404 C 240 470 250 600 244 768" stroke="#d8b24a" strokeWidth={7} fill="none" />
+            </g>
+          )}
+          <g transform={`rotate(${wave * 140} 112 470)`}><path d="M 112 470 Q 86 545 96 616" stroke={father ? "#6b4a2a" : robe} strokeWidth={28} fill="none" strokeLinecap="round" /><circle cx={96} cy={622} r={13} fill={SKIN} stroke={INK} strokeWidth={4} /></g>
+          <path d="M 288 470 Q 314 545 304 616" stroke={father ? "#6b4a2a" : robe} strokeWidth={28} fill="none" strokeLinecap="round" /><circle cx={304} cy={622} r={13} fill={SKIN} stroke={INK} strokeWidth={4} />
+        </g>
+      )}
+      <g transform={`translate(200 ${hy}) scale(${hs}) translate(-200 0)`}>
+        {/* neck */}
+        {!mother && <path d="M 178 360 L 178 400 L 222 400 L 222 360 Z" fill={SKIN} stroke={INK} strokeWidth={4}/>}
+        {/* head */}
+        <path d={father
+          ? "M 200 140 C 270 140 300 190 300 256 C 300 320 286 362 262 386 C 244 404 222 410 200 410 C 178 410 156 404 138 386 C 114 362 100 320 100 256 C 100 190 130 140 200 140 Z"
+          : "M 200 140 C 260 140 288 186 288 250 C 288 312 276 350 254 374 C 238 392 220 398 200 398 C 180 398 162 392 146 374 C 124 350 112 312 112 250 C 112 186 140 140 200 140 Z"}
+          fill={SKIN} stroke={INK} strokeWidth={LINE} />
+        {/* headwear */}
+        {father && (
+          <g>
+            <path d="M 92 230 C 76 150 124 92 200 90 C 276 92 324 150 308 230 L 326 440 L 280 446 C 296 350 292 280 278 226 C 254 212 228 208 200 208 C 172 208 146 212 122 226 C 108 280 104 350 120 446 L 74 440 Z"
+              fill="#f8f6f0" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+            <path d="M 104 186 C 150 160 250 160 296 186" stroke="#141214" strokeWidth={14} fill="none" strokeLinecap="round" />
+            <path d="M 106 204 C 150 178 250 178 294 204" stroke="#141214" strokeWidth={12} fill="none" strokeLinecap="round" />
+          </g>
+        )}
+        {mother && (
+          <path d="M 88 260 C 72 150 126 96 200 94 C 274 96 328 150 312 260 C 318 330 310 400 290 440 C 260 420 236 412 200 412 C 164 412 140 420 110 440 C 90 400 82 330 88 260 Z M 132 250 C 132 200 160 172 200 172 C 240 172 268 200 268 250 L 268 300 C 262 360 236 392 200 392 C 164 392 138 360 132 300 Z"
+            fillRule="evenodd" fill={["#e8e2d6", "#d6c8b4"][seed % 2]} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+        )}
+        {child && !girl && (
+          <path d="M 126 196 C 126 140 160 118 200 118 C 240 118 274 140 274 196 C 250 186 226 184 200 184 C 174 184 150 186 126 196 Z" fill="#f8f6f0" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+        )}
+        {child && girl && (
+          <path d="M 112 260 C 100 150 140 118 200 118 C 260 118 300 150 288 260 C 280 210 250 180 200 180 C 150 180 120 210 112 260 Z" fill="#1c1410" stroke={INK} strokeWidth={5} />
+        )}
+        {/* ears (men and boys) */}
+        {child && !girl && <g><ellipse cx={112} cy={262} rx={14} ry={22} fill={SKIN} stroke={INK} strokeWidth={5} /><ellipse cx={288} cy={262} rx={14} ry={22} fill={SKIN} stroke={INK} strokeWidth={5} /></g>}
+        {/* brows */}
+        <g fill={father ? "#6e6862" : "#1a1310"}>
+          <path d="M 136 236 C 150 224 170 224 186 232 L 184 240 C 168 234 150 236 138 244 Z" />
+          <path d="M 264 236 C 250 224 230 224 214 232 L 216 240 C 232 234 250 236 262 244 Z" />
+        </g>
+        {/* eyes */}
+        {[160, 240].map((x) => open > 2 ? (
+          <g key={x}>
+            <ellipse cx={x} cy={262} rx={child ? 17 : 15} ry={open * (child ? 0.72 : 0.6)} fill="#f6efe4" stroke={INK} strokeWidth={3} />
+            <circle cx={x + px} cy={263} r={Math.min(child ? 8 : 6.5, open * 0.6)} fill="#22160e" />
+            <circle cx={x + px + 2.5} cy={260} r={2} fill="#fff" />
+            {mother && <path d={`M ${x - 16} 256 Q ${x} 248 ${x + 16} 256`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />}
+          </g>
+        ) : <path key={x} d={`M ${x - 15} 263 Q ${x} 268 ${x + 15} 263`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />)}
+        {/* nose */}
+        <path d={father ? "M 194 268 C 192 292 186 306 180 318 C 188 332 212 332 220 318 C 214 306 208 292 206 270" : "M 197 270 C 197 290 192 302 188 312 C 194 322 206 322 212 312 C 208 302 204 290 204 272"} fill={SKIN} stroke={INK} strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" />
+        {/* father: short grey beard and moustache */}
+        {father && (
+          <g>
+            <path d="M 108 262 C 110 318 124 370 154 398 C 176 418 224 418 246 398 C 276 370 290 318 292 262 C 284 312 268 336 248 344 C 232 338 214 336 200 338 C 186 336 168 338 152 344 C 132 336 116 312 108 262 Z" fill="#8e8780" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+            <path d="M 164 340 C 180 330 194 332 200 338 C 206 332 220 330 236 340 C 228 350 214 350 200 347 C 186 350 172 350 164 340 Z" fill="#6e6862" stroke={INK} strokeWidth={3} />
+          </g>
+        )}
+        {/* mouth */}
+        {m > 0.05 ? <ellipse cx={200} cy={father ? 362 : 346} rx={12} ry={3 + m * 9} fill="#4a1914" stroke={INK} strokeWidth={3} />
+          : (smile || child) ? <path d={`M 182 ${father ? 360 : 342} Q 200 ${father ? 372 : 356} 218 ${father ? 360 : 342}`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />
+          : <path d={`M 186 ${father ? 362 : 346} Q 200 ${father ? 365 : 349} 214 ${father ? 362 : 346}`} stroke={mother ? "#a8584c" : INK} strokeWidth={4} fill="none" strokeLinecap="round" />}
+        {(child || mother) && <g fill="#e88a7a" opacity={0.25}><ellipse cx={142} cy={312} rx={18} ry={10} /><ellipse cx={258} cy={312} rx={18} ry={10} /></g>}
+      </g>
     </svg>
   );
 };
