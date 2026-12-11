@@ -18,6 +18,7 @@ import { V02, V02_FRAMES } from "./v02/Video";
 import { V02Cover } from "./v02/Cover";
 import { V04Cover } from "./v04/Cover";
 import { V05Cover } from "./v05/Cover";
+import { V06Cover } from "./v06/Cover";
 import { BinLadenSheet } from "./characters/BinLadenSheet";
 import { FamilySheet } from "./characters/FamilySheet";
 import { BalconyClose, BalconyWide, ElenaSheet, RomaniaSheet } from "./v05/Preview";
@@ -70,6 +71,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="BinLadenSheet" component={BinLadenSheet} width={1800} height={1720} fps={30} durationInFrames={1} />
     <Composition id="FamilySheet" component={FamilySheet} width={1500} height={660} fps={30} durationInFrames={1} />
     <Composition id="V05-Cover" component={V05Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V06-Cover" component={V06Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V06-BinLaden" component={V06} width={1080} height={1920} fps={30} durationInFrames={V06_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V04-Cover" component={V04Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V01-Cover" component={V01Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
