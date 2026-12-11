@@ -27,7 +27,8 @@ import { V03, V03_FRAMES } from "./v03/Video";
 import { V04, V04_FRAMES } from "./v04/Video";
 import { V05, V05_FRAMES } from "./v05/Video";
 import { V06, V06_FRAMES } from "./v06/Video";
-import { V07, V07_FRAMES } from "./v07/Video";
+import { V07, V07_FRAMES, V07_FRAMES_YT } from "./v07/Video";
+import { V07Cover } from "./v07/Cover";
 import { RazeWM } from "./brand/RazeWM";
 import { HAMDEL_FRAMES, HamdelSponsor } from "./sponsor/Hamdel";
 
@@ -76,7 +77,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V05-Cover" component={V05Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V06-Cover" component={V06Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V06-BinLaden" component={V06} width={1080} height={1920} fps={30} durationInFrames={V06_FRAMES} defaultProps={{ withAudio: true }} />
-    <Composition id="V07-Hitler" component={V07} width={1080} height={1920} fps={30} durationInFrames={V07_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V07-Hitler" component={V07} width={1080} height={1920} fps={30} durationInFrames={V07_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
+    <Composition id="V07-Hitler-YT" component={V07} width={1080} height={1920} fps={30} durationInFrames={V07_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
+    <Composition id="V07-Cover" component={V07Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V04-Cover" component={V04Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V01-Cover" component={V01Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Baghdadi-Sheet" component={BaghdadiSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
