@@ -20,7 +20,7 @@ import { AUDIO_LEN, WORDS } from "./words";
 // 1080x1920, 30 fps. All times are seconds of public/vo7/narration-insta.mp3; word i starts at WORDS[i][0].
 const W = 1080, H = 1920;
 const FPS = 30;
-const TAIL = 1.5;
+const TAIL = -0.12; // end right where the voice ends: no silence before the sponsor
 export const V07_FRAMES = Math.round((AUDIO_LEN + TAIL) * FPS);
 const fr = (t: number) => Math.min(V07_FRAMES, Math.round(t * FPS));
 const ws = (i: number) => WORDS[i][0];
@@ -1350,9 +1350,9 @@ const S31: React.FC = () => {
 const SOut: React.FC = () => {
   const t = useT();
   const t0 = cut(282);
-  const press = t > t0 + 3.1 && t < t0 + 3.4;
-  const done = t > t0 + 3.25;
-  const tapX = lerp(t, t0 + 2.6, t0 + 3.1, 820, 600), tapY = lerp(t, t0 + 2.6, t0 + 3.1, 1560, 1430);
+  const press = t > t0 + 2.5 && t < t0 + 2.8;
+  const done = t > t0 + 2.65;
+  const tapX = lerp(t, t0 + 2.0, t0 + 2.5, 820, 600), tapY = lerp(t, t0 + 2.0, t0 + 2.5, 1560, 1430);
   const rise = (d: number) => lerp(t, t0 + d, t0 + d + 0.45, 120, 0);
   const op = (d: number) => fade(t, t0 + d, t0 + d + 0.3);
   return (
@@ -1379,7 +1379,7 @@ const SOut: React.FC = () => {
         <rect x={-200} y={-48} width={400} height={96} rx={48} fill={done ? "#3a3445" : "url(#o7Btn)"} />
         <Txt x={0} y={16} s={44} fill="#fff">{done ? "فالو شد" : "فالو کنید"}</Txt>
       </g>
-      {t > t0 + 2.6 && t < t0 + 4.5 && (
+      {t > t0 + 2.0 && t < t0 + 4.5 && (
         <g transform={`translate(${tapX} ${tapY})`}>
           {press && <circle r={38} fill="#fff" opacity={0.35} />}
           <path d="M 0 0 L 34 70 L 12 62 L 2 88 L -10 83 L 0 57 L -22 62 Z" fill="#fff" stroke={INK} strokeWidth={4} strokeLinejoin="round" />

@@ -4,7 +4,7 @@ import React from "react";
 //
 // Hitler — likeness cues from his photos: oval face, dark-brown hair parted on his right and combed down across the
 // forehead in a forelock, the short square «toothbrush» moustache, pale blue staring eyes, a fleshy straight nose.
-//   "young"   — Vienna 1908–13: the poor would-be painter. Shabby long dark coat, soft black hat, fuller moustache.
+//   "young"   — Vienna 1908–13: the poor would-be painter. Shabby long dark coat, soft black hat, the same short toothbrush moustache.
 //   "soldier" — 1914–18: field-grey tunic, soft round field cap, the wide moustache of his war photos.
 //   "speaker" — 1920s beer-hall speeches: brown shirt and tie, cross-strap, red armband (no emblem drawn).
 //   "leader"  — 1939–44: field-grey tunic, Iron Cross on the breast pocket, peaked cap optional.
@@ -89,7 +89,7 @@ export const Hitler: React.FC<Common & { variant?: HitlerVariant; mood?: "neutra
   const px = look * 4;
   const angry = mood === "angry";
   const coat = variant === "young" ? "#2a2a30" : variant === "speaker" ? "#8a6a3a" : "#6a6e58";
-  const bigMoustache = variant === "young" || variant === "soldier";
+  const bigMoustache = variant === "soldier";
   return (
     <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
       <Legs color={variant === "young" ? "#2a2a30" : variant === "speaker" ? "#2a2a2a" : "#4e5242"} boots={variant !== "young"} />
