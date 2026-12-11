@@ -170,8 +170,19 @@ const Carriage: React.FC<{ x: number; y: number; s?: number; t: number }> = ({ x
     <g transform="translate(220 0)">
       {[[-60, 1], [-30, -1], [40, -1], [70, 1]].map(([lx, d], i) => <path key={i} d={`M ${lx} -100 L ${lx + Math.sin(t * 10 + d) * 18} 0`} stroke="#5a3a22" strokeWidth={14} strokeLinecap="round" />)}
       <ellipse cx={0} cy={-130} rx={100} ry={50} fill="#6a4426" stroke={INK} strokeWidth={5} />
-      <path d="M 70 -150 L 120 -230 L 160 -220 L 150 -190 L 100 -140 Z" fill="#6a4426" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-      <path d="M 110 -226 Q 80 -200 70 -160" stroke="#2a1a10" strokeWidth={10} fill="none" />
+      {/* neck + head (muzzle pointing forward-down), ears, eye, nostril, bridle, mane */}
+      <g transform={`rotate(${Math.sin(t * 10) * 3} 80 -150)`}>
+        <path d="M 55 -165 Q 80 -250 125 -285 L 160 -262 Q 135 -215 120 -150 Z" fill="#6a4426" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+        <path d="M 118 -292 Q 150 -312 180 -292 L 238 -236 Q 248 -220 236 -210 Q 222 -200 206 -210 L 150 -250 Q 118 -262 118 -292 Z" fill="#6a4426" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+        <path d="M 128 -296 L 122 -330 L 142 -304 Z M 148 -302 L 150 -336 L 162 -300 Z" fill="#6a4426" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        <ellipse cx={168} cy={-280} rx={8} ry={6} fill="#111" /><circle cx={170} cy={-282} r={2} fill="#fff" />
+        <ellipse cx={232} cy={-222} rx={5} ry={4} fill="#2a1a10" />
+        <path d="M 210 -212 Q 222 -206 232 -212" stroke={INK} strokeWidth={3} fill="none" />
+        <path d="M 150 -298 L 196 -228 M 140 -262 Q 180 -250 214 -244" stroke="#2a1a10" strokeWidth={5} fill="none" />
+        <path d="M 196 -232 Q 120 -190 60 -140" stroke="#3a2a1a" strokeWidth={3} fill="none" />
+        <path d="M 118 -290 Q 90 -260 72 -210 Q 62 -185 56 -165" stroke="#2a1a10" strokeWidth={14} fill="none" strokeLinecap="round" />
+        <path d="M 122 -300 q -8 -14 4 -18" stroke="#2a1a10" strokeWidth={8} fill="none" strokeLinecap="round" />
+      </g>
       <path d="M -100 -140 Q -140 -110 -126 -60" stroke="#2a1a10" strokeWidth={12} fill="none" />
     </g>
     {/* carriage */}
@@ -272,7 +283,7 @@ const S2: React.FC = () => {
 // S3 «دو بار برای دانشکده‌ی هنرِ وین امتحان داد؛» — the Academy of Fine Arts, Vienna, autumn 1907
 const S3: React.FC = () => {
   const t = useT();
-  const a = cut(28), b = cut(36);
+  const a = cut(28), b = cut(35);
   return (
     <Stage>
       <Sky top="#c8b89a" bot="#ecdcc0" id="s3sky" />
@@ -319,25 +330,25 @@ const S3: React.FC = () => {
 // S4 «و هر دو بار ردش کردن.» — the examiner and two red stamps
 const S4: React.FC = () => {
   const t = useT();
-  const a = cut(36), b = cut(42);
-  const st1 = lin(t, ws(38) - 0.05, ws(38) + 0.15, 0, 1), st2 = lin(t, ws(40), ws(40) + 0.2, 0, 1);
+  const a = cut(35), b = cut(41);
+  const st1 = lin(t, ws(37) - 0.05, ws(37) + 0.15, 0, 1), st2 = lin(t, ws(39), ws(39) + 0.2, 0, 1);
   return (
     <Stage>
       <rect width={W} height={H} fill="#4a3a2e" />
       {Array.from({ length: 6 }, (_, i) => <rect key={i} x={i * 190} y={0} width={10} height={1300} fill="#3a2c22" />)}
       <rect x={0} y={1300} width={W} height={620} fill="#3a2616" />
-      <Cam z={lerp(t, a, b, 1.05, 1.0) + Math.abs(shake(t, ws(38), 0.3, 0.02)) + Math.abs(shake(t, ws(40), 0.3, 0.02))} cy={900}>
-        <At x={260} y={1500} h={820}><Professor stern blink={blinkAt(t, 1)} talk={t > ws(37) && t < ws(41) + 0.4 ? talkAt(t) * 0.7 : 0} wave={t > ws(39) ? 0.3 + Math.sin(t * 9) * 0.1 : 0} /></At>
+      <Cam z={lerp(t, a, b, 1.05, 1.0) + Math.abs(shake(t, ws(37), 0.3, 0.02)) + Math.abs(shake(t, ws(39), 0.3, 0.02))} cy={900}>
+        <At x={260} y={1500} h={820}><Professor stern blink={blinkAt(t, 1)} talk={t > ws(36) && t < ws(40) + 0.4 ? talkAt(t) * 0.7 : 0} wave={t > ws(38) ? 0.3 + Math.sin(t * 9) * 0.1 : 0} /></At>
         <rect x={40} y={1260} width={600} height={60} fill="#6a4426" stroke={INK} strokeWidth={5} />
         <rect x={80} y={1320} width={40} height={300} fill="#5a3a20" stroke={INK} strokeWidth={4} />
         <rect x={560} y={1320} width={40} height={300} fill="#5a3a20" stroke={INK} strokeWidth={4} />
         <Painting x={760} y={560} w={430} kind="street" frame="card" rot={-3} stamp={st1} />
         <Badge x={760} y={340} k={pop(t, a)} text="۱۹۰۷" bg="#f4f1ea" fg={INK} s={44} />
-        <Painting x={760} y={1080} w={430} kind="cottage" frame="card" rot={3} k={pop(t, ws(38) + 0.25, 0.4)} stamp={st2} />
-        <Badge x={760} y={880} k={pop(t, ws(38) + 0.3)} text="۱۹۰۸" bg="#f4f1ea" fg={INK} s={44} />
+        <Painting x={760} y={1080} w={430} kind="cottage" frame="card" rot={3} k={pop(t, ws(37) + 0.25, 0.4)} stamp={st2} />
+        <Badge x={760} y={880} k={pop(t, ws(37) + 0.3)} text="۱۹۰۸" bg="#f4f1ea" fg={INK} s={44} />
       </Cam>
-      <Flash t={t} at={ws(38)} d={0.15} color="#ff6a5a" />
-      <Flash t={t} at={ws(40)} d={0.15} color="#ff6a5a" />
+      <Flash t={t} at={ws(37)} d={0.15} color="#ff6a5a" />
+      <Flash t={t} at={ws(39)} d={0.15} color="#ff6a5a" />
       <Grade o={0.15} color="150,110,60" />
       <Film t={t} o={0.6} />
       <Vignette o={0.55} />
@@ -348,7 +359,7 @@ const S4: React.FC = () => {
 // S5 «پول نداشت؛» — snowy Vienna night, empty pockets
 const S5: React.FC = () => {
   const t = useT();
-  const a = cut(42);
+  const a = cut(41);
   return (
     <Stage>
       <Sky top="#141a2a" bot="#3a4458" id="s5sky" />
@@ -371,9 +382,9 @@ const S5: React.FC = () => {
 // S6 «توی خوابگاهِ بی‌خانمان‌ها می‌خوابید و کارت‌پستال نقاشی می‌کرد و می‌فروخت.» — the Männerheim, his postcards
 const S6: React.FC = () => {
   const t = useT();
-  const a = cut(44);
-  const cards = ws(49) - 0.15;
-  const sell = ws(53) - 0.1;
+  const a = cut(43);
+  const cards = ws(48) - 0.15;
+  const sell = ws(52) - 0.1;
   return (
     <Stage>
       <rect width={W} height={H} fill="#5a4c3c" />
@@ -400,7 +411,7 @@ const S6: React.FC = () => {
       <g opacity={fade(t, sell, sell + 0.2)}>
         {[0, 1, 2].map((i) => <g key={i} transform={`translate(${380 + i * 160} ${lerp(t, sell, sell + 0.4, 560, 680 + i * 20)})`}><circle r={40} fill="#c8a040" stroke={INK} strokeWidth={5} /><Txt x={0} y={14} s={36}>K</Txt></g>)}
       </g>
-      <Badge x={540} y={500} k={pop(t, ws(46) - 0.1)} text="خوابگاهِ مردان وین" bg="#f4f1ea" fg={INK} s={46} />
+      <Badge x={540} y={500} k={pop(t, ws(45) - 0.1)} text="خوابگاهِ مردان وین" bg="#f4f1ea" fg={INK} s={46} />
       <Grade o={0.15} color="150,110,60" />
       <Film t={t} o={0.6} />
       <Vignette o={0.55} />
@@ -411,7 +422,7 @@ const S6: React.FC = () => {
 // S7 «بعد جنگِ جهانیِ اول شروع شد؛» — Odeonsplatz, Munich, August 1914: the crowd and the headline
 const S7: React.FC = () => {
   const t = useT();
-  const a = cut(54), b = cut(60);
+  const a = cut(53), b = cut(59);
   return (
     <Stage>
       <Sky top="#e8d2a0" bot="#f2e4c0" id="s7sky" />
@@ -428,7 +439,7 @@ const S7: React.FC = () => {
       <Paper x={540} y={lerp(t, a, a + 0.5, -600, 640)} s={0.75} rot={lerp(t, a, a + 0.5, -30, -4)} name="Münchner Zeitung" head="KRIEG!" sub="1. August 1914">
         <g transform="translate(-140 30)"><path d="M -80 60 L -20 -40 L 40 60 Z" fill="#6a6058" /><circle cx={0} cy={-60} r={20} fill="#6a6058" /></g>
       </Paper>
-      <Badge x={540} y={1150} k={pop(t, ws(56))} text="۱۹۱۴" s={80} />
+      <Badge x={540} y={1150} k={pop(t, ws(55))} text="۱۹۱۴" s={80} />
       <Grade o={0.18} color="150,110,60" />
       <Film t={t} o={0.8} />
       <Vignette o={0.45} />
@@ -439,8 +450,8 @@ const S7: React.FC = () => {
 // S8 «داوطلب شد و یه سربازِ ساده توی ارتشِ آلمان شد.» — the Western Front trench, biplanes overhead
 const S8: React.FC = () => {
   const t = useT();
-  const a = cut(60), b = cut(70);
-  const boomA = ws(64), boomB = ws(68);
+  const a = cut(59), b = cut(69);
+  const boomA = ws(63), boomB = ws(67);
   return (
     <Stage>
       <Sky top="#8a8e86" bot="#c8c0a8" id="s8sky" />
@@ -466,12 +477,12 @@ const S8: React.FC = () => {
         <rect x={-100} y={1700} width={W + 200} height={60} fill="#7a5a3a" stroke={INK} strokeWidth={4} />
         {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${i * 100} 1700 V 1760`} stroke={INK} strokeWidth={3} />)}
       </Cam>
-      <MapCard id="m8" x={40} y={170} w={380} view={[180, 230, 260, 180]} k={pop(t, ws(66) - 0.2, 0.45)} rot={-3} title="جبهه‌ی غرب" hi={{ germany: "#c8b8a0", france: "#b8c8d8", belgium: "#d8c8a8" }}>
+      <MapCard id="m8" x={40} y={170} w={380} view={[180, 230, 260, 180]} k={pop(t, ws(65) - 0.2, 0.45)} rot={-3} title="جبهه‌ی غرب" hi={{ germany: "#c8b8a0", france: "#b8c8d8", belgium: "#d8c8a8" }}>
         <path d="M 262 230 Q 250 300 262 340 Q 300 380 330 420" stroke="#c4161c" strokeWidth={6} strokeDasharray="12 8" fill="none" />
-        <MapPin x={CITY.ypres[0]} y={CITY.ypres[1]} k={pop(t, ws(67))} label="ایپر" s={0.7} />
+        <MapPin x={CITY.ypres[0]} y={CITY.ypres[1]} k={pop(t, ws(66))} label="ایپر" s={0.7} />
       </MapCard>
-      <Badge x={760} y={300} k={pop(t, ws(61) - 0.1)} text="داوطلب" s={64} rot={4} />
-      <Badge x={760} y={440} k={pop(t, ws(68) - 0.1)} text="ارتش آلمان" bg="#4a4e3a" s={52} rot={-3} />
+      <Badge x={760} y={300} k={pop(t, ws(60) - 0.1)} text="داوطلب" s={64} rot={4} />
+      <Badge x={760} y={440} k={pop(t, ws(67) - 0.1)} text="ارتش آلمان" bg="#4a4e3a" s={52} rot={-3} />
       <Grade o={0.25} color="120,110,90" mode="multiply" />
       <Film t={t} o={0.9} />
       <Vignette o={0.55} />
@@ -482,11 +493,11 @@ const S8: React.FC = () => {
 // S9 «آخرِ جنگ، توی یه حمله‌ی گازِ شیمیایی، چند هفته کور شد.» — yellow-green gas rolls in; then darkness, bandaged eyes
 const S9: React.FC = () => {
   const t = useT();
-  const a = cut(70);
-  const gas = lin(t, ws(74) - 0.3, ws(77), 0, 1);
-  const blind = ws(77) - 0.1;
+  const a = cut(69);
+  const gas = lin(t, ws(73) - 0.3, ws(76), 0, 1);
+  const blind = ws(76) - 0.1;
   if (t >= blind) {
-    const dark = lin(t, blind, ws(79), 0, 1);
+    const dark = lin(t, blind, ws(78), 0, 1);
     return (
       <Stage>
         <rect width={W} height={H} fill="#d8d2c4" />
@@ -502,7 +513,7 @@ const S9: React.FC = () => {
           <path d="M 340 700 Q 540 660 740 700 L 740 760 Q 540 720 340 760 Z" fill="#f8f6ee" stroke={INK} strokeWidth={4} />
           <path d="M 400 712 L 680 702 M 420 740 L 660 728" stroke="#d8d0c0" strokeWidth={4} />
         </g>
-        <Badge x={540} y={1380} k={pop(t, ws(78))} text="چند هفته کور" s={60} />
+        <Badge x={540} y={1380} k={pop(t, ws(77))} text="چند هفته کور" s={60} />
         {/* the world going dark at the edges */}
         <Vignette o={0.5 + dark * 0.48} inner={Math.round(50 - dark * 40)} />
         <Film t={t} o={0.8} />
@@ -520,15 +531,15 @@ const S9: React.FC = () => {
         <At x={540} y={1700} h={760}><Hitler variant="soldier" mood={gas > 0.5 ? "tired" : "neutral"} look={-0.6} blink={blinkAt(t, 1)} /></At>
         <At x={210} y={1660} h={620}><GermanSoldier seed={3} look={-0.6} blink={blinkAt(t, 2)} /></At>
         {/* gas shells bursting */}
-        {[ws(73), ws(75)].map((at, i) => <circle key={i} cx={240 + i * 500} cy={940} r={lin(t, at, at + 0.4, 0, 110)} fill="#c8d06a" opacity={1 - lin(t, at, at + 0.9, 0, 1)} />)}
+        {[ws(72), ws(74)].map((at, i) => <circle key={i} cx={240 + i * 500} cy={940} r={lin(t, at, at + 0.4, 0, 110)} fill="#c8d06a" opacity={1 - lin(t, at, at + 0.9, 0, 1)} />)}
       </Cam>
       {/* the gas cloud rolling in from the left, with the wind */}
       {Array.from({ length: 14 }, (_, i) => {
         const x = -500 + gas * 1300 + (i % 7) * 120 - 200 + Math.sin(t * 1.5 + i) * 30;
         return <circle key={i} cx={x} cy={1000 + Math.floor(i / 7) * 420 + Math.sin(i * 2) * 80} r={260} fill={i % 2 ? "#c8cc5a" : "#a8b84a"} opacity={0.45 * gas} />;
       })}
-      <Badge x={540} y={330} k={pop(t, ws(75) - 0.1)} text="گاز خردل" bg="#8a8a1a" s={60} />
-      <Badge x={820} y={470} k={pop(t, ws(70) - 0.05)} text="۱۹۱۸" bg="#f4f1ea" fg={INK} s={48} />
+      <Badge x={540} y={330} k={pop(t, ws(74) - 0.1)} text="گاز خردل" bg="#8a8a1a" s={60} />
+      <Badge x={820} y={470} k={pop(t, ws(69) - 0.05)} text="۱۹۱۸" bg="#f4f1ea" fg={INK} s={48} />
       <Grade o={0.25 + 0.2 * gas} color="140,150,60" />
       <Film t={t} o={0.9} />
       <Vignette o={0.6} />
@@ -539,15 +550,15 @@ const S9: React.FC = () => {
 // S10 «وقتی آلمان شکست خورد، هیتلر یه حزبِ کوچیک پیدا کرد و فهمید یه استعدادِ عجیب داره:» — 1918 defeat, the Munich beer cellar
 const S10: React.FC = () => {
   const t = useT();
-  const a = cut(81), b = cut(97);
-  const cellar = ws(85) - 0.15;
+  const a = cut(80), b = cut(96);
+  const cellar = ws(84) - 0.15;
   if (t < cellar) {
     return (
       <Stage>
         <Sky top="#4a4a50" bot="#8a8478" id="s10sky" />
         <rect x={0} y={1200} width={W} height={720} fill="#4a4038" />
         <Paper x={540} y={lerp(t, a, a + 0.4, -500, 880)} s={0.9} rot={lerp(t, a, a + 0.4, 20, 3)} name="Berliner Tageblatt" head="WAFFEN-" sub="STILLSTAND · 11. Nov. 1918" />
-        <Badge x={540} y={1450} k={pop(t, ws(83))} text="آلمان شکست خورد" bg="#1a1a1a" s={58} />
+        <Badge x={540} y={1450} k={pop(t, ws(82))} text="آلمان شکست خورد" bg="#1a1a1a" s={58} />
         <Rain t={t} />
         <Grade o={0.3} color="80,80,90" />
         <Film t={t} o={0.9} />
@@ -555,7 +566,7 @@ const S10: React.FC = () => {
       </Stage>
     );
   }
-  const up = ws(92) - 0.1;
+  const up = ws(91) - 0.1;
   return (
     <Stage>
       <rect width={W} height={H} fill="#3a2a1e" />
@@ -573,8 +584,8 @@ const S10: React.FC = () => {
         {[160, 330, 760, 920].map((x) => <g key={x} transform={`translate(${x} 1400)`}><rect x={-24} y={-70} width={48} height={70} rx={6} fill="#d8c8a0" stroke={INK} strokeWidth={4} /><path d="M 24 -56 q 22 0 22 20 q 0 20 -22 20" stroke={INK} strokeWidth={5} fill="none" /><ellipse cx={0} cy={-72} rx={26} ry={8} fill="#fff8e8" /></g>)}
         <At x={540} y={lerp(t, up, up + 0.4, 1560, 1440)} h={lerp(t, up, up + 0.4, 640, 760)}><Hitler variant="speaker" mood={t > up ? "angry" : "neutral"} talk={t > up ? talkAt(t) : 0} wave={t > up ? 0.55 + Math.sin(t * 6) * 0.15 : 0} fist={1} blink={blinkAt(t, 2)} /></At>
       </Cam>
-      <Badge x={260} y={330} k={pop(t, ws(87) - 0.1)} text="مونیخ ۱۹۱۹" bg="#f4f1ea" fg={INK} s={50} rot={-4} />
-      <Badge x={780} y={460} k={pop(t, ws(88))} text="۵۵ عضو" s={56} rot={4} />
+      <Badge x={260} y={330} k={pop(t, ws(86) - 0.1)} text="مونیخ ۱۹۱۹" bg="#f4f1ea" fg={INK} s={50} rot={-4} />
+      <Badge x={780} y={460} k={pop(t, ws(87))} text="۵۵ عضو" s={56} rot={4} />
       <Grade o={0.18} color="150,100,50" />
       <Film t={t} o={0.7} />
       <Vignette o={0.6} />
@@ -592,7 +603,7 @@ const Rain: React.FC<{ t: number }> = ({ t }) => (
 // S11 «سخنرانی.» — the orator: fist up, sound rings, the hall roars
 const S11: React.FC = () => {
   const t = useT();
-  const a = cut(97);
+  const a = cut(96);
   return (
     <Stage>
       <Sky top="#1a0e0a" bot="#5a2a1a" id="s11sky" />
@@ -618,9 +629,9 @@ const S11: React.FC = () => {
 // S12 «سالِ ۱۹۲۳، خواست با زور قدرت رو بگیره؛» — the Beer Hall Putsch: a shot at the ceiling, the march
 const S12: React.FC = () => {
   const t = useT();
-  const a = cut(98), b = cut(112);
-  const shot = ws(99);
-  const march = ws(106) - 0.1;
+  const a = cut(97), b = cut(111);
+  const shot = ws(98);
+  const march = ws(105) - 0.1;
   if (t < march) {
     return (
       <Stage>
@@ -634,7 +645,7 @@ const S12: React.FC = () => {
           {t > shot && t < shot + 0.25 && <circle cx={420} cy={330} r={50 + (t - shot) * 200} fill="#ffe08a" opacity={1 - (t - shot) * 4} />}
         </Cam>
         <Flash t={t} at={shot} d={0.18} />
-        <Badge x={540} y={330} k={pop(t, ws(99) - 0.15)} text="مونیخ ۱۹۲۳" s={66} />
+        <Badge x={540} y={330} k={pop(t, ws(98) - 0.15)} text="مونیخ ۱۹۲۳" s={66} />
         <Grade o={0.2} color="150,100,50" />
         <Film t={t} o={0.8} />
         <Vignette o={0.6} />
@@ -661,7 +672,7 @@ const S12: React.FC = () => {
           );
         })}
       </Cam>
-      <Badge x={540} y={330} k={pop(t, ws(108) - 0.1)} text="کودتای آبجوفروشی" s={58} />
+      <Badge x={540} y={330} k={pop(t, ws(107) - 0.1)} text="کودتای آبجوفروشی" s={58} />
       <Grade o={0.22} color="120,110,100" />
       <Film t={t} o={0.9} />
       <Vignette o={0.5} />
@@ -672,8 +683,8 @@ const S12: React.FC = () => {
 // S13 «شکست خورد و رفت زندان.» — police volley, then the cell bars slam down (Landsberg)
 const S13: React.FC = () => {
   const t = useT();
-  const a = cut(112), b = cut(117);
-  const bars = ws(115) - 0.1;
+  const a = cut(111), b = cut(116);
+  const bars = ws(114) - 0.1;
   return (
     <Stage>
       <rect width={W} height={H} fill="#6a6258" />
@@ -692,8 +703,8 @@ const S13: React.FC = () => {
         <rect x={0} y={760} width={W} height={40} fill="#2a2a2e" stroke={INK} strokeWidth={4} />
       </g>
       <Flash t={t} at={bars + 0.25} d={0.15} />
-      <MapCard id="m13" x={620} y={150} w={400} view={[330, 300, 170, 130]} k={pop(t, ws(116) - 0.2, 0.4)} rot={3} title="زندان لندسبرگ" hi={{ germany: "#e2d0b0" }}>
-        <MapPin x={CITY.landsberg[0]} y={CITY.landsberg[1]} k={pop(t, ws(116))} label="لندسبرگ" s={0.5} />
+      <MapCard id="m13" x={620} y={150} w={400} view={[330, 300, 170, 130]} k={pop(t, ws(115) - 0.2, 0.4)} rot={3} title="زندان لندسبرگ" hi={{ germany: "#e2d0b0" }}>
+        <MapPin x={CITY.landsberg[0]} y={CITY.landsberg[1]} k={pop(t, ws(115))} label="لندسبرگ" s={0.5} />
         <MapPin x={CITY.munich[0]} y={CITY.munich[1]} k={1} label="مونیخ" s={0.4} color="#3a5a8a" side="right" />
       </MapCard>
       <Grade o={0.25} color="100,100,110" />
@@ -706,8 +717,8 @@ const S13: React.FC = () => {
 // S14 «توی زندان، کتابِ «نبردِ من» رو نوشت.» — the cell, the typewriter, the book
 const S14: React.FC = () => {
   const t = useT();
-  const a = cut(117), b = cut(124);
-  const bk = ws(120) - 0.1;
+  const a = cut(116), b = cut(123);
+  const bk = ws(119) - 0.1;
   return (
     <Stage>
       <rect width={W} height={H} fill="#8a8070" />
@@ -737,7 +748,7 @@ const S14: React.FC = () => {
 // S15 «ده سال بعد، بدونِ کودتا، صدراعظمِ آلمان شد.» — 30 January 1933: the torchlight parade at the Brandenburg Gate
 const S15: React.FC = () => {
   const t = useT();
-  const a = cut(124), b = cut(132);
+  const a = cut(123), b = cut(131);
   return (
     <Stage>
       <Sky top="#080a18" bot="#2a2030" id="s15sky" />
@@ -760,9 +771,9 @@ const S15: React.FC = () => {
           );
         }))}
       </Cam>
-      <Framed x={790} y={560} w={270} k={pop(t, ws(129) - 0.15, 0.45)} rot={4} label="صدراعظم"><Hitler variant="leader" mood="smug" blink={blinkAt(t, 1)} /></Framed>
-      <Badge x={270} y={360} k={pop(t, ws(124))} text="۱۹۳۳" s={80} rot={-4} />
-      <Badge x={270} y={520} k={pop(t, ws(127))} text="بدون کودتا" bg="#f4f1ea" fg={INK} s={46} rot={-4} />
+      <Framed x={790} y={560} w={270} k={pop(t, ws(128) - 0.15, 0.45)} rot={4} label="صدراعظم"><Hitler variant="leader" mood="smug" blink={blinkAt(t, 1)} /></Framed>
+      <Badge x={270} y={360} k={pop(t, ws(123))} text="۱۹۳۳" s={80} rot={-4} />
+      <Badge x={270} y={520} k={pop(t, ws(126))} text="بدون کودتا" bg="#f4f1ea" fg={INK} s={46} rot={-4} />
       <Grade o={0.12} color="200,120,60" mode="soft-light" />
       <Film t={t} o={0.6} />
       <Vignette o={0.6} />
@@ -773,9 +784,9 @@ const S15: React.FC = () => {
 // S16 «فقط چند ماه بعد، همه‌ی حزب‌ها رو ممنوع کرد و شد دیکتاتورِ مطلق.» — party posters stamped VERBOTEN; the rally
 const S16: React.FC = () => {
   const t = useT();
-  const a = cut(132), b = cut(145);
-  const ban = ws(139) - 0.1;
-  const rally = ws(141) - 0.1;
+  const a = cut(131), b = cut(144);
+  const ban = ws(138) - 0.1;
+  const rally = ws(140) - 0.1;
   if (t < rally) {
     const parties: [string, string][] = [["SPD", "#c4161c"], ["KPD", "#8a1010"], ["ZENTRUM", "#2a2a2a"], ["DNVP", "#3a5a8a"], ["DDP", "#c89a2a"], ["BVP", "#4a7ab0"]];
     return (
@@ -802,8 +813,8 @@ const S16: React.FC = () => {
             );
           })}
         </Cam>
-        <Badge x={540} y={330} k={pop(t, ws(136) - 0.1)} text="همه‌ی حزب‌ها" s={60} bg="#1a1a1a" />
-        <Badge x={540} y={1560} k={pop(t, ws(139))} text="ممنوع" s={90} rot={-4} />
+        <Badge x={540} y={330} k={pop(t, ws(135) - 0.1)} text="همه‌ی حزب‌ها" s={60} bg="#1a1a1a" />
+        <Badge x={540} y={1560} k={pop(t, ws(138))} text="ممنوع" s={90} rot={-4} />
         <Grade o={0.15} color="150,110,60" />
         <Film t={t} o={0.6} />
         <Vignette o={0.5} />
@@ -829,7 +840,7 @@ const S16: React.FC = () => {
         <rect x={400} y={900} width={280} height={120} fill="#8a1a14" stroke={INK} strokeWidth={5} />
       </Cam>
       <Crowd y={1440} rows={5} n={10} s={0.8} t={t} cheer={1} />
-      <Badge x={540} y={330} k={pop(t, ws(143) - 0.1)} text="دیکتاتور مطلق" s={66} />
+      <Badge x={540} y={330} k={pop(t, ws(142) - 0.1)} text="دیکتاتور مطلق" s={66} />
       <Grade o={0.12} color="150,110,60" />
       <Film t={t} o={0.5} />
       <Vignette o={0.45} />
@@ -840,8 +851,8 @@ const S16: React.FC = () => {
 // S17 «سالِ ۱۹۳۹، به لهستان حمله کرد؛» — map of the invasion in the top half, Panzers and Stukas below
 const S17: React.FC = () => {
   const t = useT();
-  const a = cut(145), b = cut(157);
-  const go = ws(153) - 0.1;
+  const a = cut(144), b = cut(156);
+  const go = ws(152) - 0.1;
   const [wx, wy] = CITY.warsaw;
   return (
     <Stage>
@@ -852,14 +863,14 @@ const S17: React.FC = () => {
       <rect x={0} y={1300} width={W} height={620} fill="#c8a85a" />
       {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M -100 ${1330 + i * 70} H ${W + 100}`} stroke="#b8984a" strokeWidth={8} />)}
       <Panzer x={lin(t, a, b, -350, 900)} y={1500} s={0.62} t={t} num="611" />
-      <Panzer x={lin(t, a, b, -950, 300)} y={1680} s={0.78} t={t} num="612" fire={lin(t, ws(155), ws(155) + 0.35, 0, 1)} />
-      <Boom x={980} y={1360} k={lin(t, ws(155) + 0.25, ws(155) + 1.1, 0, 1)} s={0.4} />
+      <Panzer x={lin(t, a, b, -950, 300)} y={1680} s={0.78} t={t} num="612" fire={lin(t, ws(154), ws(154) + 0.35, 0, 1)} />
+      <Boom x={980} y={1360} k={lin(t, ws(154) + 0.25, ws(154) + 1.1, 0, 1)} s={0.4} />
       <MapCard id="m17" x={70} y={170} w={940} view={[330, 170, 370, 230]} k={pop(t, a + 0.05, 0.45)} title="۱ سپتامبر ۱۹۳۹"
         hi={{ germany: "#9a9488", poland: t > go ? "#e8a890" : "#e6d8b4", czech: "#b8b0a0", austria: "#9a9488" }}>
         <MapArrow pts={[[470, 250], [530, 255], [562, 262]]} k={lin(t, go, go + 0.8, 0, 1)} w={7} />
         <MapArrow pts={[[580, 205], [580, 240], [573, 258]]} k={lin(t, go + 0.1, go + 0.9, 0, 1)} w={7} />
         <MapArrow pts={[[520, 330], [550, 295], [568, 270]]} k={lin(t, go + 0.2, go + 1.0, 0, 1)} w={7} />
-        <MapPin x={wx} y={wy} k={pop(t, ws(154))} label="ورشو" s={0.55} side="right" />
+        <MapPin x={wx} y={wy} k={pop(t, ws(153))} label="ورشو" s={0.55} side="right" />
         <MapPin x={CITY.berlin[0]} y={CITY.berlin[1]} k={1} label="برلین" s={0.5} color="#2a2a2a" side="left" />
       </MapCard>
       <Grade o={0.12} color="150,110,60" />
@@ -872,23 +883,23 @@ const S17: React.FC = () => {
 // S18 «و جنگِ جهانیِ دوم شروع شد.» — the whole of Europe catches fire
 const S18: React.FC = () => {
   const t = useT();
-  const a = cut(157), b = cut(163);
+  const a = cut(156), b = cut(162);
   const r = lin(t, a, b, 0, 1);
   const hot = (k: number) => (r > k ? "#c4362a" : undefined);
   return (
     <Stage>
       <rect width={W} height={H} fill="#1a0e0a" />
-      <Cam z={lerp(t, a, b, 1.0, 1.15) + Math.abs(shake(t, ws(160), 0.4, 0.02))} cy={960}>
+      <Cam z={lerp(t, a, b, 1.0, 1.15) + Math.abs(shake(t, ws(159), 0.4, 0.02))} cy={960}>
         <svg x={-120} y={560} width={1320} height={927} viewBox="0 0 1080 759">
           <EuropeMapDark hi={{ germany: "#7a1a14", poland: hot(0.05) ?? "#5a4a3a", france: hot(0.4) ?? "#5a4a3a", uk: hot(0.5) ?? "#5a4a3a", norway: hot(0.6) ?? "#5a4a3a", russia: hot(0.75) ?? "#5a4a3a", belgium: hot(0.35) ?? "#5a4a3a", netherlands: hot(0.35) ?? "#5a4a3a", ukraine: hot(0.75) ?? "#5a4a3a", belarus: hot(0.7) ?? "#5a4a3a", greece: hot(0.65) ?? "#5a4a3a", serbia: hot(0.6) ?? "#5a4a3a", italy: "#6a2a1a", libya: hot(0.8) ?? "#5a4a3a" }} />
           {[[575, 265, 0.05], [250, 356, 0.4], [180, 300, 0.5], [450, 100, 0.6], [860, 170, 0.75], [600, 530, 0.65], [984, 360, 0.8]].map(([x, y, k], i) => <Boom key={i} x={x} y={y} k={lin(r, k, k + 0.3, 0, 1)} s={0.25} />)}
         </svg>
       </Cam>
-      <g transform={`translate(540 420) scale(${pop(t, ws(158) - 0.1, 0.45)})`}>
+      <g transform={`translate(540 420) scale(${pop(t, ws(157) - 0.1, 0.45)})`}>
         <rect x={-420} y={-110} width={840} height={180} rx={20} fill="#c4161c" stroke={INK} strokeWidth={8} />
         <Txt x={0} y={30} s={100} fill="#fff">جنگ جهانی دوم</Txt>
       </g>
-      <Flash t={t} at={ws(160)} d={0.25} color="#ff8a3a" />
+      <Flash t={t} at={ws(159)} d={0.25} color="#ff8a3a" />
       <Film t={t} o={0.6} />
       <Vignette o={0.6} />
     </Stage>
@@ -904,8 +915,8 @@ const EuropeMapDark: React.FC<{ hi: Record<string, string> }> = ({ hi }) => (
 // S19 «فرانسه رو توی شش هفته گرفت.» — Paris 1940: Panzers roll past the Eiffel Tower; the six-week counter
 const S19: React.FC = () => {
   const t = useT();
-  const a = cut(163), b = cut(169);
-  const wk = Math.min(6, Math.max(1, Math.floor(lin(t, ws(166) - 0.1, ws(168), 1, 6.99))));
+  const a = cut(162), b = cut(168);
+  const wk = Math.min(6, Math.max(1, Math.floor(lin(t, ws(165) - 0.1, ws(167), 1, 6.99))));
   return (
     <Stage>
       <Sky top="#8ab0d0" bot="#efe2c8" id="s19sky" />
@@ -919,11 +930,11 @@ const S19: React.FC = () => {
       <Stuka x={lin(t, a, b, -300, 1300)} y={620} rot={4} s={0.45} t={t} bombs={false} />
       <Panzer x={lin(t, a, b, -400, 1000)} y={1560} s={0.7} t={t} num="134" dustColor="#c8c0b0" />
       <Panzer x={lin(t, a, b, -1050, 350)} y={1760} s={0.85} t={t} num="135" dustColor="#c8c0b0" />
-      <MapCard id="m19" x={40} y={170} w={360} view={[160, 220, 320, 260]} k={pop(t, a + 0.05, 0.4)} rot={-3} title="فرانسه" hi={{ germany: "#9a9488", france: t > ws(167) ? "#9a9488" : "#b8c8d8", belgium: "#9a9488", netherlands: "#9a9488" }}>
-        <MapArrow pts={[[380, 300], [310, 320], [258, 350]]} k={lin(t, a + 0.2, ws(168), 0, 1)} w={8} />
-        <MapPin x={CITY.paris[0]} y={CITY.paris[1]} k={pop(t, ws(163))} label="پاریس" s={0.55} side="left" />
+      <MapCard id="m19" x={40} y={170} w={360} view={[160, 220, 320, 260]} k={pop(t, a + 0.05, 0.4)} rot={-3} title="فرانسه" hi={{ germany: "#9a9488", france: t > ws(166) ? "#9a9488" : "#b8c8d8", belgium: "#9a9488", netherlands: "#9a9488" }}>
+        <MapArrow pts={[[380, 300], [310, 320], [258, 350]]} k={lin(t, a + 0.2, ws(167), 0, 1)} w={8} />
+        <MapPin x={CITY.paris[0]} y={CITY.paris[1]} k={pop(t, ws(162))} label="پاریس" s={0.55} side="left" />
       </MapCard>
-      <g transform={`translate(780 330) scale(${pop(t, ws(166) - 0.15)})`}>
+      <g transform={`translate(780 330) scale(${pop(t, ws(165) - 0.15)})`}>
         <rect x={-150} y={-120} width={300} height={240} rx={18} fill="#f4f1ea" stroke={INK} strokeWidth={6} />
         <rect x={-150} y={-120} width={300} height={66} rx={18} fill="#c4161c" stroke={INK} strokeWidth={6} />
         <Txt x={0} y={-72} s={38} fill="#fff">هفته</Txt>
@@ -939,8 +950,8 @@ const S19: React.FC = () => {
 // S20 «همزمان، شش میلیون یهودی رو توی اردوگاه‌های مرگ کشتن.» — night, the train to the camp; restrained and grey
 const S20: React.FC = () => {
   const t = useT();
-  const a = cut(169), b = cut(178);
-  const n = lin(t, ws(170) - 0.1, ws(172) + 0.3, 0, 6000000);
+  const a = cut(168), b = cut(177);
+  const n = lin(t, ws(169) - 0.1, ws(171) + 0.3, 0, 6000000);
   return (
     <Stage filter="grayscale(0.8)">
       <Sky top="#0a0c10" bot="#2a2e34" id="s20sky" />
@@ -957,7 +968,7 @@ const S20: React.FC = () => {
         <Rails y={1500} />
         <Train x={lin(t, a, b, 900, 1700)} y={1500} s={0.85} t={t} dark wagons={4} />
       </Cam>
-      <Counter x={540} y={400} k={pop(t, ws(170) - 0.15)} value={faGroup(n)} label="یهودی" />
+      <Counter x={540} y={400} k={pop(t, ws(169) - 0.15)} value={faGroup(n)} label="یهودی" />
       {/* memorial candles along the bottom */}
       {Array.from({ length: 7 }, (_, i) => <Candle key={i} x={120 + i * 140} y={1880} s={0.7} t={t + i} />)}
       <Grade o={0.25} color="60,70,90" />
@@ -970,8 +981,8 @@ const S20: React.FC = () => {
 // S21 «ولی بزرگ‌ترین اشتباهش این بود که به شوروی حمله کرد.» — Barbarossa: the map with the three thrusts, Hitler pointing
 const S21: React.FC = () => {
   const t = useT();
-  const a = cut(178), b = cut(188);
-  const go = ws(185) - 0.15;
+  const a = cut(177), b = cut(187);
+  const go = ws(184) - 0.15;
   const [mx, my] = CITY.moscow, [lx, ly] = CITY.leningrad, [sx, sy] = CITY.stalingrad;
   return (
     <Stage>
@@ -989,8 +1000,8 @@ const S21: React.FC = () => {
       </MapCard>
       <At x={250} y={1900} h={900}><Hitler variant="leader" mood="smug" look={0.7} wave={0.62} fist={0} blink={blinkAt(t, 1)} /></At>
       <Panzer x={lin(t, a, b, -100, 1200)} y={1760} s={0.55} t={t} num="215" />
-      <Badge x={820} y={1200} k={pop(t, ws(179) - 0.1)} text="بزرگ‌ترین اشتباه" s={50} rot={4} />
-      <Badge x={820} y={1340} k={pop(t, ws(185))} text="۳ میلیون سرباز" bg="#4a4e3a" s={44} rot={-3} />
+      <Badge x={820} y={1200} k={pop(t, ws(178) - 0.1)} text="بزرگ‌ترین اشتباه" s={50} rot={4} />
+      <Badge x={820} y={1340} k={pop(t, ws(184))} text="۳ میلیون سرباز" bg="#4a4e3a" s={44} rot={-3} />
       <Grade o={0.12} color="150,110,60" />
       <Film t={t} o={0.5} />
       <Vignette o={0.5} />
@@ -1001,8 +1012,8 @@ const S21: React.FC = () => {
 // S22 «توی زمستونِ استالینگراد، ارتشش برای اولین بار زانو زد.» — blizzard, ruins, T-34s roll in, a German soldier kneels
 const S22: React.FC = () => {
   const t = useT();
-  const a = cut(188), b = cut(197);
-  const kneel = ws(195) - 0.1;
+  const a = cut(187), b = cut(196);
+  const kneel = ws(194) - 0.1;
   return (
     <Stage>
       <Sky top="#5a6a80" bot="#c8d4e0" id="s22sky" />
@@ -1023,11 +1034,11 @@ const S22: React.FC = () => {
         </g>
       </Cam>
       <Snow t={t} n={180} wind={2} size={1.3} />
-      <MapCard id="m22" x={640} y={170} w={380} view={[820, 280, 220, 160]} k={pop(t, ws(190) - 0.2, 0.4)} rot={3} cold={1} title="استالینگراد" hi={{ russia: "#e8eef2", ukraine: "#e8eef2", kazakhstan: "#e8eef2" }}>
-        <MapPin x={CITY.stalingrad[0]} y={CITY.stalingrad[1]} k={pop(t, ws(190))} s={0.5} />
+      <MapCard id="m22" x={640} y={170} w={380} view={[820, 280, 220, 160]} k={pop(t, ws(189) - 0.2, 0.4)} rot={3} cold={1} title="استالینگراد" hi={{ russia: "#e8eef2", ukraine: "#e8eef2", kazakhstan: "#e8eef2" }}>
+        <MapPin x={CITY.stalingrad[0]} y={CITY.stalingrad[1]} k={pop(t, ws(189))} s={0.5} />
       </MapCard>
-      <Badge x={260} y={330} k={pop(t, ws(189))} text="-۳۰ درجه" bg="#2a4a7a" s={56} rot={-4} />
-      <Badge x={260} y={480} k={pop(t, ws(191))} text="۱۹۴۳" bg="#f4f1ea" fg={INK} s={48} rot={-4} />
+      <Badge x={260} y={330} k={pop(t, ws(188))} text="-۳۰ درجه" bg="#2a4a7a" s={56} rot={-4} />
+      <Badge x={260} y={480} k={pop(t, ws(190))} text="۱۹۴۳" bg="#f4f1ea" fg={INK} s={48} rot={-4} />
       <Grade o={0.3} color="80,110,160" />
       <Film t={t} o={0.6} />
       <Vignette o={0.55} />
@@ -1038,8 +1049,8 @@ const S22: React.FC = () => {
 // S23 «سالِ ۱۹۴۴، افسرهای خودش یه بمب گذاشتن زیرِ میزش.» — the Wolf's Lair; Stauffenberg slides the briefcase under the table
 const S23: React.FC = () => {
   const t = useT();
-  const a = cut(197), b = cut(212);
-  const place = ws(208) - 0.2;
+  const a = cut(196), b = cut(211);
+  const place = ws(207) - 0.2;
   const bx = lerp(t, place - 0.5, place + 0.4, 160, 300);
   return (
     <Stage>
@@ -1058,8 +1069,8 @@ const S23: React.FC = () => {
       <MapCard id="m23" x={40} y={170} w={360} view={[500, 150, 180, 130]} k={pop(t, a + 0.05, 0.4)} rot={-3} title="لانه‌ی گرگ" hi={{ poland: "#d8ccb0", russia: "#c8c0a8", lithuania: "#d8ccb0" }}>
         <MapPin x={CITY.rastenburg[0]} y={CITY.rastenburg[1]} k={pop(t, a + 0.3)} s={0.45} />
       </MapCard>
-      <Badge x={760} y={300} k={pop(t, ws(198) - 0.1)} text="۲۰ ژوئیه ۱۹۴۴" s={52} rot={4} />
-      <Badge x={760} y={440} k={pop(t, ws(205))} text="سرهنگ اشتاوفنبرگ" bg="#4a4e3a" s={40} rot={-3} />
+      <Badge x={760} y={300} k={pop(t, ws(197) - 0.1)} text="۲۰ ژوئیه ۱۹۴۴" s={52} rot={4} />
+      <Badge x={760} y={440} k={pop(t, ws(204))} text="سرهنگ اشتاوفنبرگ" bg="#4a4e3a" s={40} rot={-3} />
       {/* the ticking clock */}
       {t > place + 0.4 && <g transform="translate(540 1820)"><rect x={-130} y={-50} width={260} height={90} rx={16} fill="#111" stroke="#ff3a2a" strokeWidth={5} /><Txt x={0} y={22} s={56} fill="#ff3a2a">{`۰۰:${fa(Math.max(0, 9 - Math.floor((t - place - 0.4) * 3)))}`}</Txt></g>}
       <Grade o={0.15} color="150,120,60" />
@@ -1073,7 +1084,7 @@ const S23: React.FC = () => {
 const S24: React.FC = () => {
   const t = useT();
   // (scene 212..215)
-  const at = ws(213) - 0.15;
+  const at = ws(212) - 0.15;
   const k = lin(t, at, at + 0.9, 0, 1);
   return (
     <Stage>
@@ -1106,9 +1117,9 @@ const S24: React.FC = () => {
 // S25 «ولی یه پایه‌ی چوبیِ میز، جونش رو نجات داد.» — blueprint replay: the heavy oak support shields him
 const S25: React.FC = () => {
   const t = useT();
-  const a = cut(215), b = cut(224);
-  const leg = ws(217) - 0.1;
-  const safe = ws(220) - 0.1;
+  const a = cut(214), b = cut(223);
+  const leg = ws(216) - 0.1;
+  const safe = ws(219) - 0.1;
   const blast = lin(t, a + 0.2, leg + 0.4, 0, 1);
   return (
     <Stage>
@@ -1144,7 +1155,7 @@ const S25: React.FC = () => {
 // S26 «آوریلِ ۱۹۴۵، ارتشِ شوروی رسید به برلین.» — burning Berlin, the Reichstag, T-34s and Katyusha rockets
 const S26: React.FC = () => {
   const t = useT();
-  const a = cut(224), b = cut(237);
+  const a = cut(223), b = cut(236);
   return (
     <Stage>
       <Sky top="#2a1010" bot="#a84a1a" id="s26sky" />
@@ -1162,18 +1173,18 @@ const S26: React.FC = () => {
         <Ruins y={1300} color="#2a2220" glow seed={7} />
         <rect x={-100} y={1300} width={W + 200} height={700} fill="#3a2e28" />
         <T34 x={lin(t, a, b, -300, 760)} y={1560} s={0.62} t={t} riders />
-        <T34 x={lin(t, a, b, -900, 200)} y={1730} s={0.78} t={t} fire={lin(t, ws(234), ws(234) + 0.35, 0, 1)} />
+        <T34 x={lin(t, a, b, -900, 200)} y={1730} s={0.78} t={t} fire={lin(t, ws(233), ws(233) + 0.35, 0, 1)} />
         {Array.from({ length: 3 }, (_, i) => (
           <Walker key={i} t={t} t0={a} t1={b} x0={-100 - i * 180} x1={700 - i * 180} y0={1880} y1={1880} h0={400} h1={400} seed={i}><RedSoldier seed={i + 2} /></Walker>
         ))}
       </Cam>
-      <MapCard id="m26" x={620} y={170} w={400} view={[380, 180, 280, 200]} k={pop(t, ws(232) - 0.1, 0.4)} rot={3} title="برلین" hi={{ germany: "#d8c8b0", poland: "#e0b0a0" }}>
-        <MapArrow pts={[[640, 230], [540, 250], [460, 258]]} k={lin(t, ws(232), ws(236), 0, 1)} w={8} />
-        <MapArrow pts={[[620, 330], [520, 300], [458, 266]]} k={lin(t, ws(232) + 0.2, ws(236) + 0.2, 0, 1)} w={8} />
-        <MapPin x={CITY.berlin[0]} y={CITY.berlin[1]} k={pop(t, ws(236))} s={0.55} />
+      <MapCard id="m26" x={620} y={170} w={400} view={[380, 180, 280, 200]} k={pop(t, ws(231) - 0.1, 0.4)} rot={3} title="برلین" hi={{ germany: "#d8c8b0", poland: "#e0b0a0" }}>
+        <MapArrow pts={[[640, 230], [540, 250], [460, 258]]} k={lin(t, ws(231), ws(235), 0, 1)} w={8} />
+        <MapArrow pts={[[620, 330], [520, 300], [458, 266]]} k={lin(t, ws(231) + 0.2, ws(235) + 0.2, 0, 1)} w={8} />
+        <MapPin x={CITY.berlin[0]} y={CITY.berlin[1]} k={pop(t, ws(235))} s={0.55} />
       </MapCard>
-      <Badge x={260} y={330} k={pop(t, ws(225) - 0.1)} text="آوریل ۱۹۴۵" s={58} rot={-4} />
-      <Badge x={260} y={480} k={pop(t, ws(233))} text="۲٫۵ میلیون سرباز شوروی" bg="#4a1a14" s={36} rot={-4} />
+      <Badge x={260} y={330} k={pop(t, ws(224) - 0.1)} text="آوریل ۱۹۴۵" s={58} rot={-4} />
+      <Badge x={260} y={480} k={pop(t, ws(232))} text="۲٫۵ میلیون سرباز شوروی" bg="#4a1a14" s={36} rot={-4} />
       <Grade o={0.15} color="200,90,40" mode="soft-light" />
       <Film t={t} o={0.5} />
       <Vignette o={0.55} />
@@ -1184,8 +1195,8 @@ const S26: React.FC = () => {
 // S27 «توی پناهگاهِ زیرزمینیش، با معشوقه‌اش اوا براون ازدواج کرد.» — cutaway down into the Führerbunker; the wedding
 const S27: React.FC = () => {
   const t = useT();
-  const a = cut(237);
-  const down = lerp(t, a, ws(239) + 0.3, 0, 1);
+  const a = cut(236);
+  const down = lerp(t, a, ws(238) + 0.3, 0, 1);
   return (
     <Stage>
       <g transform={`translate(0 ${-down * 900})`}>
@@ -1210,9 +1221,9 @@ const S27: React.FC = () => {
         <Candle x={480} y={2380} s={0.7} t={t} />
         <rect x={520} y={2360} width={110} height={20} fill="#f4efe2" stroke={INK} strokeWidth={3} />
       </g>
-      <Framed x={270} y={560} w={230} k={pop(t, ws(242) - 0.15, 0.45)} rot={-5} label="اوا براون"><EvaBraun mood="smile" blink={blinkAt(t, 2)} /></Framed>
-      <Badge x={800} y={420} k={pop(t, ws(244) - 0.1)} text="۲۹ آوریل ۱۹۴۵" bg="#f4f1ea" fg={INK} s={46} rot={4} />
-      <Badge x={800} y={560} k={pop(t, ws(238))} text="۸ متر زیر زمین" bg="#2a2a2a" s={44} rot={-3} />
+      <Framed x={270} y={560} w={230} k={pop(t, ws(241) - 0.15, 0.45)} rot={-5} label="اوا براون"><EvaBraun mood="smile" blink={blinkAt(t, 2)} /></Framed>
+      <Badge x={800} y={420} k={pop(t, ws(243) - 0.1)} text="۲۹ آوریل ۱۹۴۵" bg="#f4f1ea" fg={INK} s={46} rot={4} />
+      <Badge x={800} y={560} k={pop(t, ws(237))} text="۸ متر زیر زمین" bg="#2a2a2a" s={44} rot={-3} />
       <Film t={t} o={0.5} />
       <Vignette o={0.6} />
     </Stage>
@@ -1222,8 +1233,8 @@ const S27: React.FC = () => {
 // S28 «فرداش، هر دوشون خودکشی کردن؛» — the corridor, the closed door, the candle goes out
 const S28: React.FC = () => {
   const t = useT();
-  const a = cut(246);
-  const out = lin(t, ws(249), ws(250) + 0.3, 0, 1);
+  const a = cut(245);
+  const out = lin(t, ws(248), ws(249) + 0.3, 0, 1);
   return (
     <Stage>
       <rect width={W} height={H} fill="#5a5850" />
@@ -1257,8 +1268,8 @@ const S28: React.FC = () => {
 // S29 «و جسدهاشون رو توی حیاط آتیش زدن.» — the Chancellery garden at dusk: the fire by the bunker exit
 const S29: React.FC = () => {
   const t = useT();
-  const a = cut(251), b = cut(258);
-  const fire = fade(t, ws(256) - 0.3, ws(256) + 0.2);
+  const a = cut(250), b = cut(257);
+  const fire = fade(t, ws(255) - 0.3, ws(255) + 0.2);
   return (
     <Stage>
       <Sky top="#1a0c0a" bot="#6a2a14" id="s29sky" />
@@ -1291,8 +1302,8 @@ const S29: React.FC = () => {
 // S30 «جنگی که اون شروع کرد، بیشتر از شصت میلیون نفر رو کشت.» — the war graves to the horizon; the counter
 const S30: React.FC = () => {
   const t = useT();
-  const a = cut(258), b = cut(270);
-  const n = lin(t, ws(263) - 0.2, ws(267) + 0.2, 0, 60000000);
+  const a = cut(257), b = cut(269);
+  const n = lin(t, ws(262) - 0.2, ws(266) + 0.2, 0, 60000000);
   return (
     <Stage>
       <Sky top="#3a3a4a" bot="#c88a6a" id="s30sky" />
@@ -1306,7 +1317,7 @@ const S30: React.FC = () => {
           return <g key={r}>{Array.from({ length: n2 }, (_, i) => <Cross key={i} x={540 + (i - (n2 - 1) / 2) * (W / (n2 - 2)) * (0.6 + r * 0.1)} y={y} s={s} />)}</g>;
         })}
       </Cam>
-      <Counter x={540} y={420} k={pop(t, ws(263) - 0.3)} value={`${faGroup(n)}+`} label="کشته" s={1.05} />
+      <Counter x={540} y={420} k={pop(t, ws(262) - 0.3)} value={`${faGroup(n)}+`} label="کشته" s={1.05} />
       <Grade o={0.2} color="100,80,90" />
       <Film t={t} o={0.6} />
       <Vignette o={0.55} />
@@ -1317,9 +1328,9 @@ const S30: React.FC = () => {
 // S31 «مردی که دانشکده‌ی هنر ردش کرد، تاریخ رو برای همیشه عوض کرد.» — the rejected painting, then the burned map behind it
 const S31: React.FC = () => {
   const t = useT();
-  const a = cut(270), b = cut(282);
-  const st = lin(t, ws(274) - 0.05, ws(274) + 0.15, 0, 1);
-  const pull = lerp(t, ws(276) - 0.2, b, 0, 1);
+  const a = cut(269), b = cut(281);
+  const st = lin(t, ws(273) - 0.05, ws(273) + 0.15, 0, 1);
+  const pull = lerp(t, ws(275) - 0.2, b, 0, 1);
   return (
     <Stage>
       <rect width={W} height={H} fill="#2a2420" />
@@ -1337,9 +1348,9 @@ const S31: React.FC = () => {
         <rect x={380} y={1240} width={320} height={60} fill="#b8862e" stroke={INK} strokeWidth={4} />
         <Latin x={540} y={1280} s={26} fill={INK} serif>A. HITLER · WIEN 1912</Latin>
       </Cam>
-      <Framed x={190} y={440} w={200} k={pop(t, ws(270), 0.45)} rot={-6} label="۱۹۰۷"><Hitler variant="young" blink={blinkAt(t, 1)} /></Framed>
-      <Framed x={890} y={440} w={200} k={pop(t, ws(276) - 0.1, 0.45)} rot={6} label="۱۹۴۵"><Hitler variant="bunker" mood="tired" blink={blinkAt(t, 3)} /></Framed>
-      <path d="M 320 440 Q 540 360 760 440" stroke="#ffcc33" strokeWidth={8} fill="none" strokeDasharray="20 14" opacity={fade(t, ws(276), ws(277))} />
+      <Framed x={190} y={440} w={200} k={pop(t, ws(269), 0.45)} rot={-6} label="۱۹۰۷"><Hitler variant="young" blink={blinkAt(t, 1)} /></Framed>
+      <Framed x={890} y={440} w={200} k={pop(t, ws(275) - 0.1, 0.45)} rot={6} label="۱۹۴۵"><Hitler variant="bunker" mood="tired" blink={blinkAt(t, 3)} /></Framed>
+      <path d="M 320 440 Q 540 360 760 440" stroke="#ffcc33" strokeWidth={8} fill="none" strokeDasharray="20 14" opacity={fade(t, ws(275), ws(276))} />
       <Film t={t} o={0.6} />
       <Vignette o={0.6} />
     </Stage>
@@ -1349,7 +1360,7 @@ const S31: React.FC = () => {
 // ── outro (Instagram): MajaraStory and a follow button — same as the earlier videos
 const SOut: React.FC = () => {
   const t = useT();
-  const t0 = cut(282);
+  const t0 = cut(281);
   const press = t > t0 + 2.5 && t < t0 + 2.8;
   const done = t > t0 + 2.65;
   const tapX = lerp(t, t0 + 2.0, t0 + 2.5, 820, 600), tapY = lerp(t, t0 + 2.0, t0 + 2.5, 1560, 1430);
@@ -1390,13 +1401,13 @@ const SOut: React.FC = () => {
 };
 
 const SCENE_LIST: [number, React.FC][] = [
-  [0, S1], [12, S2], [28, S3], [36, S4], [42, S5], [44, S6], [54, S7], [60, S8], [70, S9], [81, S10], [97, S11],
-  [98, S12], [112, S13], [117, S14], [124, S15], [132, S16], [145, S17], [157, S18], [163, S19], [169, S20],
-  [178, S21], [188, S22], [197, S23], [212, S24], [215, S25], [224, S26], [237, S27], [246, S28], [251, S29],
-  [258, S30], [270, S31], [282, SOut],
+  [0, S1], [12, S2], [28, S3], [35, S4], [41, S5], [43, S6], [53, S7], [59, S8], [69, S9], [80, S10], [96, S11],
+  [97, S12], [111, S13], [116, S14], [123, S15], [131, S16], [144, S17], [156, S18], [162, S19], [168, S20],
+  [177, S21], [187, S22], [196, S23], [211, S24], [214, S25], [223, S26], [236, S27], [245, S28], [250, S29],
+  [257, S30], [269, S31], [281, SOut],
 ];
 const SCENES: [number, number, React.FC][] = SCENE_LIST.map(([i, C], k) => [cut(i), k + 1 < SCENE_LIST.length ? cut(SCENE_LIST[k + 1][0]) : V07_FRAMES / FPS + 1, C]);
-const OUTRO = cut(282);
+const OUTRO = cut(281);
 
 // ── captions (same look as the earlier videos; the first chunk sits at the top)
 type Chunk = { a: number; b: number; words: string[]; key: number };

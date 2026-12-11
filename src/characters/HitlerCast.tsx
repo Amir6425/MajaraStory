@@ -89,7 +89,7 @@ export const Hitler: React.FC<Common & { variant?: HitlerVariant; mood?: "neutra
   const px = look * 4;
   const angry = mood === "angry";
   const coat = variant === "young" ? "#2a2a30" : variant === "speaker" ? "#8a6a3a" : "#6a6e58";
-  const bigMoustache = variant === "soldier";
+  const bigMoustache = false; // every variant wears the famous short toothbrush moustache
   return (
     <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
       <Legs color={variant === "young" ? "#2a2a30" : variant === "speaker" ? "#2a2a2a" : "#4e5242"} boots={variant !== "young"} />
