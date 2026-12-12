@@ -22,7 +22,7 @@ export type BaghdadiProps = {
   wave?: number;
   look?: number;
   height?: number;
-  kit?: [string, string]; // football: main / stripe colour
+  kit?: [string, string] | [string, string, string, string]; // football: main / stripe [/ shorts+socks / number] colour
   num?: string; // football: shirt number
 };
 
@@ -83,7 +83,7 @@ export const Baghdadi: React.FC<BaghdadiProps> = ({ variant = "prison", mood = "
       {football && (
         <g strokeLinecap="round">
           <path d="M 172 650 L 166 760 M 228 650 L 234 760" stroke={SKIN} strokeWidth={24} />
-          <path d="M 170 690 L 166 756 M 230 690 L 234 756" stroke={kit[0]} strokeWidth={27} />
+          <path d="M 170 690 L 166 756 M 230 690 L 234 756" stroke={kit[2] ?? kit[0]} strokeWidth={27} />
           <path d="M 170 700 L 169 712 M 230 700 L 231 712" stroke={kit[1]} strokeWidth={27} strokeLinecap="butt" />
         </g>
       )}
@@ -150,14 +150,14 @@ export const Baghdadi: React.FC<BaghdadiProps> = ({ variant = "prison", mood = "
           {/* striped jersey, white collar, number on the chest; shorts below */}
           <clipPath id={`bdKit-${variant}`}><path d="M 200 398 C 292 398 312 482 308 566 C 304 640 264 676 200 676 C 136 676 96 640 92 566 C 88 482 108 398 200 398 Z" /></clipPath>
           <g clipPath={`url(#bdKit-${variant})`}>
-            {[-1, 0, 1].map((k) => <rect key={k} x={182 + k * 72} y={390} width={36} height={300} fill={kit[1]} />)}
-            <rect x={80} y={606} width={240} height={80} fill="#f4f1ea" />
+            {(kit.length > 2 ? [-2, -1, 0, 1, 2] : [-1, 0, 1]).map((k) => <rect key={k} x={kit.length > 2 ? 172 + k * 56 : 182 + k * 72} y={390} width={kit.length > 2 ? 28 : 36} height={300} fill={kit[1]} />)}
+            <rect x={80} y={606} width={240} height={80} fill={kit[2] ?? "#f4f1ea"} />
             <path d="M 200 640 V 690" stroke="#cfc8b8" strokeWidth={4} />
           </g>
           <path d="M 92 606 H 308" stroke={INK} strokeWidth={4} />
           <path d="M 170 402 Q 200 432 230 402" fill="none" stroke={kit[1]} strokeWidth={10} />
           <path d="M 170 402 Q 200 432 230 402" fill="none" stroke={INK} strokeWidth={3} />
-          <text x={200} y={548} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={900} fontSize={84} fill={kit[0]} stroke="#fff" strokeWidth={7} paintOrder="stroke">{num}</text>
+          <text x={200} y={548} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={900} fontSize={84} fill={kit[3] ?? kit[0]} stroke={kit[3] ? INK : "#fff"} strokeWidth={kit[3] ? 5 : 7} paintOrder="stroke">{num}</text>
           <path d="M 200 398 C 292 398 312 482 308 566 C 304 640 264 676 200 676 C 136 676 96 640 92 566 C 88 482 108 398 200 398 Z" fill="none" stroke={INK} strokeWidth={LINE} />
         </g>
       )}

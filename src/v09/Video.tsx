@@ -298,6 +298,87 @@ const S2: React.FC = () => {
   );
 };
 
+
+// HOOK (words 0–11) «هم‌تیمی‌هاش بهش می‌گفتن «مسیِ تیم»؛ چند سال بعد، شد خطرناک‌ترین مرد دنیا.» — split screen, as
+// on the V08 cover: left, under stadium floodlights, the #10 in a garnet-and-blue striped kit with the ball; right,
+// in the dark, the caliph in black before the black flag. The right side lights up on «چند سال بعد».
+const BARCA: [string, string, string, string] = ["#a50044", "#004d98", "#0a3a7a", "#f5c518"];
+const SHook: React.FC = () => {
+  const t = useT();
+  const later = ws(5), danger = ws(9);
+  const inL = lerp(t, 0, 0.35, -600, 0), inR = lerp(t, 0, 0.35, 600, 0);
+  const lit = lerp(t, later, later + 0.5, 0.22, 1);
+  const bt = (t * 2.2) % 1, ballY = 1790 - Math.sin(bt * Math.PI) * 230;
+  const L = "M -20 -20 L 660 -20 L 420 1940 L -20 1940 Z", R = "M 660 -20 L 1100 -20 L 1100 1940 L 420 1940 Z";
+  return (
+    <Stage>
+      <defs>
+        <clipPath id="hkL"><path d={L} /></clipPath><clipPath id="hkR"><path d={R} /></clipPath>
+        <linearGradient id="hkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#07122c" /><stop offset="1" stopColor="#1d3f74" /></linearGradient>
+        <radialGradient id="hkLamp"><stop offset="0" stopColor="#fffbe0" stopOpacity="0.95" /><stop offset="1" stopColor="#fffbe0" stopOpacity="0" /></radialGradient>
+        <linearGradient id="hkDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b0809" /><stop offset="1" stopColor="#2a1012" /></linearGradient>
+      </defs>
+      {/* left: the stadium at night */}
+      <g transform={`translate(${inL} 0)`}><g clipPath="url(#hkL)">
+        <rect width={W} height={H} fill="url(#hkSky)" />
+        {[[90, 300], [520, 260]].map(([x, y], i) => (
+          <g key={i}><path d={`M ${x} ${y} L ${x - 160} 1100 L ${x + 160} 1100 Z`} fill="#fffbe0" opacity={0.07} />
+            <circle cx={x} cy={y} r={160} fill="url(#hkLamp)" opacity={0.5 + 0.1 * Math.sin(t * 9 + i)} />
+            <rect x={x - 46} y={y - 22} width={92} height={44} rx={6} fill="#e8eef4" stroke={INK} strokeWidth={4} />
+            {[0, 1, 2].map((k) => <circle key={k} cx={x - 28 + k * 28} cy={y} r={9} fill="#fffde8" />)}</g>
+        ))}
+        {/* the stands: rows of fans in garnet and blue, flickering phone lights */}
+        <path d="M -20 1080 L -20 880 Q 300 820 700 860 L 700 1080 Z" fill="#14213d" />
+        {Array.from({ length: 70 }, (_, i) => {
+          const x = (i * 53) % 700, y = 900 + ((i * 37) % 150);
+          return <circle key={i} cx={x} cy={y + Math.abs(Math.sin(t * 6 + i)) * -6} r={11} fill={i % 3 === 0 ? "#a50044" : i % 3 === 1 ? "#004d98" : "#f5c518"} opacity={0.75} />;
+        })}
+        {Array.from({ length: 12 }, (_, i) => <circle key={`p${i}`} cx={(i * 97) % 680} cy={910 + ((i * 61) % 120)} r={4} fill="#fff" opacity={Math.sin(t * 5 + i) > 0.3 ? 0.9 : 0.2} />)}
+        <rect x={-20} y={1070} width={720} height={900} fill="#2f7d3c" />
+        {Array.from({ length: 7 }, (_, i) => <rect key={i} x={-20} y={1070 + i * 130} width={720} height={65} fill="#378a45" />)}
+        <path d="M -20 1300 Q 340 1260 700 1300" stroke="#e8f2e8" strokeWidth={7} fill="none" opacity={0.7} />
+        <Cam z={lerp(t, 0, 6, 1.0, 1.05)} cx={300} cy={1700}>
+          <At x={250} y={1780} h={1120}><Baghdadi variant="football" kit={BARCA} blink={blinkAt(t, 1)} look={0.5} /></At>
+          <ellipse cx={410} cy={1780} rx={34 * (0.6 + 0.4 * (1 - Math.sin(bt * Math.PI)))} ry={8} fill="#000" opacity={0.3} />
+          <Ball x={410} y={ballY - 60} r={42} rot={t * 360} />
+        </Cam>
+      </g></g>
+      {/* right: the caliph in the dark */}
+      <g transform={`translate(${inR} 0)`}><g clipPath="url(#hkR)">
+        <rect width={W} height={H} fill="url(#hkDark)" />
+        <g style={{ filter: `brightness(${lit})` }}>
+          <g transform={`translate(590 ${lerp(t, 0, 6, 560, 545)})`} opacity={0.95}><IsFlag w={470} t={t} pole={false} /></g>
+          <rect x={420} width={700} height={H} fill="#000" opacity={0.25} />
+          <Cam z={lerp(t, later, 6, 1.0, 1.06)} cx={820} cy={1700}>
+            <At x={830} y={1900} h={1180}><Baghdadi variant="caliph" mood="stern" blink={blinkAt(t, 3)} look={-0.5} /></At>
+          </Cam>
+        </g>
+        {t > later && Array.from({ length: 14 }, (_, i) => <circle key={i} cx={460 + ((i * 89) % 600)} cy={1900 - (((t - later) * 120 + i * 140) % 1500)} r={3 + (i % 3)} fill="#ff8a3a" opacity={0.6} />)}
+        <rect x={420} width={700} height={H} fill="#c4161c" opacity={t > danger && t < danger + 0.25 ? 0.25 * (1 - (t - danger) / 0.25) : 0} />
+      </g></g>
+      <path d="M 660 -20 L 420 1940" stroke="#ffd36a" strokeWidth={10} transform={`translate(0 ${lerp(t, 0, 0.35, -1960, 0)})`} />
+      {/* labels, top of frame */}
+      <g transform={`translate(270 420) rotate(-3) scale(${pop(t, ws(3), 0.4)})`}>
+        <rect x={-200} y={-62} width={400} height={110} rx={26} fill="#f5c518" stroke={INK} strokeWidth={6} />
+        <Txt x={0} y={18} s={62}>مسیِ تیم</Txt>
+      </g>
+      <g transform={`translate(845 430) rotate(3) scale(${pop(t, danger, 0.4)})`}>
+        <rect x={-190} y={-100} width={380} height={190} rx={24} fill="#c4161c" stroke={INK} strokeWidth={6} />
+        <Txt x={0} y={-22} s={56} fill="#fff">خطرناک‌ترین</Txt>
+        <Txt x={0} y={58} s={56} fill="#fff">مرد دنیا</Txt>
+      </g>
+      <g transform={`translate(975 1130) rotate(-6) scale(${pop(t, ws(10), 0.35)})`}>
+        <rect x={-130} y={-50} width={260} height={100} rx={12} fill="#111" stroke="#ffcc33" strokeWidth={5} />
+        <Latin x={0} y={20} s={52} fill="#ffcc33">$25M</Latin>
+      </g>
+      <Flash t={t} at={later} d={0.25} color="#fff" />
+      <Vignette o={0.35} />
+    </Stage>
+  );
+};
+// the first hook (pitch by the mosque, then the black flag), kept for reference
+export const V09_OLD_HOOK = [S1, S2];
+
 // S3 «اسمش ابراهیم عواد بود؛ ولی دنیا اون رو با اسمِ ابوبکر البغدادی می‌شناسه.» — a young man's framed photo with a
 // name plate; the plate flips to the name the world knows
 const S3: React.FC = () => {
@@ -993,7 +1074,7 @@ const SOut: React.FC<{ yt?: boolean }> = ({ yt }) => {
 };
 
 const SCENE_LIST: [number, React.FC][] = [
-  [0, S1], [5, S2], [12, S3], [25, S4], [45, S5], [54, S6], [70, S7], [82, S8], [92, S9], [97, S10], [106, S11],
+  [0, SHook], [12, S3], [25, S4], [45, S5], [54, S6], [70, S7], [82, S8], [92, S9], [97, S10], [106, S11],
   [116, S12], [134, S13], [151, S14], [159, S15], [169, S16], [181, S17], [195, S18], [216, S19], [226, S20],
   [247, S21], [261, S22], [271, S23], [280, SOut],
 ];
