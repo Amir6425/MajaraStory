@@ -97,9 +97,9 @@ export const Goal: React.FC<{ x: number; y: number; s?: number; shake?: number }
   </g>
 );
 
-// a star striker seen from behind: sky-blue/white striped shirt, number 10 on the back, long hair (the famous
+// a star striker seen from behind: sky-blue/white striped shirt, number 10 on the back, dark curly hair (the famous
 // left-footer the mosque team compared him with — shown from behind, no likeness). 400x800 box, feet at 766.
-export const Striker: React.FC<{ height?: number; name?: string; t?: number }> = ({ height = 800, name = "MESSI", t = 0 }) => {
+export const Striker: React.FC<{ height?: number; name?: string; t?: number }> = ({ height = 800, name = "MARADONA", t = 0 }) => {
   const arm = Math.sin(t * 2) * 6;
   return (
     <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
@@ -112,14 +112,14 @@ export const Striker: React.FC<{ height?: number; name?: string; t?: number }> =
       <path d="M 200 396 C 290 396 312 480 306 566 C 302 630 266 664 200 664 C 134 664 98 630 94 566 C 88 480 110 396 200 396 Z" fill="#fbfaf5" />
       <g clipPath="url(#stShirt)">{[-2, -1, 0, 1, 2].map((k) => <rect key={k} x={182 + k * 64} y={390} width={34} height={300} fill="#7ec3ea" />)}<rect x={80} y={606} width={240} height={80} fill="#1d1d24" /></g>
       <path d="M 200 396 C 290 396 312 480 306 566 C 302 630 266 664 200 664 C 134 664 98 630 94 566 C 88 480 110 396 200 396 Z" fill="none" stroke={INK} strokeWidth={6} />
-      <text x={200} y={458} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={900} fontSize={34} letterSpacing={3} fill="#1d1d24">{name}</text>
+      <text x={200} y={458} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={900} fontSize={25} letterSpacing={1} fill="#1d1d24">{name}</text>
       <text x={200} y={566} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={900} fontSize={110} fill="#1d1d24" stroke="#fbfaf5" strokeWidth={6} paintOrder="stroke">10</text>
       {/* back of the head: hair to the collar, a beard edge at the jaw */}
       <path d="M 172 360 L 172 404 L 228 404 L 228 360 Z" fill="#c4936f" stroke={INK} strokeWidth={4} />
       <ellipse cx={108} cy={268} rx={14} ry={24} fill="#d6a684" stroke={INK} strokeWidth={5} />
       <ellipse cx={292} cy={268} rx={14} ry={24} fill="#d6a684" stroke={INK} strokeWidth={5} />
-      <path d="M 200 122 C 266 122 294 172 292 246 C 290 320 270 372 200 380 C 130 372 110 320 108 246 C 106 172 134 122 200 122 Z" fill="#4a3324" stroke={INK} strokeWidth={6} />
-      <path d="M 140 200 C 170 180 230 180 260 200 M 130 260 C 170 240 230 240 270 260 M 140 320 C 170 304 230 304 260 320" stroke="#5e4330" strokeWidth={5} fill="none" strokeLinecap="round" />
+      <path d="M 200 122 C 266 122 294 172 292 246 C 290 320 270 372 200 380 C 130 372 110 320 108 246 C 106 172 134 122 200 122 Z" fill="#1d1410" stroke={INK} strokeWidth={6} />
+      {[[150, 170], [200, 150], [250, 170], [135, 225], [185, 210], [235, 210], [270, 235], [150, 285], [200, 270], [250, 290], [170, 335], [230, 340]].map(([cx, cy], i) => <path key={i} d={`M ${cx - 16} ${cy} a 16 14 0 1 1 32 0`} stroke="#3a2a20" strokeWidth={5} fill="none" strokeLinecap="round" />)}
     </svg>
   );
 };

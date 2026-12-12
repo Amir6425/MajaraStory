@@ -19,7 +19,7 @@ import { Ball, Diploma, EyeChart, Goal, Malwiya, Rahl, Sign, SmallMosque, Strike
 import { AUDIO_LEN, WORDS } from "./words";
 import { AUDIO_LEN_YT, WORDS_YT } from "./words-yt";
 
-// Video 09 — Abu Bakr al-Baghdadi, "the mosque team's Messi". Persian narration, voice: Peyman (as in the Saddam
+// Video 09 — Abu Bakr al-Baghdadi, "the mosque team's Maradona". Persian narration, voice: Peyman (as in the Saddam
 // video). 1080x1920, 30 fps. Times are seconds of public/vo9/narration-insta.mp3 (the YouTube file is identical up
 // to word 280, then has its own ending line); word i starts at WORDS[i][0].
 const W = 1080, H = 1920;
@@ -239,8 +239,8 @@ const Stamp: React.FC<{ x: number; y: number; k: number; text: string; color?: s
 ) : null;
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════
-// S1 «هم‌تیمی‌هاش بهش می‌گفتن «مسیِ تیم»؛» — a dusty pitch by the mosque: the #10 in green and white dribbles past
-// a defender, the ball sails in; teammates throw their arms up: «مسی!»
+// S1 «هم‌تیمی‌هاش بهش می‌گفتن «مارادونای تیم»؛» — a dusty pitch by the mosque: the #10 in green and white dribbles past
+// a defender, the ball sails in; teammates throw their arms up: «مارادونا!»
 const S1: React.FC = () => {
   const t = useT();
   const a = cut(0), b = cut(5);
@@ -258,8 +258,8 @@ const S1: React.FC = () => {
         <Walker t={t} t0={a} t1={kick} x0={260} x1={500} y0={1690} y1={1680} h0={860} h1={880} seed={1}><Baghdadi variant="football" kit={KIT} blink={blinkAt(t, 1)} /></Walker>
         <Ball x={bx} y={by} r={lerp(t, kick, kick + 0.6, 34, 18)} rot={t * 400} />
       </Cam>
-      <Bubble x={300} y={560} k={pop(t, ws(3) + 0.3)} text="مسی!" s={80} dir={-1} />
-      <Bubble x={800} y={430} k={pop(t, ws(4))} text="مسیِ تیم!" s={64} dir={1} fill="#ffcc33" />
+      <Bubble x={300} y={560} k={pop(t, ws(3) + 0.3)} text="مارادونا!" s={80} dir={-1} />
+      <Bubble x={800} y={430} k={pop(t, ws(4))} text="مارادونای تیم!" s={64} dir={1} fill="#ffcc33" />
       <Vignette o={0.3} />
     </Stage>
   );
@@ -299,10 +299,10 @@ const S2: React.FC = () => {
 };
 
 
-// HOOK (words 0–11) «هم‌تیمی‌هاش بهش می‌گفتن «مسیِ تیم»؛ چند سال بعد، شد خطرناک‌ترین مرد دنیا.» — split screen, as
+// HOOK (words 0–11) «هم‌تیمی‌هاش بهش می‌گفتن «مارادونای تیم»؛ چند سال بعد، شد خطرناک‌ترین مرد دنیا.» — split screen, as
 // on the V08 cover: left, under stadium floodlights, the #10 in a garnet-and-blue striped kit with the ball; right,
 // in the dark, the caliph in black before the black flag. The right side lights up on «چند سال بعد».
-const BARCA: [string, string, string, string] = ["#a50044", "#004d98", "#0a3a7a", "#f5c518"];
+const BARCA: [string, string, string, string] = ["#fbfaf5", "#75aadb", "#1d1d24", "#1d2b5a"]; // Maradona's Argentina: sky-blue and white stripes, black shorts
 const SHook: React.FC = () => {
   const t = useT();
   const later = ws(5), danger = ws(9);
@@ -331,7 +331,7 @@ const SHook: React.FC = () => {
         <path d="M -20 1080 L -20 880 Q 300 820 700 860 L 700 1080 Z" fill="#14213d" />
         {Array.from({ length: 70 }, (_, i) => {
           const x = (i * 53) % 700, y = 900 + ((i * 37) % 150);
-          return <circle key={i} cx={x} cy={y + Math.abs(Math.sin(t * 6 + i)) * -6} r={11} fill={i % 3 === 0 ? "#a50044" : i % 3 === 1 ? "#004d98" : "#f5c518"} opacity={0.75} />;
+          return <circle key={i} cx={x} cy={y + Math.abs(Math.sin(t * 6 + i)) * -6} r={11} fill={i % 3 === 0 ? "#75aadb" : i % 3 === 1 ? "#fbfaf5" : "#f5c518"} opacity={0.75} />;
         })}
         {Array.from({ length: 12 }, (_, i) => <circle key={`p${i}`} cx={(i * 97) % 680} cy={910 + ((i * 61) % 120)} r={4} fill="#fff" opacity={Math.sin(t * 5 + i) > 0.3 ? 0.9 : 0.2} />)}
         <rect x={-20} y={1070} width={720} height={900} fill="#2f7d3c" />
@@ -360,7 +360,7 @@ const SHook: React.FC = () => {
       {/* labels, top of frame */}
       <g transform={`translate(270 420) rotate(-3) scale(${pop(t, ws(3), 0.4)})`}>
         <rect x={-200} y={-62} width={400} height={110} rx={26} fill="#f5c518" stroke={INK} strokeWidth={6} />
-        <Txt x={0} y={18} s={62}>مسیِ تیم</Txt>
+        <Txt x={0} y={18} s={62}>مارادونای تیم</Txt>
       </g>
       <g transform={`translate(845 430) rotate(3) scale(${pop(t, danger, 0.4)})`}>
         <rect x={-190} y={-100} width={380} height={190} rx={24} fill="#c4161c" stroke={INK} strokeWidth={6} />
@@ -555,8 +555,8 @@ const S8: React.FC = () => {
   );
 };
 
-// S9 «هم‌تیمی‌هاش بهش می‌گفتن «مسیِ ما».» — split screen: the famous #10 seen from behind in the sky-blue stripes,
-// and the mosque team's #10 in green; «مسی» ↔ «مسیِ ما»
+// S9 «هم‌تیمی‌هاش بهش می‌گفتن «مارادونای ما».» — split screen: the famous #10 seen from behind in the sky-blue stripes,
+// and the mosque team's #10 in green; «مارادونا» ↔ «مارادونای ما»
 const S9: React.FC = () => {
   const t = useT();
   const a = cut(92);
@@ -572,8 +572,8 @@ const S9: React.FC = () => {
       <g transform={`translate(0 ${(1 - k2) * 200})`} opacity={k2}><At x={810} y={1560} h={980}><Baghdadi variant="football" kit={KIT} blink={blinkAt(t, 2)} /></At></g>
       <path d="M 540 0 V 1920" stroke="#fff" strokeWidth={10} />
       <g transform={`translate(540 760) scale(${pop(t, ws(95) + 0.2, 0.35)})`}><circle r={70} fill="#ffcc33" stroke={INK} strokeWidth={6} /><Txt x={0} y={22} s={64}>=</Txt></g>
-      <Badge x={270} y={420} k={k1} text="مسی" bg="#7ec3ea" fg={INK} s={70} />
-      <Badge x={810} y={420} k={k2} text="مسیِ ما" bg="#ffcc33" fg={INK} s={70} />
+      <Badge x={270} y={420} k={k1} text="مارادونا" bg="#7ec3ea" fg={INK} s={70} />
+      <Badge x={810} y={420} k={k2} text="مارادونای ما" bg="#ffcc33" fg={INK} s={70} />
       <Vignette o={0.3} />
     </Stage>
   );
@@ -993,7 +993,7 @@ const S22: React.FC = () => {
   );
 };
 
-// S23 «مسیِ تیم مسجد، حالا رهبر وحشی‌ترین گروه دنیا بود.» — the two #10s face each other across a torn line: the boy
+// S23 «مارادونای تیم مسجد، حالا رهبر وحشی‌ترین گروه دنیا بود.» — the two #10s face each other across a torn line: the boy
 // in green on the sunny pitch, and the caliph in black
 const S23: React.FC = () => {
   const t = useT();
@@ -1015,7 +1015,7 @@ const S23: React.FC = () => {
         <BagAt x={810} y={1860} h={1080} variant="caliph" mood="stern" blink={blinkAt(t, 3)} />
       </g>
       {split < 1075 && <path d={`M ${split} 0 L ${split + 20} 300 L ${split - 16} 700 L ${split + 18} 1100 L ${split - 12} 1500 L ${split} 1920`} stroke="#fff" strokeWidth={10} fill="none" />}
-      <Badge x={split < 1000 ? 270 : 540} y={400} k={pop(t, a + 0.05, 0.35)} text="مسیِ تیم مسجد" bg={KIT[0]} s={split < 1000 ? 50 : 64} />
+      <Badge x={split < 1000 ? 270 : 540} y={400} k={pop(t, a + 0.05, 0.35)} text="مارادونای تیم مسجد" bg={KIT[0]} s={split < 1000 ? 50 : 64} />
       <Badge x={810} y={400} k={pop(t, ws(276), 0.35)} text="رهبر داعش" bg="#c4161c" s={50} />
       <Vignette o={0.4} />
     </Stage>
