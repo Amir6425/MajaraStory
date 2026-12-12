@@ -27,7 +27,7 @@ import { BalconyClose, BalconyWide, ElenaSheet, RomaniaSheet } from "./v05/Previ
 import { V03, V03_FRAMES } from "./v03/Video";
 import { V04, V04_FRAMES } from "./v04/Video";
 import { V05, V05_FRAMES } from "./v05/Video";
-import { V06, V06_FRAMES } from "./v06/Video";
+import { V06, V06_FRAMES, V06_FRAMES_YT } from "./v06/Video";
 import { V07, V07_FRAMES, V07_FRAMES_YT } from "./v07/Video";
 import { V07Cover } from "./v07/Cover";
 import { V08Cover } from "./v08/Cover";
@@ -82,6 +82,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V05-Cover" component={V05Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V06-Cover" component={V06Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V06-BinLaden" component={V06} width={1080} height={1920} fps={30} durationInFrames={V06_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V06-BinLaden-YT" component={V06} width={1080} height={1920} fps={30} durationInFrames={V06_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="V07-Hitler" component={V07} width={1080} height={1920} fps={30} durationInFrames={V07_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V07-Hitler-YT" component={V07} width={1080} height={1920} fps={30} durationInFrames={V07_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="V08-Sharaa" component={V08} width={1080} height={1920} fps={30} durationInFrames={V08_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
