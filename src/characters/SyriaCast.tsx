@@ -414,7 +414,7 @@ export const Sharaa: React.FC<Base & { variant?: "fighter" | "suit"; mood?: Mood
 };
 
 // an opposition fighter (Dec 2024) -----------------------------------------------------------------------------
-export const Fighter: React.FC<Base & { gear?: "band" | "cap" | "keffiyeh" | "mask"; tone?: number; rifle?: boolean; beard?: boolean; seed?: number }> = ({ gear = "band", tone = 0, rifle = true, beard = true, seed = 0, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+export const Fighter: React.FC<Base & { gear?: "band" | "cap" | "keffiyeh" | "mask"; tone?: number; rifle?: boolean; beard?: boolean; seed?: number; plain?: boolean }> = ({ gear = "band", tone = 0, rifle = true, beard = true, seed = 0, plain = false, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const SKIN = ["#d8aa82", "#c08a62", "#a87452"][Math.round(cl(tone) * 2)], SHADE = "#946240";
   const open = 12 * (1 - cl(blink));
   const id = `ft-${gear}-${seed}`;
@@ -430,13 +430,14 @@ export const Fighter: React.FC<Base & { gear?: "band" | "cap" | "keffiyeh" | "ma
       {[0, 1, 2, 3].map((i) => <rect key={i} x={130 + i * 38} y={530} width={30} height={56} rx={5} fill="#4f4e38" stroke={INK} strokeWidth={3} />)}
       <path d="M 140 404 L 130 520 M 260 404 L 270 520" stroke="#3e3c2c" strokeWidth={14} />
       <Arms color="#6e6c50" skin={SKIN} wave={wave} vSign />
-      <RevPatch x={290} y={480} w={30} rot={8} />
+      {!plain && <RevPatch x={290} y={480} w={30} rot={8} />}
       {rifle && <Rifle x={128} y={610} rot={-16} />}
       <path d="M 172 356 L 172 404 L 228 404 L 228 356 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
       {gear !== "mask" && gear !== "keffiyeh" && [104, 296].map((x) => <ellipse key={x} cx={x} cy={272} rx={16} ry={27} fill={SKIN} stroke={INK} strokeWidth={LINE} />)}
       <path d="M 200 124 C 266 124 296 172 296 240 C 296 304 288 346 268 374 C 248 400 226 410 200 410 C 174 410 152 400 132 374 C 112 346 104 304 104 240 C 104 172 134 124 200 124 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
       {gear !== "mask" && <path d="M 106 230 C 100 168 142 124 200 122 C 258 124 300 168 294 230 C 282 196 254 178 200 176 C 146 178 118 196 106 230 Z" fill="#1a1411" stroke={INK} strokeWidth={4} strokeLinejoin="round" />}
-      {gear === "band" && (
+      {gear === "band" && plain && <path d="M 102 202 C 150 182 250 182 298 202 L 298 232 C 250 212 150 212 102 232 Z M 298 210 L 334 236 L 324 248 Z" fill="#111" stroke={INK} strokeWidth={3} />}
+      {gear === "band" && !plain && (
         <g>
           <path d="M 102 202 C 150 182 250 182 298 202 L 298 212 C 250 192 150 192 102 212 Z" fill="#1f8a3a" />
           <path d="M 102 212 C 150 192 250 192 298 212 L 298 224 C 250 204 150 204 102 224 Z" fill="#fff" />
@@ -450,7 +451,7 @@ export const Fighter: React.FC<Base & { gear?: "band" | "cap" | "keffiyeh" | "ma
         <g>
           <path d="M 104 206 C 102 146 150 112 204 112 C 258 112 300 146 296 206 Z" fill="#6e6c50" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
           <path d="M 104 206 Q 60 214 70 226 Q 140 222 200 214 Z" fill="#4f4e38" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-          <RevPatch x={180} y={150} w={40} />
+          {!plain && <RevPatch x={180} y={150} w={40} />}
         </g>
       )}
       {gear === "keffiyeh" && (
