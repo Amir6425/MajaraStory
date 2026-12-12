@@ -327,7 +327,7 @@ export const CargoPlane: React.FC<{ x: number; y: number; s?: number; ramp?: num
     </g>
     <text x={-140} y={-122} fontFamily="Arial" fontWeight={800} fontSize={30} fill="#2a3038" letterSpacing={2}>U.S. AIR FORCE</text>
     </>}
-    {unmarked && <text x={-140} y={-122} fontFamily="Arial" fontWeight={800} fontSize={30} fill="#2a3038" letterSpacing={2}>78854</text>}
+    {unmarked && <text x={50} y={-122} transform="scale(-1 1)" fontFamily="Arial" fontWeight={800} fontSize={30} fill="#2a3038" letterSpacing={2}>78854</text>}
     {/* rear ramp, hinged at (300,-110), lowered onto the ground */}
     <g transform={`rotate(${-62 * (1 - ramp) + 18 * ramp} 300 -110)`}>
       <path d="M 300 -110 L 470 -110 L 470 -94 L 300 -86 Z" fill="#6f777e" stroke={INK} strokeWidth={5} strokeLinejoin="round" />

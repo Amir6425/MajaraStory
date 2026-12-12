@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { FONT_NUM } from "../fonts";
 import { Julani, TrumpFull } from "../characters/JulaniCast";
-import { Bashar, Fighter, SyriaFlag } from "../characters/SyriaCast";
+import { Bashar, Fighter, Hafez, SyriaFlag } from "../characters/SyriaCast";
 import { Baghdadi, IsFlag } from "../characters/Baghdadi";
 import { Soldier } from "../characters/Soldier";
 import { Saddam } from "../characters/Saddam";
@@ -259,12 +259,12 @@ const S1: React.FC = () => {
       </g>}
       <Cam z={after ? lerp(t, sw, b, 1.08, 1.0) : lerp(t, 0, sw, 0.92, 1.06)} cy={1000}>
         {!after ? (
-          <WantedPoster x={540} y={1020} s={1.1} rot={-2}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} /></WantedPoster>
+          <WantedPoster x={540} y={1000} s={1.0} rot={-2}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} /></WantedPoster>
         ) : (
-          <Framed x={540} y={1000} w={520} k={pop(t, sw, 0.4)} frame="#d8b25a" bg="#d8ccb4" sepia={false} label="رئیس‌جمهورِ سوریه"><Julani variant="suit" mood="smile" blink={blinkAt(t, 2)} /></Framed>
+          <Framed x={540} y={940} w={500} k={pop(t, sw, 0.4)} frame="#d8b25a" bg="#d8ccb4" sepia={false} label="رئیس‌جمهورِ سوریه"><Julani variant="suit" mood="smile" blink={blinkAt(t, 2)} /></Framed>
         )}
       </Cam>
-      {!after && <Badge x={540} y={1700} k={pop(t, ws(0))} text="۱۰ میلیون دلار" s={78} rot={-3} />}
+      {!after && <Badge x={540} y={400} k={pop(t, ws(0))} text="۱۰ میلیون دلار" s={78} rot={-3} />}
       <Flash t={t} at={sw} d={0.35} />
       <Vignette o={0.55} />
     </Stage>
@@ -285,14 +285,14 @@ const S2: React.FC = () => {
       <Skyline y={1300} c="#3a4660" hill="#56607a" />
       <rect x={0} y={1300} width={W} height={620} fill="#3a2a22" />
       <Cam z={lerp(t, a, b, 1.0, 1.06)} cy={1100}>
-        <SyFlag x={70} y={620} w={240} t={t} />
+        <SyFlag x={40} y={720} w={200} t={t} />
         <At x={430} y={1640} h={1050}><Julani variant="suit" talk={t < ws(12) ? talkAt(t) * 0.5 : 0} blink={blinkAt(t, 1)} wave={0.12} /></At>
         <path d="M 290 1360 L 570 1360 L 610 1780 L 250 1780 Z" fill="#5a3a22" stroke={INK} strokeWidth={6} />
         <path d="M 430 1360 V 1290 M 430 1290 L 470 1260" stroke="#222" strokeWidth={8} />
         <circle cx={430} cy={1540} r={60} fill="#d8b25a" stroke={INK} strokeWidth={5} />
         <circle cx={430} cy={1540} r={38} fill="#1f8a3a" />
       </Cam>
-      <NamePlate x={380} y={1860} k={pop(t, ws(10) - 0.1)} text="احمد شرع" s={0.95} />
+      <NamePlate x={360} y={520} k={pop(t, ws(10) - 0.1)} text="احمد شرع" s={0.95} />
       {/* right: Idlib at night, the turban and the camo */}
       <g clipPath="url(#s2R)">
         <rect width={W} height={H} fill="#141210" />
@@ -302,7 +302,7 @@ const S2: React.FC = () => {
         <rect width={W} height={H} fill="#5a1a10" opacity={0.25} />
       </g>
       {split > 0 && <path d={`M ${W + 10 - 640 * split} -10 L ${W + 10 - 400 * split} ${H + 10}`} stroke="#ffcc33" strokeWidth={10} />}
-      <NamePlate x={800} y={1840} k={pop(t, ws(16) - 0.1)} text="ابومحمد جولانی" s={0.82} bg="#1a1a1a" fg="#ffcc33" rot={-3} />
+      <NamePlate x={790} y={640} k={pop(t, ws(16) - 0.1)} text="ابومحمد جولانی" s={0.8} bg="#1a1a1a" fg="#ffcc33" rot={-3} />
       <Vignette o={0.5} />
     </Stage>
   );
@@ -364,7 +364,7 @@ const S4: React.FC = () => {
           <path d="M -60 -122 L -86 -80 L -6 -80 L -6 -122 Z M 6 -122 L 6 -80 L 100 -80 L 72 -122 Z" fill="#5a6a78" stroke={INK} strokeWidth={3} />
           {[-110, 110].map((cx) => <circle key={cx} cx={cx} cy={-14} r={30} fill="#2a2622" stroke={INK} strokeWidth={4} />)}
         </g>
-        <Walker t={t} t0={a} t1={b + 0.5} x0={300} x1={480} y0={1800} y1={1740} h0={760} h1={720} seed={2}><Julani variant="young" blink={blinkAt(t, 1)} look={0.3} /></Walker>
+        <Walker t={t} t0={a} t1={b + 0.5} x0={300} x1={460} y0={1740} y1={1700} h0={840} h1={800} seed={2}><Julani variant="young" blink={blinkAt(t, 1)} look={0.3} /></Walker>
       </Cam>
       <Badge x={280} y={420} k={pop(t, ws(35))} text="دمشق، محله‌ی مزه" bg="#f4f1ea" fg={INK} s={52} rot={-3} />
       <Grade o={0.12} color="160,120,70" />
@@ -390,7 +390,7 @@ const S5: React.FC = () => {
         {blasts.map((bt, i) => <Fireball key={i} x={[300, 760, 520, 180][i]} y={[1060, 1000, 1120, 1180][i]} k={lin(t, bt, bt + 0.9, 0, 1)} s={0.9} />)}
         <Heli x={lin(t, a, b, -200, 1300)} y={420} s={0.55} t={t} kind="hawk" />
         <Heli x={lin(t, a, b, -500, 1000)} y={560} s={0.42} t={t} kind="hawk" />
-        <Jet x={lin(t, a, b, 1300, -300)} y={300} s={0.5} flip />
+        <Jet x={lin(t, a, b, 1300, -300)} y={680} s={0.5} flip />
         <Ground y={1260} c="#2a3424" />
         <Abrams x={lin(t, a, b, -100, 380)} y={1560} s={0.95} t={t} fire={t > ws(49) && t < ws(49) + 0.25 ? 1 : 0} />
         <Abrams x={lin(t, a, b, -700, -150)} y={1720} s={0.85} t={t + 1} />
@@ -428,7 +428,14 @@ const S6: React.FC = () => {
           <text x={0} y={-300} textAnchor="middle" fontFamily={FONT_NUM} fontSize={50} fill="#fff">العراق ←</text>
           <text x={0} y={-248} textAnchor="middle" fontFamily="Arial" fontWeight={900} fontSize={34} fill="#fff">IRAQ</text>
         </g>
-        <Walker t={t} t0={a} t1={b} x0={420} x1={500} y0={1900} y1={1420} h0={900} h1={420} seed={1}><Julani variant="fighter" rifle blink={blinkAt(t, 1)} /></Walker>
+        {/* smoke of the war rising beyond the border */}
+        <Smoke x={760} y={1040} t={t} s={0.9} color="#6a5a4a" />
+        <Smoke x={180} y={1060} t={t + 2} s={0.7} color="#7a6a58" />
+        {/* a pickup of fighters far back on the road, kicking up dust */}
+        <Technical x={lin(t, a, b, 560, 600)} y={1230} s={0.32} t={t} flag="black" gunner dust />
+        {/* his companions marching behind him, then he strides towards us: going to war */}
+        {[0, 1].map((i) => <Walker key={i} t={t} t0={a} t1={b} x0={[380, 680][i]} x1={[250, 800][i]} y0={1240} y1={1500} h0={300} h1={560} seed={i + 3}><Fighter gear={(["keffiyeh", "band"] as const)[i]} seed={i + 6} tone={i * 0.5} blink={blinkAt(t, i + 4)} /></Walker>)}
+        <Walker t={t} t0={a} t1={b} x0={530} x1={500} y0={1290} y1={1760} h0={380} h1={860} seed={1}><Julani variant="fighter" mood="stern" rifle blink={blinkAt(t, 1)} /></Walker>
       </Cam>
       <MapInset id="s6m" x={760} y={470} w={460} h={360} k={pop(t, ws(55) - 0.1, 0.45)} rot={3} c={[34.0, 40.0]} z={0.6} title="به عراق">
         <MapArrow pts={[geo(...CITY.damascus), geo(33.8, 40.5), geo(33.3, 44.4)]} k={lin(t, ws(55), ws(56) + 0.5, 0, 1)} w={18} />
@@ -436,9 +443,9 @@ const S6: React.FC = () => {
       </MapInset>
       {dark > 0 && <g opacity={dark}>
         <rect width={W} height={H} fill="#0a0806" opacity={0.75} />
-        <path d={`M 340 380 V 1500`} stroke="#555" strokeWidth={10} />
-        <path d={`M 344 400 q 120 ${Math.sin(t * 5) * 14} 240 0 q 120 ${-Math.sin(t * 5) * 14} 240 0 v 300 q -120 ${Math.sin(t * 5) * 14} -240 0 q -120 ${-Math.sin(t * 5) * 14} -240 0 Z`} fill="#111" stroke="#333" strokeWidth={4} />
-        <Badge x={540} y={1180} k={pop(t, ws(59) - 0.1)} text="القاعده" bg="#111" fg="#fff" s={96} />
+        <path d={`M 300 360 V 1000`} stroke="#777" strokeWidth={10} />
+        <path d={`M 304 380 q 120 ${Math.sin(t * 5) * 14} 240 0 q 120 ${-Math.sin(t * 5) * 14} 240 0 v 300 q -120 ${Math.sin(t * 5) * 14} -240 0 q -120 ${-Math.sin(t * 5) * 14} -240 0 Z`} fill="#111" stroke="#444" strokeWidth={4} />
+        <Badge x={540} y={860} k={pop(t, ws(59) - 0.1)} text="القاعده" bg="#111" fg="#fff" s={96} />
       </g>}
       <Vignette o={0.45} />
     </Stage>
@@ -491,7 +498,7 @@ const S8: React.FC = () => {
         <Fence y={1500} h={300} />
         <Wire x0={-60} x1={1140} y={1200} />
         <Wire x0={-60} x1={1140} y={1500 - 300} />
-        <At x={540} y={1960} h={1000}><Julani variant="prisoner" mood="neutral" blink={blinkAt(t, 1)} look={-0.3} /></At>
+        <At x={540} y={1800} h={1050}><Julani variant="prisoner" mood="neutral" blink={blinkAt(t, 1)} look={-0.3} /></At>
         <Fence y={1960} h={380} o={0.9} />
         <Wire x0={-60} x1={1140} y={1280} color="#2a2420" />
       </Cam>
@@ -519,8 +526,8 @@ const S9: React.FC = () => {
         <Tent x={180} y={1160} s={0.9} />
         <Tent x={900} y={1150} s={0.8} />
         <Tower x={1000} y={1120} s={0.8} />
-        <At x={330} y={1820} h={1000}><Julani variant="prisoner" blink={blinkAt(t, 1)} look={0.6} /></At>
-        <At x={760} y={1820} h={1000}><Baghdadi variant="prison" mood="stern" blink={blinkAt(t, 2)} look={-0.5} /></At>
+        <At x={330} y={1760} h={1050}><Julani variant="prisoner" blink={blinkAt(t, 1)} look={0.6} /></At>
+        <At x={760} y={1760} h={1050}><Baghdadi variant="prison" mood="stern" blink={blinkAt(t, 2)} look={-0.5} /></At>
         <Fence y={1900} h={520} o={0.85} />
         <Wire x0={-60} x1={1140} y={1380} color="#2a2420" />
       </Cam>
@@ -529,10 +536,10 @@ const S9: React.FC = () => {
       {later > 0 && <g opacity={later}>
         <rect width={W} height={H} fill="#0c0a08" />
         <Smoke x={540} y={700} t={t} s={1.6} color="#2a2624" />
-        <g transform="translate(160 480)"><IsFlag w={420} t={t} /></g>
+        <g transform="translate(110 560)"><IsFlag w={360} t={t} /></g>
         <At x={560} y={1800} h={1150}><Baghdadi variant="caliph" mood="stern" wave={0.5} blink={blinkAt(t, 3)} talk={talkAt(t) * 0.4} /></At>
         <Flames x={540} y={1900} w={1200} h={180} t={t} o={0.8} />
-        <Badge x={540} y={1560} k={pop(t, ws(83) - 0.1)} text="رهبر داعش" bg="#111" fg="#fff" s={80} />
+        <Badge x={540} y={400} k={pop(t, ws(83) - 0.1)} text="رهبر داعش" bg="#111" fg="#fff" s={80} />
       </g>}
       <Flash t={t} at={ws(82) - 0.15} d={0.25} color="#000" />
       <Vignette o={0.55} />
@@ -591,7 +598,7 @@ const S11: React.FC = () => {
         <Tank x={lin(t, a, ws(103), 1300, 820)} y={1820} s={1.1} flip />
         <Muzzle x={lin(t, a, ws(103), 1300, 820) - 260} y={1730} on={t > ws(101) && t < ws(101) + 0.15} s={1.4} rot={180} />
       </Cam>
-      <Badge x={540} y={430} k={pop(t, ws(93) - 0.1)} text="سوریه ۲۰۱۱" s={78} />
+      <Badge x={540} y={430} k={pop(t, ws(93) - 0.1) * (1 - m)} text="سوریه ۲۰۱۱" s={78} />
       {m > 0 && <g opacity={m}>
         <rect width={W} height={H} fill="#1a1612" opacity={0.6} />
         <MapInset id="s11m" x={540} y={1000} w={900} h={900} k={1} c={[35.0, 40.0]} z={1.0}>
@@ -627,9 +634,9 @@ const S12: React.FC = () => {
         {[[120, 1640], [190, 1620], [940, 1660]].map(([x, y], i) => <g key={i}><rect x={x - 50} y={y - 50} width={100} height={60} fill="#5a6a3a" stroke={INK} strokeWidth={4} /><path d={`M ${x - 50} ${y - 30} h 100`} stroke={INK} strokeWidth={3} /></g>)}
         <Flames x={540} y={1700} w={160} h={140} t={t} />
         <circle cx={540} cy={1640} r={420} fill="#ff8a3a" opacity={0.12} />
-        <At x={300} y={1880} h={760} flip><Fighter gear="keffiyeh" tone={0.6} seed={2} blink={blinkAt(t, 4)} /></At>
-        <At x={800} y={1880} h={760}><Fighter gear="mask" seed={4} blink={blinkAt(t, 5)} /></At>
-        <At x={540} y={1840} h={960}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} talk={talkAt(t) * 0.4} /></At>
+        <At x={280} y={1800} h={820} flip><Fighter gear="keffiyeh" tone={0.6} seed={2} blink={blinkAt(t, 4)} /></At>
+        <At x={810} y={1800} h={820}><Fighter gear="mask" seed={4} blink={blinkAt(t, 5)} /></At>
+        <At x={540} y={1760} h={1020}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} talk={talkAt(t) * 0.4} /></At>
       </Cam>
       <Badge x={540} y={460} k={pop(t, ws(112) - 0.1)} text="جبهه‌ی النصره" bg="#111" fg="#fff" s={84} />
       <Badge x={540} y={600} k={pop(t, ws(115) - 0.1)} text="۲۰۱۲" s={56} rot={-3} />
@@ -649,7 +656,7 @@ const S13: React.FC = () => {
       <rect width={W} height={H} fill="#1a1612" />
       <Cam z={lerp(t, a, b, 1.0, 1.06)} cy={1000}>
         {/* the old TV */}
-        <g transform="translate(540 720)">
+        <g transform="translate(540 690)">
           <rect x={-400} y={-300} width={800} height={560} rx={40} fill="#3a3430" stroke={INK} strokeWidth={8} />
           <rect x={-350} y={-260} width={620} height={470} rx={30} fill="#0c0a08" />
           <g clipPath="url(#s13tv)">
@@ -663,21 +670,21 @@ const S13: React.FC = () => {
         </g>
         {/* the speech bubble */}
         {t > ws(120) && t < ws(128) && (
-          <g transform={`translate(560 1240) scale(${pop(t, ws(120))})`}>
-            <path d="M -440 -120 H 440 V 120 H -120 L -220 200 L -200 120 H -440 Z" fill="#fff" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+          <g transform={`translate(540 1100) scale(${pop(t, ws(120))})`}>
+            <path d="M -440 -110 H -60 L 0 -190 L 40 -110 H 440 V 110 H -440 Z" fill="#fff" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
             <Txt x={0} y={-20} s={52}>«النصره باید زیرِ</Txt>
             <Txt x={0} y={60} s={52}>پرچمِ داعش باشه!»</Txt>
           </g>
         )}
         {/* Julani in the foreground, his back half to us, then turning: no */}
-        <At x={no ? 540 : 860} y={1980} h={no ? 1100 : 900}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} look={no ? Math.sin(t * 14) * (t < ws(131) ? 1 : 0) : -1} /></At>
+        {no && <g transform={`translate(540 1840) scale(${0.85 + 0.15 * pop(t, ws(129) - 0.15, 0.35)}) translate(-540 -1840)`}><At x={540} y={1840} h={1000}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} look={Math.sin(t * 14) * (t < ws(131) ? 1 : 0)} /></At></g>}
       </Cam>
-      {no && <g transform={`translate(540 760) rotate(-10) scale(${pop(t, ws(129) - 0.1, 0.3)})`}>
+      {no && t < ws(133) - 0.1 && <g transform={`translate(540 700) rotate(-10) scale(${pop(t, ws(129) - 0.1, 0.3)})`}>
         <rect x={-230} y={-120} width={460} height={200} rx={20} fill="none" stroke="#e2372b" strokeWidth={16} />
         <Txt x={0} y={50} s={170} fill="#e2372b">نه!</Txt>
       </g>}
-      <Badge x={540} y={330} k={pop(t, ws(117))} text="۲۰۱۳" s={64} />
-      <Badge x={540} y={1560} k={pop(t, ws(133) - 0.1)} text="بیعت با القاعده" bg="#111" fg="#fff" s={70} rot={3} />
+      <Badge x={540} y={335} k={pop(t, ws(117))} text="۲۰۱۳" s={60} />
+      <Badge x={540} y={700} k={pop(t, ws(133) - 0.1)} text="بیعت با القاعده" bg="#111" fg="#fff" s={74} rot={-3} />
       <Vignette o={0.6} />
     </Stage>
   );
@@ -699,7 +706,7 @@ const S14: React.FC = () => {
         <Sky top="#4a3a2a" bot="#c89a6a" id="s14a" />
         <Ground y={1400} c="#8a7050" />
         <Technical x={250} y={1560} s={0.8} t={t} flag="black" fire={flick(t, 6) ? 1 : 0} />
-        <At x={260} y={1900} h={900}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} /></At>
+        <At x={250} y={1780} h={1000}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} /></At>
         <Badge x={260} y={480} k={pop(t, ws(139))} text="جولانی" bg="#f4f1ea" fg={INK} s={60} />
       </g>
       <g clipPath="url(#s14R)">
@@ -707,13 +714,13 @@ const S14: React.FC = () => {
         <Smoke x={800} y={700} t={t} s={1.3} color="#3a2a24" />
         <g transform="translate(700 520)"><IsFlag w={300} t={t} /></g>
         <Ground y={1400} c="#3a2a22" />
-        {[700, 900].map((x, i) => <At key={x} x={x} y={1880 - i * 40} h={820 - i * 60} flip><Fighter gear="mask" tone={0.3} seed={9 + i} blink={blinkAt(t, 6 + i)} /></At>)}
+        {[720, 920].map((x, i) => <At key={x} x={x} y={1780 - i * 40} h={920 - i * 60} flip><Fighter gear="mask" tone={0.3} seed={9 + i} blink={blinkAt(t, 6 + i)} /></At>)}
         <Badge x={820} y={480} k={pop(t, ws(142) - 0.1)} text="داعش" bg="#111" fg="#fff" s={60} />
       </g>
       <Tracers t={t} x0={200} y0={1340} x1={900} y1={1300} n={4} />
       <Tracers t={t + 0.5} x0={950} y0={1380} x1={150} y1={1420} n={4} color="#ff6a3a" />
       <path d={crack} stroke="#ffcc33" strokeWidth={12} fill="none" />
-      <g transform={`translate(545 1000) scale(${pop(t, ws(143) - 0.1)})`}><circle r={110} fill="#e2372b" stroke="#fff" strokeWidth={10} /><Latin x={0} y={30} s={90} fill="#fff">VS</Latin></g>
+      <g transform={`translate(545 800) scale(${pop(t, ws(143) - 0.1)})`}><circle r={110} fill="#e2372b" stroke="#fff" strokeWidth={10} /><Latin x={0} y={30} s={90} fill="#fff">VS</Latin></g>
       <Vignette o={0.5} />
     </Stage>
   );
@@ -732,7 +739,7 @@ const S15: React.FC = () => {
       <Cam z={lerp(t, a, b, 1.1, 1.0)} cy={1100}>
         {/* plain backdrop with two neutral banners, the camera's red REC light */}
         {[150, 930].map((x) => <rect key={x} x={x - 80} y={300} width={160} height={700} fill="#f4f1ea" stroke={INK} strokeWidth={4} />)}
-        <At x={540} y={1650} h={1150}><Julani variant="nusra" talk={talkAt(t) * (t < ws(162) ? 1 : 0)} blink={blinkAt(t, 1)} /></At>
+        <At x={540} y={1720} h={1100}><Julani variant="nusra" talk={talkAt(t) * (t < ws(162) ? 1 : 0)} blink={blinkAt(t, 1)} /></At>
         <rect x={-50} y={1340} width={W + 100} height={600} fill="#6a4a2a" stroke={INK} strokeWidth={6} />
         <path d="M 540 1340 V 1250 M 540 1250 L 580 1220" stroke="#222" strokeWidth={10} />
         <rect x={520} y={1200} width={60} height={40} rx={10} fill="#222" />
@@ -741,7 +748,7 @@ const S15: React.FC = () => {
       </Cam>
       {/* the chain: «القاعده» — snaps */}
       {t > ws(151) - 0.2 && t < ws(157) && (
-        <g transform="translate(540 1560)">
+        <g transform="translate(540 640)">
           {Array.from({ length: 6 }, (_, i) => {
             const side = i < 3 ? -1 : 1;
             return <ellipse key={i} cx={-300 + i * 120 + side * snap * 120} cy={snap * (40 + (i % 3) * 20)} rx={60} ry={32} fill="none" stroke="#8a8a8a" strokeWidth={16} transform={`rotate(${side * snap * 20} ${-300 + i * 120} 0)`} />;
@@ -751,8 +758,8 @@ const S15: React.FC = () => {
           {snap > 0 && snap < 1 && <circle cx={0} cy={0} r={snap * 120} fill="#fff4b0" opacity={1 - snap} />}
         </g>
       )}
-      <Badge x={260} y={420} k={pop(t, ws(146))} text="۲۰۱۶" s={80} rot={-4} />
-      <Badge x={540} y={1600} k={pop(t, ws(158) - 0.1)} text="هیئت تحریر الشام" bg="#1f3a2a" fg="#fff" s={74} />
+      <Badge x={210} y={350} k={pop(t, ws(146))} text="۲۰۱۶" s={64} rot={-4} />
+      <Badge x={540} y={600} k={pop(t, ws(158) - 0.1)} text="هیئت تحریر الشام" bg="#1f3a2a" fg="#fff" s={74} />
       <Vignette o={0.4} />
     </Stage>
   );
@@ -771,9 +778,9 @@ const S16: React.FC = () => {
           <rect width={W} height={H} fill="#5a5046" />
           {Array.from({ length: 14 }, (_, r) => Array.from({ length: 6 }, (_, k) => <rect key={`${r}${k}`} x={(r % 2) * -90 + k * 180} y={r * 140} width={176} height={136} fill={(r + k) % 3 ? "#6a6056" : "#625850"} stroke="#4a4038" strokeWidth={3} />))}
           <g transform={`translate(0 ${lerp(t, a, a + 0.35, -1400, 0)})`}>
-            <WantedPoster x={540} y={1000} s={1.15} rot={3}><Julani variant="fighter" mood="stern" blink={blinkAt(t, 1)} /></WantedPoster>
+            <WantedPoster x={540} y={1010} s={1.0} rot={3}><Julani variant="fighter" mood="stern" blink={blinkAt(t, 1)} /></WantedPoster>
           </g>
-          <Badge x={540} y={1720} k={pop(t, ws(167) - 0.1)} text="۲۰۱۷" s={70} rot={-3} />
+          <Badge x={540} y={390} k={pop(t, ws(167) - 0.1)} text="۲۰۱۷" s={70} rot={-3} />
         </g>
       ) : (
         <g>
@@ -789,11 +796,11 @@ const S16: React.FC = () => {
               <rect x={-140} y={-110} width={280} height={90} fill="#8a6234" stroke={INK} strokeWidth={4} />
               {Array.from({ length: 6 }, (_, k) => <circle key={k} cx={-110 + k * 44} cy={-122} r={14} fill={["#e8c23a", "#c4161c", "#3a8a4a"][k % 3]} stroke={INK} strokeWidth={2} />)}
             </g>)}
-            <Drone x={lin(t, ws(171), b, -100, 1200)} y={380} s={1.1} t={t} />
-            <Drone x={lin(t, ws(171), b, 1300, 100)} y={520} s={0.8} t={t} flip />
+            <Drone x={lin(t, ws(171), b, -100, 1200)} y={640} s={1.1} t={t} />
+            <Drone x={lin(t, ws(171), b, 1300, 100)} y={800} s={0.8} t={t} flip />
             <Sandbags x={900} y={1760} n={4} />
             <At x={980} y={1820} h={720} flip><Fighter gear="cap" seed={5} blink={blinkAt(t, 3)} /></At>
-            <Walker t={t} t0={ws(171)} t1={b + 0.5} x0={420} x1={560} y0={1880} y1={1800} h0={980} h1={920} seed={1}><Julani variant="fighter" blink={blinkAt(t, 1)} wave={0.85} /></Walker>
+            <Walker t={t} t0={ws(171)} t1={b + 0.5} x0={420} x1={540} y0={1800} y1={1760} h0={1000} h1={960} seed={1}><Julani variant="fighter" blink={blinkAt(t, 1)} wave={0.85} /></Walker>
           </Cam>
           <Badge x={300} y={420} k={pop(t, ws(175) - 0.1)} text="ادلب" bg="#1f3a2a" fg="#fff" s={80} rot={-4} />
         </g>
@@ -817,10 +824,10 @@ const S17: React.FC = () => {
         <Ground y={1150} c="#c8a070" c2="#b08a5a" />
         {Array.from({ length: 4 }, (_, i) => <Technical key={i} x={lin(t, a, b, -300 - i * 380, 900 - i * 380)} y={1260 + i * 30} s={0.5 + i * 0.03} t={t} dust fire={i === 1 && flick(t, 5) ? 1 : 0} />)}
         <Tank x={lin(t, a, b, -400, 700)} y={1470} s={0.9} />
-        <Drone x={lin(t, a, b, -200, 1300)} y={420} s={1.0} t={t} />
-        <Drone x={lin(t, a, b, -600, 900)} y={560} s={0.7} t={t} />
+        <Drone x={lin(t, a, b, -200, 1300)} y={760} s={1.0} t={t} />
+        <Drone x={lin(t, a, b, -600, 900)} y={900} s={0.7} t={t} />
         <Technical x={lin(t, a, b, -200, 760)} y={1700} s={1.1} t={t} dust />
-        {[0, 1, 2].map((i) => <Walker key={i} t={t} t0={a} t1={b} x0={-100 - i * 180} x1={700 - i * 180} y0={1880} y1={1880} h0={620} h1={620} seed={i}><Fighter gear={(["band", "keffiyeh", "cap"] as const)[i]} seed={i + 1} tone={i * 0.4} wave={i === 0 ? 0.85 : 0} blink={blinkAt(t, i)} /></Walker>)}
+        {[0, 1, 2].map((i) => <Walker key={i} t={t} t0={a} t1={b} x0={-100 - i * 180} x1={700 - i * 180} y0={1840} y1={1840} h0={720} h1={720} seed={i}><Fighter gear={(["band", "keffiyeh", "cap"] as const)[i]} seed={i + 1} tone={i * 0.4} wave={i === 0 ? 0.85 : 0} blink={blinkAt(t, i)} /></Walker>)}
       </Cam>
       <Badge x={540} y={420} k={pop(t, ws(178))} text="۲۷ نوامبرِ ۲۰۲۴" s={74} />
       <Badge x={540} y={560} k={pop(t, ws(184) - 0.1)} text="آغازِ حمله" bg="#1f8a3a" fg="#fff" s={62} rot={-3} />
@@ -898,9 +905,9 @@ const S19: React.FC = () => {
             <Ground y={1300} c="#2a2c30" />
             <path d="M -100 1500 H 1200" stroke="#f4e6a0" strokeWidth={8} strokeDasharray="60 50" />
             <g transform={`translate(${lerp(t, ws(207), b, 560, 1500)} ${lerp(t, ws(207), b, 1360, 900)}) rotate(${lerp(t, ws(207), b, 0, -14)})`}>
-              <CargoPlane x={0} y={0} s={0.9} ramp={t < ws(207) ? 1 : 0} t={t} unmarked />
+              <g transform="scale(-1 1)"><CargoPlane x={0} y={0} s={0.9} ramp={t < ws(207) ? 1 : 0} t={t} unmarked /></g>
             </g>
-            {t < ws(207) && <Walker t={t} t0={ws(203)} t1={ws(207)} x0={160} x1={380} y0={1640} y1={1500} h0={720} h1={560} flip seed={1}><Bashar variant="power" mood="scared" blink={blinkAt(t, 2)} /></Walker>}
+            {t < ws(207) && <Walker t={t} t0={ws(203)} t1={ws(207)} x0={-60} x1={190} y0={1640} y1={1480} h0={720} h1={540} seed={1}><Bashar variant="power" mood="scared" blink={blinkAt(t, 2)} /></Walker>}
           </Cam>
           <MapInset id="s19m" x={780} y={520} w={420} h={460} k={pop(t, ws(207), 0.45)} rot={4} c={[45, 37]} z={0.16} title="مسکو">
             <MapArrow pts={[[dx, dy], [dx + 60, (dy + my) / 2], [mx, my]]} k={lin(t, ws(207), b, 0, 1)} w={60} />
@@ -926,25 +933,23 @@ const S20: React.FC = () => {
     <Stage>
       <Sky top="#7a8aa8" bot="#e8d8c0" id="s20sky" />
       <Cam z={lerp(t, a, b, 1.0, 1.08)} cy={1200} dy={shake(t, ws(219), 0.5, 16)}>
-        <Skyline y={1250} c="#a89a8a" />
-        <Ground y={1250} c="#9a9080" />
-        <rect x={400} y={1080} width={280} height={260} fill="#c8bca6" stroke={INK} strokeWidth={6} />
-        <g transform={`rotate(${ang} 660 1080)`}>
-          {/* bronze Hafez: long coat, raised hand */}
-          <g transform="translate(540 1080)">
-            <path d="M -90 0 L -70 -380 Q 0 -420 70 -380 L 90 0 Z" fill="#6a5a3a" stroke={INK} strokeWidth={6} />
-            <path d="M 60 -360 L 150 -480" stroke="#6a5a3a" strokeWidth={34} strokeLinecap="round" />
-            <circle cx={0} cy={-460} r={62} fill="#6a5a3a" stroke={INK} strokeWidth={6} />
-            <path d="M -50 -490 Q 0 -540 50 -490" fill="#5a4a2a" />
-            {/* ropes */}
-            <path d={`M 0 -440 Q -300 ${-200 + fall * 100} -540 ${120}`} stroke="#c8a870" strokeWidth={8} fill="none" />
-            <path d={`M 20 -300 Q -280 ${-100 + fall * 80} -520 ${240}`} stroke="#c8a870" strokeWidth={8} fill="none" />
-          </g>
+        <defs><filter id="s20bronze"><feColorMatrix type="matrix" values="0.165 0.3245 0.0605 0 0.12  0.126 0.2478 0.0462 0 0.08  0.066 0.1298 0.0242 0 0.03  0 0 0 1 0" /></filter></defs>
+        <Skyline y={1450} c="#a89a8a" />
+        <Ground y={1450} c="#9a9080" />
+        <rect x={400} y={1240} width={280} height={230} fill="#c8bca6" stroke={INK} strokeWidth={6} />
+        <rect x={440} y={1310} width={200} height={70} fill="#b8962e" stroke={INK} strokeWidth={4} />
+        <Txt x={540} y={1360} s={40} fill="#3a2a10">حافظ اسد</Txt>
+        <g transform={`rotate(${ang} 660 1240)`}>
+          {/* the bronze statue of Hafez al-Assad, arm raised */}
+          <g filter="url(#s20bronze)"><At x={540} y={1260} h={600}><Hafez wave={1} /></At></g>
+          {/* ropes */}
+          <path d={`M 540 760 Q 240 ${1000 + fall * 100} 0 ${1400}`} stroke="#c8a870" strokeWidth={8} fill="none" />
+          <path d={`M 560 940 Q 260 ${1120 + fall * 80} 20 ${1500}`} stroke="#c8a870" strokeWidth={8} fill="none" />
         </g>
         <Crowd y={1900} rows={3} n={9} s={1.05} t={t} cheer={fall > 0.9 ? 1 : 0.5} />
-        {fall >= 1 && <Smoke x={760} y={1250} t={t} s={1.0} color="#b8a890" />}
+        {fall >= 1 && <Smoke x={800} y={1400} t={t} s={1.0} color="#b8a890" />}
       </Cam>
-      <Counter x={540} y={420} k={pop(t, ws(211) - 0.1)} value={t < ws(217) - 0.1 ? "۵۴ سال" : "۱۱ روز"} label={t < ws(217) - 0.1 ? "حکومت خاندان اسد" : "پایان"} s={0.9} fg={t < ws(217) - 0.1 ? "#ffcc33" : "#3ad06a"} />
+      <Counter x={540} y={390} k={pop(t, ws(211) - 0.1)} value={t < ws(217) - 0.1 ? "۵۴ سال" : "۱۱ روز"} label={t < ws(217) - 0.1 ? "حکومت خاندان اسد" : "پایان"} s={0.9} fg={t < ws(217) - 0.1 ? "#ffcc33" : "#3ad06a"} />
       <Vignette o={0.45} />
     </Stage>
   );
@@ -1036,14 +1041,14 @@ const S23: React.FC = () => {
           <rect width={W} height={H} fill="#5a5046" />
           {Array.from({ length: 14 }, (_, r) => Array.from({ length: 6 }, (_, k) => <rect key={`${r}${k}`} x={(r % 2) * -90 + k * 180} y={r * 140} width={176} height={136} fill={(r + k) % 3 ? "#6a6056" : "#625850"} stroke="#4a4038" strokeWidth={3} />))}
           {t < ws(247) ? (
-            <WantedPoster x={540} y={1000} s={1.1} rot={-2} stamp={pop(t, ws(246) - 0.15, 0.3)} stampText="REMOVED"><Julani variant="fighter" blink={blinkAt(t, 1)} /></WantedPoster>
+            <WantedPoster x={540} y={1010} s={1.0} rot={-2} stamp={pop(t, ws(246) - 0.15, 0.3)} stampText="REMOVED"><Julani variant="fighter" blink={blinkAt(t, 1)} /></WantedPoster>
           ) : (
             <g>
               <Framed x={540} y={960} w={480} k={pop(t, ws(247), 0.4)} rot={-3} label="زندانیِ آمریکا، ۲۰۰۶" bg="#9aa0a8"><Julani variant="prisoner" blink={blinkAt(t, 2)} /></Framed>
               {/* height chart behind like a mugshot */}
             </g>
           )}
-          <Badge x={540} y={1760} k={pop(t, ws(243) - 0.1) * (t < ws(247) ? 1 : 0)} text="جایزه برداشته شد" bg="#1f8a3a" fg="#fff" s={62} />
+          <Badge x={540} y={390} k={pop(t, ws(243) - 0.1) * (t < ws(247) ? 1 : 0)} text="جایزه برداشته شد" bg="#1f8a3a" fg="#fff" s={62} />
         </g>
       ) : (
         <g>
@@ -1085,17 +1090,17 @@ const S24: React.FC = () => {
       <Cam z={lerp(t, a, b, 1.0, 1.12)} cy={900}>
         <g clipPath="url(#s24L)" transform={`translate(${-open * 40} 0)`}>
           <Smoke x={260} y={800} t={t} s={1.2} color="#3a2a24" />
-          <At x={540} y={2050} h={1800}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} /></At>
+          <At x={540} y={2000} h={1600}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} /></At>
         </g>
         <g clipPath="url(#s24R)" transform={`translate(${open * 40} 0)`}>
-          <SyFlag x={760} y={300} w={260} t={t} />
-          <At x={540} y={2050} h={1800}><Julani variant="suit" mood="neutral" blink={blinkAt(t, 1)} /></At>
+          <SyFlag x={850} y={500} w={170} t={t} />
+          <At x={540} y={2000} h={1600}><Julani variant="suit" mood="neutral" blink={blinkAt(t, 1)} /></At>
         </g>
       </Cam>
       <path d={`M 540 0 V ${H}`} stroke="#ffcc33" strokeWidth={8 + open * 6} />
-      <Question x={540} y={1500} k={pop(t, ws(267) - 0.1, 0.5)} s={1.1} />
-      <Badge x={260} y={1760} k={pop(t, ws(264) - 0.1)} text="عوض شده؟" bg="#f4f1ea" fg={INK} s={56} rot={-4} />
-      <Badge x={820} y={1760} k={pop(t, ws(269) - 0.1)} text="فقط لباس؟" bg="#ffcc33" fg={INK} s={56} rot={4} />
+      <Question x={540} y={1060} k={pop(t, ws(267) - 0.1, 0.5)} s={1.0} />
+      <Badge x={270} y={390} k={pop(t, ws(264) - 0.1)} text="عوض شده؟" bg="#f4f1ea" fg={INK} s={56} rot={-4} />
+      <Badge x={810} y={390} k={pop(t, ws(269) - 0.1)} text="فقط لباس؟" bg="#ffcc33" fg={INK} s={56} rot={4} />
       <Vignette o={0.55} />
     </Stage>
   );
@@ -1196,7 +1201,7 @@ const Captions: React.FC<{ yt: boolean }> = ({ yt }) => {
   const c = CH.find((k) => t >= k.a && t < k.b);
   if (!c) return null;
   const pop2 = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
-  const top = c === CH[0];
+  const top = false;
   return (
     <AbsoluteFill style={top ? { justifyContent: "flex-start", alignItems: "center", paddingTop: 225 } : { justifyContent: "flex-end", alignItems: "center", paddingBottom: 300 }}>
       <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: top ? 92 : 58, lineHeight: 1.25, textAlign: "center", padding: "0 120px", whiteSpace: "nowrap", transform: `scale(${pop2})`,
