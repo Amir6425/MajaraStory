@@ -42,7 +42,7 @@ const blinkAt = (t: number, seed = 0) => { const k = (t * 30 + seed * 37) % 110;
 const talkAt = (t: number) => (Math.sin(t * 19) + 1) / 2 * (0.6 + 0.4 * Math.sin(t * 7.3));
 const shake = (t: number, at: number, d = 0.5, a = 14) => (t >= at && t < at + d ? Math.sin(t * 90) * a * (1 - (t - at) / d) : 0);
 const fa = (n: number | string) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
-const faGroup = (n: number) => fa(Math.round(n).toLocaleString("en-US")).replace(/,/g, "٬");
+export const faGroup = (n: number) => fa(Math.round(n).toLocaleString("en-US")).replace(/,/g, "٬");
 
 const Cam: React.FC<{ z: number; cx?: number; cy?: number; dx?: number; dy?: number; children: React.ReactNode }> = ({ z, cx = W / 2, cy = H / 2, dx = 0, dy = 0, children }) => (
   <g transform={`translate(${cx + dx} ${cy + dy}) scale(${z}) translate(${-cx} ${-cy})`}>{children}</g>
@@ -64,7 +64,7 @@ const Vignette: React.FC<{ o?: number; inner?: number }> = ({ o = 0.45, inner = 
   );
 };
 // film grain + flicker for the old-film eras
-const Film: React.FC<{ t: number; o?: number }> = ({ t, o = 1 }) => {
+export const Film: React.FC<{ t: number; o?: number }> = ({ t, o = 1 }) => {
   const f = Math.floor(t * 24);
   return (
     <g opacity={o} pointerEvents="none">
@@ -311,7 +311,7 @@ const S2: React.FC = () => {
 // S3 «سالِ ۱۹۸۲، توی ریاض بدنیا اومد و توی دمشق بزرگ شد؛» — the map: a pin at Riyadh, the family moves north to Damascus
 const S3: React.FC = () => {
   const t = useT();
-  const a = cut(18), b = cut(35);
+  const a = cut(18);
   const riyadh: [number, number] = [24.71, 46.68];
   const z = lerp(t, a, ws(32), 0.62, 0.8);
   const c: [number, number] = [lerp(t, a, ws(32), 28.5, 31.5), lerp(t, a, ws(32), 42.0, 39.0)];
@@ -325,7 +325,7 @@ const S3: React.FC = () => {
         <Pin at={CITY.damascus} k={pop(t, ws(32) - 0.1)} label="دمشق" s={1.4} color="#1f6a3a" />
       </MapView>
       <Badge x={260} y={480} k={pop(t, ws(19) - 0.1)} text="۱۹۸۲" s={88} rot={-5} />
-      <Framed x={860} y={520} w={230} k={pop(t, ws(26), 0.45)} rot={5} label="نوزاد"><Julani variant="young" blink={blinkAt(t, 1)} /></Framed>
+      <Framed x={860} y={520} w={230} k={pop(t, ws(26), 0.45)} rot={5} label="احمد"><Julani variant="young" blink={blinkAt(t, 1)} /></Framed>
       <Vignette o={0.35} />
     </Stage>
   );
@@ -405,7 +405,7 @@ const S5: React.FC = () => {
   );
 };
 
-// S6 «اونم کوله‌اش رو بست، رفت عراق و عضوِ القاعده شد.» — he zips his backpack and takes the desert road east
+// S6 «اونم کوله‌اش رو بست، رفت عراق و عضوِ القاعده شد.» — in combat gear with a rifle he takes the desert road east
 // past the border sign; the map traces Damascus → Iraq; then a black banner and the al-Qaeda badge
 const S6: React.FC = () => {
   const t = useT();
@@ -428,9 +428,7 @@ const S6: React.FC = () => {
           <text x={0} y={-300} textAnchor="middle" fontFamily={FONT_NUM} fontSize={50} fill="#fff">العراق ←</text>
           <text x={0} y={-248} textAnchor="middle" fontFamily="Arial" fontWeight={900} fontSize={34} fill="#fff">IRAQ</text>
         </g>
-        <Walker t={t} t0={a} t1={b} x0={420} x1={500} y0={1900} y1={1420} h0={900} h1={420} seed={1}><Julani variant="young" blink={blinkAt(t, 1)} /></Walker>
-        {/* the backpack on his back */}
-        <rect x={lin(t, a, b, 330, 470)} y={lin(t, a, b, 1320, 1170)} width={lin(t, a, b, 170, 80)} height={lin(t, a, b, 200, 94)} rx={20} fill="#3a4a5a" stroke={INK} strokeWidth={5} opacity={t < ws(54) ? 0 : 1} />
+        <Walker t={t} t0={a} t1={b} x0={420} x1={500} y0={1900} y1={1420} h0={900} h1={420} seed={1}><Julani variant="fighter" rifle blink={blinkAt(t, 1)} /></Walker>
       </Cam>
       <MapInset id="s6m" x={760} y={470} w={460} h={360} k={pop(t, ws(55) - 0.1, 0.45)} rot={3} c={[34.0, 40.0]} z={0.6} title="به عراق">
         <MapArrow pts={[geo(...CITY.damascus), geo(33.8, 40.5), geo(33.3, 44.4)]} k={lin(t, ws(55), ws(56) + 0.5, 0, 1)} w={18} />
@@ -494,7 +492,7 @@ const S8: React.FC = () => {
         <Wire x0={-60} x1={1140} y={1200} />
         <Wire x0={-60} x1={1140} y={1500 - 300} />
         <At x={540} y={1960} h={1000}><Julani variant="prisoner" mood="neutral" blink={blinkAt(t, 1)} look={-0.3} /></At>
-        <Fence y={1700} h={420} o={0.9} />
+        <Fence y={1960} h={380} o={0.9} />
         <Wire x0={-60} x1={1140} y={1280} color="#2a2420" />
       </Cam>
       <Counter x={540} y={400} k={pop(t, ws(65) - 0.1)} value="۵ سال" s={0.9} />
@@ -511,7 +509,7 @@ const S8: React.FC = () => {
 // detainees side by side; then the screen goes black and the same man stands as the «caliph» before the black flag
 const S9: React.FC = () => {
   const t = useT();
-  const a = cut(72), b = cut(86);
+  const a = cut(72);
   const later = fade(t, ws(82) - 0.15, ws(82) + 0.25);
   return (
     <Stage>
@@ -574,7 +572,7 @@ const S10: React.FC = () => {
 // green flags, then tanks shelling, smoke and fire; then the map: an arrow from Iraq into Syria with his photo
 const S11: React.FC = () => {
   const t = useT();
-  const a = cut(93), b = cut(109);
+  const a = cut(93);
   const m = fade(t, ws(103) - 0.2, ws(103) + 0.2);
   return (
     <Stage>
@@ -657,7 +655,7 @@ const S13: React.FC = () => {
           <g clipPath="url(#s13tv)">
             <defs><clipPath id="s13tv"><rect x={-350} y={-260} width={620} height={470} rx={30} /></clipPath></defs>
             <g transform="translate(-270 -230)"><IsFlag w={260} t={t} pole={false} /></g>
-            <svg x={-230} y={-230} width={380} height={440} viewBox="40 60 320 420"><Baghdadi variant="caliph" mood="stern" talk={t < ws(127) ? talkAt(t) : 0} blink={blinkAt(t, 2)} /></svg>
+            <svg x={-280} y={-255} width={470} height={465} viewBox="0 30 400 480"><Baghdadi variant="caliph" mood="stern" talk={t < ws(127) ? talkAt(t) : 0} blink={blinkAt(t, 2)} /></svg>
             {Array.from({ length: 30 }, (_, i) => <path key={i} d={`M -350 ${-260 + i * 16} h 620`} stroke="#fff" strokeWidth={1.5} opacity={0.05} />)}
           </g>
           <circle cx={320} cy={-150} r={22} fill="#7a6a5a" stroke={INK} strokeWidth={4} /><circle cx={320} cy={-70} r={22} fill="#7a6a5a" stroke={INK} strokeWidth={4} />
@@ -674,7 +672,7 @@ const S13: React.FC = () => {
         {/* Julani in the foreground, his back half to us, then turning: no */}
         <At x={no ? 540 : 860} y={1980} h={no ? 1100 : 900}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} look={no ? Math.sin(t * 14) * (t < ws(131) ? 1 : 0) : -1} /></At>
       </Cam>
-      {no && <g transform={`translate(540 1180) rotate(-10) scale(${pop(t, ws(129) - 0.1, 0.3)})`}>
+      {no && <g transform={`translate(540 760) rotate(-10) scale(${pop(t, ws(129) - 0.1, 0.3)})`}>
         <rect x={-230} y={-120} width={460} height={200} rx={20} fill="none" stroke="#e2372b" strokeWidth={16} />
         <Txt x={0} y={50} s={170} fill="#e2372b">نه!</Txt>
       </g>}
@@ -865,3 +863,354 @@ const S18: React.FC = () => {
     </Stage>
   );
 };
+
+// S19 «روزِ یازدهم، نیروهاش وارد دمشق شدن؛ و بشار اسد نیمه‌شب به مسکو فرار کرد.» — Umayyad Square at dawn: the sword
+// monument, fighters with the green flags on technicals, the crowd cheering; then night at Hmeimim: Bashar hurries up
+// the ramp of a Russian transport; it takes off; the map inset shows the line to Moscow
+const S19: React.FC = () => {
+  const t = useT();
+  const a = cut(197), b = cut(211);
+  const flee = t > ws(203) - 0.15;
+  const [dx, dy] = geo(...CITY.damascus), [mx, my] = geo(...CITY.moscow);
+  return (
+    <Stage>
+      {!flee ? (
+        <g>
+          <Sky top="#f0a060" bot="#fde0b0" id="s19sky" />
+          <Cam z={lerp(t, a, ws(203), 1.0, 1.08)} cy={1200}>
+            <Skyline y={1200} c="#c8a888" hill="#b89070" />
+            <SwordMonument x={540} y={1300} s={0.85} />
+            <Ground y={1300} c="#8a8478" />
+            <Technical x={lin(t, a, ws(203), -200, 300)} y={1560} s={0.9} t={t} />
+            <Technical x={lin(t, a, ws(203), 1300, 820)} y={1600} s={0.85} t={t + 1} flip />
+            <Crowd y={1900} rows={2} n={9} s={1.1} t={t} cheer={1} />
+            {[180, 540, 900].map((x, i) => <SyFlag key={x} x={x} y={1420} w={170} t={t + i} />)}
+          </Cam>
+          <Badge x={540} y={420} k={pop(t, ws(197) - 0.1)} text="روزِ یازدهم" s={76} />
+          <Badge x={540} y={560} k={pop(t, ws(200) - 0.1)} text="دمشق" bg="#1f8a3a" fg="#fff" s={64} rot={-3} />
+        </g>
+      ) : (
+        <g>
+          <rect width={W} height={H} fill="#0a0e18" />
+          <Stars n={70} />
+          <circle cx={860} cy={300} r={50} fill="#f4ecd0" />
+          <Cam z={lerp(t, ws(203), b, 1.0, 1.06)} cy={1300}>
+            <Ground y={1300} c="#2a2c30" />
+            <path d="M -100 1500 H 1200" stroke="#f4e6a0" strokeWidth={8} strokeDasharray="60 50" />
+            <g transform={`translate(${lerp(t, ws(207), b, 560, 1500)} ${lerp(t, ws(207), b, 1360, 900)}) rotate(${lerp(t, ws(207), b, 0, -14)})`}>
+              <CargoPlane x={0} y={0} s={0.9} ramp={t < ws(207) ? 1 : 0} t={t} unmarked />
+            </g>
+            {t < ws(207) && <Walker t={t} t0={ws(203)} t1={ws(207)} x0={160} x1={380} y0={1640} y1={1500} h0={720} h1={560} flip seed={1}><Bashar variant="power" mood="scared" blink={blinkAt(t, 2)} /></Walker>}
+          </Cam>
+          <MapInset id="s19m" x={780} y={520} w={420} h={460} k={pop(t, ws(207), 0.45)} rot={4} c={[45, 37]} z={0.16} title="مسکو">
+            <MapArrow pts={[[dx, dy], [dx + 60, (dy + my) / 2], [mx, my]]} k={lin(t, ws(207), b, 0, 1)} w={60} />
+            <circle cx={mx} cy={my} r={60} fill="#e2372b" stroke="#fff" strokeWidth={14} />
+          </MapInset>
+          <Badge x={260} y={420} k={pop(t, ws(205) - 0.1)} text="نیمه‌شب" bg="#f4f1ea" fg={INK} s={60} rot={-4} />
+        </g>
+      )}
+      <Flash t={t} at={ws(203) - 0.15} d={0.25} color="#000" />
+      <Vignette o={0.5} />
+    </Stage>
+  );
+};
+
+// S20 «پنجاه‌وچهار سال حکومتِ خانواده‌ی اسد، توی یازده روز تموم شد.» — the bronze Hafez is pulled off its plinth with
+// ropes by the crowd; the counter: «۵۴ سال» → «۱۱ روز»
+const S20: React.FC = () => {
+  const t = useT();
+  const a = cut(211), b = cut(221);
+  const fall = lin(t, ws(216), ws(219), 0, 1);
+  const ang = fall * fall * 80;
+  return (
+    <Stage>
+      <Sky top="#7a8aa8" bot="#e8d8c0" id="s20sky" />
+      <Cam z={lerp(t, a, b, 1.0, 1.08)} cy={1200} dy={shake(t, ws(219), 0.5, 16)}>
+        <Skyline y={1250} c="#a89a8a" />
+        <Ground y={1250} c="#9a9080" />
+        <rect x={400} y={1080} width={280} height={260} fill="#c8bca6" stroke={INK} strokeWidth={6} />
+        <g transform={`rotate(${ang} 660 1080)`}>
+          {/* bronze Hafez: long coat, raised hand */}
+          <g transform="translate(540 1080)">
+            <path d="M -90 0 L -70 -380 Q 0 -420 70 -380 L 90 0 Z" fill="#6a5a3a" stroke={INK} strokeWidth={6} />
+            <path d="M 60 -360 L 150 -480" stroke="#6a5a3a" strokeWidth={34} strokeLinecap="round" />
+            <circle cx={0} cy={-460} r={62} fill="#6a5a3a" stroke={INK} strokeWidth={6} />
+            <path d="M -50 -490 Q 0 -540 50 -490" fill="#5a4a2a" />
+            {/* ropes */}
+            <path d={`M 0 -440 Q -300 ${-200 + fall * 100} -540 ${120}`} stroke="#c8a870" strokeWidth={8} fill="none" />
+            <path d={`M 20 -300 Q -280 ${-100 + fall * 80} -520 ${240}`} stroke="#c8a870" strokeWidth={8} fill="none" />
+          </g>
+        </g>
+        <Crowd y={1900} rows={3} n={9} s={1.05} t={t} cheer={fall > 0.9 ? 1 : 0.5} />
+        {fall >= 1 && <Smoke x={760} y={1250} t={t} s={1.0} color="#b8a890" />}
+      </Cam>
+      <Counter x={540} y={420} k={pop(t, ws(211) - 0.1)} value={t < ws(217) - 0.1 ? "۵۴ سال" : "۱۱ روز"} label={t < ws(217) - 0.1 ? "حکومت خاندان اسد" : "پایان"} s={0.9} fg={t < ws(217) - 0.1 ? "#ffcc33" : "#3ad06a"} />
+      <Vignette o={0.45} />
+    </Stage>
+  );
+};
+
+// S21 «جولانی لباسِ جنگی رو درآورد و کت‌وشلوار پوشید.» — a mirror in a palace room: the fatigues, a flash and spin, the suit
+const S21: React.FC = () => {
+  const t = useT();
+  const a = cut(221), b = cut(229);
+  const sw = ws(227) - 0.1;
+  const spin = Math.abs(Math.cos(lin(t, sw - 0.25, sw + 0.25, 0, Math.PI)));
+  const suit = t >= sw;
+  return (
+    <Stage>
+      <rect width={W} height={H} fill="#3a2a22" />
+      {Array.from({ length: 8 }, (_, i) => <rect key={i} x={i * 140} y={0} width={70} height={H} fill="#46322a" />)}
+      <rect x={0} y={1500} width={W} height={420} fill="#6a4a30" />
+      <Cam z={lerp(t, a, b, 1.0, 1.06)} cy={1100}>
+        {/* the mirror */}
+        <rect x={640} y={420} width={380} height={1100} rx={180} fill="#d8b25a" stroke={INK} strokeWidth={8} />
+        <rect x={668} y={448} width={324} height={1044} rx={160} fill="#a8c0cc" />
+        <path d="M 720 560 L 800 480 M 720 640 L 860 500" stroke="#fff" strokeWidth={10} opacity={0.5} />
+        <svg x={668} y={448} width={324} height={1044} viewBox="0 0 400 1290" opacity={0.75}><Julani variant={suit ? "suit" : "fighter"} blink={blinkAt(t, 1)} height={1290} /></svg>
+        {/* the military jacket on the chair */}
+        {suit && <path d="M 80 1500 L 120 1300 L 300 1300 L 340 1500 Z" fill="#5f6646" stroke={INK} strokeWidth={5} />}
+        <g transform={`translate(380 0) scale(${spin} 1) translate(-380 0)`}><At x={380} y={1700} h={1150}><Julani variant={suit ? "suit" : "fighter"} mood={suit ? "smile" : "neutral"} blink={blinkAt(t, 2)} /></At></g>
+      </Cam>
+      {Math.abs(t - sw) < 0.35 && Array.from({ length: 10 }, (_, i) => <path key={i} d={`M ${380 + Math.cos(i) * 300} ${1000 + Math.sin(i * 1.7) * 500} l 20 -40 l 20 40 l -20 40 Z`} fill="#ffe680" opacity={1 - Math.abs(t - sw) / 0.35} />)}
+      <Badge x={540} y={420} k={pop(t, ws(222) - 0.1)} text={suit ? "کت‌وشلوار" : "لباسِ جنگی"} bg={suit ? "#1d2b4a" : "#5f6646"} fg="#fff" s={70} />
+      <Flash t={t} at={sw} d={0.3} />
+      <Vignette o={0.5} />
+    </Stage>
+  );
+};
+
+// S22 «اسمِ مستعارش رو کنار گذاشت؛ و با اسمِ احمد شرع، رئیس‌جمهورِ سوریه شد.» — the desk sign «ابومحمد جولانی» is struck
+// out and swapped for «احمد شرع»; then the swearing-in in the People's Palace under the new flag
+const S22: React.FC = () => {
+  const t = useT();
+  const a = cut(229), b = cut(242);
+  const hall = t > ws(239) - 0.15;
+  return (
+    <Stage>
+      {!hall ? (
+        <g>
+          <rect width={W} height={H} fill="#2a2420" />
+          <rect x={0} y={1200} width={W} height={720} fill="#5a3a22" />
+          <path d="M 0 1200 H 1080" stroke="#3a2412" strokeWidth={10} />
+          <Cam z={lerp(t, a, ws(239), 1.1, 1.0)} cy={1200}>
+            {t < ws(235) ? (
+              <NamePlate x={540} y={1150} k={1} text="ابومحمد جولانی" s={1.5} bg="#1a1a1a" fg="#ffcc33" strike={lin(t, ws(231), ws(233), 0, 1)} />
+            ) : (
+              <NamePlate x={540} y={1150} k={pop(t, ws(235))} text="احمد شرع" s={1.7} />
+            )}
+          </Cam>
+          <Framed x={540} y={560} w={300} k={pop(t, ws(229), 0.4)} rot={-3} label={t < ws(235) ? "جولانی" : "شرع"}><Julani variant={t < ws(235) ? "nusra" : "suit"} blink={blinkAt(t, 1)} /></Framed>
+        </g>
+      ) : (
+        <g>
+          <rect width={W} height={H} fill="#e8dcc4" />
+          {Array.from({ length: 6 }, (_, i) => <rect key={i} x={40 + i * 180} y={200} width={60} height={1300} fill="#d8c8a8" stroke={INK} strokeWidth={4} />)}
+          <rect x={0} y={1500} width={W} height={420} fill="#7a1a1a" />
+          <Cam z={lerp(t, ws(239), b, 1.1, 1.0)} cy={1100}>
+            <SyFlag x={120} y={520} w={330} t={t} />
+            <SyFlag x={630} y={520} w={330} t={t + 1} />
+            <At x={540} y={1760} h={1200}><Julani variant="suit" mood="smile" wave={0.75} blink={blinkAt(t, 1)} /></At>
+            <path d="M 300 1500 L 780 1500 L 820 1920 L 260 1920 Z" fill="#5a3a22" stroke={INK} strokeWidth={6} />
+            <circle cx={540} cy={1680} r={70} fill="#d8b25a" stroke={INK} strokeWidth={5} /><circle cx={540} cy={1680} r={44} fill="#1f8a3a" />
+          </Cam>
+          <Badge x={540} y={420} k={pop(t, ws(239) - 0.1)} text="رئیس‌جمهورِ سوریه" bg="#1f8a3a" fg="#fff" s={72} />
+          <Flash t={t} at={ws(239) - 0.15} d={0.3} />
+        </g>
+      )}
+      <Vignette o={0.45} />
+    </Stage>
+  );
+};
+
+// S23 «آمریکا جایزه‌ی سرش رو برداشت؛ و مردی که روزی زندانیِ آمریکا بود، مهمونِ کاخ سفید شد.» — the poster: stamped
+// «REMOVED» and torn; the Camp Bucca mugshot; then the White House, and he shakes hands with Trump on the lawn
+const S23: React.FC = () => {
+  const t = useT();
+  const b = cut(258);
+  const wh = t > ws(254) - 0.2;
+  return (
+    <Stage>
+      {!wh ? (
+        <g>
+          <rect width={W} height={H} fill="#5a5046" />
+          {Array.from({ length: 14 }, (_, r) => Array.from({ length: 6 }, (_, k) => <rect key={`${r}${k}`} x={(r % 2) * -90 + k * 180} y={r * 140} width={176} height={136} fill={(r + k) % 3 ? "#6a6056" : "#625850"} stroke="#4a4038" strokeWidth={3} />))}
+          {t < ws(247) ? (
+            <WantedPoster x={540} y={1000} s={1.1} rot={-2} stamp={pop(t, ws(246) - 0.15, 0.3)} stampText="REMOVED"><Julani variant="fighter" blink={blinkAt(t, 1)} /></WantedPoster>
+          ) : (
+            <g>
+              <Framed x={540} y={960} w={480} k={pop(t, ws(247), 0.4)} rot={-3} label="زندانیِ آمریکا، ۲۰۰۶" bg="#9aa0a8"><Julani variant="prisoner" blink={blinkAt(t, 2)} /></Framed>
+              {/* height chart behind like a mugshot */}
+            </g>
+          )}
+          <Badge x={540} y={1760} k={pop(t, ws(243) - 0.1) * (t < ws(247) ? 1 : 0)} text="جایزه برداشته شد" bg="#1f8a3a" fg="#fff" s={62} />
+        </g>
+      ) : (
+        <g>
+          <Sky top="#7ab0e0" bot="#e0eef8" id="s23sky" />
+          <Clouds t={t} y={280} />
+          <Cam z={lerp(t, ws(254), b, 1.0, 1.08)} cy={1200}>
+            <g transform="translate(40 560)"><WhiteHouse w={1000} t={t} /></g>
+            <rect x={0} y={1160} width={W} height={760} fill="#6aa84f" />
+            <path d="M 300 1160 L 780 1160 L 900 1920 L 180 1920 Z" fill="#d8d2c2" />
+            <At x={370} y={1820} h={900} flip><Julani variant="suit" mood="smile" wave={0.5} blink={blinkAt(t, 1)} /></At>
+            <At x={720} y={1830} h={920}><TrumpFull smile={1} wave={0.5} blink={blinkAt(t, 3)} /></At>
+            {/* clasped hands */}
+            <circle cx={545} cy={1460} r={20} fill="#e0a878" stroke={INK} strokeWidth={4} />
+            {Array.from({ length: 6 }, (_, i) => <circle key={i} cx={120 + i * 170} cy={1180} r={10} fill="#fff" opacity={flick(t, 2, i) ? 1 : 0} />)}
+          </Cam>
+          <Badge x={540} y={420} k={pop(t, ws(255) - 0.1)} text="کاخ سفید، ۲۰۲۵" bg="#1d2b4a" fg="#fff" s={70} />
+          <Flash t={t} at={ws(254) - 0.2} d={0.3} />
+        </g>
+      )}
+      <Vignette o={0.45} />
+    </Stage>
+  );
+};
+
+// S24 «حالا سؤالِ همه اینه: احمد شرع واقعاً عوض شده؛ یا فقط لباسش رو عوض کرده؟» — one face split down the middle:
+// the turbaned commander on one side, the president in the suit on the other; a big question mark
+const S24: React.FC = () => {
+  const t = useT();
+  const a = cut(258), b = cut(273);
+  const open = lerp(t, ws(262) - 0.2, ws(262) + 0.4, 0, 1);
+  return (
+    <Stage>
+      <defs>
+        <clipPath id="s24L"><rect x={0} y={0} width={540} height={H} /></clipPath>
+        <clipPath id="s24R"><rect x={540} y={0} width={540} height={H} /></clipPath>
+      </defs>
+      <rect width={540} height={H} fill="#1a1210" />
+      <rect x={540} width={540} height={H} fill="#1d2b4a" />
+      <Cam z={lerp(t, a, b, 1.0, 1.12)} cy={900}>
+        <g clipPath="url(#s24L)" transform={`translate(${-open * 40} 0)`}>
+          <Smoke x={260} y={800} t={t} s={1.2} color="#3a2a24" />
+          <At x={540} y={2050} h={1800}><Julani variant="nusra" mood="stern" blink={blinkAt(t, 1)} /></At>
+        </g>
+        <g clipPath="url(#s24R)" transform={`translate(${open * 40} 0)`}>
+          <SyFlag x={760} y={300} w={260} t={t} />
+          <At x={540} y={2050} h={1800}><Julani variant="suit" mood="neutral" blink={blinkAt(t, 1)} /></At>
+        </g>
+      </Cam>
+      <path d={`M 540 0 V ${H}`} stroke="#ffcc33" strokeWidth={8 + open * 6} />
+      <Question x={540} y={1500} k={pop(t, ws(267) - 0.1, 0.5)} s={1.1} />
+      <Badge x={260} y={1760} k={pop(t, ws(264) - 0.1)} text="عوض شده؟" bg="#f4f1ea" fg={INK} s={56} rot={-4} />
+      <Badge x={820} y={1760} k={pop(t, ws(269) - 0.1)} text="فقط لباس؟" bg="#ffcc33" fg={INK} s={56} rot={4} />
+      <Vignette o={0.55} />
+    </Stage>
+  );
+};
+
+// ── outro: MajaraStory (Instagram) / Raze.Dastan (YouTube) and a follow / subscribe button — as in the earlier videos
+const T0_YT = Math.max(WORDS_YT[272][1] + 0.05, WORDS_YT[273][0] - 0.03);
+const SOut: React.FC<{ yt?: boolean }> = ({ yt }) => {
+  const t = useT();
+  const t0 = yt ? T0_YT : cut(273);
+  const press = t > t0 + 2.5 && t < t0 + 2.8;
+  const done = t > t0 + 2.65;
+  const tapX = lerp(t, t0 + 2.0, t0 + 2.5, 820, 600), tapY = lerp(t, t0 + 2.0, t0 + 2.5, 1560, 1430);
+  const rise = (d: number) => lerp(t, t0 + d, t0 + d + 0.45, 120, 0);
+  const op = (d: number) => fade(t, t0 + d, t0 + d + 0.3);
+  return (
+    <Stage>
+      <defs>
+        <linearGradient id="o8Bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b1524" /><stop offset="1" stopColor="#0f0c14" /></linearGradient>
+        <linearGradient id="o8Btn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f58529" /><stop offset="0.5" stopColor="#dd2a7b" /><stop offset="1" stopColor="#8134af" /></linearGradient>
+        <linearGradient id="o8Fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c0808" stopOpacity="0" /><stop offset="1" stopColor="#0c0808" stopOpacity="1" /></linearGradient>
+        <clipPath id="o8Clip"><rect x={0} y={0} width={W} height={1320} /></clipPath>
+        <clipPath id="o8Logo"><rect x={-180} y={-180} width={360} height={360} rx={44} /></clipPath>
+      </defs>
+      <rect width={W} height={H} fill="url(#o8Bg)" />
+      <ellipse cx={540} cy={1000} rx={560} ry={380} fill="#2a2136" opacity={lerp(t, t0, t0 + 0.5, 0, 0.7)} />
+      {yt ? (
+        <g transform={`translate(540 320) scale(${pop(t, t0 + 0.05, 0.45)})`}>
+          <rect x={-184} y={-184} width={368} height={368} rx={48} fill="#050505" stroke="#7a1a14" strokeWidth={6} />
+          <g clipPath="url(#o8Logo)"><image href={staticFile("brand/raze-logo.png")} x={-180} y={-180} width={360} height={360} /></g>
+        </g>
+      ) : <g transform={`translate(540 360) scale(${pop(t, t0 + 0.05, 0.45)})`}><MajaraLogo s={0.36} /></g>}
+      <text x={540} y={590} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={58} letterSpacing={1} fill="#F4EAD5" opacity={lerp(t, t0 + 0.2, t0 + 0.6, 0, 1)}>{yt ? "Raze.Dastan" : "MajaraStory"}</text>
+      <g clipPath="url(#o8Clip)">
+        <g opacity={op(0.45)} transform={`translate(0 ${rise(0.45)})`}><At x={225} y={1500} h={840}><Saddam variant="uniform" mood="neutral" blink={blinkAt(t, 1)} /></At></g>
+        <g opacity={op(0.7)} transform={`translate(0 ${rise(0.7)})`}><At x={855} y={1500} h={840}><Bashar variant="power" mood="neutral" blink={blinkAt(t, 3)} /></At></g>
+        <g opacity={op(0.6)} transform={`translate(0 ${rise(0.6)})`}><At x={540} y={1530} h={880}><Gaddafi variant="old" mood="neutral" blink={blinkAt(t, 2)} /></At></g>
+        <rect x={0} y={1180} width={W} height={140} fill="url(#o8Fade)" />
+      </g>
+      <rect x={0} y={1320} width={W} height={600} fill="#0c0808" />
+      <Txt x={540} y={1400} s={42} fill="#d8c8c0" o={lerp(t, t0 + 1.1, t0 + 1.5, 0, 1)}>داستان‌های واقعی تاریخ</Txt>
+      <g transform={`translate(540 1500) scale(${pop(t, t0 + 1.4) * (press ? 0.92 : 1)})`}>
+        <rect x={-200} y={-48} width={400} height={96} rx={yt ? 20 : 48} fill={done ? "#3a3445" : yt ? "#e01e1e" : "url(#o8Btn)"} />
+        {yt && !done && <path d="M -150 -20 L -150 20 L -116 0 Z" fill="#fff" />}
+        <Txt x={yt && !done ? 20 : 0} y={16} s={44} fill="#fff">{yt ? (done ? "سابسکرایب شد" : "سابسکرایب") : done ? "فالو شد" : "فالو کنید"}</Txt>
+      </g>
+      {t > t0 + 2.0 && t < t0 + 4.5 && (
+        <g transform={`translate(${tapX} ${tapY})`}>
+          {press && <circle r={38} fill="#fff" opacity={0.35} />}
+          <path d="M 0 0 L 34 70 L 12 62 L 2 88 L -10 83 L 0 57 L -22 62 Z" fill="#fff" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        </g>
+      )}
+    </Stage>
+  );
+};
+
+const SCENE_LIST: [number, React.FC][] = [
+  [0, S1], [9, S2], [18, S3], [35, S4], [42, S5], [51, S6], [61, S7], [65, S8], [72, S9], [86, S10], [93, S11],
+  [109, S12], [117, S13], [137, S14], [146, S15], [163, S16], [178, S17], [188, S18], [197, S19], [211, S20],
+  [221, S21], [229, S22], [242, S23], [258, S24], [273, SOut],
+];
+const SOutYT: React.FC = () => <SOut yt />;
+const sceneTable = (yt: boolean): [number, number, React.FC][] => SCENE_LIST.map(([i, C], k) => {
+  const a = yt && i === 273 ? T0_YT : cut(i);
+  const nx = k + 1 < SCENE_LIST.length ? SCENE_LIST[k + 1][0] : -1;
+  const b = nx < 0 ? (yt ? V08_FRAMES_YT : V08_FRAMES) / FPS + 1 : yt && nx === 273 ? T0_YT : cut(nx);
+  return [a, b, yt && i === 273 ? SOutYT : C];
+});
+const SCENES = sceneTable(false), SCENES_YT = sceneTable(true);
+const OUTRO = cut(273);
+
+// ── captions (same look as the earlier videos; the first chunk sits at the top)
+type Chunk = { a: number; b: number; words: string[]; key: number };
+const mkChunks = (WORDS: [number, number, string][]): Chunk[] => {
+  const out: Chunk[] = [];
+  let cur: [number, number, string][] = [];
+  const clean = (w: string) => w.replace(/[«»،.:؟!؛…]/g, "").replace(/[ً-ْ]/g, "");
+  const flush = () => {
+    if (!cur.length) return;
+    const words = cur.map((w) => w[2]);
+    const key = words.reduce((k, w, i) => (clean(w).length > clean(words[k]).length ? i : k), 0);
+    out.push({ a: cur[0][0], b: cur[cur.length - 1][1], words, key });
+    cur = [];
+  };
+  for (const w of WORDS) {
+    cur.push(w);
+    if (/[،.:»؟!؛…]$/.test(w[2]) || cur.length >= 3 || w[1] - cur[0][0] > 1.1) flush();
+  }
+  flush();
+  return out.map((c, i) => ({ ...c, a: Math.max(0, c.a - 0.05), b: i + 1 < out.length ? Math.min(out[i + 1].a - 0.05, c.b + 1.2) : c.b + 0.6 }));
+};
+const CHUNKS = mkChunks(WORDS), CHUNKS_YT = mkChunks(WORDS_YT);
+const show = (w: string) => w.replace(/[«»]/g, "").replace(/[ً-ْ]/g, "");
+const Captions: React.FC<{ yt: boolean }> = ({ yt }) => {
+  const t = useCurrentFrame() / FPS;
+  if (t >= (yt ? T0_YT : OUTRO)) return null;
+  const CH = yt ? CHUNKS_YT : CHUNKS;
+  const c = CH.find((k) => t >= k.a && t < k.b);
+  if (!c) return null;
+  const pop2 = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
+  const top = c === CH[0];
+  return (
+    <AbsoluteFill style={top ? { justifyContent: "flex-start", alignItems: "center", paddingTop: 225 } : { justifyContent: "flex-end", alignItems: "center", paddingBottom: 300 }}>
+      <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: top ? 92 : 58, lineHeight: 1.25, textAlign: "center", padding: "0 120px", whiteSpace: "nowrap", transform: `scale(${pop2})`,
+        WebkitTextStroke: "9px #000", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(0,0,0,0.4)" }}>
+        {c.words.map((w, i) => <span key={i} style={{ color: i === c.key ? "#ffcc33" : "#ffffff" }}>{show(w)}{i < c.words.length - 1 ? " " : ""}</span>)}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const V08: React.FC<{ withAudio: boolean; version?: "insta" | "youtube" }> = ({ withAudio, version = "insta" }) => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    {(version === "youtube" ? SCENES_YT : SCENES).map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={fr(b) - fr(a)}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
+    <Captions yt={version === "youtube"} />
+    {withAudio && <Audio src={staticFile(version === "youtube" ? "vo8/narration-yt.mp3" : "vo8/narration-insta.mp3")} />}
+  </AbsoluteFill>
+);

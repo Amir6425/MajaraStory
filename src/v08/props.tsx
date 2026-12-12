@@ -214,7 +214,7 @@ export const WantedPoster: React.FC<{ x: number; y: number; s?: number; rot?: nu
     <text x={0} y={-430} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={900} fontSize={34} fill="#f2ead6" letterSpacing={4}>REWARDS FOR JUSTICE</text>
     <text x={0} y={-376} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={900} fontSize={52} fill="#e8c23a" letterSpacing={3}>WANTED</text>
     <rect x={-210} y={-330} width={420} height={420} fill="#c9b48a" stroke={INK} strokeWidth={5} />
-    <svg x={-210} y={-330} width={420} height={420} viewBox="80 60 240 240" preserveAspectRatio="xMidYMin slice">{children}</svg>
+    <svg x={-210} y={-330} width={420} height={420} viewBox="-70 10 540 540" preserveAspectRatio="xMidYMin slice">{children}</svg>
     <text x={0} y={150} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={900} fontSize={40} fill={INK}>ABU MUHAMMAD AL-JAWLANI</text>
     <text x={0} y={200} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={700} fontSize={26} fill="#444">Leader, Hay'at Tahrir al-Sham</text>
     <text x={0} y={250} textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight={700} fontSize={30} fill={INK}>REWARD UP TO</text>

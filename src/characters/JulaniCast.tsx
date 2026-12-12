@@ -1,5 +1,5 @@
 import React from "react";
-import { Almond, Arms, Brow, Legs, Mouth, Suit, camoBlobs, torsoPath } from "./SyriaCast";
+import { Almond, Arms, Brow, Legs, Mouth, Rifle, Suit, camoBlobs, torsoPath } from "./SyriaCast";
 import { Trump, TrumpProps } from "./Trump";
 
 // Ahmed al-Sharaa (Abu Mohammad al-Julani), drawn from his photos across the years. Same 400x800 box as the
@@ -19,8 +19,8 @@ const LINE = 6;
 const cl = (v: number) => Math.min(1, Math.max(0, v));
 const SKIN = "#d6a682", SHADE = "#b8865f", HAIR = "#15100d", HAIR_HI = "#3b302a";
 
-export const Julani: React.FC<{ variant?: JulaniVariant; mood?: Mood; blink?: number; talk?: number; look?: number; wave?: number; height?: number }> = ({
-  variant = "fighter", mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800,
+export const Julani: React.FC<{ variant?: JulaniVariant; mood?: Mood; blink?: number; talk?: number; look?: number; wave?: number; height?: number; rifle?: boolean }> = ({
+  variant = "fighter", mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800, rifle = false,
 }) => {
   const id = `jl-${variant}`;
   const open = 1 - cl(blink);
@@ -163,6 +163,7 @@ export const Julani: React.FC<{ variant?: JulaniVariant; mood?: Mood; blink?: nu
       <g transform="translate(0 6)"><Mouth m={cl(talk)} y={354} w={16} mood={mood} lip="#b8705e" /></g>
       {/* bare skin patch under the lower lip */}
       {!young && <path d="M 192 372 Q 200 376 208 372" stroke={HAIR} strokeWidth={6} strokeLinecap="round" />}
+      {rifle && <Rifle x={128} y={610} rot={-16} />}
     </svg>
   );
 };

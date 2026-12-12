@@ -290,7 +290,7 @@ export const TopCar: React.FC<{ x: number; y: number; s?: number; rot?: number; 
 );
 
 // C-17-style cargo plane, side view, nose to the left; rear ramp lowered (0..1) at the right end. Ground at y=0.
-export const CargoPlane: React.FC<{ x: number; y: number; s?: number; ramp?: number; t?: number }> = ({ x, y, s = 1, ramp = 1, t = 0 }) => (
+export const CargoPlane: React.FC<{ x: number; y: number; s?: number; ramp?: number; t?: number; unmarked?: boolean }> = ({ x, y, s = 1, ramp = 1, t = 0, unmarked = false }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <ellipse cx={0} cy={6} rx={460} ry={22} fill="#000" opacity={0.18} />
     {/* landing gear */}
@@ -317,6 +317,7 @@ export const CargoPlane: React.FC<{ x: number; y: number; s?: number; ramp?: num
         <ellipse cx={-62} cy={14} rx={4} ry={16 * Math.abs(Math.cos(t * 30))} fill="#777" />
       </g>
     ))}
+    {!unmarked && <>
     {/* US roundel + text */}
     <g transform="translate(120 -170)">
       <circle r={30} fill="#1c2f6b" stroke={INK} strokeWidth={3} />
@@ -325,6 +326,8 @@ export const CargoPlane: React.FC<{ x: number; y: number; s?: number; ramp?: num
       <path d={Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5; return `${i ? "L" : "M"} ${Math.cos(a) * 22} ${Math.sin(a) * 22}`; }).join(" ") + " Z"} fill="#fff" />
     </g>
     <text x={-140} y={-122} fontFamily="Arial" fontWeight={800} fontSize={30} fill="#2a3038" letterSpacing={2}>U.S. AIR FORCE</text>
+    </>}
+    {unmarked && <text x={-140} y={-122} fontFamily="Arial" fontWeight={800} fontSize={30} fill="#2a3038" letterSpacing={2}>78854</text>}
     {/* rear ramp, hinged at (300,-110), lowered onto the ground */}
     <g transform={`rotate(${-62 * (1 - ramp) + 18 * ramp} 300 -110)`}>
       <path d="M 300 -110 L 470 -110 L 470 -94 L 300 -86 Z" fill="#6f777e" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
