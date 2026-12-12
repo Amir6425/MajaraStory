@@ -1102,12 +1102,12 @@ const Watermark: React.FC = () => {
   );
 };
 
-export const V03: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
+export const V03: React.FC<{ withAudio: boolean; clean?: boolean }> = ({ withAudio, clean }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={fr(b) - fr(a)}><C /></Sequence>)}
     <Sequence from={Math.round(GREN.a * FPS)} durationInFrames={Math.round(GREN.b * FPS) - Math.round(GREN.a * FPS)}><SG /></Sequence>
     <Captions />
-    <Watermark />
+    {!clean && <Watermark />}
     {withAudio && <Audio src={staticFile("vo3/narration3.mp3")} />}
   </AbsoluteFill>
 );
