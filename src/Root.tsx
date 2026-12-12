@@ -30,6 +30,7 @@ import { V05, V05_FRAMES } from "./v05/Video";
 import { V06, V06_FRAMES } from "./v06/Video";
 import { V07, V07_FRAMES, V07_FRAMES_YT } from "./v07/Video";
 import { V07Cover } from "./v07/Cover";
+import { V08Cover } from "./v08/Cover";
 import { V08, V08_FRAMES, V08_FRAMES_YT } from "./v08/Video";
 import { RazeWM } from "./brand/RazeWM";
 import { HAMDEL_FRAMES, HamdelSponsor } from "./sponsor/Hamdel";
@@ -85,6 +86,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V08-Sharaa-YT" component={V08} width={1080} height={1920} fps={30} durationInFrames={V08_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="Julani-Sheet" component={JulaniSheet} width={JULANI_SHEET.w} height={JULANI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V07-Cover" component={V07Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V08-Cover" component={V08Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V04-Cover" component={V04Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V01-Cover" component={V01Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Baghdadi-Sheet" component={BaghdadiSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
