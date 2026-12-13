@@ -6,6 +6,7 @@ import { V01Cover } from "./v01/Cover";
 import { HamdelWMSheet } from "./sponsor/HamdelWatermark";
 import { HamdelWMOverlay } from "./sponsor/HamdelWMOverlay";
 import { V03Cover } from "./v03/Cover";
+import { ZarqawiSheet, ZARQAWI_SHEET } from "./characters/ZarqawiSheet";
 import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import "./index.css";
 import "./fonts";
@@ -89,6 +90,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V08-Sharaa-YT" component={V08} width={1080} height={1920} fps={30} durationInFrames={V08_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="V09-Baghdadi-Messi" component={V09} width={1080} height={1920} fps={30} durationInFrames={V09_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V09-Baghdadi-Messi-YT" component={V09} width={1080} height={1920} fps={30} durationInFrames={V09_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
+    <Composition id="Zarqawi-Sheet" component={ZarqawiSheet} width={ZARQAWI_SHEET.w} height={ZARQAWI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Julani-Sheet" component={JulaniSheet} width={JULANI_SHEET.w} height={JULANI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V07-Cover" component={V07Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V08-Cover" component={V08Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
