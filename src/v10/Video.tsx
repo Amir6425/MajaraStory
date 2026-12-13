@@ -11,12 +11,11 @@ import { Gaddafi } from "../characters/Gaddafi";
 import { Bashar } from "../characters/SyriaCast";
 import { Palm, Place, Moon } from "../v01/props";
 import { GeoMap, geo, Tower } from "../v02/props";
-import { Jet, Plane } from "../v03/props";
 import { Fireball, Money } from "../v06/props";
 import { INK, MapArrow, Wire, WCDefs, Smoke, Flames, Crowd } from "../v07/props";
 import { Drone, Tracers } from "../v08/props";
 import { SmallMosque } from "../v09/props";
-import { Bars, Camcorder, CanalHotel, Council, Hotel, JordanFlag, Mountains, NewsPage, SafeHouse, Sedan, Shrine, Stretcher, Truck, WantedZ } from "./props";
+import { Airliner, F16, Bars, Camcorder, CanalHotel, Council, Hotel, JordanFlag, Mountains, NewsPage, SafeHouse, Sedan, Shrine, Stretcher, Truck, WantedZ } from "./props";
 import { AUDIO_LEN_YT, LINES, WORDS_YT } from "./words-yt";
 
 // Video 10 — Abu Musab al-Zarqawi. Persian narration, voice: Peyman (as in the Saddam video). 1080x1920, 30 fps.
@@ -366,7 +365,7 @@ const S4: React.FC = () => {
         <Txt x={230} y={545} s={40} fill="#5a4a30">اردن</Txt>
         <Txt x={860} y={545} s={40} fill="#5a4a30">افغانستان</Txt>
         <path d={`M 230 470 Q 540 230 850 470`} stroke="#c4161c" strokeWidth={6} strokeDasharray="16 14" fill="none" opacity={0.8} />
-        <Plane x={px} y={py} s={0.32} rot={r.rot} flip={r.flip} />
+        <Airliner x={px} y={py} s={0.32} rot={r.rot} flip={r.flip} />
       </g>
       <Vignette o={0.35} />
     </Stage>
@@ -386,7 +385,7 @@ const S5: React.FC = () => {
         <Sky top="#7fb0d8" bot="#f2e6cc" id="s5Sky" />
         <Clouds t={t} y={1100} o={0.8} speed={-60} />
         <g transform="translate(330 560)"><JordanFlag x={0} y={0} w={460} t={t} pole={false} /></g>
-        <Plane x={lerp(t, a, sw, 1100, 300)} y={1300 - k * 60} s={1.2} rot={-4} flip />
+        <Airliner x={lerp(t, a, sw, 1100, 300)} y={1300 - k * 60} s={1.2} rot={4} flip />
         <Badge x={540} y={420} k={pop(t, ws(43) - 0.1)} text="بازگشت به اردن" bg="#127a3a" s={56} />
         <Vignette o={0.3} />
       </Stage>
@@ -555,7 +554,7 @@ const S9: React.FC = () => {
   const jet = (k0: number, x0: number, y0: number, x1: number, y1: number) => {
     const kk = Math.min(1, Math.max(0, k0));
     const r = dirRot(x1 - x0, y1 - y0);
-    return kk > 0 && kk < 1 ? <Jet x={x0 + (x1 - x0) * kk} y={y0 + (y1 - y0) * kk} s={0.55} rot={r.rot} flip={r.flip} /> : null;
+    return kk > 0 && kk < 1 ? <F16 x={x0 + (x1 - x0) * kk} y={y0 + (y1 - y0) * kk} s={0.5} rot={r.rot} flip={r.flip} t={t} /> : null;
   };
   return (
     <Stage>
@@ -583,7 +582,7 @@ const S10: React.FC = () => {
   const t = useT();
   const a = cl(10), b = cl(11);
   const boom = ws(116) - 0.05;
-  const tx = lerp(t, ws(113) - 0.2, boom, -320, 420);
+  const tx = lerp(t, ws(113) - 0.2, boom, -320, 700);
   return (
     <Stage>
       <g transform={`translate(${shake(t, boom, 0.8, 22)} ${shake(t + 0.3, boom, 0.8, 14)})`}>
@@ -591,13 +590,13 @@ const S10: React.FC = () => {
           <Sky top="#8fbbe0" bot="#f2e6cc" id="s10Sky" />
           <Palm x={60} y={1290} s={1} mood="day" />
           <Palm x={1020} y={1290} s={0.9} mood="day" lean={-5} />
-          <CanalHotel x={560} y={1300} s={0.85} t={t} ruin={t > boom + 0.2 ? 1 : 0} />
+          <CanalHotel x={560} y={1300} s={0.85} t={t} ruin={lerp(t, boom + 0.1, boom + 0.7, 0, 1)} />
           <Ground y={1290} c="#cdb990" c2="#b8a37a" />
           <rect x={-100} y={1350} width={W + 200} height={130} fill="#6a6660" />
           <path d="M -100 1415 H 1180" stroke="#e8e2d0" strokeWidth={6} strokeDasharray="40 40" />
           {t < boom + 0.1 && <Truck x={tx} y={1440} s={0.8} t={t} />}
-          {t > boom && <Smoke x={460} y={1300} t={t} s={1.6} color="#3a3230" o={0.85} />}
-          <Fireball x={440} y={1260} k={lin(t, boom, boom + 1.2, 0, 1)} s={2.2} />
+          {t > boom && <Smoke x={760} y={1000} t={t} s={1.1} color="#3a3230" o={0.75} />}
+          <Fireball x={720} y={1250} k={lin(t, boom, boom + 0.75, 0, 1)} s={1.7} />
         </Cam>
       </g>
       <Flash t={t} at={boom} d={0.35} />
@@ -613,14 +612,8 @@ const S10: React.FC = () => {
 // outside the shrine (the shrine itself stands); «بیش از ۸۰ کشته».
 const S11: React.FC = () => {
   const t = useT();
-  const a = cl(11), b = cl(12);
-  const sw = ws(121) - 0.08;
-  if (t < sw) return (
-    <Stage>
-      <rect width={W} height={H} fill="#0e0c10" />
-      <YearCard x={540} y={900} k={pop(t, a)} text="۱۰ روز بعد" s={1.1} dark />
-    </Stage>
-  );
+  const b = cl(12);
+  const sw = cut(120);
   const boom = ws(130) - 0.05;
   const cx = lerp(t, ws(127) - 0.3, ws(129) + 0.2, -260, 330);
   return (
@@ -638,8 +631,9 @@ const S11: React.FC = () => {
         </Cam>
       </g>
       <Flash t={t} at={boom} d={0.35} />
+      <g opacity={1 - fade(t, ws(122) - 0.1, ws(122) + 0.1)}><YearCard x={540} y={420} k={pop(t, sw)} text="۱۰ روز بعد" s={0.8} dark /></g>
       <Badge x={540} y={420} k={pop(t, ws(122) - 0.05)} text="حرم امام علی، نجف" bg="#1f6a3a" s={56} />
-      <Counter x={540} y={700} k={pop(t, ws(134) - 0.05)} value="+۸۰" label="کشته" />
+      <Counter x={540} y={700} k={pop(t, ws(134) - 0.05)} value="+۸۰" label="فوت" />
       <Vignette o={0.4} />
     </Stage>
   );
@@ -933,7 +927,7 @@ const S19: React.FC = () => {
         {[150, 950, 1040].map((x, i) => <Palm key={x} x={x} y={1320} s={0.9} mood="night" lean={i ? -3 : 4} />)}
         <SafeHouse x={hx} y={hy} s={0.9} lit={1} ruin={t > tl + 0.1 ? 1 : 0} />
         <Ground y={1290} c="#1d2234" />
-        <Jet x={jx} y={jy} s={0.9} />
+        <F16 x={jx} y={jy} s={0.9} t={t} />
         {bomb(0)}{bomb(0.18)}
         {t > tl && <Smoke x={hx} y={hy - 60} t={t} s={1.6} color="#2a2420" o={0.85} />}
         <Fireball x={hx} y={hy - 120} k={lin(t, tl, tl + 1.3, 0, 1)} s={2.6} />
@@ -1054,7 +1048,7 @@ const SOut: React.FC = () => {
 
 const SCENE_LIST: [number, React.FC][] = [
   [0, SHook], [9, S2], [22, S3], [34, S4], [42, S5], [49, S6], [59, S7], [79, S8], [97, S9], [106, S10],
-  [118, S11], [138, S12], [156, S13], [160, S14], [170, S15], [188, S16], [206, S17], [214, S18], [230, S19],
+  [120, S11], [138, S12], [156, S13], [160, S14], [170, S15], [188, S16], [206, S17], [214, S18], [230, S19],
   [243, S20], [261, SOut],
 ];
 const SCENES: [number, number, React.FC][] = SCENE_LIST.map(([i, C], k) => {

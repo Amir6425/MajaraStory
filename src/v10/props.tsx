@@ -43,23 +43,45 @@ export const Bars: React.FC<{ x0: number; x1: number; y0: number; y1: number; dr
 
 // UN headquarters in Baghdad (the Canal Hotel): a long three-storey block, flat roof, rows of windows, the blue UN sign
 // over the entrance and a UN flag on the roof. Base centre at (x,y).
-export const CanalHotel: React.FC<{ x: number; y: number; s?: number; t?: number; ruin?: number }> = ({ x, y, s = 1, t = 0, ruin = 0 }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <rect x={-460} y={-380} width={920} height={380} fill="#e4dccb" stroke={INK} strokeWidth={6} />
-    <rect x={-460} y={-400} width={920} height={24} fill="#cfc5b0" stroke={INK} strokeWidth={5} />
-    {[0, 1, 2].map((r) => Array.from({ length: 12 }, (_, i) => (
-      <rect key={`${r}-${i}`} x={-430 + i * 72} y={-350 + r * 110} width={46} height={66} fill={ruin && i > 3 && i < 9 && r < 2 ? "#2a2420" : "#7aa0bc"} stroke={INK} strokeWidth={3} />
-    )))}
-    <rect x={-70} y={-120} width={140} height={120} fill="#5a4a3a" stroke={INK} strokeWidth={5} />
-    <rect x={-190} y={-176} width={380} height={52} rx={8} fill="#2f6fb5" stroke={INK} strokeWidth={4} />
-    <L x={0} y={-138} s={34} fill="#fff" ls={3}>UNITED NATIONS</L>
-    {/* UN flag on the roof */}
-    <path d="M 300 -400 V -560" stroke="#888" strokeWidth={8} />
-    <path d={`M 300 -560 C 340 ${-566 + Math.sin(t * 3) * 6} 380 ${-552 + Math.sin(t * 3 + 1) * 6} 420 ${-560 + Math.sin(t * 3 + 2) * 6} L 420 ${-490 + Math.sin(t * 3 + 2) * 6} C 380 ${-482 + Math.sin(t * 3 + 1) * 6} 340 ${-496 + Math.sin(t * 3) * 6} 300 -490 Z`} fill="#4b92db" stroke={INK} strokeWidth={4} />
-    <circle cx={360} cy={-525} r={18} fill="none" stroke="#fff" strokeWidth={4} />
-    {ruin > 0 && <path d="M -200 -400 L -150 -330 L -90 -380 L -20 -300 L 40 -390 L 120 -320 L 170 -400 Z" fill="#2a2420" opacity={ruin} />}
-  </g>
-);
+export const CanalHotel: React.FC<{ x: number; y: number; s?: number; t?: number; ruin?: number }> = ({ x, y, s = 1, t = 0, ruin = 0 }) => {
+  // ruin 0..1: the wing hit by the truck (x 40..330) caves in from the roof down to the ground, leaving a jagged hole,
+  // broken floor slabs and a rubble heap in front
+  const d = -410 + 420 * Math.min(1, ruin);
+  const hole = `M 30 -420 L 340 -420 L 336 ${d * 0.7 - 60} L 300 ${d + 10} L 250 ${d - 30} L 200 ${d + 20} L 150 ${d - 20} L 100 ${d + 10} L 60 ${d - 40} L 34 ${d * 0.8 - 40} Z`;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <defs><clipPath id="chCut"><path d={`M -480 -620 H 480 V 10 H -480 Z ${ruin > 0 ? hole : ""}`} clipRule="evenodd" /></clipPath></defs>
+      {ruin > 0 && (
+        <g>
+          <rect x={30} y={-400} width={310} height={400} fill="#2a2420" />
+          {[-290, -180, -70].map((fy) => fy < d && <path key={fy} d={`M 30 ${fy} L 120 ${fy + 30} L 190 ${fy + 70} M 340 ${fy} L 270 ${fy + 40}`} stroke="#8a8274" strokeWidth={14} strokeLinecap="round" />)}
+          {[60, 110, 170, 230, 290].map((rx) => <path key={rx} d={`M ${rx} -20 l 6 -60 m 10 60 l -4 -44`} stroke="#5a4a3a" strokeWidth={4} />)}
+        </g>
+      )}
+      <g clipPath="url(#chCut)">
+        <rect x={-460} y={-380} width={920} height={380} fill="#e4dccb" stroke={INK} strokeWidth={6} />
+        <rect x={-460} y={-400} width={920} height={24} fill="#cfc5b0" stroke={INK} strokeWidth={5} />
+        {[0, 1, 2].map((r) => Array.from({ length: 12 }, (_, i) => (
+          <rect key={`${r}-${i}`} x={-430 + i * 72} y={-350 + r * 110} width={46} height={66} fill={ruin > 0 && i >= 3 && i <= 10 ? "#2a2420" : "#7aa0bc"} stroke={INK} strokeWidth={3} />
+        )))}
+        <rect x={-70} y={-120} width={140} height={120} fill="#5a4a3a" stroke={INK} strokeWidth={5} />
+        <rect x={-190} y={-176} width={380} height={52} rx={8} fill="#2f6fb5" stroke={INK} strokeWidth={4} />
+        <L x={0} y={-138} s={34} fill="#fff" ls={3}>UNITED NATIONS</L>
+        {ruin > 0 && <path d="M -200 -400 L -120 -250 M -60 -380 L 0 -200 M 380 -400 L 420 -220" stroke="#3a3430" strokeWidth={5} opacity={0.7} />}
+      </g>
+      {/* UN flag on the roof (left wing, still standing) */}
+      <path d="M -300 -400 V -560" stroke="#888" strokeWidth={8} />
+      <path d={`M -300 -560 C -260 ${-566 + Math.sin(t * 3) * 6} -220 ${-552 + Math.sin(t * 3 + 1) * 6} -180 ${-560 + Math.sin(t * 3 + 2) * 6} L -180 ${-490 + Math.sin(t * 3 + 2) * 6} C -220 ${-482 + Math.sin(t * 3 + 1) * 6} -260 ${-496 + Math.sin(t * 3) * 6} -300 -490 Z`} fill="#4b92db" stroke={INK} strokeWidth={4} />
+      <circle cx={-240} cy={-525} r={18} fill="none" stroke="#fff" strokeWidth={4} />
+      {ruin > 0 && (
+        <g opacity={Math.min(1, ruin * 1.5)}>
+          <path d={`M -10 4 Q 40 ${-60 - 110 * ruin} 120 ${-80 - 140 * ruin} Q 200 ${-110 - 150 * ruin} 260 ${-70 - 120 * ruin} Q 340 ${-40 - 80 * ruin} 400 4 Z`} fill="#9a9080" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+          {Array.from({ length: 14 }, (_, i) => <rect key={i} x={10 + ((i * 53) % 370)} y={-20 - ((i * 37) % 90) * ruin} width={30 + (i % 3) * 14} height={18 + (i % 2) * 10} fill={i % 2 ? "#cfc5b0" : "#7a7266"} stroke={INK} strokeWidth={3} transform={`rotate(${(i * 29) % 50 - 25} ${25 + ((i * 53) % 370)} ${-10 - ((i * 37) % 90) * ruin})`} />)}
+        </g>
+      )}
+    </g>
+  );
+};
 
 // the Imam Ali shrine in Najaf: golden dome on a tiled drum, two golden minarets, blue-tiled facade with arches and the
 // clock-tower gate in front. Base centre at (x,y).
@@ -234,5 +256,36 @@ export const Mountains: React.FC<{ y: number; dusk?: boolean }> = ({ y, dusk }) 
     <path d={`M -100 ${y} L 120 ${y - 520} L 260 ${y - 380} L 430 ${y - 640} L 620 ${y - 400} L 800 ${y - 580} L 1180 ${y - 260} V ${y + 100} H -100 Z`} fill={dusk ? "#8a6a6a" : "#a89a8a"} />
     <path d={`M 360 ${y - 590} L 430 ${y - 640} L 490 ${y - 580} L 460 ${y - 560} L 430 ${y - 580} L 400 ${y - 556} Z M 760 ${y - 550} L 800 ${y - 580} L 846 ${y - 548} L 800 ${y - 534} Z`} fill="#f4f1ea" />
     <path d={`M -100 ${y} L 200 ${y - 300} L 420 ${y - 160} L 640 ${y - 330} L 900 ${y - 140} L 1180 ${y - 280} V ${y + 100} H -100 Z`} fill={dusk ? "#6a5050" : "#8a7a64"} />
+  </g>
+);
+
+// ── aircraft drawn for this video, NOSE AT +x (pointing right). To fly left use flip; rotate to the travel direction.
+// F-16 side view: pointed nose and bubble canopy at the front (right), intake under the cockpit, delta wing, a single
+// tall fin and the afterburner flame at the back (left).
+export const F16: React.FC<{ x: number; y: number; s?: number; rot?: number; flip?: boolean; t?: number }> = ({ x, y, s = 1, rot = 0, flip, t = 0 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${flip ? -s : s} ${s})`}>
+    <path d={`M -200 -6 L ${-270 - Math.sin(t * 40) * 14} 0 L -200 8 Z`} fill="#ffb84a" opacity={0.9} />
+    <path d="M -186 -4 L -232 0 L -186 6 Z" fill="#fff3c0" />
+    <path d="M -190 -12 L -140 -20 L 90 -20 Q 150 -18 200 -4 L 230 2 L 200 8 Q 150 18 90 18 L -140 16 L -190 10 Z" fill="#8a96a2" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M 60 -20 Q 100 -50 150 -18 Z" fill="#c9a24a" stroke={INK} strokeWidth={4} />
+    <path d="M 80 -22 Q 104 -42 132 -20" stroke="#fff" strokeWidth={3} fill="none" opacity={0.6} />
+    <path d="M 40 18 L 110 18 L 100 34 L 50 34 Z" fill="#6e7a86" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <path d="M -150 -20 L -190 -96 L -158 -96 L -96 -20 Z" fill="#7a8692" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <path d="M -60 4 L -150 54 L -110 56 L 30 8 Z" fill="#6e7a86" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <path d="M -180 6 L -214 30 L -190 30 L -150 8 Z" fill="#6e7a86" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+    <circle cx={-60} cy={-2} r={7} fill="#3a4450" />
+  </g>
+);
+// a white airliner side view, nose at +x: rounded nose and cockpit windows on the right, window row, swept wing,
+// tail fin at the back (left).
+export const Airliner: React.FC<{ x: number; y: number; s?: number; rot?: number; flip?: boolean; color?: string }> = ({ x, y, s = 1, rot = 0, flip, color = "#f4f1ea" }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${flip ? -s : s} ${s})`}>
+    <path d="M -180 -20 L -210 -86 L -180 -86 L -120 -22 Z" fill="#2f6fb5" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M -200 -4 Q -200 -24 -170 -24 L 150 -24 Q 200 -22 214 0 Q 200 22 150 22 L -170 22 Q -196 18 -200 -4 Z" fill={color} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M 168 -12 L 196 -12 Q 204 -6 206 0 L 172 0 Z" fill="#2c3a4a" />
+    {Array.from({ length: 10 }, (_, i) => <circle key={i} cx={-130 + i * 28} cy={-6} r={5} fill="#5a7a9a" />)}
+    <path d="M -10 6 L -90 70 L -60 70 L 50 8 Z" fill="#d8d4c8" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <ellipse cx={-40} cy={36} rx={26} ry={11} fill="#b8b4a8" stroke={INK} strokeWidth={3} />
+    <path d="M -170 0 L -206 22 L -186 22 L -150 4 Z" fill="#d8d4c8" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
   </g>
 );
