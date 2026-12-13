@@ -17,6 +17,8 @@ import { Drone, Tracers } from "../v08/props";
 import { SmallMosque } from "../v09/props";
 import { Airliner, F16, Bars, Camcorder, CanalHotel, Council, Hotel, JordanFlag, Mountains, NewsPage, SafeHouse, Sedan, Shrine, Stretcher, Truck, WantedZ } from "./props";
 import { AUDIO_LEN_YT, LINES, WORDS_YT } from "./words-yt";
+import { AUDIO_LEN, WORDS as WORDS_IN } from "./words-insta";
+import { MajaraLogo } from "../v02/Video";
 
 // Video 10 — Abu Musab al-Zarqawi. Persian narration, voice: Peyman (as in the Saddam video). 1080x1920, 30 fps.
 // Times are seconds of public/vo10/narration-yt.mp3; word i starts at WORDS_YT[i][0]; LINES[k] = first word of line k.
@@ -24,8 +26,9 @@ const W = 1080, H = 1920;
 const FPS = 30;
 const TAIL = -0.12;
 export const V10_FRAMES_YT = Math.round((AUDIO_LEN_YT + TAIL) * FPS);
+export const V10_FRAMES = Math.round((AUDIO_LEN + TAIL) * FPS);
 const WORDS = WORDS_YT;
-const fr = (t: number) => Math.min(V10_FRAMES_YT, Math.round(t * FPS));
+const fr = (t: number) => Math.min(Math.max(V10_FRAMES, V10_FRAMES_YT), Math.round(t * FPS));
 const ws = (i: number) => WORDS[i][0];
 const cut = (i: number) => (i === 0 ? 0 : Math.max(WORDS[i - 1][1] + 0.05, WORDS[i][0] - 0.03));
 const cl = (k: number) => cut(LINES[k]);
@@ -998,11 +1001,12 @@ const S20: React.FC = () => {
   );
 };
 
-// ── outro (YouTube): Raze.Dastan and the subscribe button — as in the earlier videos
+// ── outro: Raze.Dastan + subscribe (YouTube) / MajaraStory + follow (Instagram) — as in the earlier videos
 const T0_YT = cut(261);
-const SOut: React.FC = () => {
+const T0_IN = Math.max(WORDS_IN[260][1] + 0.05, WORDS_IN[261][0] - 0.03);
+const SOut: React.FC<{ yt?: boolean }> = ({ yt }) => {
   const t = useT();
-  const t0 = T0_YT;
+  const t0 = yt ? T0_YT : T0_IN;
   const press = t > t0 + 2.5 && t < t0 + 2.8;
   const done = t > t0 + 2.65;
   const tapX = lerp(t, t0 + 2.0, t0 + 2.5, 820, 600), tapY = lerp(t, t0 + 2.0, t0 + 2.5, 1560, 1430);
@@ -1012,17 +1016,20 @@ const SOut: React.FC = () => {
     <Stage>
       <defs>
         <linearGradient id="o10Bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b1524" /><stop offset="1" stopColor="#0f0c14" /></linearGradient>
+        <linearGradient id="o10Btn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f58529" /><stop offset="0.5" stopColor="#dd2a7b" /><stop offset="1" stopColor="#8134af" /></linearGradient>
         <linearGradient id="o10Fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c0808" stopOpacity="0" /><stop offset="1" stopColor="#0c0808" stopOpacity="1" /></linearGradient>
         <clipPath id="o10Clip"><rect x={0} y={0} width={W} height={1320} /></clipPath>
         <clipPath id="o10Logo"><rect x={-180} y={-180} width={360} height={360} rx={44} /></clipPath>
       </defs>
       <rect width={W} height={H} fill="url(#o10Bg)" />
       <ellipse cx={540} cy={1000} rx={560} ry={380} fill="#2a2136" opacity={lerp(t, t0, t0 + 0.5, 0, 0.7)} />
-      <g transform={`translate(540 320) scale(${pop(t, t0 + 0.05, 0.45)})`}>
-        <rect x={-184} y={-184} width={368} height={368} rx={48} fill="#050505" stroke="#7a1a14" strokeWidth={6} />
-        <g clipPath="url(#o10Logo)"><image href={staticFile("brand/raze-logo.png")} x={-180} y={-180} width={360} height={360} /></g>
-      </g>
-      <text x={540} y={590} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={58} letterSpacing={1} fill="#F4EAD5" opacity={lerp(t, t0 + 0.2, t0 + 0.6, 0, 1)}>Raze.Dastan</text>
+      {yt ? (
+        <g transform={`translate(540 320) scale(${pop(t, t0 + 0.05, 0.45)})`}>
+          <rect x={-184} y={-184} width={368} height={368} rx={48} fill="#050505" stroke="#7a1a14" strokeWidth={6} />
+          <g clipPath="url(#o10Logo)"><image href={staticFile("brand/raze-logo.png")} x={-180} y={-180} width={360} height={360} /></g>
+        </g>
+      ) : <g transform={`translate(540 360) scale(${pop(t, t0 + 0.05, 0.45)})`}><MajaraLogo s={0.36} /></g>}
+      <text x={540} y={590} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={58} letterSpacing={1} fill="#F4EAD5" opacity={lerp(t, t0 + 0.2, t0 + 0.6, 0, 1)}>{yt ? "Raze.Dastan" : "MajaraStory"}</text>
       <g clipPath="url(#o10Clip)">
         <g opacity={op(0.45)} transform={`translate(0 ${rise(0.45)})`}><At x={225} y={1500} h={840}><Saddam variant="uniform" mood="neutral" blink={blinkAt(t, 1)} /></At></g>
         <g opacity={op(0.7)} transform={`translate(0 ${rise(0.7)})`}><At x={855} y={1500} h={840}><Bashar variant="power" mood="neutral" blink={blinkAt(t, 3)} /></At></g>
@@ -1032,9 +1039,9 @@ const SOut: React.FC = () => {
       <rect x={0} y={1320} width={W} height={600} fill="#0c0808" />
       <Txt x={540} y={1400} s={42} fill="#d8c8c0" o={lerp(t, t0 + 1.1, t0 + 1.5, 0, 1)}>داستان‌های واقعی تاریخ</Txt>
       <g transform={`translate(540 1500) scale(${pop(t, t0 + 1.4) * (press ? 0.92 : 1)})`}>
-        <rect x={-200} y={-48} width={400} height={96} rx={20} fill={done ? "#3a3445" : "#e01e1e"} />
-        {!done && <path d="M -150 -20 L -150 20 L -116 0 Z" fill="#fff" />}
-        <Txt x={!done ? 20 : 0} y={16} s={44} fill="#fff">{done ? "سابسکرایب شد" : "سابسکرایب"}</Txt>
+        <rect x={-200} y={-48} width={400} height={96} rx={yt ? 20 : 48} fill={done ? "#3a3445" : yt ? "#e01e1e" : "url(#o10Btn)"} />
+        {yt && !done && <path d="M -150 -20 L -150 20 L -116 0 Z" fill="#fff" />}
+        <Txt x={yt && !done ? 20 : 0} y={16} s={44} fill="#fff">{yt ? (done ? "سابسکرایب شد" : "سابسکرایب") : done ? "فالو شد" : "فالو کنید"}</Txt>
       </g>
       {t > t0 + 2.0 && t < t0 + 4.5 && (
         <g transform={`translate(${tapX} ${tapY})`}>
@@ -1045,16 +1052,21 @@ const SOut: React.FC = () => {
     </Stage>
   );
 };
+const SOutYT: React.FC = () => <SOut yt />;
 
 const SCENE_LIST: [number, React.FC][] = [
   [0, SHook], [9, S2], [22, S3], [34, S4], [42, S5], [49, S6], [59, S7], [79, S8], [97, S9], [106, S10],
   [120, S11], [138, S12], [156, S13], [160, S14], [170, S15], [188, S16], [206, S17], [214, S18], [230, S19],
   [243, S20], [261, SOut],
 ];
-const SCENES: [number, number, React.FC][] = SCENE_LIST.map(([i, C], k) => {
+const sceneTable = (yt: boolean): [number, number, React.FC][] => SCENE_LIST.map(([i, C], k) => {
+  const t0 = yt ? T0_YT : T0_IN;
   const nx = k + 1 < SCENE_LIST.length ? SCENE_LIST[k + 1][0] : -1;
-  return [cut(i), nx < 0 ? V10_FRAMES_YT / FPS + 1 : cut(nx), C];
+  const a = i === 261 ? t0 : cut(i);
+  const b = nx < 0 ? (yt ? V10_FRAMES_YT : V10_FRAMES) / FPS + 1 : nx === 261 ? t0 : cut(nx);
+  return [a, b, i === 261 && yt ? SOutYT : C];
 });
+const SCENES = sceneTable(false), SCENES_YT = sceneTable(true);
 
 // ── captions (same look as the earlier videos)
 type Chunk = { a: number; b: number; words: string[]; key: number };
@@ -1076,12 +1088,12 @@ const mkChunks = (WS: [number, number, string][]): Chunk[] => {
   flush();
   return out.map((c, i) => ({ ...c, a: Math.max(0, c.a - 0.05), b: i + 1 < out.length ? Math.min(out[i + 1].a - 0.05, c.b + 1.2) : c.b + 0.6 }));
 };
-const CHUNKS = mkChunks(WORDS);
+const CHUNKS_YT = mkChunks(WORDS), CHUNKS_IN = mkChunks(WORDS_IN);
 const show = (w: string) => w.replace(/[«»]/g, "").replace(/[ً-ْ]/g, "");
-const Captions: React.FC = () => {
+const Captions: React.FC<{ yt: boolean }> = ({ yt }) => {
   const t = useCurrentFrame() / FPS;
-  if (t >= T0_YT) return null;
-  const c = CHUNKS.find((k) => t >= k.a && t < k.b);
+  if (t >= (yt ? T0_YT : T0_IN)) return null;
+  const c = (yt ? CHUNKS_YT : CHUNKS_IN).find((k) => t >= k.a && t < k.b);
   if (!c) return null;
   const pop2 = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
   return (
@@ -1094,10 +1106,13 @@ const Captions: React.FC = () => {
   );
 };
 
-export const V10: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
-  <AbsoluteFill style={{ background: "#000" }}>
-    {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
-    <Captions />
-    {withAudio && <Audio src={staticFile("vo10/narration-yt.mp3")} />}
-  </AbsoluteFill>
-);
+export const V10: React.FC<{ withAudio: boolean; version?: "insta" | "youtube" }> = ({ withAudio, version = "youtube" }) => {
+  const yt = version === "youtube";
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {(yt ? SCENES_YT : SCENES).map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
+      <Captions yt={yt} />
+      {withAudio && <Audio src={staticFile(yt ? "vo10/narration-yt.mp3" : "vo10/narration-insta.mp3")} />}
+    </AbsoluteFill>
+  );
+};
