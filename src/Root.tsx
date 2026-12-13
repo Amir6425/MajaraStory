@@ -8,6 +8,8 @@ import { HamdelWMOverlay } from "./sponsor/HamdelWMOverlay";
 import { V03Cover } from "./v03/Cover";
 import { ZarqawiSheet, ZARQAWI_SHEET } from "./characters/ZarqawiSheet";
 import { BagramSheet, BAGRAM_SHEET } from "./characters/BagramSheet";
+import { V11PropSheet } from "./v11/PropSheet";
+import { V11, V11_FRAMES, V11_FRAMES_YT } from "./v11/Video";
 import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import "./index.css";
 import "./fonts";
@@ -96,8 +98,11 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V10-Zarqawi" component={V10} width={1080} height={1920} fps={30} durationInFrames={V10_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V10-Zarqawi-YT" component={V10} width={1080} height={1920} fps={30} durationInFrames={V10_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="V10-Cover" component={V10Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V11-Bagram" component={V11} width={1080} height={1920} fps={30} durationInFrames={V11_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
+    <Composition id="V11-Bagram-YT" component={V11} width={1080} height={1920} fps={30} durationInFrames={V11_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="Zarqawi-Sheet" component={ZarqawiSheet} width={ZARQAWI_SHEET.w} height={ZARQAWI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Bagram-Sheet" component={BagramSheet} width={BAGRAM_SHEET.w} height={BAGRAM_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="V11-Props" component={V11PropSheet} width={2160} height={3840} fps={30} durationInFrames={1} />
     <Composition id="Julani-Sheet" component={JulaniSheet} width={JULANI_SHEET.w} height={JULANI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V07-Cover" component={V07Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V08-Cover" component={V08Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
