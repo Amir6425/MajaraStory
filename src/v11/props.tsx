@@ -490,3 +490,142 @@ export const AirportGate: React.FC<{ x: number; y: number; s?: number }> = ({ x,
     <L x={0} y={-372} s={36} fill="#f4efe2">ABBEY GATE</L>
   </g>
 );
+
+// ════════ top-down (aerial) props — every vehicle's nose points to +x; rotate it to the travel direction ════════
+// C-17 seen from above: long fuselage, swept high wing with four engines, T-tail at the back (left)
+export const TopC17: React.FC<{ x: number; y: number; s?: number; rot?: number }> = ({ x, y, s = 1, rot = 0 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <ellipse cx={10} cy={14} rx={250} ry={200} fill="#000" opacity={0.12} />
+    <path d="M -40 0 L 60 -230 L 100 -230 L 70 -20 Z M -40 0 L 60 230 L 100 230 L 70 20 Z" fill="#8a949c" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    {[-150, -80, 80, 150].map((ey) => <rect key={ey} x={40 + Math.abs(ey) * 0.12} y={ey - 12} width={60} height={24} rx={10} fill="#6e7880" stroke={INK} strokeWidth={3} />)}
+    <path d="M -240 0 L -200 -90 L -180 -90 L -190 0 L -180 90 L -200 90 Z" fill="#7e8890" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <path d="M -250 -22 Q -260 0 -250 22 L 200 26 Q 260 20 268 0 Q 260 -20 200 -26 Z" fill="#98a2aa" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M 214 -12 Q 240 -8 248 0 Q 240 8 214 12 Z" fill="#26323e" />
+    <circle cx={80} cy={0} r={12} fill="#1c2f6b" /><path d="M 80 -9 L 82 -3 L 89 -3 L 83 1 L 85 8 L 80 4 L 75 8 L 77 1 L 71 -3 L 78 -3 Z" fill="#fff" />
+  </g>
+);
+// Humvee from above (tan), nose +x; `gun` adds the roof turret
+export const TopHumvee: React.FC<{ x: number; y: number; s?: number; rot?: number; gun?: boolean }> = ({ x, y, s = 1, rot = 0, gun = true }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <rect x={-56} y={-30} width={118} height={66} rx={10} fill="#000" opacity={0.18} transform="translate(5 6)" />
+    {[-36, 36].map((wx) => [-34, 34].map((wy) => <rect key={`${wx}${wy}`} x={wx - 14} y={wy - 6} width={28} height={12} rx={4} fill="#1f1d1a" />))}
+    <rect x={-58} y={-32} width={120} height={64} rx={10} fill="#c8b07a" stroke={INK} strokeWidth={4} />
+    <rect x={30} y={-28} width={28} height={56} rx={6} fill="#b49a64" stroke={INK} strokeWidth={3} />
+    <path d="M 30 -24 L 16 -24 L 16 24 L 30 24 Z" fill="#5a6a72" stroke={INK} strokeWidth={2} />
+    <rect x={-50} y={-26} width={60} height={52} rx={6} fill="#bda46c" stroke={INK} strokeWidth={3} />
+    {gun && <g><circle cx={-18} cy={0} r={16} fill="#8a7a54" stroke={INK} strokeWidth={3} /><rect x={-18} y={-3} width={52} height={6} fill="#2a2622" /></g>}
+    <rect x={58} y={-26} width={6} height={10} fill="#fff6c8" /><rect x={58} y={16} width={6} height={10} fill="#fff6c8" />
+  </g>
+);
+// M1 Abrams tank from above (tan), nose +x: hull, tracks, turret with the long gun forward
+export const TopTank: React.FC<{ x: number; y: number; s?: number; rot?: number; t?: number }> = ({ x, y, s = 1, rot = 0, t = 0 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <rect x={-84} y={-48} width={172} height={100} rx={8} fill="#000" opacity={0.18} transform="translate(6 7)" />
+    {[-42, 42].map((ty) => <g key={ty}><rect x={-86} y={ty - 12} width={172} height={24} rx={6} fill="#2a2622" stroke={INK} strokeWidth={3} />{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${-80 + ((i * 14 + t * 60) % 168)} ${ty - 12} V ${ty + 12}`} stroke="#4a443c" strokeWidth={3} />)}</g>)}
+    <rect x={-80} y={-32} width={164} height={64} rx={6} fill="#c2a872" stroke={INK} strokeWidth={4} />
+    <path d="M -24 -26 L 40 -22 L 52 0 L 40 22 L -24 26 L -40 14 L -40 -14 Z" fill="#b49a64" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <rect x={44} y={-5} width={110} height={10} rx={3} fill="#a08a58" stroke={INK} strokeWidth={3} />
+    <circle cx={-8} cy={-10} r={8} fill="#8a7a54" stroke={INK} strokeWidth={2} />
+  </g>
+);
+// a military supply truck from above, nose +x
+export const TopTruck: React.FC<{ x: number; y: number; s?: number; rot?: number }> = ({ x, y, s = 1, rot = 0 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <rect x={-100} y={-32} width={200} height={68} rx={6} fill="#000" opacity={0.18} transform="translate(6 7)" />
+    <rect x={-100} y={-32} width={140} height={64} rx={4} fill="#7a7458" stroke={INK} strokeWidth={4} />
+    {[-70, -40, -10, 20].map((rx) => <path key={rx} d={`M ${rx} -32 V 32`} stroke="#5a5440" strokeWidth={3} />)}
+    <rect x={46} y={-28} width={54} height={56} rx={8} fill="#8a8466" stroke={INK} strokeWidth={4} />
+    <rect x={84} y={-22} width={12} height={44} fill="#3a4a5a" />
+  </g>
+);
+// the base seen from above: a 1080 x 2000 world (origin top-left). `hi` highlights 0..1 for fastfood / store / prison
+export const BASE_SPOTS = { fastfood: [250, 1270] as [number, number], store: [800, 1290] as [number, number], prison: [540, 1760] as [number, number] };
+export const AerialBase: React.FC<{ t: number; hi?: { fastfood?: number; store?: number; prison?: number } }> = ({ t, hi = {} }) => {
+  const ring = (cx: number, cy: number, w: number, h: number, k = 0) => k > 0 ? <rect x={cx - w / 2 - 14} y={cy - h / 2 - 14} width={w + 28} height={h + 28} rx={16} fill="none" stroke="#e2231a" strokeWidth={12} strokeDasharray={`${(w + h) * 2.3 * k} 9999`} /> : null;
+  const loopX = (sp: number, off: number, span = 1500) => ((t * sp + off) % span + span) % span - 200;
+  return (
+    <g>
+      <rect x={-600} y={-600} width={2280} height={3200} fill="#cdb88e" />
+      {Array.from({ length: 40 }, (_, i) => <ellipse key={i} cx={(i * 263) % 1500 - 200} cy={(i * 457) % 2400 - 200} rx={60 + (i % 5) * 30} ry={30 + (i % 3) * 14} fill="#bba57a" opacity={0.45} />)}
+      {/* runway + taxiway + apron */}
+      <rect x={-600} y={150} width={2280} height={190} fill="#5a5d60" />
+      {Array.from({ length: 16 }, (_, i) => <rect key={i} x={-560 + i * 170} y={238} width={100} height={12} fill="#f0ece0" />)}
+      {Array.from({ length: 8 }, (_, i) => <rect key={`th${i}`} x={-40} y={168 + i * 21} width={60} height={10} fill="#f0ece0" />)}
+      <path d="M -600 150 H 1680 M -600 340 H 1680" stroke="#f0ece0" strokeWidth={4} />
+      <rect x={-600} y={400} width={2280} height={60} fill="#66696c" />
+      <rect x={-600} y={460} width={2280} height={300} fill="#8a8c8a" />
+      {Array.from({ length: 30 }, (_, i) => <path key={`ap${i}`} d={`M ${-600 + i * 80} 460 V 760`} stroke="#7c7e7c" strokeWidth={2} />)}
+      <TopC17 x={250} y={610} s={0.55} rot={0} />
+      <TopC17 x={820} y={610} s={0.55} rot={0} />
+      {/* hangars and the tower */}
+      {[80, 360, 640, 920].map((hx, i) => <g key={hx}><rect x={hx - 110} y={790} width={220} height={130} fill="#9aa08c" stroke={INK} strokeWidth={4} />{Array.from({ length: 10 }, (_, k) => <path key={k} d={`M ${hx - 110 + k * 22} 790 V 920`} stroke="#7c826e" strokeWidth={3} />)}{i === 2 && <circle cx={hx} cy={855} r={0} />}</g>)}
+      {/* roads: the perimeter road (y 990) and the main north–south road (x 540) */}
+      <rect x={-600} y={960} width={2280} height={70} fill="#4a4c4e" />
+      {Array.from({ length: 24 }, (_, i) => <rect key={`rd${i}`} x={-600 + i * 100} y={992} width={50} height={6} fill="#e8dfa0" />)}
+      <rect x={505} y={1030} width={70} height={1100} fill="#4a4c4e" />
+      {Array.from({ length: 12 }, (_, i) => <rect key={`rv${i}`} x={537} y={1050 + i * 100} width={6} height={50} fill="#e8dfa0" />)}
+      {/* tents on the left, T-walls */}
+      {Array.from({ length: 12 }, (_, i) => <g key={`tn${i}`} transform={`translate(${40 + (i % 3) * 110} ${1080 + Math.floor(i / 3) * 0})`}>{null}</g>)}
+      {Array.from({ length: 3 }, (_, r) => Array.from({ length: 4 }, (_, c) => <g key={`t${r}${c}`}><rect x={30 + c * 110} y={1450 + r * 80} width={90} height={56} rx={22} fill="#c8b48a" stroke={INK} strokeWidth={3} /><path d={`M ${30 + c * 110} ${1478 + r * 80} H ${120 + c * 110}`} stroke="#a8946a" strokeWidth={3} /></g>))}
+      {Array.from({ length: 4 }, (_, r) => Array.from({ length: 3 }, (_, c) => <g key={`b${r}${c}`}><rect x={640 + c * 140} y={1460 + r * 0} width={0} height={0} /></g>))}
+      {/* fast food: a red-and-white roof with a burger on it */}
+      <g transform={`translate(${BASE_SPOTS.fastfood[0]} ${BASE_SPOTS.fastfood[1]})`}>
+        <rect x={-120} y={-80} width={240} height={160} fill="#f2ede0" stroke={INK} strokeWidth={4} />
+        {Array.from({ length: 6 }, (_, i) => <rect key={i} x={-120 + i * 40} y={-80} width={20} height={160} fill="#d23a2a" />)}
+        <rect x={-120} y={-80} width={240} height={160} fill="none" stroke={INK} strokeWidth={4} />
+        <circle r={44} fill="#ffcc33" stroke={INK} strokeWidth={4} />
+        <path d="M -26 -2 Q -26 -22 0 -22 Q 26 -22 26 -2 Z M -26 6 H 26 Q 26 18 0 18 Q -26 18 -26 6 Z" fill="#d89040" stroke={INK} strokeWidth={2.5} />
+        <rect x={-28} y={-3} width={56} height={8} rx={3} fill="#6a3a20" />
+        {[-150, 150].map((ux) => <g key={ux}><circle cx={ux * 0.9} cy={110} r={22} fill="#e8e0cc" stroke={INK} strokeWidth={3} /><circle cx={ux * 0.9} cy={110} r={8} fill="#d23a2a" /></g>)}
+      </g>
+      {ring(BASE_SPOTS.fastfood[0], BASE_SPOTS.fastfood[1], 240, 160, hi.fastfood)}
+      {/* the PX: big flat grey roof with AC units and the painted letters */}
+      <g transform={`translate(${BASE_SPOTS.store[0]} ${BASE_SPOTS.store[1]})`}>
+        <rect x={-170} y={-100} width={340} height={200} fill="#b8b4aa" stroke={INK} strokeWidth={4} />
+        {[[-130, -70], [-90, -70], [100, 60], [130, 60]].map(([ax, ay], i) => <g key={i}><rect x={ax - 16} y={ay - 16} width={32} height={32} fill="#8a8a86" stroke={INK} strokeWidth={2} /><circle cx={ax} cy={ay} r={11} fill="#5a5a58" /></g>)}
+        <L x={0} y={30} s={90} fill="#1c2f6b">PX</L>
+        <rect x={-170} y={100} width={340} height={22} fill="#1c2f6b" stroke={INK} strokeWidth={3} />
+      </g>
+      {ring(BASE_SPOTS.store[0], BASE_SPOTS.store[1], 340, 222, hi.store)}
+      {/* the prison: walled compound, two cell blocks, a yard, towers in the corners */}
+      <g transform={`translate(${BASE_SPOTS.prison[0]} ${BASE_SPOTS.prison[1]})`}>
+        <rect x={-240} y={-150} width={480} height={300} fill="#bdb4a0" stroke={INK} strokeWidth={5} />
+        <rect x={-240} y={-150} width={480} height={300} fill="none" stroke="#6a6a66" strokeWidth={10} strokeDasharray="4 8" />
+        {[-110, 110].map((bx) => <g key={bx}><rect x={bx - 90} y={-110} width={180} height={110} fill="#9a9488" stroke={INK} strokeWidth={4} />{Array.from({ length: 8 }, (_, i) => <path key={i} d={`M ${bx - 90 + i * 22.5} -110 V 0`} stroke="#7a7468" strokeWidth={2.5} />)}</g>)}
+        <rect x={-200} y={30} width={400} height={90} fill="#c8bea8" stroke={INK} strokeWidth={3} />
+        {[[-240, -150], [240, -150], [-240, 150], [240, 150]].map(([tx, ty], i) => <g key={i}><rect x={tx - 18} y={ty - 18} width={36} height={36} fill="#6a5a48" stroke={INK} strokeWidth={3} /></g>)}
+      </g>
+      {ring(BASE_SPOTS.prison[0], BASE_SPOTS.prison[1], 480, 300, hi.prison)}
+      {/* convoys: on the perimeter road heading +x, on the main road heading down (+y): noses point the way they go */}
+      <TopTank x={loopX(110, 0)} y={995} s={0.55} t={t} />
+      <TopHumvee x={loopX(110, 260)} y={995} s={0.62} />
+      <TopTruck x={loopX(110, 470)} y={995} s={0.55} />
+      <TopHumvee x={loopX(110, 700)} y={995} s={0.62} gun={false} />
+      <TopTank x={loopX(110, 980)} y={995} s={0.55} t={t} />
+      {[0, 1, 2].map((i) => { const vy = ((t * 90 + i * 180) % 540) + 1030; return <g key={`v${i}`} opacity={Math.min(1, (1570 - vy) / 60)}>{i === 1 ? <TopTank x={540} y={vy} s={0.5} rot={90} t={t} /> : <TopHumvee x={540} y={vy} s={0.6} rot={90} />}</g>; })}
+      {/* perimeter T-walls */}
+      {Array.from({ length: 34 }, (_, i) => <rect key={`tw${i}`} x={-200 + i * 44} y={2100} width={36} height={16} fill="#bfb7a0" stroke={INK} strokeWidth={2} />)}
+    </g>
+  );
+};
+// small inset map: Afghanistan outline with a US flag on it (fades with `us`); used in the hook
+export const MiniAfg: React.FC<{ x: number; y: number; s?: number; us?: number; t?: number }> = ({ x, y, s = 1, us = 1, t = 0 }) => {
+  const [cx, cy] = geo11(66.5, 34);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s}) translate(${-cx} ${-cy})`}>
+      <path d={afgPath} fill="#d7c49a" stroke="#f4efe2" strokeWidth={14} strokeLinejoin="round" />
+      <path d={afgPath} fill="#d7c49a" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+      <g opacity={us} transform={`translate(${cx - 90} ${cy - 60}) scale(0.6)`}>
+        <path d="M -8 -20 V 230" stroke="#6a5a44" strokeWidth={10} />
+        <g transform="translate(0 0)">{/* flag */}
+          <rect x={0} y={0} width={300} height={160} fill="#fff" />
+          {Array.from({ length: 7 }, (_, i) => <rect key={i} x={0} y={i * 24.6} width={300} height={12.3} fill="#c8202f" />)}
+          <rect x={0} y={0} width={120} height={86} fill="#1c2f6b" />
+          {Array.from({ length: 15 }, (_, i) => <circle key={i} cx={14 + (i % 5) * 23} cy={14 + Math.floor(i / 5) * 26} r={4} fill="#fff" />)}
+          <rect x={0} y={0} width={300} height={160} fill="none" stroke={INK} strokeWidth={5} />
+        </g>
+      </g>
+      <circle cx={geo11(69.17, 34.53)[0]} cy={geo11(69.17, 34.53)[1]} r={14 + Math.sin(t * 5) * 2} fill="#c4161c" stroke={INK} strokeWidth={4} />
+    </g>
+  );
+};

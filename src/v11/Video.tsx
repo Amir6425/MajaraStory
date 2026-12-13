@@ -6,13 +6,12 @@ import { Saddam } from "../characters/Saddam";
 import { Gaddafi } from "../characters/Gaddafi";
 import { Bashar } from "../characters/SyriaCast";
 import { Place } from "../v01/props";
-import { Heli } from "../v02/props";
 import { Fireball, Skyline as NYSkyline, Tower as NYTower } from "../v06/props";
 import { INK, WCDefs, Smoke, Crowd } from "../v07/props";
 import { Humvee } from "../v08/props";
 import { USFlag } from "../v03/props";
 import { F16 } from "../v10/props";
-import { AfgMap, AirportGate, Arg, C17, CITIES11, Calendar, Cash, Clock, ControlTower, Crate, Embassy, FastFood, Flood, Hangar, Kabul, Mi17, MoneyBag, Prison, QatarFlag, Ranger, Runway, Store, Tents, TWalls, WaterPallet } from "./props";
+import { AfgMap, AirportGate, Arg, C17, CITIES11, Calendar, Cash, Clock, ControlTower, Crate, Embassy, Flood, Hangar, Kabul, Mi17, MiniAfg, MoneyBag, Prison, AerialBase, BASE_SPOTS, QatarFlag, Ranger, Runway, Tents, TWalls, WaterPallet } from "./props";
 import { AUDIO_LEN_YT, LINES, WORDS_YT } from "./words-yt";
 import { AUDIO_LEN, WORDS as WORDS_IN } from "./words-insta";
 import { MajaraLogo } from "../v02/Video";
@@ -289,7 +288,7 @@ const SHook: React.FC = () => {
     <Stage>
       <Sky top="#05070e" bot="#1a2236" id="hkS" />
       <Stars n={70} />
-      <circle cx={860} cy={300} r={46} fill="#f4efe0" opacity={0.85} />
+      <circle cx={180} cy={620} r={40} fill="#f4efe0" opacity={0.85} />
       <Cam z={lerp(t, 0, cl(1), 1.0, 1.08)} cy={1100}>
         <MountainsBg y={1020} night />
         <Ground y={1010} c="#1c1b19" />
@@ -300,9 +299,11 @@ const SHook: React.FC = () => {
         <TWalls x0={-20} x1={1100} y={1180} h={110} night />
         <Flood x={120} y={1180} h={330} on={off(0)} /><Flood x={540} y={1180} h={330} on={off(1)} /><Flood x={1020} y={1180} h={330} on={off(3)} />
         <Runway y={1180} lit={off(2)} night t={t} />
+        <USFlag x={470} y={780} w={140} t={t} />
         <C17 x={px} y={1270 - lift * 420} s={0.62} rot={-lift * 10} night gear={lift < 0.5} lights={0} t={t} />
       </Cam>
-      <Badge x={540} y={480} k={pop(t, ws(6))} text="فرار؟" bg="#111" fg="#ffcc33" s={70} />
+      <g>{[0, 1, 2].map((i) => { const k = pop(t, ws(i) - 0.05, 0.3); const xs = [880, 580, 260][i]; return k > 0 ? <g key={i} transform={`translate(${xs} 400) scale(${k})`}><Txt x={0} y={0} s={88} fill={i === 2 ? "#ffcc33" : "#fff"} stroke="#000" sw={12}>{["آمریکا", "چجوری", "یه‌شبه"][i]}</Txt></g> : null; })}</g>
+      <g opacity={fade(t, ws(3) - 0.2, ws(3) + 0.1)}><MiniAfg x={830} y={660} s={0.46} us={1 - fade(t, ws(6), ws(7) + 0.35)} t={t} /></g>
       <Vignette o={0.6} />
     </Stage>
   );
@@ -375,50 +376,32 @@ const S3: React.FC = () => {
   );
 };
 
-// ── S4 «بگرام شد بزرگ‌ترین پایگاهش؛» — Bagram by day: hangars, the tower, a parked C-17, a Chinook passing over
-const S4: React.FC = () => {
+// ── SBase «بگرام شد بزرگ‌ترین پایگاهش؛ یه شهرِ کامل، با فست‌فود، فروشگاه و زندان.» — Bagram from above: the runway with
+// parked C-17s, hangars, roads with convoys and tanks driving nose-first; at each word the camera moves to the fast-food
+// place, the PX and the prison, and a red frame is drawn round it.
+const SBase: React.FC = () => {
   const t = useT();
   const a = cl(2);
+  const ff = BASE_SPOTS.fastfood, st = BASE_SPOTS.store, pr = BASE_SPOTS.prison;
+  const kf = [a, ws(27), ws(31) - 0.15, ws(32) - 0.4, ws(32) - 0.05, ws(34) - 0.35, ws(34) - 0.05, cl(3)].reduce<number[]>((o, v) => [...o, Math.max(v, (o[o.length - 1] ?? -1) + 0.02)], []);
+  const opt = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const, easing: ease };
+  const z = interpolate(t, kf, [0.62, 0.78, 1.25, 1.27, 1.2, 1.22, 1.12, 1.1], opt);
+  const cx = interpolate(t, kf, [540, 540, ff[0], ff[0], st[0], st[0], pr[0], pr[0]], opt);
+  const cy = interpolate(t, kf, [900, 1050, ff[1], ff[1], st[1], st[1], pr[1], pr[1]], opt);
+  const hi = { fastfood: lin(t, ws(31) - 0.1, ws(31) + 0.4, 0, 1), store: lin(t, ws(32), ws(32) + 0.4, 0, 1), prison: lin(t, ws(34), ws(34) + 0.4, 0, 1) };
   return (
     <Stage>
-      <Sky top="#7fb0d8" bot="#e6e2d0" id="s4S" />
-      <Clouds t={t} y={260} o={0.6} />
-      <Cam z={lerp(t, a, cut(27), 1.12, 1.0)} cy={1100}>
-        <BagramWide t={t} />
-        <Heli x={lin(t, a, a + 6, -300, 1400)} y={560} s={0.5} t={t} kind="chinook" />
-        <USFlag x={880} y={600} w={120} t={t} />
-      </Cam>
-      <g transform={`translate(540 430) scale(${pop(t, a + 0.15)})`}>
+      <g transform={`translate(540 960) scale(${z}) translate(${-cx} ${-cy})`}>
+        <AerialBase t={t} hi={hi} />
+      </g>
+      <Clouds t={t} y={300} o={0.25} speed={30} />
+      <g transform={`translate(540 430) scale(${pop(t, a + 0.15) * (1 - fade(t, ws(30) - 0.3, ws(30)))})`}>
         <rect x={-330} y={-80} width={660} height={140} rx={16} fill="#2a3a2a" stroke="#d8c890" strokeWidth={6} />
         <Txt x={0} y={20} s={68} fill="#f4efe2">پایگاه هوایی بگرام</Txt>
       </g>
-      <Badge x={540} y={1380} k={pop(t, ws(25))} text="بزرگ‌ترین پایگاه آمریکا" s={46} bg="#1c2f6b" />
-      <Vignette o={0.3} />
-    </Stage>
-  );
-};
-
-// ── S5 «یه شهرِ کامل، با فست‌فود، فروشگاه و زندان.» — a pan along the base: the burger trailer, the PX, the prison
-const S5: React.FC = () => {
-  const t = useT();
-  const a = cut(27);
-  const pan = interpolate(t, [a, ws(31), ws(32), ws(34), cl(3)], [100, 120, -640, -1440, -1460], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
-  return (
-    <Stage>
-      <Sky top="#8ab8dc" bot="#ece6d4" id="s5S" />
-      <g transform={`translate(${pan * 0.3} 0)`}><MountainsBg y={1000} /></g>
-      <Ground y={990} c="#cdb88e" c2="#b8a37a" />
-      <g transform={`translate(${pan} 0)`}>
-        <TWalls x0={-200} x1={2400} y={1040} h={120} />
-        <FastFood x={420} y={1330} s={1.05} />
-        <Walker t={t} t0={a} t1={a + 6} x0={160} x1={700} y0={1420} y1={1420} h0={440} h1={440}><UsSoldier seed={1} blink={blinkAt(t, 1)} /></Walker>
-        <Store x={1180} y={1330} s={1.0} />
-        <Prison x={1980} y={1320} s={0.9} />
-      </g>
-      <Chip x={250} y={460} k={pop(t, ws(31))} label="فست‌فود"><g><path d="M -50 -6 Q -50 -44 0 -44 Q 50 -44 50 -6 Z" fill="#d89040" stroke={INK} strokeWidth={5} /><rect x={-54} y={-6} width={108} height={12} rx={4} fill="#5aa040" stroke={INK} strokeWidth={3} /><rect x={-52} y={6} width={104} height={16} rx={4} fill="#6a3a20" stroke={INK} strokeWidth={3} /><path d="M -50 22 H 50 Q 50 44 34 44 H -34 Q -50 44 -50 22 Z" fill="#d89040" stroke={INK} strokeWidth={5} /></g></Chip>
-      <Chip x={540} y={460} k={pop(t, ws(32))} label="فروشگاه"><Latin x={0} y={22} s={60} fill="#1c2f6b">PX</Latin></Chip>
-      <Chip x={830} y={460} k={pop(t, ws(34))} label="زندان"><g stroke={INK} strokeWidth={8}>{[-40, -14, 12, 38].map((x) => <path key={x} d={`M ${x} -52 V 52`} />)}<path d="M -56 -52 H 56 M -56 52 H 56" /></g></Chip>
-      <Vignette o={0.3} />
+      <Badge x={540} y={620} k={pop(t, ws(25)) * (1 - fade(t, ws(30) - 0.3, ws(30)))} text="بزرگ‌ترین پایگاه آمریکا" s={46} bg="#1c2f6b" />
+      <Badge x={540} y={430} k={pop(t, ws(31))} text={t < ws(32) - 0.2 ? "فست‌فود" : t < ws(34) - 0.2 ? "فروشگاه" : "زندان"} s={64} bg="#e2231a" />
+      <Vignette o={0.35} />
     </Stage>
   );
 };
@@ -861,29 +844,48 @@ const S21: React.FC = () => {
   );
 };
 
-// ── S22 «بیست سال جنگ تموم شد؛ و طالبان برگشتن سرِ جای اولشون.» — 2001 and 2021 side by side: the same fighter, the
-// same flag; a loop arrow closes the circle
+// ── S22 «بیست سال جنگ تموم شد؛ و طالبان برگشتن سرِ جای اولشون.» — two photos side by side, 2001 and 2021: the same
+// fighter under the same white flag; at «سر جای اولشون» an equals sign drops between them
 const S22: React.FC = () => {
   const t = useT();
   const a = cl(18);
-  const loop = lerp(t, ws(237), ws(241), 0, 1);
+  const eq = pop(t, ws(240));
+  const photo = (yr: string, seed: number, sepia: boolean) => (
+    <svg viewBox="0 0 400 560" width={400} height={560}>
+      <rect width={400} height={560} fill={sepia ? "#d8c49c" : "#9cc4e0"} />
+      <path d="M 0 330 L 90 220 L 170 290 L 260 190 L 400 300 V 560 H 0 Z" fill={sepia ? "#b8a07a" : "#a8a6b4"} />
+      <rect y={380} width={400} height={180} fill={sepia ? "#c4ac80" : "#c8b48a"} />
+      <path d="M 300 380 V 90" stroke="#6a5a44" strokeWidth={8} />
+      <g transform="translate(304 96)"><TalibanFlag w={110} pole={false} t={t} /></g>
+      <g transform="translate(40 60)"><Talib seed={seed} mood="stern" height={500} blink={blinkAt(t, seed)} /></g>
+      {sepia && <rect width={400} height={560} fill="#8a6a3a" opacity={0.28} />}
+      <rect x={14} y={14} width={110} height={50} rx={8} fill="#111" opacity={0.75} />
+      <text x={69} y={50} textAnchor="middle" fontFamily={FONT_NUM} fontSize={34} fill="#ffcc33">{yr}</text>
+    </svg>
+  );
   return (
     <Stage>
-      <Sky top="#c89a6a" bot="#f0dcb8" id="s22S" />
-      <MountainsBg y={1260} dusk />
-      <Ground y={1250} c="#b8a07a" />
-      <path d="M 820 1250 V 640" stroke="#6a5a44" strokeWidth={12} strokeLinecap="round" />
-      <g transform={`translate(826 ${660 + (1 - fade(t, ws(238), ws(239) + 0.3)) * 520})`}><TalibanFlag w={220} pole={false} t={t} /></g>
-      <At x={300} y={1600} h={700}><Talib seed={0} mood="stern" blink={blinkAt(t)} /></At>
-      <At x={760} y={1620} h={720} flip><Talib seed={2} mood="smile" blink={blinkAt(t, 2)} /></At>
-      <YearCard x={220} y={420} k={pop(t, a + 0.1)} text="۲۰۰۱" s={0.6} />
-      <YearCard x={860} y={420} k={pop(t, a + 0.5)} text="۲۰۲۱" s={0.6} />
-      <g transform="translate(540 420)">
-        <path d="M -70 -60 A 92 92 0 1 1 -80 50" fill="none" stroke="#c4161c" strokeWidth={14} strokeLinecap="round" strokeDasharray={520} strokeDashoffset={520 * (1 - loop)} />
-        {loop > 0.95 && <path d="M -104 30 L -80 56 L -50 36" fill="none" stroke="#c4161c" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />}
+      <rect width={W} height={H} fill="#2a221c" />
+      <ellipse cx={540} cy={900} rx={620} ry={520} fill="#4a3a2c" opacity={0.6} />
+      <g transform={`translate(285 900) rotate(-4) scale(${pop(t, a + 0.1)})`}>
+        <rect x={-218} y={-298} width={436} height={680} fill="#000" opacity={0.35} transform="translate(12 14)" />
+        <rect x={-218} y={-298} width={436} height={680} fill="#f4f1ea" stroke={INK} strokeWidth={6} />
+        <g transform="translate(-200 -280)">{photo(fa(2001), 0, true)}</g>
+        <Txt x={0} y={340} s={54}>{fa(2001)}</Txt>
       </g>
-      <Badge x={540} y={1380} k={pop(t, ws(240))} text="سر جای اول" s={56} bg="#111" fg="#ffcc33" />
-      <Vignette o={0.4} />
+      <g transform={`translate(795 900) rotate(4) scale(${pop(t, ws(235))})`}>
+        <rect x={-218} y={-298} width={436} height={680} fill="#000" opacity={0.35} transform="translate(12 14)" />
+        <rect x={-218} y={-298} width={436} height={680} fill="#f4f1ea" stroke={INK} strokeWidth={6} />
+        <g transform="translate(-200 -280)">{photo(fa(2021), 2, false)}</g>
+        <Txt x={0} y={340} s={54}>{fa(2021)}</Txt>
+      </g>
+      <g transform={`translate(540 880) scale(${eq})`}>
+        <circle r={78} fill="#ffcc33" stroke={INK} strokeWidth={7} />
+        <rect x={-40} y={-26} width={80} height={16} rx={6} fill={INK} /><rect x={-40} y={10} width={80} height={16} rx={6} fill={INK} />
+      </g>
+      <Txt x={540} y={430} s={64} fill="#f4efe2" o={fade(t, a, a + 0.3)}>بیست سال جنگ</Txt>
+      <Badge x={540} y={1390} k={pop(t, ws(240))} text="سر جای اول" s={56} bg="#111" fg="#ffcc33" />
+      <Vignette o={0.45} />
     </Stage>
   );
 };
@@ -943,7 +945,7 @@ const SOut: React.FC<{ yt?: boolean }> = ({ yt }) => {
 const SOutYT: React.FC = () => <SOut yt />;
 
 const SCENE_LIST: [number, React.FC][] = [
-  [0, SHook], [8, S1], [12, S2], [17, S3], [23, S4], [27, S5], [35, S6], [45, S7], [60, S8], [66, S9], [82, S10],
+  [0, SHook], [8, S1], [12, S2], [17, S3], [23, SBase], [35, S6], [45, S7], [60, S8], [66, S9], [82, S10],
   [93, S11], [99, S12], [109, S13], [115, S14], [129, S15], [141, S16], [153, S17], [169, S18], [182, S19],
   [206, S20], [216, S21], [232, S22], [NAR_END, SOut],
 ];
@@ -976,7 +978,7 @@ const mkChunks = (WS: [number, number, string][]): Chunk[] => {
   flush();
   return out.map((c, i) => ({ ...c, a: Math.max(0, c.a - 0.05), b: i + 1 < out.length ? Math.min(out[i + 1].a - 0.05, c.b + 1.2) : c.b + 0.6 }));
 };
-const CHUNKS_YT = mkChunks(WORDS), CHUNKS_IN = mkChunks(WORDS_IN);
+const CHUNKS_YT = mkChunks(WORDS.slice(3)), CHUNKS_IN = mkChunks(WORDS_IN.slice(3));
 const show = (w: string) => w.replace(/[«»]/g, "").replace(/[ً-ْ]/g, "");
 const Captions: React.FC<{ yt: boolean }> = ({ yt }) => {
   const t = useCurrentFrame() / FPS;
