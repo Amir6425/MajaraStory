@@ -9,7 +9,7 @@ import { C17, ControlTower, Hangar } from "./props";
 export const V11Cover: React.FC = () => (
   <SplitCover
     left={["#5a8ac0", "#a8c4d8", "#d8c49a"]} right={["#060914", "#141c34", "#2a2c40"]} target="right"
-    title={["آمریکا چجوری یه‌شبه", "از افغانستان فرار کرد؟"]} sizes={[100, 96]} label="پایگاه هوایی بگرام"
+    title={[<><span style={{ color: "#ffcc33", fontSize: 116 }}>چجوری</span> آمریکا یه‌شبه</>, "از افغانستان فرار کرد؟"]} sizes={[90, 96]} label="پایگاه هوایی بگرام"
     back={<g>
       <path d="M 0 1180 L 120 1060 L 240 1140 L 360 1020 L 480 1120 L 600 1040 L 720 1130 L 860 1010 L 1000 1110 L 1080 1060 V 1300 H 0 Z" fill="#6a7088" opacity={0.55} />
       <Hangar x={-260} y={1230} w={380} s={1} />

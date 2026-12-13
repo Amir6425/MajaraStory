@@ -7,7 +7,7 @@ import { FONT_NUM } from "../fonts";
 // Everything that matters sits inside the 4:5 grid crop (y 285–1635).
 export const SplitCover: React.FC<{
   left: [string, string, string]; right: [string, string, string]; // gradient stops top / middle / bottom
-  target?: "left" | "right"; title: [string, string]; sizes?: [number, number]; label: string;
+  target?: "left" | "right"; title: [React.ReactNode, React.ReactNode]; sizes?: [number, number]; label: string;
   back?: React.ReactNode; // extra scenery drawn in the svg (1080x1920) under the characters
   charLeft: React.ReactNode; charRight: React.ReactNode;
 }> = ({ left, right, target, title, sizes = [112, 150], label, back, charLeft, charRight }) => (
