@@ -1172,7 +1172,7 @@ const mergeYears = (WS: [number, number, string][]) => {
   return out;
 };
 const CHUNKS_YT = mkChunks(mergeYears(WORDS).slice(4)), CHUNKS_IN = mkChunks(mergeYears(WORDS_IN).slice(4));
-const show = (w: string) => w.replace(/[«»]/g, "").replace(/[ً-ْ]/g, "");
+const show = (w: string) => { const x = w.replace(/[«»]/g, "").replace(/[ً-ْ]/g, ""); return x === "ب" ? "به" : x; };
 const Captions: React.FC<{ yt: boolean }> = ({ yt }) => {
   const t = useCurrentFrame() / FPS;
   if (t >= (yt ? T0_YT : T0_IN)) return null;
