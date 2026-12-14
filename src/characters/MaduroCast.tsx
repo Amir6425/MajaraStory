@@ -126,7 +126,7 @@ const CuffedArms: React.FC<{ color: string; skin: string }> = ({ color, skin }) 
 );
 
 // Nicolás Maduro ---------------------------------------------------------------------------------------------------
-export const Maduro: React.FC<Base & { variant?: "driver" | "power" | "track" | "captured"; mood?: Mood }> = ({ variant = "power", mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+export const Maduro: React.FC<Base & { variant?: "driver" | "power" | "track" | "captured" | "jail"; sash?: boolean; mood?: Mood }> = ({ variant = "power", sash = true, mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const SKIN = "#c99a74";
   const open = 10 * (1 - cl(blink));
   const v = variant;
@@ -150,12 +150,12 @@ export const Maduro: React.FC<Base & { variant?: "driver" | "power" | "track" | 
           <Legs color="#20232c" />
           <Suit jacket="#23262f" lapel="#2c3039" tie="#b3202a" broad />
           {/* presidential sash: yellow, blue, red, over his right shoulder to the left hip */}
-          <g>
+          {sash && <g>
             <path d="M 112 430 L 148 404 L 300 640 L 262 664 Z" fill={VY} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
             <path d="M 124 421 L 136 412 L 288 648 L 275 656 Z" fill={VB} />
             <path d="M 136 412 L 148 404 L 300 640 L 288 648 Z" fill={VR} />
             <path d="M 112 430 L 148 404 L 300 640 L 262 664 Z" fill="none" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-          </g>
+          </g>}
           <Arms color="#23262f" skin={SKIN} wave={wave} cuff="#f4f4f0" />
         </g>
       )}
@@ -189,7 +189,17 @@ export const Maduro: React.FC<Base & { variant?: "driver" | "power" | "track" | 
           <CuffedArms color="#9a9da4" skin={SKIN} />
         </g>
       )}
-      <MaduroHead grey={v === "driver" ? 0 : v === "captured" ? 0.9 : 0.7} young={v === "driver"} mood={mood} open={open} look={look} talk={talk} goggles={v === "captured"} />
+      {v === "jail" && (
+        <g>
+          {/* khaki prison scrubs, V-neck, a chest pocket */}
+          <Legs color="#b8a878" shoe="#e8e4da" />
+          <path d={torsoPath(false, true)} fill="#c8b888" stroke={INK} strokeWidth={LINE} />
+          <path d="M 166 398 L 200 452 L 234 398" fill="#c99a74" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+          <rect x={226} y={470} width={50} height={40} rx={3} fill="#bcab7a" stroke={INK} strokeWidth={3} />
+          <CuffedArms color="#c8b888" skin={SKIN} />
+        </g>
+      )}
+      <MaduroHead grey={v === "driver" ? 0 : v === "captured" || v === "jail" ? 0.9 : 0.7} young={v === "driver"} mood={mood} open={open} look={look} talk={talk} goggles={v === "captured"} />
       {v === "captured" && (
         <g>
           {/* ear defenders over the head */}
