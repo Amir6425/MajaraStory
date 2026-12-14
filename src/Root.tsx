@@ -15,6 +15,7 @@ import { V11Cover } from "./v11/Cover";
 import { V12, V12_FRAMES, V12_FRAMES_YT } from "./v12/Video";
 import { V13, V13_FRAMES, V13_FRAMES_YT } from "./v13/Video";
 import { V12Cover } from "./v12/Cover";
+import { V13Cover } from "./v13/Cover";
 import { AtaturkSheet } from "./characters/AtaturkSheet";
 import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import "./index.css";
@@ -110,6 +111,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V12-Maduro" component={V12} width={1080} height={1920} fps={30} durationInFrames={V12_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V12-Maduro-YT" component={V12} width={1080} height={1920} fps={30} durationInFrames={V12_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="V12-Cover" component={V12Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V13-Cover" component={V13Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V13-Ataturk" component={V13} width={1080} height={1920} fps={30} durationInFrames={V13_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V13-Ataturk-YT" component={V13} width={1080} height={1920} fps={30} durationInFrames={V13_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="Ataturk-Sheet" component={AtaturkSheet} width={2160} height={2100} fps={30} durationInFrames={1} />
