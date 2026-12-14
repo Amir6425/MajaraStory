@@ -9,7 +9,7 @@ import { Place } from "../v01/props";
 import { Fireball } from "../v06/props";
 import { INK, WCDefs, Sandbags, Wire, Train, Rails, Smoke } from "../v07/props";
 import { Bars } from "../v05/props";
-import { Assembly, Battleship, BallotBox, Blackboard, Crane, Dolmabahce, Istanbul, LandingBoat, Ledger, OxCart, PocketWatch, Salonika, Scaffold, Steamer, TurkeyMap, WallClock, geo13 } from "./props";
+import { Assembly, Battleship, BallotBox, Blackboard, Crane, Dolmabahce, Istanbul, LandingBoat, OxCart, PocketWatch, Salonika, Scaffold, Steamer, TurkeyMap, WallClock, geo13 } from "./props";
 import { AUDIO_LEN_YT, LINES, WORDS_YT } from "./words-yt";
 import { AUDIO_LEN, WORDS as WORDS_IN } from "./words-insta";
 import { MajaraLogo } from "../v02/Video";
@@ -24,20 +24,42 @@ export const V13_FRAMES_YT = Math.round((AUDIO_LEN_YT + TAIL) * FPS);
 export const V13_FRAMES = Math.round((AUDIO_LEN + TAIL) * FPS);
 const WORDS = WORDS_YT;
 const fr = (t: number) => Math.min(Math.max(V13_FRAMES, V13_FRAMES_YT), Math.round(t * FPS));
-const ws = (i: number) => WORDS[i][0];
-const cut = (i: number) => (i === 0 ? 0 : Math.max(WORDS[i - 1][1] + 0.05, WORDS[i][0] - 0.03));
-const cl = (k: number) => cut(LINES[k]);
+// The scenes below were laid out on the first cut of the narration (288 words). The second cut has a shorter hook
+// (14 → 7 words), a shorter alphabet line (17 → 8), one family-name line instead of three (43 → 16), so old word
+// indices are mapped onto the new ones here.
+const remap = (i: number) => {
+  if (i < 14) return Math.min(i, 6);
+  if (i < 30) return i - 7;
+  // «معلمِ ریاضیش، بهش لقبِ «کمال» داد؛ یعنی بی‌نقص.» (8 words) replaces the 15-word classroom line
+  if (i < 45) return 23 + (({ 36: 1, 37: 1, 38: 3, 39: 3, 40: 3, 41: 3, 42: 4, 43: 6, 44: 7 } as Record<number, number>)[i] ?? 0);
+  if (i < 181) return i - 14;
+  if (i < 198) return 167 + ([0, 1, 2, 3, 5, 6, 7][i - 181] ?? 7);
+  if (i < 217) return i - 23;
+  // «سالِ ۱۹۳۴، مجلس فامیلیِ «آتاتورک» رو براش انتخاب کرد؛ یعنی پدرِ ترک‌ها.» (16 words) replaces two lines (23)
+  if (i < 228) return 194 + Math.min(i - 217, 5);
+  if (i < 240) return 194 + (({ 228: 6, 236: 8, 237: 13, 238: 14, 239: 15 } as Record<number, number>)[i] ?? 7);
+  if (i < 250) return 210;
+  return i - 40;
+};
+const OLD_LINES = [0, 14, 30, 45, 55, 68, 84, 91, 100, 117, 136, 152, 165, 171, 181, 198, 209, 217, 228, 240, 250, 268];
+void LINES;
+const wn = (i: number) => WORDS[i][0];
+const ws = (i: number) => wn(remap(i));
+const cutN = (n: number) => (n === 0 ? 0 : Math.max(WORDS[n - 1][1] + 0.05, WORDS[n][0] - 0.03));
+const cut = (i: number) => cutN(remap(i));
+const cl = (k: number) => cut(OLD_LINES[k]);
 const SceneStart = React.createContext(0);
 const useT = () => React.useContext(SceneStart) + useCurrentFrame() / FPS;
 const ease = Easing.bezier(0.45, 0, 0.25, 1);
 const lerp = (t: number, a: number, b: number, v0: number, v1: number) =>
-  interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  interpolate(t, [a, Math.max(b, a + 0.05)], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
 const lin = (t: number, a: number, b: number, v0: number, v1: number) =>
-  interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  interpolate(t, [a, Math.max(b, a + 0.05)], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 const pop = (t: number, a: number, d = 0.35) => interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.back(1.8)) });
 const fade = (t: number, a: number, b: number) => lin(t, a, b, 0, 1);
 const blinkAt = (t: number, seed = 0) => { const k = (t * 30 + seed * 37) % 110; return k < 5 ? 1 - Math.abs(k - 2.5) / 2.5 : 0; };
-const talkAt = (t: number) => (Math.sin(t * 19) + 1) / 2 * (0.6 + 0.4 * Math.sin(t * 7.3));
+// eslint-disable-next-line
+export const talkAt = (t: number) => (Math.sin(t * 19) + 1) / 2 * (0.6 + 0.4 * Math.sin(t * 7.3));
 const fa = (n: number | string) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
 export const faGroup = (n: number) => fa(Math.round(n).toLocaleString("en-US")).replace(/,/g, "٬");
 
@@ -331,65 +353,47 @@ const OttomanStreet: React.FC<{ y: number; c?: number }> = ({ y }) => (
   </g>
 );
 
-// ── S0 hook «چجوری یه افسرِ عثمانی، امپراتوریِ ششصدساله رو تموم کرد، و یه کشورِ جدید ساخت؟» — the Ottoman throne room:
-// the old Sultan on the golden throne under the imperial banners, «۶۰۰ سال»; on «تموم» the picture cracks and falls dark;
-// then dawn over Anatolia: Mustafa Kemal in his kalpak and the new red flag rising — «جمهوری ترکیه».
+// ── S0 hook «چجوری آتاتورک، امپراتوریِ عثمانی‌ها رو نابود کرد؟» — the Ottoman throne room: the old Sultan on the golden
+// throne under the imperial banners, «۶۰۰ سال امپراتوری»; Mustafa Kemal in his kalpak steps in; on «نابود» the hall
+// shakes, the picture cracks, the banners fall and the light goes out.
 const SHook: React.FC = () => {
   const t = useT();
-  const b = ws(10) - 0.15;
-  const pA = 1 - fade(t, b - 0.1, b + 0.25);
-  const crk = lin(t, ws(7), ws(8) + 0.2, 0, 1);
-  const shk = shake(t, ws(7), 0.6, 14);
-  const fl = lin(t, ws(11), ws(13) + 0.3, 0, 1);
+  const nb = wn(5);
+  const crk = lin(t, nb, nb + 0.45, 0, 1);
+  const shk = shake(t, nb, 0.7, 16);
+  const fall = lin(t, nb + 0.1, nb + 0.7, 0, 1);
+  const kx = lerp(t, wn(1) - 0.2, wn(1) + 0.5, -200, 190);
   return (
     <Stage>
-      {pA > 0 && (
-        <g opacity={pA} transform={`translate(${shk} 0)`}>
-          <Cam z={lerp(t, 0, b, 1.0, 1.08)} cy={1100}>
-            {/* the throne hall: deep red walls, gilded arches, tiles */}
-            <rect width={W} height={H} fill="#4a1414" />
-            {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M ${-40 + i * 260} 1450 V 760 Q ${90 + i * 260} 560 ${220 + i * 260} 760 V 1450`} fill="#5a1c1a" stroke="#c8a040" strokeWidth={8} />)}
-            {Array.from({ length: 24 }, (_, i) => <rect key={i} x={(i % 12) * 90} y={1180 + Math.floor(i / 12) * 90} width={86} height={86} fill={i % 2 ? "#2a5a7a" : "#e8e0cc"} opacity={0.35} />)}
-            {/* imperial banners */}
-            {[200, 880].map((bx) => <g key={bx} transform={`translate(${bx} 620)`}><path d="M 0 -20 V 520" stroke="#c8a040" strokeWidth={8} /><circle cy={-26} r={12} fill="#d8b048" /><g transform="translate(4 0)"><TRFlag w={190} t={t} pole={false} /></g></g>)}
-            {/* the golden throne */}
-            <g transform="translate(540 1450)">
-              <path d="M -200 0 V -300 Q -200 -520 0 -560 Q 200 -520 200 -300 V 0 Z" fill="#c8a040" stroke={INK} strokeWidth={6} />
-              <path d="M -150 0 V -280 Q -150 -460 0 -490 Q 150 -460 150 -280 V 0 Z" fill="#8a1a20" stroke={INK} strokeWidth={4} />
-              <circle cy={-520} r={26} fill="#fff" stroke={INK} strokeWidth={3} /><circle cx={8} cy={-520} r={21} fill="#c8a040" />
-              <rect x={-230} y={-140} width={460} height={140} rx={12} fill="#b8902a" stroke={INK} strokeWidth={5} />
+      <g transform={`translate(${shk} 0)`}>
+        <Cam z={lerp(t, 0, wn(6) + 0.4, 1.0, 1.1)} cy={1100}>
+          <rect width={W} height={H} fill="#4a1414" />
+          {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M ${-40 + i * 260} 1450 V 760 Q ${90 + i * 260} 560 ${220 + i * 260} 760 V 1450`} fill="#5a1c1a" stroke="#c8a040" strokeWidth={8} />)}
+          {Array.from({ length: 24 }, (_, i) => <rect key={i} x={(i % 12) * 90} y={1180 + Math.floor(i / 12) * 90} width={86} height={86} fill={i % 2 ? "#2a5a7a" : "#e8e0cc"} opacity={0.35} />)}
+          {[200, 880].map((bx, k) => (
+            <g key={bx} transform={`translate(${bx} 620) rotate(${fall * (k ? 24 : -24)} 0 520) translate(0 ${fall * 120})`} opacity={1 - 0.6 * fall}>
+              <path d="M 0 -20 V 520" stroke="#c8a040" strokeWidth={8} /><circle cy={-26} r={12} fill="#d8b048" /><g transform="translate(4 0)"><TRFlag w={190} t={t} pole={false} /></g>
             </g>
-            <At x={540} y={1420} h={600}><Sultan mood={t > ws(7) ? "scared" : "neutral"} blink={blinkAt(t)} /></At>
-            <At x={190} y={1500} h={620}><Kemal variant="kalpak" mood="stern" look={0.6} blink={blinkAt(t, 3)} /></At>
-          </Cam>
-          <Badge x={540} y={640} k={pop(t, ws(5)) * (1 - fade(t, ws(7), ws(7) + 0.2))} text="۶۰۰ سال امپراتوری" s={54} bg="#111" fg="#ffcc33" />
-          <Crack k={crk} />
-          <rect width={W} height={H} fill="#000" opacity={0.55 * fade(t, ws(8), b)} />
-          <Vignette o={0.6} />
-          <Sepia o={0.1} />
-        </g>
-      )}
-      {pA < 1 && (
-        <g opacity={1 - pA}>
-          {/* dawn over the Anatolian steppe; the new flag goes up */}
-          <Sky top="#e8885a" bot="#f8d8a0" id="h13D" />
-          <Rays x={540} y={1150} t={t} />
-          <circle cx={540} cy={1150} r={130} fill="#fff0c0" />
-          <path d="M -40 1250 Q 200 1120 420 1200 Q 700 1100 1120 1220 V 1500 H -40 Z" fill="#a8885a" />
-          <path d="M -40 1330 Q 300 1250 600 1310 Q 860 1270 1120 1320 V 1600 H -40 Z" fill="#8a6a44" />
-          <Ground y={1450} c="#6a5036" />
-          <g transform={`translate(800 ${1450})`}><path d="M 0 0 V -760" stroke="#5a4a34" strokeWidth={10} /><g transform={`translate(0 ${-200 - 540 * fl})`}><TRFlag w={250} t={t} pole={false} /></g></g>
-          <At x={400} y={GROUND + 10} h={760}><Kemal variant="kalpak" mood="stern" look={0.5} blink={blinkAt(t, 5)} /></At>
-          <Badge x={540} y={1330} k={pop(t, ws(12))} text="جمهوریِ ترکیه" s={60} />
-          <Vignette o={0.35} />
-        </g>
-      )}
-      {/* the question, word by word, top centre */}
-      <g>
-        {[[0, 540, 360, 88, "چجوری"], [1, 742, 500, 76, "یه"], [2, 590, 500, 76, "افسرِ"], [3, 372, 500, 76, "عثمانی"]].map(([i, x, y, sz, w]) => (
-          <Txt key={i as number} x={x as number} y={y as number} s={sz as number} fill={i === 0 ? "#ffcc33" : "#fff"} stroke="#000" sw={14} o={fade(t, ws(i as number) - 0.05, ws(i as number) + 0.1) * (1 - fade(t, ws(4) + 0.2, ws(5)))}>{w as string}</Txt>
-        ))}
+          ))}
+          <g transform={`translate(540 1450) rotate(${fall * -3})`}>
+            <path d="M -200 0 V -300 Q -200 -520 0 -560 Q 200 -520 200 -300 V 0 Z" fill="#c8a040" stroke={INK} strokeWidth={6} />
+            <path d="M -150 0 V -280 Q -150 -460 0 -490 Q 150 -460 150 -280 V 0 Z" fill="#8a1a20" stroke={INK} strokeWidth={4} />
+            <circle cy={-520} r={26} fill="#fff" stroke={INK} strokeWidth={3} /><circle cx={8} cy={-520} r={21} fill="#c8a040" />
+            <rect x={-230} y={-140} width={460} height={140} rx={12} fill="#b8902a" stroke={INK} strokeWidth={5} />
+          </g>
+          <At x={540} y={1420} h={600}><Sultan mood={t > nb ? "scared" : "neutral"} blink={blinkAt(t)} /></At>
+          <At x={kx} y={1500} h={640}><Kemal variant="kalpak" mood="stern" look={0.6} blink={blinkAt(t, 3)} /></At>
+        </Cam>
+        <Badge x={540} y={660} k={pop(t, wn(2)) * (1 - fade(t, nb - 0.1, nb + 0.1))} text="۶۰۰ سال امپراتوری" s={54} bg="#111" fg="#ffcc33" />
+        <Crack k={crk} />
+        <rect width={W} height={H} fill="#000" opacity={0.5 * fade(t, nb + 0.2, wn(6) + 0.4)} />
+        <Stamp x={540} y={760} k={lin(t, nb + 0.05, nb + 0.3, 0, 1)} text="نابود" s={90} rot={-8} />
+        <Vignette o={0.6} />
+        <Sepia o={0.1} />
       </g>
+      {[[0, 540, 360, 96, "چجوری"], [1, 540, 500, 96, "آتاتورک"]].map(([i, x, y, sz, w]) => (
+        <Txt key={i as number} x={x as number} y={y as number} s={sz as number} fill={i === 0 ? "#ffcc33" : "#fff"} stroke="#000" sw={14} o={fade(t, wn(i as number) - 0.05, wn(i as number) + 0.1)}>{w as string}</Txt>
+      ))}
     </Stage>
   );
 };
@@ -418,12 +422,12 @@ const S1: React.FC = () => {
   );
 };
 
-// ── S2 «توی مدرسه‌ی نظامی، معلمش انقدر از ریاضیش خوشش اومد، که اسمشو گذاشت «کمال»؛ یعنی بی‌نقص.» — a classroom of the
-// military school: the moustached teacher in his fez, the young cadet solving geometry at the blackboard; the teacher
-// beams; the name card grows «کمال».
+// ── S2 «معلمِ ریاضیش، بهش لقبِ «کمال» داد؛ یعنی بی‌نقص.» — a classroom of the military school: the moustached teacher
+// in his fez, the young cadet solving geometry at the blackboard; the teacher beams; the name card grows «کمال».
 const S2: React.FC = () => {
   const t = useT();
-  const solve = lin(t, ws(34), ws(37), 0, 1);
+  const n = remap(30);
+  const solve = lin(t, cl(2), wn(n + 1) + 0.6, 0, 1);
   return (
     <Stage>
       <rect width={W} height={H} fill="#d8c8a4" />
@@ -438,14 +442,14 @@ const S2: React.FC = () => {
           <path d={`M 60 330 L 220 90 L 330 330 Z`} strokeDasharray="900" strokeDashoffset={900 * (1 - Math.min(1, solve * 1.5))} />
           <path d="M 220 90 V 330" strokeDasharray="8 10" opacity={solve > 0.5 ? 1 : 0} />
         </g>
-        <text x={500} y={120} textAnchor="middle" fontFamily="Georgia, serif" fontSize={56} fill="#f4f1e8" opacity={fade(t, ws(33), ws(34))}>٣ + ٤ = ٧</text>
-        <text x={500} y={210} textAnchor="middle" fontFamily="Georgia, serif" fontSize={56} fill="#f4f1e8" opacity={fade(t, ws(35), ws(36))}>٥ × ٥ = ٢٥</text>
-        <text x={500} y={300} textAnchor="middle" fontFamily="Georgia, serif" fontSize={56} fill="#ffe07a" opacity={fade(t, ws(36), ws(37))}>✓</text>
+        <text x={500} y={120} textAnchor="middle" fontFamily="Georgia, serif" fontSize={56} fill="#f4f1e8" opacity={fade(t, cl(2), wn(n) + 0.2)}>٣ + ٤ = ٧</text>
+        <text x={500} y={210} textAnchor="middle" fontFamily="Georgia, serif" fontSize={56} fill="#f4f1e8" opacity={fade(t, wn(n) + 0.3, wn(n + 1))}>٥ × ٥ = ٢٥</text>
+        <text x={500} y={300} textAnchor="middle" fontFamily="Georgia, serif" fontSize={56} fill="#ffe07a" opacity={fade(t, wn(n + 1) + 0.4, wn(n + 1) + 0.6)}>✓</text>
       </Blackboard>
-      <At x={280} y={GROUND} h={600}><Kemal variant="cadet" mood="neutral" look={-0.6} blink={blinkAt(t)} talk={t > ws(33) && t < ws(36) ? 0 : 0} wave={lin(t, ws(33), ws(34), 0, 0.85) * (1 - fade(t, ws(37), ws(38)))} /></At>
-      <At x={800} y={GROUND} h={660} flip><Hoca mood={t > ws(36) ? "smile" : "neutral"} blink={blinkAt(t, 2)} wave={0.35} /></At>
-      <NameCard x={540} y={420} k={pop(t, ws(39))} name={t > ws(42) ? "مصطفی کمال" : "مصطفی"} />
-      <Badge x={540} y={560} k={pop(t, ws(43))} text="کمال = بی‌نقص" s={56} bg="#111" fg="#ffcc33" />
+      <At x={280} y={GROUND} h={600}><Kemal variant="cadet" mood="neutral" look={-0.6} blink={blinkAt(t)} wave={lin(t, cl(2), wn(n) + 0.3, 0, 0.85) * (1 - fade(t, wn(n + 2), wn(n + 3)))} /></At>
+      <At x={800} y={GROUND} h={660} flip><Hoca mood={t > wn(n + 2) ? "smile" : "neutral"} blink={blinkAt(t, 2)} wave={0.35} /></At>
+      <NameCard x={540} y={420} k={pop(t, wn(n + 2))} name={t > wn(n + 4) ? "مصطفی کمال" : "مصطفی"} />
+      <Badge x={540} y={560} k={pop(t, wn(n + 6))} text="کمال = بی‌نقص" s={56} bg="#111" fg="#ffcc33" />
       <Sepia o={0.12} />
       <Vignette o={0.4} />
     </Stage>
@@ -843,46 +847,27 @@ const S13: React.FC = () => {
   );
 };
 
-// ── S14 «الفبای عربی رو برداشت، الفبای لاتین آورد، و خودش با تخته‌سیاه توی شهرها به مردم درس داد.» — the blackboard:
-// «ترکیه» in the old Arabic script is wiped out, «TÜRKİYE» and «A B C Ç D» are written in its place; then the park in
-// 1928: Kemal at a portable blackboard, chalk in hand, people gathered round.
+// ── S14 «الفبای عربی رو برداشت، و الفبای لاتین آورد.» — 1928, the blackboard: «ترکیه» in the old Arabic script is
+// wiped out, «TÜRKİYE» and «A B C Ç D E» are written in its place.
 const S14: React.FC = () => {
   const t = useT();
-  const wipe = lin(t, ws(184), ws(185), 0, 1);
-  const write = lin(t, ws(186), ws(188), 0, 1);
-  const p2 = fade(t, ws(189) - 0.15, ws(189) + 0.2);
+  const a = cl(14);
+  const wipe = lin(t, ws(184), ws(184) + 0.5, 0, 1);
+  const write = lin(t, ws(186), ws(187) + 0.3, 0, 1);
   return (
     <Stage>
-      {p2 < 1 && (
-        <g opacity={1 - p2}>
-          <rect width={W} height={H} fill="#d8c8a4" />
-          <Blackboard x={110} y={700} w={860} h={560} easel={false}>
-            <text x={430} y={240} textAnchor="middle" fontFamily="'Noto Naskh Arabic', serif" fontSize={150} fill="#f4f1e8" opacity={1 - wipe}>تورکیه</text>
-            {wipe > 0 && wipe < 1 && <rect x={860 * (1 - wipe) - 100} y={80} width={160} height={220} rx={20} fill="#3a4a40" />}
-            <text x={430} y={250} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={140} fill="#ffe07a" clipPath="none" opacity={write > 0 ? 1 : 0} strokeDasharray="1200" style={{ clipPath: `inset(0 ${100 - write * 100}% 0 0)` }}>TÜRKİYE</text>
-            <text x={430} y={450} textAnchor="middle" fontFamily="Georgia, serif" fontSize={96} fill="#f4f1e8" style={{ clipPath: `inset(0 ${100 - lin(t, ws(187), ws(188) + 0.2, 0, 100)}% 0 0)` }}>A B C Ç D E</text>
-          </Blackboard>
-          <Badge x={300} y={560} k={pop(t, ws(182)) * (1 - fade(t, ws(185), ws(186)))} text="الفبای عربی" s={50} bg="#6a4a2a" />
-          <Badge x={780} y={560} k={pop(t, ws(186))} text="الفبای لاتین" s={50} />
-        </g>
-      )}
-      {p2 > 0 && (
-        <g opacity={p2}>
-          <Sky top="#8ab8d8" bot="#eef0e0" id="s13n" />
-          {/* Gülhane park: trees */}
-          {[120, 380, 760, 1000].map((x, i) => <g key={i}><rect x={x - 14} y={900} width={28} height={340} fill="#6a4a2a" /><circle cx={x} cy={860} r={140} fill={["#5a8a4a", "#4a7a3e", "#6a9a5a", "#5a8a4a"][i]} /></g>)}
-          <Ground y={1240} c="#8aa86a" />
-          <Blackboard x={560} y={760} w={420} h={300}>
-            <text x={210} y={130} textAnchor="middle" fontFamily="Georgia, serif" fontSize={84} fill="#f4f1e8">A B C</text>
-            <text x={210} y={240} textAnchor="middle" fontFamily="Georgia, serif" fontSize={70} fill="#ffe07a" style={{ clipPath: `inset(0 ${100 - lin(t, ws(191), ws(195), 0, 100)}% 0 0)` }}>Ç Ğ İ Ö</text>
-          </Blackboard>
-          <At x={480} y={GROUND - 40} h={640}><Kemal variant="suit" chalk mood="neutral" look={0.6} wave={0.55 + 0.1 * Math.sin(t * 5)} blink={blinkAt(t, 2)} talk={talkAt(t) * 0.6} /></At>
-          {[[110, 0, "man", "fedora"], [250, 1, "woman", "none"], [880, 2, "man", "fez"], [1010, 3, "woman", "none"]].map(([x, s, k, h], i) => (
-            <At key={i} x={x as number} y={GROUND + 30} h={440} flip={(x as number) > 540}><Turk kind={k as "man" | "woman"} seed={s as number} hat={h as "fez"} modern={i === 3} look={(x as number) > 540 ? 0.6 : 0.6} blink={blinkAt(t, i)} /></At>
-          ))}
-          <YearCard x={540} y={620} k={pop(t, ws(190))} text="۱۹۲۸" s={0.6} />
-        </g>
-      )}
+      <rect width={W} height={H} fill="#d8c8a4" />
+      {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M ${i * 80} 0 V 1450`} stroke="#000" strokeWidth={2} opacity={0.05} />)}
+      <rect x={0} y={GROUND} width={W} height={H} fill="#7a5a3a" />
+      <Blackboard x={110} y={700} w={860} h={560} easel={false}>
+        <text x={430} y={240} textAnchor="middle" fontFamily="'Noto Naskh Arabic', serif" fontSize={150} fill="#f4f1e8" opacity={1 - wipe}>تورکیه</text>
+        {wipe > 0 && wipe < 1 && <rect x={860 * (1 - wipe) - 100} y={80} width={160} height={220} rx={20} fill="#3a4a40" />}
+        <text x={430} y={250} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={140} fill="#ffe07a" opacity={write > 0 ? 1 : 0} style={{ clipPath: `inset(0 ${100 - write * 100}% 0 0)` }}>TÜRKİYE</text>
+        <text x={430} y={450} textAnchor="middle" fontFamily="Georgia, serif" fontSize={96} fill="#f4f1e8" style={{ clipPath: `inset(0 ${100 - lin(t, ws(187), ws(187) + 0.6, 0, 100)}% 0 0)` }}>A B C Ç D E</text>
+      </Blackboard>
+      <YearCard x={540} y={440} k={pop(t, a + 0.05)} text="۱۹۲۸" s={0.6} />
+      <Badge x={300} y={580} k={pop(t, ws(182)) * (1 - fade(t, ws(185), ws(186)))} text="الفبای عربی" s={50} bg="#6a4a2a" />
+      <Badge x={780} y={580} k={pop(t, ws(186))} text="الفبای لاتین" s={50} />
       <Sepia o={0.1} />
       <Vignette o={0.35} />
     </Stage>
@@ -954,28 +939,8 @@ const S16: React.FC = () => {
   );
 };
 
-// ── S17 «سالِ ۱۹۳۴، همه‌ی ترکا باید فامیلی می‌گرفتن.» — the registry office: a queue at the clerk's table; the big
-// ledger fills with new family names in the new Latin letters.
-const S17: React.FC = () => {
-  const t = useT();
-  const a = cl(17);
-  return (
-    <Stage>
-      <rect width={W} height={H} fill="#cdbf9e" />
-      {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M ${i * 80} 0 V 1450`} stroke="#000" strokeWidth={2} opacity={0.05} />)}
-      <rect x={0} y={GROUND} width={W} height={H} fill="#7a5a3a" />
-      <Ledger x={540} y={1040} s={1.0} names={["YILMAZ", "KAYA", "DEMİR", "ŞAHİN", "ÇELİK", "ARSLAN", "AYDIN", "ÖZTÜRK"]} k={lin(t, ws(223), ws(227) + 0.4, 0, 1)} />
-      {[0, 1, 2, 3].map((i) => <At key={i} x={140 + i * 270} y={GROUND + 40} h={380}><Turk kind={i % 2 ? "woman" : "man"} modern seed={i} hat={i % 2 ? "none" : "fedora"} mood="smile" blink={blinkAt(t, i)} /></At>)}
-      <YearCard x={540} y={620} k={pop(t, a + 0.05) * (1 - fade(t, ws(226) - 0.2, ws(226)))} text="۱۹۳۴" s={0.8} />
-      <Badge x={540} y={620} k={pop(t, ws(226))} text="قانونِ نامِ خانوادگی" s={54} bg="#111" fg="#ffcc33" />
-      <Sepia o={0.12} />
-      <Vignette o={0.4} />
-    </Stage>
-  );
-};
-
-// ── S18 «مجلس برای اون یه فامیلیِ خاص انتخاب کرد: «آتاتورک»؛ یعنی پدرِ ترک‌ها.» — the Assembly hall, deputies on their
-// benches; Kemal stands; the golden plate «ATATÜRK» lands; ATA = پدر, TÜRK = ترک.
+// ── S18 «سالِ ۱۹۳۴، مجلس فامیلیِ «آتاتورک» رو براش انتخاب کرد؛ یعنی پدرِ ترک‌ها.» — the Assembly hall, deputies on
+// their benches; Kemal stands; «۱۹۳۴»; the golden plate «ATATÜRK» lands; ATA = پدر, TÜRK = ترک.
 const S18: React.FC = () => {
   const t = useT();
   const k = pop(t, ws(236), 0.5);
@@ -998,29 +963,10 @@ const S18: React.FC = () => {
         <Badge x={300} y={880} k={pop(t, ws(238))} text="ATA = پدر" s={48} bg="#111" fg="#ffcc33" />
         <Badge x={760} y={880} k={pop(t, ws(239))} text="TÜRK = ترک" s={48} bg="#111" fg="#ffcc33" />
       </g>
-      <Badge x={540} y={1000} k={pop(t, ws(239) + 0.3)} text="پدرِ ترک‌ها" s={60} />
+      <YearCard x={540} y={640} k={pop(t, cl(17) + 0.05) * (1 - fade(t, ws(236) - 0.25, ws(236)))} text="۱۹۳۴" s={0.8} />
+      <Badge x={540} y={1000} k={pop(t, ws(239))} text="پدرِ ترک‌ها" s={60} />
       <Sepia o={0.12} />
       <Vignette o={0.45} />
-    </Stage>
-  );
-};
-
-// ── S19 «و هیچکسِ دیگه حق نداشت این فامیلی رو داشته باشه.» — the ledger again: someone writes «ATATÜRK» — a red stamp
-// «ممنوع» comes down on it; the name sits alone under a padlock.
-const S19: React.FC = () => {
-  const t = useT();
-  return (
-    <Stage>
-      <rect width={W} height={H} fill="#2a2420" />
-      <Ledger x={540} y={1060} s={1.05} names={["YILMAZ", "ATATÜRK"]} k={lin(t, ws(241), ws(243), 0.5, 1)} />
-      <Stamp x={740} y={980} k={lin(t, ws(244), ws(244) + 0.25, 0, 1)} text="ممنوع" s={70} rot={-12} />
-      <g transform={`translate(540 640) scale(${pop(t, ws(246))})`}>
-        <rect x={-60} y={-20} width={120} height={100} rx={14} fill="#c8a040" stroke={INK} strokeWidth={6} />
-        <path d="M -36 -20 V -60 A 36 36 0 0 1 36 -60 V -20" fill="none" stroke="#8a8a8e" strokeWidth={14} />
-        <circle cy={26} r={12} fill={INK} />
-      </g>
-      <Badge x={540} y={820} k={pop(t, ws(246) + 0.2)} text="فقط برای یه نفر" s={54} bg="#111" fg="#ffcc33" />
-      <Vignette o={0.5} />
     </Stage>
   );
 };
@@ -1076,7 +1022,7 @@ const S21: React.FC = () => {
 // ── outro: Raze.Dastan + subscribe (YouTube) / MajaraStory + follow (Instagram) — as in the earlier videos
 const NAR_END = 278;
 const T0_YT = cut(NAR_END);
-const T0_IN = Math.max(WORDS_IN[NAR_END - 1][1] + 0.05, WORDS_IN[NAR_END][0] - 0.03);
+const T0_IN = Math.max(WORDS_IN[remap(NAR_END) - 1][1] + 0.05, WORDS_IN[remap(NAR_END)][0] - 0.03);
 const SOut: React.FC<{ yt?: boolean }> = ({ yt }) => {
   const t = useT();
   const t0 = yt ? T0_YT : T0_IN;
@@ -1129,7 +1075,7 @@ const SOutYT: React.FC = () => <SOut yt />;
 
 const SCENE_LIST: [number, React.FC][] = [
   [0, SHook], [14, S1], [30, S2], [45, S3], [55, S4], [68, S5], [84, S6], [91, S7], [100, S8], [117, S9], [136, S10],
-  [152, S11], [165, S12], [171, S13], [181, S14], [198, S15], [209, S16], [217, S17], [228, S18], [240, S19],
+  [152, S11], [165, S12], [171, S13], [181, S14], [198, S15], [209, S16], [217, S18],
   [250, S20], [268, S21], [NAR_END, SOut],
 ];
 const sceneTable = (yt: boolean): [number, number, React.FC][] => SCENE_LIST.map(([i, C], k) => {
@@ -1162,7 +1108,7 @@ const mkChunks = (WS: [number, number, string][]): Chunk[] => {
   return out.map((c, i) => ({ ...c, a: Math.max(0, c.a - 0.05), b: i + 1 < out.length ? Math.min(out[i + 1].a - 0.05, c.b + 1.2) : c.b + 0.6 }));
 };
 // spoken years («هزار و نهصد و بیست‌و‌دو») are shown as digits in the captions
-const YEARS: [number, number, string][] = [[18, 24, "۱۸۸۱،"], [101, 105, "۱۹۲۲،"], [137, 141, "۱۹۲۳،"], [218, 222, "۱۹۳۴،"], [252, 256, "۱۹۳۸،"]];
+const YEARS: [number, number, string][] = ([[18, 24, "۱۸۸۱،"], [101, 105, "۱۹۲۲،"], [137, 141, "۱۹۲۳،"], [218, 222, "۱۹۳۴،"], [252, 256, "۱۹۳۸،"]] as [number, number, string][]).map(([a, b, y]) => [remap(a), remap(b), y]);
 const mergeYears = (WS: [number, number, string][]) => {
   const out: [number, number, string][] = [];
   for (let i = 0; i < WS.length; i++) {
@@ -1171,7 +1117,7 @@ const mergeYears = (WS: [number, number, string][]) => {
   }
   return out;
 };
-const CHUNKS_YT = mkChunks(mergeYears(WORDS).slice(4)), CHUNKS_IN = mkChunks(mergeYears(WORDS_IN).slice(4));
+const CHUNKS_YT = mkChunks(mergeYears(WORDS).slice(2)), CHUNKS_IN = mkChunks(mergeYears(WORDS_IN).slice(2));
 const show = (w: string) => { const x = w.replace(/[«»]/g, "").replace(/[ً-ْ]/g, ""); return x === "ب" ? "به" : x; };
 const Captions: React.FC<{ yt: boolean }> = ({ yt }) => {
   const t = useCurrentFrame() / FPS;
