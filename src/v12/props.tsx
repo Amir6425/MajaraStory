@@ -271,3 +271,117 @@ export const Acta: React.FC<{ x: number; y: number; s?: number; rot?: number }> 
     </g>
   </g>
 );
+
+// ── a wheelbarrow, wheel at the front (+x), handles at the back (-x); (x,y) = ground under the wheel axle's x-centre
+// `load` 0..1 heaps bolívar bundles in the tray; `t` spins the wheel.
+export const Wheelbarrow: React.FC<{ x: number; y: number; s?: number; t?: number; load?: number }> = ({ x, y, s = 1, t = 0, load = 1 }) => {
+  const rot = t * 260;
+  const cols = ["#9ac8a8", "#c89ad0", "#e8c87a", "#8ab4d8"];
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {/* legs / stand at the back */}
+      <path d="M -150 -70 L -170 0 M -60 -70 L -80 0" stroke="#3a3a40" strokeWidth={10} strokeLinecap="round" />
+      {/* handles going back to the left */}
+      <path d="M 60 -66 L -300 -130" stroke="#7a5230" strokeWidth={14} strokeLinecap="round" />
+      <path d="M -300 -130 L -336 -136" stroke="#2a2a2a" strokeWidth={18} strokeLinecap="round" />
+      {/* the money heap */}
+      {load > 0 && (
+        <g>
+          {Array.from({ length: 22 }, (_, i) => {
+            const r = Math.floor(i / 6), c = i % 6;
+            if (i / 22 > load) return null;
+            const bx = -190 + c * 52 + (r % 2) * 22 + r * 8, by = -150 - r * 26 - (r === 3 ? 6 : 0);
+            if (r === 3 && (c < 1 || c > 3)) return null;
+            return (
+              <g key={i} transform={`translate(${bx} ${by}) rotate(${((i * 47) % 24) - 12})`}>
+                <rect x={-38} y={-15} width={76} height={30} rx={3} fill={cols[i % 4]} stroke="#1d1d22" strokeWidth={3} />
+                <rect x={-8} y={-15} width={16} height={30} fill="#f4efe2" opacity={0.85} />
+                <circle cx={-22} cy={0} r={7} fill="#fff" opacity={0.45} />
+              </g>
+            );
+          })}
+        </g>
+      )}
+      {/* the tray (front edge slopes down to the wheel) */}
+      <path d="M -240 -150 L 110 -150 L 40 -62 L -190 -62 Z" fill="#3e7a5a" stroke="#1d1d22" strokeWidth={6} strokeLinejoin="round" />
+      <path d="M -226 -136 L 90 -136" stroke="#fff" strokeWidth={4} opacity={0.25} />
+      <path d="M -190 -62 L 40 -62" stroke="#000" strokeWidth={6} opacity={0.25} />
+      {/* the front wheel */}
+      <g transform="translate(90 -46)">
+        <circle r={46} fill="#2a2a2e" stroke="#1d1d22" strokeWidth={5} />
+        <circle r={22} fill="#9a9aa0" stroke="#1d1d22" strokeWidth={4} />
+        <g transform={`rotate(${rot})`}>{[0, 60, 120].map((a) => <path key={a} d="M -22 0 H 22" transform={`rotate(${a})`} stroke="#1d1d22" strokeWidth={4} />)}</g>
+        <circle r={5} fill="#1d1d22" />
+      </g>
+      <path d="M 40 -62 L 90 -46" stroke="#3a3a40" strokeWidth={8} />
+    </g>
+  );
+};
+
+// ── a Caracas corner bakery (panadería), front view; (x,y) = bottom-left of the façade, width w
+export const Bakery: React.FC<{ x: number; y: number; w: number; h: number; t?: number; breads?: number }> = ({ x, y, w, h, t = 0, breads = 1 }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={0} y={-h} width={w} height={h} fill="#e8dcc0" stroke={INK} strokeWidth={6} />
+    {Array.from({ length: Math.floor(h / 40) }, (_, i) => <path key={i} d={`M 0 ${-h + 40 + i * 40} H ${w}`} stroke="#000" strokeWidth={1.5} opacity={0.06} />)}
+    {/* sign */}
+    <rect x={30} y={-h + 30} width={w - 60} height={110} rx={10} fill="#7a3a1e" stroke={INK} strokeWidth={5} />
+    <text x={w / 2} y={-h + 104} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={900} fontSize={58} fill="#f8e0a0" letterSpacing={4}>PANADERÍA</text>
+    {/* striped awning */}
+    <path d={`M 10 ${-h + 160} H ${w - 10} L ${w + 10} ${-h + 250} H -10 Z`} fill="#c4161c" stroke={INK} strokeWidth={5} />
+    {Array.from({ length: 8 }, (_, i) => (
+      <path key={i} d={`M ${10 + (i * (w - 20)) / 8 + (w - 20) / 32} ${-h + 160} H ${10 + (i * (w - 20)) / 8 + ((w - 20) * 3) / 32} L ${-10 + (i * (w + 20)) / 8 + ((w + 20) * 3) / 32} ${-h + 250} H ${-10 + (i * (w + 20)) / 8 + (w + 20) / 32} Z`} fill="#f4efe2" />
+    ))}
+    <path d={Array.from({ length: 9 }, (_, i) => `M ${-10 + (i * (w + 20)) / 9} ${-h + 250} q ${(w + 20) / 18} 34 ${(w + 20) / 9} 0`).join(" ")} fill="#c4161c" stroke={INK} strokeWidth={4} />
+    {/* the shop window with a bread counter */}
+    <rect x={40} y={-h + 300} width={w - 330} height={h - 420} fill="#f6e6c0" stroke={INK} strokeWidth={6} />
+    <rect x={40} y={-h + 300} width={w - 330} height={h - 420} fill="#fff" opacity={0.18} />
+    {[0, 1].map((r) => <path key={r} d={`M 40 ${-h + 300 + (h - 420) * (0.42 + r * 0.38)} H ${w - 290}`} stroke="#a07040" strokeWidth={10} />)}
+    {breads > 0 && Array.from({ length: Math.round(8 * breads) }, (_, i) => {
+      const r = i % 2, c = Math.floor(i / 2);
+      return <ellipse key={i} cx={90 + c * 80} cy={-h + 300 + (h - 420) * (0.42 + r * 0.38) - 22} rx={34} ry={18} fill="#d89a4a" stroke={INK} strokeWidth={3} />;
+    })}
+    <path d={`M 60 ${-h + 320} L 140 ${-h + 420}`} stroke="#fff" strokeWidth={10} opacity={0.4} />
+    {/* the door (right), open, warm light */}
+    <rect x={w - 250} y={-h + 290} width={200} height={h - 290} fill="#ffd890" stroke={INK} strokeWidth={6} />
+    <path d={`M ${w - 250} ${-h + 290} L ${w - 300} ${-h + 270} V 10 L ${w - 250} 0 Z`} fill="#7a4a2a" stroke={INK} strokeWidth={5} />
+    <rect x={w - 236} y={-h + 330} width={172} height={36} fill="#7a3a1e" opacity={0.9} />
+    <text x={w - 150} y={-h + 358} textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight={900} fontSize={24} fill="#f8e0a0">ABIERTO</text>
+    <ellipse cx={w - 150} cy={-6} rx={90} ry={10} fill="#000" opacity={0.15} />
+  </g>
+);
+
+// ── the Statue of Liberty, silhouette-ish with copper-green fill; (x,y) = base of the pedestal, total height ≈ 520·s
+export const Liberty: React.FC<{ x: number; y: number; s?: number; c?: string }> = ({ x, y, s = 1, c = "#5a9a8a" }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} stroke={INK} strokeWidth={4} strokeLinejoin="round">
+    <path d="M -70 0 L -60 -90 H 60 L 70 0 Z" fill="#b8a888" />
+    <path d="M -50 -90 L -44 -170 H 44 L 50 -90 Z" fill="#c8b898" />
+    <path d="M -36 -170 C -40 -250 -30 -330 -20 -360 L 24 -360 C 34 -320 40 -250 36 -170 Z" fill={c} />
+    <path d="M -20 -340 C -8 -300 8 -260 6 -180" stroke="#3a7a6a" fill="none" />
+    {/* raised right arm and torch */}
+    <path d="M 14 -350 L 40 -440 L 56 -436 L 34 -346 Z" fill={c} />
+    <path d="M 38 -440 L 60 -436 L 62 -460 L 36 -464 Z" fill="#c8a040" />
+    <path d="M 49 -462 C 36 -480 52 -496 49 -510 C 62 -494 66 -478 49 -462 Z" fill="#ffcc33" />
+    {/* tablet */}
+    <path d="M -36 -300 L -18 -306 L -14 -250 L -32 -246 Z" fill="#4a8a7a" />
+    {/* head and crown */}
+    <circle cx={2} cy={-374} r={18} fill={c} />
+    {[-60, -30, 0, 30, 60].map((a) => <path key={a} d="M 0 -18 L 0 -40" transform={`translate(2 -374) rotate(${a})`} strokeWidth={5} stroke={c} />)}
+  </g>
+);
+
+// ── Manhattan skyline (silhouette band), from y up; `lit` lights windows
+export const NYSkyline: React.FC<{ y: number; c?: string; lit?: number }> = ({ y, c = "#4a4a5e", lit = 0 }) => {
+  const b: [number, number, number][] = [[-20, 120, 300], [90, 90, 420], [170, 110, 360], [270, 70, 520], [330, 120, 380], [440, 80, 640], [510, 100, 460], [600, 130, 340], [720, 80, 560], [790, 110, 420], [890, 90, 500], [970, 130, 360]];
+  return (
+    <g>
+      {b.map(([x, w, h], i) => (
+        <g key={i}>
+          <rect x={x} y={y - h} width={w} height={h} fill={c} />
+          {i === 5 && <path d={`M ${x + 10} ${y - h} L ${x + 40} ${y - h - 90} L ${x + 70} ${y - h} Z M ${x + 38} ${y - h - 90} V ${y - h - 160}`} fill={c} stroke={c} strokeWidth={6} />}
+          {i === 3 && <path d={`M ${x + 15} ${y - h} V ${y - h - 40} H ${x + 55} V ${y - h} Z`} fill={c} />}
+          {lit > 0 && Array.from({ length: Math.floor(h / 40) }, (_, r) => Array.from({ length: Math.floor(w / 30) }, (_, q) => ((r * 7 + q * 3 + i) % 4 === 0 ? <rect key={`${r}-${q}`} x={x + 8 + q * 30} y={y - h + 16 + r * 40} width={12} height={18} fill="#ffd27a" opacity={0.8 * lit} /> : null)))}
+        </g>
+      ))}
+    </g>
+  );
+};

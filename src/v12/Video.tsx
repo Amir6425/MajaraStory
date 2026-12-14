@@ -14,7 +14,7 @@ import { Bars } from "../v05/props";
 import { Diploma } from "../v09/props";
 import { Airliner } from "../v10/props";
 import { Clock } from "../v11/props";
-import { Acta, Barrel, Bricks, Bus, Caracas, Courtroom, Destroyer, MDC, Miraflores, Pumpjack, Shelves, VenMap, geo12 } from "./props";
+import { Wheelbarrow, Bakery, Liberty, NYSkyline, Acta, Barrel, Bricks, Bus, Caracas, Courtroom, Destroyer, Miraflores, Pumpjack, Shelves, VenMap, geo12 } from "./props";
 import { AUDIO_LEN_YT, LINES, WORDS_YT } from "./words-yt";
 import { AUDIO_LEN, WORDS as WORDS_IN } from "./words-insta";
 import { MajaraLogo } from "../v02/Video";
@@ -94,12 +94,12 @@ const At: React.FC<{ x: number; y: number; h: number; flip?: boolean; rot?: numb
   <Place x={x} y={y} h={h} flip={flip} rot={rot} opacity={opacity}>{React.cloneElement(children, { height: h })}</Place>
 );
 // a 400x800 rig cropped to the whole head and a little of the shoulders, fitted into a w x h box (top-left at x,y)
-const Crop: React.FC<{ x: number; y: number; w: number; h: number; children: React.ReactElement<{ height?: number }> }> = ({ x, y, w, h, children }) => {
-  const vw = (480 * w) / h;
-  return <svg x={x} y={y} width={w} height={h} viewBox={`${200 - vw / 2} 46 ${vw} 480`}>{React.cloneElement(children, { height: 800 })}</svg>;
+const Crop: React.FC<{ x: number; y: number; w: number; h: number; vy?: number; vh?: number; children: React.ReactElement<{ height?: number }> }> = ({ x, y, w, h, vy = 46, vh = 480, children }) => {
+  const vw = (vh * w) / h;
+  return <svg x={x} y={y} width={w} height={h} viewBox={`${200 - vw / 2} ${vy} ${vw} ${vh}`}>{React.cloneElement(children, { height: 800 })}</svg>;
 };
 // a framed photo (centre x,y, photo width w, 2:3) — sepia studio portrait
-const Framed: React.FC<{ x: number; y: number; w: number; k?: number; rot?: number; bg?: string; frame?: string; label?: string; sepia?: boolean; children: React.ReactElement<{ height?: number }> }> = ({ x, y, w, k = 1, rot = 0, bg = "#d8ccb4", frame = "#f4f1ea", label, sepia = true, children }) => {
+const Framed: React.FC<{ x: number; y: number; w: number; k?: number; rot?: number; bg?: string; frame?: string; label?: string; sepia?: boolean; full?: boolean; children: React.ReactElement<{ height?: number }> }> = ({ x, y, w, k = 1, rot = 0, bg = "#d8ccb4", frame = "#f4f1ea", label, sepia = true, full, children }) => {
   if (k <= 0) return null;
   const h = w * 1.4;
   return (
@@ -107,7 +107,7 @@ const Framed: React.FC<{ x: number; y: number; w: number; k?: number; rot?: numb
       <rect x={-w / 2 - 16} y={-h / 2 - 16} width={w + 32} height={h + 32 + (label ? 70 : 0)} fill="#000" opacity={0.3} transform="translate(10 12)" />
       <rect x={-w / 2 - 16} y={-h / 2 - 16} width={w + 32} height={h + 32 + (label ? 70 : 0)} fill={frame} stroke={INK} strokeWidth={5} />
       <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={bg} />
-      <Crop x={-w / 2} y={-h / 2} w={w} h={h}>{children}</Crop>
+      <Crop x={-w / 2} y={-h / 2} w={w} h={h} vy={full ? 56 : 46} vh={full ? 640 : 480}>{children}</Crop>
       {sepia && <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#a07840" opacity={0.18} />}
       <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="none" stroke={INK} strokeWidth={4} />
       {label && <Txt x={0} y={h / 2 + 60} s={Math.min(46, w * 0.17)}>{label}</Txt>}
@@ -289,7 +289,7 @@ const Phone: React.FC<{ x: number; y: number; k: number; rot?: number; children:
 ) : null;
 // a mugshot-style crop of a rig inside a phone / TV
 const Shot: React.FC<{ w: number; h: number; children: React.ReactElement<{ height?: number }> }> = ({ w, h, children }) => (
-  <svg x={0} y={0} width={w} height={h} viewBox={`${200 - (480 * w) / h / 2} 60 ${(480 * w) / h} 480`}>{React.cloneElement(children, { height: 800 })}</svg>
+  <svg x={0} y={0} width={w} height={h} viewBox={`${200 - (620 * w) / h / 2} 56 ${(620 * w) / h} 620`}>{React.cloneElement(children, { height: 800 })}</svg>
 );
 // a simple bar for the election result
 const VoteBar: React.FC<{ x: number; y: number; w: number; k: number; pct: number; color: string; label: string }> = ({ x, y, w, k, pct, color, label }) => (
@@ -382,45 +382,79 @@ const Indictment: React.FC<{ x: number; y: number; s?: number; rot?: number }> =
 // then dawn in Brooklyn: the prison, and the man in cuffs.
 const SHook: React.FC = () => {
   const t = useT();
-  const b = ws(9);
-  const pA = 1 - fade(t, b - 0.15, b + 0.2);
-  const hx = lerp(t, 0.2, b - 0.2, -300, 760), hy = lerp(t, 0.2, b - 0.2, 620, 860);
+  const b = ws(9), st = ws(8);
+  const pA = 1 - fade(t, b - 0.15, b + 0.15);
+  // the portrait: a shiver, then it is yanked up and out of the room
+  const yk = lin(t, st + 0.15, st + 0.6, 0, 1);
+  const shiv = t > st - 0.1 && t < st + 0.15 ? Math.sin(t * 90) * 6 : 0;
+  const hx = lerp(t, ws(4), ws(8), 600, 1180);
+  const beam = fade(t, ws(6), ws(7)) * (1 - fade(t, st + 0.5, b));
+  const alarm = t > st && t < b ? (Math.floor(t * 8) % 2 ? 1 : 0) : 0;
+  // New York: the cuffed photo drops in
+  const dk = lin(t, b + 0.05, b + 0.5, 0, 1);
   return (
     <Stage>
       {pA > 0 && (
         <g opacity={pA}>
-          <NightSky id="h0S" />
-          <circle cx={170} cy={560} r={44} fill="#f4efe0" opacity={0.85} />
-          <Cam z={lerp(t, 0, b, 1.0, 1.1)} cy={1200}>
-            <Caracas y={1320} night lit={1} />
-            <Ground y={1320} c="#14141a" />
-            {/* the house, one lit window, a searchlight */}
-            <g transform="translate(760 1320)">
-              <rect x={-150} y={-200} width={300} height={200} fill="#2a2834" stroke={INK} strokeWidth={5} />
-              <path d="M -170 -200 L 0 -290 L 170 -200 Z" fill="#3a3040" stroke={INK} strokeWidth={5} />
-              <rect x={-100} y={-150} width={60} height={70} fill="#ffd27a" opacity={0.9} stroke={INK} strokeWidth={3} />
-              <rect x={40} y={-150} width={60} height={70} fill="#ffd27a" opacity={0.25 + 0.6 * fade(t, ws(7), ws(7) + 0.2)} stroke={INK} strokeWidth={3} />
+          <Cam z={lerp(t, 0, b, 1.0, 1.08)} cy={900}>
+            {/* the president's sitting room at night: dark wallpaper, wainscoting, a big window */}
+            <rect width={W} height={H} fill="#2a1e2a" />
+            {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${i * 96 + 20} 0 V 1200`} stroke="#3a2a3a" strokeWidth={14} />)}
+            <rect x={0} y={1200} width={W} height={250} fill="#3a2418" stroke={INK} strokeWidth={5} />
+            {[0, 1, 2, 3].map((i) => <rect key={i} x={30 + i * 265} y={1230} width={220} height={180} fill="none" stroke="#5a3a28" strokeWidth={6} />)}
+            <rect x={0} y={GROUND} width={W} height={H} fill="#5a3020" />
+            {/* chandelier glow */}
+            <circle cx={400} cy={560} r={360} fill="#ffcf80" opacity={0.08} />
+            {/* the window, with the night city and the helicopter passing, nose first */}
+            <defs><clipPath id="hkWin"><rect x={720} y={620} width={330} height={460} /></clipPath></defs>
+            <g clipPath="url(#hkWin)">
+              <rect x={720} y={620} width={330} height={460} fill="#1e3256" /><circle cx={980} cy={690} r={34} fill="#f4efe0" opacity={0.9} />
+              <Stars n={20} />
+              {Array.from({ length: 6 }, (_, i) => <rect key={i} x={740 + i * 50} y={940 - ((i * 53) % 90)} width={40} height={200} fill="#1a2238" />)}
+              {Array.from({ length: 14 }, (_, i) => <rect key={i} x={752 + (i % 6) * 50} y={960 - ((i * 53) % 90) + Math.floor(i / 6) * 40} width={8} height={12} fill="#ffd27a" opacity={0.7} />)}
+              <StealthHawk x={hx} y={780} s={0.72} t={t} />
+              <path d={`M ${hx} 840 L ${hx - 110} 1080 L ${hx + 110} 1080 Z`} fill="#e8f4ff" opacity={0.3 * fade(t, ws(5), ws(6))} />
             </g>
-            <path d={`M ${hx} ${hy + 40} L ${hx - 160} 1320 L ${hx + 160} 1320 Z`} fill="#e8f4ff" opacity={0.16 * fade(t, ws(5), ws(6))} />
-            <StealthHawk x={hx} y={hy} s={0.85} t={t} />
+            <rect x={720} y={620} width={330} height={460} fill="none" stroke="#c8a878" strokeWidth={14} />
+            <path d="M 885 620 V 1080 M 720 850 H 1050" stroke="#c8a878" strokeWidth={8} />
+            {/* curtains */}
+            <path d="M 650 580 H 735 C 725 760 740 960 720 1120 H 650 Z" fill="#7a1a24" stroke={INK} strokeWidth={4} />
+            <path d="M 1110 580 H 1035 C 1045 760 1030 960 1050 1120 H 1110 Z" fill="#7a1a24" stroke={INK} strokeWidth={4} />
+            <rect x={680} y={566} width={400} height={22} rx={8} fill="#c8a040" stroke={INK} strokeWidth={4} />
+            {/* the searchlight sweeping into the room */}
+            <path d={`M 880 700 L ${lerp(t, ws(6), b, 120, 300)} 700 L ${lerp(t, ws(6), b, 160, 360)} 1300 L 880 1000 Z`} fill="#e8f4ff" opacity={0.18 * beam} />
+            {/* the portrait's ghost on the wallpaper, and its nail */}
+            <rect x={210} y={640} width={380} height={520} fill="#3a2c3a" opacity={0.9 * fade(t, st + 0.15, st + 0.3)} />
+            <circle cx={400} cy={620} r={7} fill="#9a9aa0" stroke={INK} strokeWidth={2} />
+            <path d="M 400 620 L 320 656 M 400 620 L 480 656" stroke="#8a7a60" strokeWidth={3} opacity={1 - fade(t, st + 0.15, st + 0.2)} />
+            {/* the presidential portrait, gold frame, then gone */}
+            <g transform={`translate(${shiv} ${-1300 * yk * yk}) rotate(${10 * yk} 400 900)`}>
+              <Framed x={400} y={900} w={340} sepia={false} bg="#2a4a7a" frame="#c8a040"><Maduro variant="power" mood="smile" /></Framed>
+              {yk > 0 && <path d="M 400 640 V -800" stroke="#1d1d22" strokeWidth={5} />}
+            </g>
+            {/* a small Venezuelan flag on a desk stand */}
+            <g transform="translate(120 1200)"><rect x={-6} y={-260} width={8} height={260} fill="#c8a040" /><g transform="translate(-2 -260)"><VenFlag w={130} t={t} pole={false} /></g></g>
           </Cam>
+          <rect width={W} height={H} fill="#c4161c" opacity={0.12 * alarm} />
           <Vignette o={0.55} />
         </g>
       )}
       {pA < 1 && (
         <g opacity={1 - pA}>
-          <Sky top="#f0a86a" bot="#f8dcb0" id="h0D" />
-          <circle cx={860} cy={760} r={90} fill="#fff0c0" opacity={0.9} />
-          <Cam z={lerp(t, b, cl(1), 1.05, 1.0)} cy={1200}>
-            <path d="M -50 1020 V 860 H 60 V 760 H 150 V 900 H 240 V 820 H 300 V 1020 Z" fill="#9a7a7a" opacity={0.6} />
-            <path d="M 820 1020 V 800 H 900 V 700 H 980 V 860 H 1100 V 1020 Z" fill="#9a7a7a" opacity={0.6} />
-            <Ground y={1300} c="#5a5250" />
-            <MDC x={540} y={1300} s={0.92} dawn />
-            <At x={540} y={GROUND} h={560}><Maduro variant="jail" mood="stern" blink={blinkAt(t)} /></At>
-            <At x={300} y={GROUND} h={600}><Delta nvgDown={false} beard id="h0a" blink={blinkAt(t, 2)} /></At>
-            <At x={780} y={GROUND} h={600}><Delta skin="tan" beard={false} id="h0b" blink={blinkAt(t, 3)} /></At>
+          {/* New York at dawn: the skyline, Liberty, and the photo of him in handcuffs */}
+          <Sky top="#e88a5a" bot="#f8d8a8" id="h0D" />
+          <circle cx={820} cy={1040} r={110} fill="#fff0c0" opacity={0.9} />
+          <Cam z={lerp(t, b, cl(1), 1.06, 1.0)} cy={1100}>
+            <NYSkyline y={1300} c="#6a5068" lit={0.3} />
+            <rect x={0} y={1300} width={W} height={H} fill="#4a6a8a" />
+            {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M ${(i * 170 + t * 40) % 1200 - 100} ${1340 + (i % 3) * 36} h 80`} stroke="#fff" strokeWidth={4} opacity={0.35} />)}
+            <Liberty x={140} y={1310} s={1.15} c="#4a8a7a" />
           </Cam>
-          <Badge x={540} y={1000 - 280} k={pop(t, ws(13))} text="زندانِ نیویورک" s={62} />
+          <g transform={`translate(0 ${-1200 * (1 - dk) * (1 - dk)})`}>
+            <Framed x={590} y={860} w={420} rot={-3 + 3 * dk} sepia={false} bg="#d8dce4" full><Maduro variant="captured" /></Framed>
+          </g>
+          {[0, 1, 2].map((i) => <Flash key={i} t={t} at={b + 0.5 + i * 0.3} d={0.1} />)}
+          <Badge x={590} y={1320} k={pop(t, ws(13))} text="زندانِ نیویورک" s={60} />
           <Vignette o={0.35} />
         </g>
       )}
@@ -653,6 +687,8 @@ const S9: React.FC = () => {
   const a = cl(9), b = ws(101);
   const v = Math.round(Math.pow(10, lin(t, a + 0.1, ws(100), 1, 6)));
   const p2 = fade(t, b - 0.15, b + 0.2);
+  const p3 = fade(t, ws(106) - 0.1, ws(106) + 0.15);
+  const wx = lerp(t, b - 0.2, ws(106), -80, 820);
   return (
     <Stage>
       <rect width={W} height={H} fill="#1a1414" />
@@ -661,21 +697,58 @@ const S9: React.FC = () => {
         <Counter x={540} y={800} k={pop(t, a)} value={`${faGroup(v)}٪`} s={1.25} fg="#ff5a3a" />
         <Notes x={260} y={1300} s={1.2} n={10} /><Notes x={820} y={1320} s={1.1} n={8} />
       </g>
-      {p2 > 0 && (
-        <g opacity={p2}>
-          <rect width={W} height={H} fill="#e8d8b8" />
-          <rect x={0} y={1180} width={W} height={140} fill="#8a5a34" stroke={INK} strokeWidth={6} />
-          <rect x={0} y={1320} width={W} height={600} fill="#6a4224" />
-          <Txt x={540} y={360} s={56} fill="#5a3a20">نانوایی</Txt>
-          <At x={300} y={1180} h={600}><VenCivilian kind="man" seed={0} mood="scared" blink={blinkAt(t)} /></At>
-          {/* a sack of notes */}
-          <g transform={`translate(${lerp(t, b, ws(106), 420, 560)} 1150)`}>
-            <path d="M -120 0 C -150 -180 150 -180 120 0 Z" fill="#c8b48a" stroke={INK} strokeWidth={6} />
-            <Notes x={0} y={-120} s={0.7} n={6} />
+      {p2 > 0 && p3 < 1 && (
+        <g opacity={p2 * (1 - p3)}>
+          {/* a Caracas street: the man pushes a wheelbarrow of cash, wheel first, towards the bakery door */}
+          <Sky top="#9ac8e8" bot="#e8f0e0" id="s9S" />
+          <path d="M -100 900 L 60 760 L 180 820 L 300 700 L 420 800 V 1000 H -100 Z" fill="#8aa07a" opacity={0.7} />
+          {Array.from({ length: 9 }, (_, i) => <rect key={i} x={-40 + i * 46} y={780 + ((i * 37) % 60)} width={40} height={36} fill={["#e8a87a", "#d8c07a", "#9ac0d8", "#e8d8c8"][i % 4]} stroke={INK} strokeWidth={2} opacity={0.8} />)}
+          <rect x={0} y={GROUND - 4} width={W} height={H} fill="#8a8478" />
+          <rect x={0} y={GROUND - 4} width={W} height={18} fill="#b8b0a0" stroke={INK} strokeWidth={4} />
+          <Bakery x={300} y={GROUND} w={780} h={900} t={t} />
+          <Wheelbarrow x={wx} y={GROUND + 4} s={1.1} t={t} />
+          <At x={wx - 425} y={GROUND} h={560} rot={-4}><VenCivilian kind="man" seed={0} mood="stern" blink={blinkAt(t)} /></At>
+        </g>
+      )}
+      {p3 > 0 && (
+        <g opacity={p3}>
+          {/* inside: the cash is tipped onto the counter; the baker hands over a few loaves */}
+          <rect width={W} height={H} fill="#e8d4b0" />
+          {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M ${i * 80} 0 V ${GROUND}`} stroke="#000" strokeWidth={2} opacity={0.04} />)}
+          {/* back shelves, almost empty */}
+          {[700, 860].map((y) => <rect key={y} x={560} y={y} width={480} height={16} fill="#8a5a34" stroke={INK} strokeWidth={3} />)}
+          <Bread x={640} y={700} s={0.6} /><Bread x={960} y={860} s={0.6} />
+          {/* the price board: crossed out again and again */}
+          <g transform="translate(250 760)">
+            <rect x={-170} y={-170} width={340} height={300} rx={10} fill="#2a3a30" stroke="#7a5230" strokeWidth={12} />
+            <text x={0} y={-110} textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight={900} fontSize={42} fill="#f4efe2">PAN</text>
+            {["Bs 1.000", "Bs 50.000", "Bs 2.000.000"].map((v, i) => {
+              const o = fade(t, ws(106) + 0.1 + i * 0.35, ws(106) + 0.25 + i * 0.35);
+              return (
+                <g key={i} opacity={o}>
+                  <text x={0} y={-40 + i * 66} textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight={700} fontSize={i === 2 ? 46 : 38} fill={i === 2 ? "#ffcc33" : "#e8e4d8"}>{v}</text>
+                  {i < 2 && <path d={`M -110 ${-52 + i * 66} H 110`} stroke="#e85a4a" strokeWidth={6} opacity={fade(t, ws(106) + 0.3 + i * 0.35, ws(106) + 0.4 + i * 0.35)} />}
+                </g>
+              );
+            })}
           </g>
-          <Notes x={720} y={1170} s={0.8 * fade(t, ws(106), ws(107))} n={14} />
-          {[0, 1, 2].map((i) => <g key={i} opacity={fade(t, ws(108) + i * 0.15, ws(108) + i * 0.15 + 0.2)}><Bread x={880 + i * 0} y={1180 - i * 50} s={0.9} /></g>)}
-          <Badge x={540} y={560} k={pop(t, ws(109))} text="فقط چندتا نون" s={58} bg="#111" fg="#ffcc33" />
+          <At x={840} y={1150} h={560}><VenCivilian kind="old" seed={2} mood="stern" blink={blinkAt(t, 4)} /></At>
+          <path d="M 790 760 H 890 V 700 C 890 660 790 660 790 700 Z" fill="#fff" stroke={INK} strokeWidth={4} />
+          {/* the counter */}
+          <rect x={520} y={1150} width={600} height={300} fill="#a8744a" stroke={INK} strokeWidth={6} />
+          <rect x={500} y={1130} width={640} height={30} fill="#c8946a" stroke={INK} strokeWidth={5} />
+          {/* cash piling on the counter as the barrow empties */}
+          <Notes x={640} y={1110} s={0.75} n={Math.round(lin(t, ws(107), ws(108) + 0.2, 0, 9))} />
+          <Notes x={760} y={1112} s={0.7} n={Math.round(lin(t, ws(107) + 0.15, ws(108) + 0.35, 0, 7))} />
+          <rect x={0} y={GROUND - 4} width={W} height={H} fill="#7a6048" />
+          <Wheelbarrow x={450} y={GROUND + 4} s={1.0} load={1 - lin(t, ws(107), ws(108) + 0.3, 0, 0.95)} />
+          <At x={70} y={GROUND} h={560}><VenCivilian kind="man" seed={0} mood={t > ws(109) ? "scared" : "stern"} blink={blinkAt(t, 1)} /></At>
+          {/* three loaves come over the counter */}
+          {[0, 1, 2].map((i) => {
+            const k = lin(t, ws(108) + i * 0.15, ws(108) + i * 0.15 + 0.4, 0, 1);
+            return k > 0 ? <g key={i}><Bread x={860 - k * 480 + i * 60} y={1125 + k * 175 - Math.sin(k * Math.PI) * 160 - i * 8} s={0.75} /></g> : null;
+          })}
+          <Badge x={540} y={420} k={pop(t, ws(109))} text="فقط چندتا نون" s={58} bg="#111" fg="#ffcc33" />
         </g>
       )}
       <Vignette o={0.35} />
@@ -985,7 +1058,7 @@ const S21: React.FC = () => {
     <Stage>
       <rect width={W} height={H} fill="#16141a" />
       <g opacity={1 - fade(t, ws(238) - 0.2, ws(238))}><Clock x={540} y={820} r={200} h={Math.floor(2 + (t - cl(21)) * 6) % 12} m={((t - cl(21)) * 360) % 60} dark /></g>
-      <Framed x={540} y={820} w={440} k={pop(t, ws(238), 0.45)} sepia={false} bg="#d8dce4"><Maduro variant="captured" /></Framed>
+      <Framed x={540} y={820} w={480} k={pop(t, ws(238), 0.45)} sepia={false} bg="#d8dce4" full><Maduro variant="captured" /></Framed>
       {[0, 1, 2, 3].map((i) => <Flash key={i} t={t} at={ws(238) + 0.3 + i * 0.35} d={0.12} />)}
       {[[170, 600, -10], [910, 640, 8], [190, 1150, 6], [890, 1180, -6]].map(([x, y, r], i) => (
         <Phone key={i} x={x} y={y} k={0.62 * pop(t, ws(241) + i * 0.12)} rot={r}>
