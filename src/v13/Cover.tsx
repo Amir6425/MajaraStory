@@ -1,5 +1,5 @@
 import React from "react";
-import { Kemal, Sultan, TRFlag } from "../characters/AtaturkCast";
+import { Kemal, Sultan } from "../characters/AtaturkCast";
 import { SplitCover } from "../brand/SplitCover";
 import { Istanbul, Assembly } from "./props";
 
