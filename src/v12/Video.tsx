@@ -426,7 +426,7 @@ const SHook: React.FC = () => {
       )}
       {/* the question, word by word, at the top centre */}
       <g>
-        {[[0, 540, 380, 100, "چجوری"], [1, 790, 500, 84, "رئیس‌جمهورِ"], [2, 535, 500, 84, "یه"], [3, 385, 500, 84, "کشور"]].map(([i, x, y, sz, w]) => (
+        {[[0, 540, 360, 88, "چجوری"], [1, 725, 500, 76, "رئیس‌جمهورِ"], [2, 470, 500, 76, "یه"], [3, 335, 500, 76, "کشور"]].map(([i, x, y, sz, w]) => (
           <Txt key={i as number} x={x as number} y={y as number} s={sz as number} fill={i === 0 ? "#ffcc33" : "#fff"} stroke="#000" sw={14} o={fade(t, ws(i as number) - 0.05, ws(i as number) + 0.1) * (1 - fade(t, ws(9) - 0.3, ws(9)))}>{w as string}</Txt>
         ))}
       </g>
