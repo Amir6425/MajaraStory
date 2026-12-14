@@ -13,6 +13,7 @@ import { V11PropSheet } from "./v11/PropSheet";
 import { V11, V11_FRAMES, V11_FRAMES_YT } from "./v11/Video";
 import { V11Cover } from "./v11/Cover";
 import { V12, V12_FRAMES, V12_FRAMES_YT } from "./v12/Video";
+import { V12Cover } from "./v12/Cover";
 import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import "./index.css";
 import "./fonts";
@@ -106,6 +107,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V11-Cover" component={V11Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V12-Maduro" component={V12} width={1080} height={1920} fps={30} durationInFrames={V12_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V12-Maduro-YT" component={V12} width={1080} height={1920} fps={30} durationInFrames={V12_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
+    <Composition id="V12-Cover" component={V12Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Zarqawi-Sheet" component={ZarqawiSheet} width={ZARQAWI_SHEET.w} height={ZARQAWI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Bagram-Sheet" component={BagramSheet} width={BAGRAM_SHEET.w} height={BAGRAM_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Maduro-Sheet" component={MaduroSheet} width={MADURO_SHEET.w} height={MADURO_SHEET.h} fps={30} durationInFrames={1} />
