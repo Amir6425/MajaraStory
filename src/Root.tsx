@@ -8,6 +8,7 @@ import { HamdelWMOverlay } from "./sponsor/HamdelWMOverlay";
 import { V03Cover } from "./v03/Cover";
 import { ZarqawiSheet, ZARQAWI_SHEET } from "./characters/ZarqawiSheet";
 import { BagramSheet, BAGRAM_SHEET } from "./characters/BagramSheet";
+import { MaduroSheet, MADURO_SHEET } from "./characters/MaduroSheet";
 import { V11PropSheet } from "./v11/PropSheet";
 import { V11, V11_FRAMES, V11_FRAMES_YT } from "./v11/Video";
 import { V11Cover } from "./v11/Cover";
@@ -104,6 +105,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V11-Cover" component={V11Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Zarqawi-Sheet" component={ZarqawiSheet} width={ZARQAWI_SHEET.w} height={ZARQAWI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Bagram-Sheet" component={BagramSheet} width={BAGRAM_SHEET.w} height={BAGRAM_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="Maduro-Sheet" component={MaduroSheet} width={MADURO_SHEET.w} height={MADURO_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V11-Props" component={V11PropSheet} width={2160} height={3840} fps={30} durationInFrames={1} />
     <Composition id="Julani-Sheet" component={JulaniSheet} width={JULANI_SHEET.w} height={JULANI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V07-Cover" component={V07Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
