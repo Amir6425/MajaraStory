@@ -18,6 +18,7 @@ import { V14, V14_FRAMES, V14_FRAMES_YT } from "./v14/Video";
 import { V12Cover } from "./v12/Cover";
 import { V13Cover, V13CoverB } from "./v13/Cover";
 import { V15Cover } from "./v15/Cover";
+import { V14Cover } from "./v14/Cover";
 import { AtaturkSheet } from "./characters/AtaturkSheet";
 import { V15, V15_FRAMES, V15_FRAMES_YT } from "./v15/Video";
 import { TalibanSheet, TALIBAN_SHEET } from "./characters/TalibanSheet";
@@ -120,6 +121,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V12-Maduro-YT" component={V12} width={1080} height={1920} fps={30} durationInFrames={V12_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="V12-Cover" component={V12Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V13-Cover" component={V13Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V14-Cover" component={V14Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V15-Cover" component={V15Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V13-Cover2" component={V13CoverB} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V14-Hashashin" component={V14} width={1080} height={1920} fps={30} durationInFrames={V14_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
