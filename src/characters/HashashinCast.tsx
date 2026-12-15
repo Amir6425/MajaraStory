@@ -300,3 +300,28 @@ export const Mongol: React.FC<Base & { mood?: Mood; seed?: number; bow?: boolean
     </Box>
   );
 };
+
+// a Seljuk-era qadi (judge): an old, thin, sharp face, a hooked nose, a pointed grey goatee and grey moustache, round
+// spectacles-free deep eyes under bushy grey brows; a white turban with the dark green taylasan (the scholar's shawl)
+// laid over it and down to the shoulders, a black robe, a book of law in his hand.
+export const Qadi: React.FC<Base & { mood?: Mood; book?: boolean }> = ({ mood = "stern", book = true, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const SKIN = "#c89a74", SHADE = "#9a7452", SHAWL = "#2a4a3a";
+  const open = 10 * (1 - cl(blink));
+  return (
+    <Box height={height}>
+      <Feet c="#1a1410" />
+      <Robe c="#1c1a1e" d="#0e0c10" sash="#3a3430" />
+      <path d="M 140 404 C 110 440 100 520 104 600 L 140 600 C 140 520 150 450 176 410 Z M 260 404 C 290 440 300 520 296 600 L 260 600 C 260 520 250 450 224 410 Z" fill={SHAWL} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <Arms color="#1c1a1e" skin={SKIN} wave={wave} slim />
+      {book && <g transform="translate(304 600) rotate(-8)"><rect x={-30} y={-10} width={58} height={48} rx={3} fill="#2a4a3a" stroke={INK} strokeWidth={3.5} /><path d="M -24 -4 H 22 M -24 32 H 22" stroke={GOLD} strokeWidth={3} /></g>}
+      <Head skin={SKIN} shade={SHADE} face="lean" beardC="#b8b4ac" browC="#c8c4bc" browW={11} browTilt={7} iris="#2a1a10" open={open * 0.75} look={look} talk={talk} mood={mood} lid={0.9} bags hollow wrinkles={1} nose={{ long: 14, w: 1.2, hook: 3 }} tash="full" earDx={86} />
+      {/* the pointed goatee */}
+      <path d="M 170 372 C 176 420 190 470 200 500 C 210 470 224 420 230 372 C 216 384 184 384 170 372 Z" fill="#b8b4ac" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 190 400 C 194 430 198 456 200 470" stroke="#8a8680" strokeWidth={3} fill="none" />
+      <Mouth m={cl(talk)} y={364} w={13} mood={mood} />
+      <Turban c="#f2eee4" fold="#cfc8b8" s={1.05} y={0} tall={10} />
+      {/* the taylasan over the turban */}
+      <path d="M 120 150 C 150 100 250 100 280 150 C 300 190 304 260 300 330 L 280 330 C 282 260 274 200 250 176 C 220 162 180 162 150 176 C 126 200 118 260 120 330 L 100 330 C 96 260 100 190 120 150 Z" fill={SHAWL} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    </Box>
+  );
+};

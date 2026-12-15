@@ -4,7 +4,7 @@ import { FONT_NUM } from "../fonts";
 import { Saddam } from "../characters/Saddam";
 import { Gaddafi } from "../characters/Gaddafi";
 import { Bashar } from "../characters/SyriaCast";
-import { Hassan, Nizam, Sanjar, Fidai, Hulagu, Guard, Mongol } from "../characters/HashashinCast";
+import { Hassan, Nizam, Sanjar, Fidai, Hulagu, Guard, Mongol, Qadi } from "../characters/HashashinCast";
 import { Place } from "../v01/props";
 import { INK, WCDefs, Smoke, Flames } from "../v07/props";
 import { Alamut, Bed, Bedroom, DictPage, Garden, Hall, Horse, IranMap, Khanjar, Litter, Mountains, Note, Pillow, PlacesIR, Poplar, Quilt, Throne, Trebuchet, Village, geo14 } from "./props";
@@ -558,7 +558,7 @@ const S7: React.FC = () => {
   const t = useT();
   const hit = wn(53);
   const people: [number, number, string, React.ReactElement<{ height?: number }>][] = [
-    [200, wn(50), "وزیر", <Nizam />], [540, wn(51), "امیر", <Guard seed={2} />], [880, wn(52), "قاضی", <Nizam robe="#1c1a1e" />],
+    [200, wn(50), "وزیر", <Nizam />], [540, wn(51), "امیر", <Guard seed={2} />], [880, wn(52), "قاضی", <Qadi />],
   ];
   return (
     <Stage>
@@ -568,7 +568,7 @@ const S7: React.FC = () => {
         {people.map(([x, at, label, el], i) => (
           <g key={x}>
             <Framed x={x} y={880} w={270} k={pop(t, at)} rot={(i - 1) * 3 + (t > hit + i * 0.12 ? (i - 1) * 4 : 0)} label={label}>{el}</Framed>
-            <Khanjar x={x + 10} y={lerp(t, hit + i * 0.12, hit + i * 0.12 + 0.15, 200, 760)} rot={180} s={1.1} glint={fade(t, hit + i * 0.12 + 0.15, hit + i * 0.12 + 0.3) * (1 - fade(t, hit + 0.6, hit + 0.9))} />
+            <Khanjar x={x + 112} y={lerp(t, hit + i * 0.12, hit + i * 0.12 + 0.15, 300, 900)} rot={180} s={1.1} glint={fade(t, hit + i * 0.12 + 0.15, hit + i * 0.12 + 0.3) * (1 - fade(t, hit + 0.6, hit + 0.9))} />
           </g>
         ))}
         <Flash t={t} at={hit + 0.15} d={0.2} color="#e2231a" />
