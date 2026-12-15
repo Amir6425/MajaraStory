@@ -12,7 +12,7 @@ import { Place } from "../v01/props";
 import { INK, WCDefs, Smoke, Flames, Crowd } from "../v07/props";
 import { AfgMap, C17, CITIES11, Cash, Kabul, Ranger, Runway, ControlTower, geo11 } from "../v11/props";
 import { Tower } from "../v06/props";
-import { Minbar, PakFlag } from "./props";
+import { PakFlag } from "./props";
 import { USFlag } from "../v03/props";
 import { AfgFlag } from "../v11/props";
 import { B52, Cassette, Checkpoint, Grave, JingleTruck, Kite, Madrasa, Motorbike, MudTown, Palm, Rehal, SchoolDoor, Shrine, T55, TVSet, UNCompound, pakPath } from "./props";
@@ -776,23 +776,40 @@ const S13: React.FC = () => {
 };
 
 // ── S14 «ملا عمر خرقه‌ای که می‌گفتن مالِ پیامبره رو جلوی جمعیت پوشید؛ و شد «امیرالمؤمنین».» — April 1996,
-// Kandahar: in the courtyard of the Cloak shrine (blue dome, two minarets) Omar stands on the minbar wearing the
-// cloak and raises his hand; the crowd below cheers; the title appears in gold.
+// Kandahar: the whole mosque of the Cloak behind (blue dome, two minarets); Omar stands on the stone terrace in front of
+// it, the old dark cloak settles on his shoulders, men gather on both sides and cheer.
 const S14: React.FC = () => {
   const t = useT();
-  const z = lin(t, cl(14), cl(15), 1, 1.06);
+  const z = lin(t, cl(14), cl(15), 1, 1.05);
+  const robe = fade(t, wn(152), wn(153) + 0.3);
+  const cheer = fade(t, wn(154), wn(155));
+  const side: [number, number, number, boolean, React.ReactElement][] = [
+    [95, 1500, 470, false, <AfghanCivilian kind="man" seed={1} look={1} />],
+    [255, 1440, 420, false, <TalibStudent seed={1} hold="rifle" look={1} />],
+    [830, 1440, 420, true, <TalibStudent seed={2} hold="book" look={1} />],
+    [990, 1500, 470, true, <AfghanCivilian kind="man" seed={3} look={1} />],
+  ];
   return (
     <Stage>
       <Sky top="#6aa8dc" bot="#f4e8cc" id="s14Sky" />
       <Cam z={z} cx={540} cy={1000}>
-        <Rays x={540} y={700} t={t} o={0.18} />
-        <Shrine x={540} y={1120} s={1.25} />
-        <rect x={-100} y={1120} width={1280} height={900} fill="#e8dcc2" />
-        {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M ${-60 + i * 160} 1120 L ${-200 + i * 200} 1700`} stroke="#d0c2a4" strokeWidth={3} />)}
-        <Minbar x={660} y={1330} s={0.95} />
-        <At x={660} y={1330 - 300 * 0.95 + 4} h={560}><Omar variant="amir" mood="stern" wave={lerp(t, wn(150), wn(153), 0, 0.85)} blink={blinkAt(t, 2)} /></At>
-        <Minbar x={660} y={1330} s={0.95} front />
-        <Crowd y={1560} rows={3} n={9} s={1} t={t} cheer={fade(t, wn(154), wn(156))} />
+        <Rays x={540} y={560} t={t} o={0.16} />
+        <Shrine x={540} y={1060} s={1.05} />
+        <rect x={-100} y={1060} width={1280} height={900} fill="#e8dcc2" />
+        {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${-120 + i * 165} 1060 L ${-420 + i * 240} 1920`} stroke="#d4c6a8" strokeWidth={3} />)}
+        {/* stone terrace in front of the mosque door */}
+        <path d="M 330 1236 H 750 L 780 1290 H 300 Z" fill="#cfc2a4" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+        <rect x={300} y={1290} width={480} height={44} fill="#b8aa8a" stroke={INK} strokeWidth={5} />
+        {/* the cloak is draped from the shoulders down: the cloaked rig is revealed over the plain one by a wipe */}
+        <defs><clipPath id="s14Robe"><rect x={200} y={0} width={680} height={900 + robe * 420} /></clipPath></defs>
+        <At x={540} y={1262} h={640}><Omar variant="plain" mood="stern" blink={blinkAt(t, 2)} /></At>
+        {robe > 0 && <g clipPath="url(#s14Robe)"><At x={540} y={1262} h={640}><Omar variant="amir" mood="stern" blink={blinkAt(t, 2)} /></At></g>}
+        {side.map(([x, y, h, f, el], i) => (
+          <g key={i} transform={`translate(0 ${Math.sin(t * 6 + i) * 5 * cheer})`}>
+            <At x={x} y={y} h={h} flip={f}>{React.cloneElement(el as React.ReactElement<{ wave?: number; blink?: number; height?: number }>, { blink: blinkAt(t, 1 + i) })}</At>
+          </g>
+        ))}
+        <Crowd y={1600} rows={2} n={8} s={0.95} t={t} cheer={cheer} />
       </Cam>
       <Txt x={540} y={330} s={58} fill="#1d1512" o={fade(t, wn(145), wn(145) + 0.3) * (1 - fade(t, wn(155), wn(156)))}>خرقه‌ی پیامبر</Txt>
       <g transform={`translate(540 340) scale(${pop(t, wn(156) - 0.05, 0.45)})`}>
