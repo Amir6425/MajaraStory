@@ -71,7 +71,7 @@ const PeakedCap: React.FC<{ c: string; band: string; gold?: boolean; y?: number 
 );
 
 // Mohammad Reza Shah ------------------------------------------------------------------------------------------------
-export const Shah: React.FC<Base & { variant?: "flight" | "exile"; mood?: Mood }> = ({ variant = "flight", mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+export const Shah: React.FC<Base & { variant?: "flight" | "exile" | "uniform" | "suit"; mood?: Mood; tears?: boolean }> = ({ variant = "flight", mood = "neutral", tears = false, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const exile = variant === "exile";
   const SKIN = exile ? "#dcc0a4" : "#d6b08e", SHADE = exile ? "#b89a7e" : "#b08a6a";
   const HAIR = exile ? "#b8b6b0" : "#2e2a28", STRAND = exile ? "#8a8884" : "#56504a", TEMPLE = exile ? "#dcdad4" : "#8e8a84";
@@ -80,9 +80,37 @@ export const Shah: React.FC<Base & { variant?: "flight" | "exile"; mood?: Mood }
   const g = exile ? 6 : 0; // gaunt: narrower cheeks and jaw
   return (
     <Box height={height}>
-      <Legs color={exile ? "#8a8c90" : "#1e2028"} slim />
-      {exile ? <Suit jacket="#9a9ca0" lapel="#8a8c90" tie="#3a3a4a" slim /> : <Overcoat c="#22252e" lapel="#1a1c24" />}
-      <Arms color={exile ? "#9a9ca0" : "#22252e"} skin={SKIN} wave={wave} cuff="#f4f4f0" slim />
+      {variant === "flight" && <g><Legs color="#1e2028" slim /><Overcoat c="#22252e" lapel="#1a1c24" /><Arms color="#22252e" skin={SKIN} wave={wave} cuff="#f4f4f0" slim /></g>}
+      {exile && <g><Legs color="#8a8c90" slim /><Suit jacket="#9a9ca0" lapel="#8a8c90" tie="#3a3a4a" slim /><Arms color="#9a9ca0" skin={SKIN} wave={wave} cuff="#f4f4f0" slim /></g>}
+      {variant === "suit" && <g><Legs color="#1c1e26" slim /><Suit jacket="#22252e" lapel="#1c1f26" tie="#8a1e26" slim />{[124, 148, 252, 276].map((x) => <path key={x} d={`M ${x} 430 L ${x + (x < 200 ? -10 : 10)} 660`} stroke="#3a3e4a" strokeWidth={2} opacity={0.7} />)}<Arms color="#22252e" skin={SKIN} wave={wave} cuff="#f4f4f0" slim /></g>}
+      {variant === "uniform" && (
+        <g>
+          <Legs color="#5e5a44" shoe="#0e0c0a" slim />
+          <path d={torsoPath(true)} fill="#6e6a4e" stroke={INK} strokeWidth={LINE} />
+          {/* high collar with gold oak-leaf embroidery */}
+          <path d="M 166 398 L 168 426 L 200 438 L 232 426 L 234 398 Z" fill="#6e6a4e" stroke={INK} strokeWidth={4} />
+          <path d="M 172 414 q 8 -8 14 0 q 8 -8 14 0 q 8 -8 14 0 q 8 -8 14 0" stroke="#d4af37" strokeWidth={3} fill="none" />
+          <path d="M 200 438 L 200 672" stroke="#4e4a34" strokeWidth={3} />
+          {[470, 520, 570, 620].map((y) => <circle key={y} cx={200} cy={y} r={6} fill="#d4af37" stroke={INK} strokeWidth={1.5} />)}
+          {/* light-blue sash of the Order of Pahlavi, from the right shoulder */}
+          <path d="M 270 412 L 128 640" stroke="#7ab0dc" strokeWidth={24} />
+          <path d="M 270 412 L 128 640" stroke="#4a80b0" strokeWidth={3} strokeDasharray="1 0" opacity={0.5} />
+          {/* gold aiguillette from the right shoulder */}
+          <path d="M 262 410 C 250 460 236 480 222 488 M 270 414 C 262 470 248 494 230 500" stroke="#e0bc48" strokeWidth={5} fill="none" />
+          <path d="M 224 488 l -4 18 M 232 500 l -4 18" stroke="#e0bc48" strokeWidth={5} strokeLinecap="round" />
+          {/* medals hanging on ribbons over the left breast, an order star below */}
+          {Array.from({ length: 6 }, (_, i) => {
+            const x = 116 + i * 13, c = ["#c4161c", "#1f7a4a", "#2a4aa8", "#e8d24a", "#7a1a5a", "#e8e8e8"][i];
+            return <g key={i}><rect x={x} y={448} width={11} height={22} fill={c} stroke={INK} strokeWidth={1.5} /><circle cx={x + 5.5} cy={478} r={6.5} fill={i % 2 ? "#c8c8c8" : "#d4af37"} stroke={INK} strokeWidth={1.5} /></g>;
+          })}
+          <g transform="translate(150 540)">{Array.from({ length: 8 }, (_, i) => <path key={i} d="M 0 0 L -5 -22 L 5 -22 Z" fill="#e8e0c8" stroke={INK} strokeWidth={1.5} transform={`rotate(${i * 45})`} />)}<circle r={9} fill="#2a4aa8" stroke="#d4af37" strokeWidth={3} /></g>
+          <path d="M 104 600 H 296" stroke="#4a3a24" strokeWidth={14} />
+          <rect x={186} y={591} width={28} height={18} rx={3} fill="#d4af37" stroke={INK} strokeWidth={2} />
+          {/* gold epaulettes with fringe */}
+          {[[96, 400], [238, 400]].map(([x, y], i) => <g key={i}><path d={`M ${x} ${y + 16} Q ${x + 33} ${y - 6} ${x + 66} ${y + 16} L ${x + 62} ${y + 24} L ${x + 4} ${y + 24} Z`} fill="#d4af37" stroke={INK} strokeWidth={3} />{Array.from({ length: 7 }, (_, k) => <path key={k} d={`M ${x + 8 + k * 8.5} ${y + 24} v 12`} stroke="#c9a030" strokeWidth={3.5} />)}</g>)}
+          <Arms color="#6e6a4e" skin={SKIN} wave={wave} cuff="#d4af37" slim />
+        </g>
+      )}
       <path d="M 176 360 L 176 406 L 224 406 L 224 360 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
       {/* large ears, set high */}
       {[200 - 86 + g, 200 + 86 - g].map((x) => <g key={x}><ellipse cx={x} cy={262} rx={17} ry={33} fill={SKIN} stroke={INK} strokeWidth={LINE} /><path d={`M ${x + (x < 200 ? 5 : -5)} 246 q ${x < 200 ? -8 : 8} 16 0 32`} stroke={INK} strokeWidth={2.5} fill="none" opacity={0.5} /></g>)}
@@ -91,11 +119,13 @@ export const Shah: React.FC<Base & { variant?: "flight" | "exile"; mood?: Mood }
       <path d="M 200 414 L 200 426" stroke={SHADE} strokeWidth={3} strokeLinecap="round" />
       <path d="M 134 300 Q 146 292 162 300 M 266 300 Q 254 292 238 300" stroke={SHADE} strokeWidth={3} fill="none" opacity={0.8} />
       {exile && <path d="M 146 312 Q 152 348 170 362 M 254 312 Q 248 348 230 362" stroke={SHADE} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />}
-      {/* hair combed straight back: full on top, high forehead, receding at the temples, close at the sides */}
-      <path d="M 116 232 C 104 150 136 80 200 74 C 266 80 296 150 284 232 C 282 200 278 172 270 156 C 256 146 242 146 228 160 C 216 158 208 162 200 168 C 192 162 184 158 172 160 C 158 146 144 146 130 156 C 122 172 118 200 116 232 Z" fill={HAIR} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-      <path d="M 118 228 C 118 204 122 186 132 170 L 138 232 Z M 282 228 C 282 204 278 186 268 170 L 262 232 Z" fill={TEMPLE} />
-      {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M ${146 + i * 22} ${[146, 156, 162, 162, 154, 144][i]} C ${142 + i * 23} 130 ${150 + i * 21} 100 ${168 + i * 13} 82`} stroke={STRAND} strokeWidth={3} fill="none" strokeLinecap="round" />)}
-      <path d="M 156 124 Q 200 104 244 124" stroke="#fff" strokeWidth={4} opacity={0.15} fill="none" />
+      {/* hair combed straight back with a soft wave: full and raised over the forehead, receding at the temples,
+          short and grey at the sides */}
+      <path d="M 116 232 C 102 150 132 72 200 64 C 270 72 298 150 284 232 C 282 200 278 172 270 156 C 258 146 244 146 232 156 C 220 146 208 148 200 160 C 190 150 176 146 166 156 C 154 146 140 146 130 156 C 122 172 118 200 116 232 Z" fill={HAIR} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <path d="M 118 228 C 118 204 122 186 132 168 L 140 234 Z M 282 228 C 282 204 278 186 268 168 L 260 234 Z" fill={TEMPLE} />
+      {/* the wave: back-swept locks */}
+      {[[140, 150, 150, 100, 186, 74], [164, 152, 170, 104, 200, 70], [196, 156, 198, 106, 222, 72], [226, 150, 228, 104, 246, 82], [252, 148, 254, 112, 262, 94]].map(([x0, y0, x1, y1, x2, y2], i) => <path key={i} d={`M ${x0} ${y0} C ${x0 - 6} ${y0 - 26} ${x1} ${y1} ${x2} ${y2}`} stroke={STRAND} strokeWidth={3.2} fill="none" strokeLinecap="round" />)}
+      <path d="M 150 118 C 172 96 214 88 246 104" stroke="#fff" strokeWidth={5} opacity={exile ? 0.25 : 0.16} fill="none" strokeLinecap="round" />
       <path d="M 160 196 Q 200 188 240 196" stroke={SHADE} strokeWidth={2.5} fill="none" opacity={0.6} />
       {/* thick, low, almost straight brows */}
       <path d={`M 128 ${mood === "stern" ? 234 : 238} C 142 228 166 226 184 ${mood === "stern" ? 236 : 232}`} stroke={BROW} strokeWidth={11} fill="none" strokeLinecap="round" />
@@ -104,7 +134,7 @@ export const Shah: React.FC<Base & { variant?: "flight" | "exile"; mood?: Mood }
       <ellipse cx={162} cy={256} rx={21} ry={12} fill={SHADE} opacity={0.5} />
       <ellipse cx={238} cy={256} rx={21} ry={12} fill={SHADE} opacity={0.5} />
       <Eyes open={open * 0.95} px={look * 4} iris="#24180e" y={258} dx={37} rx={14} lid={1.2} bags={exile} mood={mood} />
-      {!exile && <Tears y={258} dx={37} />}
+      {tears && <Tears y={258} dx={37} />}
       {/* the big nose: long straight bridge, a hump, a heavy tip that droops over short nostrils */}
       <path d="M 193 250 C 193 276 189 296 186 312 C 180 324 176 334 180 344 C 186 352 194 356 200 360 C 206 356 214 352 220 344 C 224 334 220 324 214 312 C 211 296 207 276 207 250" fill={SKIN} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
       <path d="M 198 282 q 7 8 2 20" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.45} />
