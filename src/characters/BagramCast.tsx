@@ -30,18 +30,18 @@ const LINE = 6;
 type Base = { blink?: number; talk?: number; look?: number; wave?: number; height?: number };
 type Mood = "neutral" | "smile" | "stern" | "scared";
 const cl = (v: number) => Math.min(1, Math.max(0, v));
-const Box: React.FC<{ height: number; children: React.ReactNode }> = ({ height, children }) => (
+export const Box: React.FC<{ height: number; children: React.ReactNode }> = ({ height, children }) => (
   <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>{children}</svg>
 );
-const Neck: React.FC<{ shade: string }> = ({ shade }) => <path d="M 172 356 L 172 404 L 228 404 L 228 356 Z" fill={shade} stroke={INK} strokeWidth={4} />;
-const Ears: React.FC<{ skin: string; y?: number; dx?: number }> = ({ skin, y = 272, dx = 96 }) => (
+export const Neck: React.FC<{ shade: string }> = ({ shade }) => <path d="M 172 356 L 172 404 L 228 404 L 228 356 Z" fill={shade} stroke={INK} strokeWidth={4} />;
+export const Ears: React.FC<{ skin: string; y?: number; dx?: number }> = ({ skin, y = 272, dx = 96 }) => (
   <g>{[200 - dx, 200 + dx].map((x) => <g key={x}><ellipse cx={x} cy={y} rx={15} ry={26} fill={skin} stroke={INK} strokeWidth={LINE} /><path d={`M ${x + (x < 200 ? 4 : -4)} ${y - 12} q ${x < 200 ? -6 : 6} 12 0 24`} stroke={INK} strokeWidth={2.5} fill="none" opacity={0.5} /></g>)}</g>
 );
-const Nose: React.FC<{ skin: string; y?: number; long?: number; w?: number }> = ({ skin, y = 266, long = 0, w = 1 }) => (
+export const Nose: React.FC<{ skin: string; y?: number; long?: number; w?: number }> = ({ skin, y = 266, long = 0, w = 1 }) => (
   <path d={`M 196 ${y} C 196 ${y + 24 + long} ${190 - 4 * w} ${y + 40 + long} ${182 - 6 * w} ${y + 54 + long} C ${190 - 2 * w} ${y + 70 + long} ${210 + 2 * w} ${y + 70 + long} ${218 + 6 * w} ${y + 54 + long} C ${210 + 4 * w} ${y + 40 + long} 204 ${y + 24 + long} 204 ${y}`} fill={skin} stroke={INK} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
 );
 // perahan tunban: the long tunic over loose trousers
-const Perahan: React.FC<{ color: string; vest?: string; skin: string; wave?: number }> = ({ color, vest, skin, wave = 0 }) => (
+export const Perahan: React.FC<{ color: string; vest?: string; skin: string; wave?: number }> = ({ color, vest, skin, wave = 0 }) => (
   <g>
     <path d="M 168 690 L 160 762 M 232 690 L 240 762" stroke={color} strokeWidth={30} strokeLinecap="round" />
     <g fill="#3a2e24" stroke={INK} strokeWidth={2}><ellipse cx={154} cy={766} rx={24} ry={9} /><ellipse cx={246} cy={766} rx={24} ry={9} /></g>
@@ -161,7 +161,7 @@ export const Khalilzad: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral", 
 };
 
 // camouflage fill
-const Camo: React.FC<{ id: string; c: string[] }> = ({ id, c }) => (
+export const Camo: React.FC<{ id: string; c: string[] }> = ({ id, c }) => (
   <pattern id={id} width={96} height={96} patternUnits="userSpaceOnUse">
     <rect width={96} height={96} fill={c[0]} />
     <path d="M 6 12 C 22 0 44 10 36 24 C 28 36 8 32 6 12 Z" fill={c[1]} />
@@ -213,7 +213,7 @@ export const Kohistani: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral", 
 };
 
 // M16 rifle
-const M16: React.FC<{ x?: number; y?: number; rot?: number; s?: number; color?: string }> = ({ x = 150, y = 600, rot = -24, s = 0.9, color = "#1f1f22" }) => (
+export const M16: React.FC<{ x?: number; y?: number; rot?: number; s?: number; color?: string }> = ({ x = 150, y = 600, rot = -24, s = 0.9, color = "#1f1f22" }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
     <path d="M -150 -16 L -70 -20 L -70 8 L -150 14 Z" fill={color} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
     <rect x={-72} y={-24} width={130} height={26} rx={3} fill={color} stroke={INK} strokeWidth={4} />
