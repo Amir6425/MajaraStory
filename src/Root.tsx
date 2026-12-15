@@ -21,6 +21,7 @@ import { V15Cover } from "./v15/Cover";
 import { AtaturkSheet } from "./characters/AtaturkSheet";
 import { V15, V15_FRAMES, V15_FRAMES_YT } from "./v15/Video";
 import { TalibanSheet, TALIBAN_SHEET } from "./characters/TalibanSheet";
+import { SadatSheet, SADAT_SHEET } from "./characters/SadatSheet";
 import { HashashinSheet, HASHASHIN_SHEET } from "./characters/HashashinSheet";
 import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import "./index.css";
@@ -126,6 +127,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Ataturk-Sheet" component={AtaturkSheet} width={2160} height={2100} fps={30} durationInFrames={1} />
     <Composition id="V15-Taliban" component={V15} width={1080} height={1920} fps={30} durationInFrames={V15_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V15-Taliban-YT" component={V15} width={1080} height={1920} fps={30} durationInFrames={V15_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
+    <Composition id="Sadat-Sheet" component={SadatSheet} width={SADAT_SHEET.w} height={SADAT_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Taliban-Sheet" component={TalibanSheet} width={TALIBAN_SHEET.w} height={TALIBAN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Hashashin-Sheet" component={HashashinSheet} width={HASHASHIN_SHEET.w} height={HASHASHIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Zarqawi-Sheet" component={ZarqawiSheet} width={ZARQAWI_SHEET.w} height={ZARQAWI_SHEET.h} fps={30} durationInFrames={1} />
