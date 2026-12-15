@@ -73,40 +73,47 @@ const PeakedCap: React.FC<{ c: string; band: string; gold?: boolean; y?: number 
 // Mohammad Reza Shah ------------------------------------------------------------------------------------------------
 export const Shah: React.FC<Base & { variant?: "flight" | "exile"; mood?: Mood }> = ({ variant = "flight", mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const exile = variant === "exile";
-  const SKIN = exile ? "#dcbfa6" : "#d8b496", SHADE = exile ? "#b89a82" : "#b48e70";
-  const HAIR = exile ? "#c4c2bc" : "#3a3430", TEMPLE = exile ? "#dedcd6" : "#9a968e";
-  const BROW = exile ? "#8a8680" : "#24201c";
+  const SKIN = exile ? "#dcc0a4" : "#d6b08e", SHADE = exile ? "#b89a7e" : "#b08a6a";
+  const HAIR = exile ? "#b8b6b0" : "#2e2a28", STRAND = exile ? "#8a8884" : "#56504a", TEMPLE = exile ? "#dcdad4" : "#8e8a84";
+  const BROW = exile ? "#6a6660" : "#1e1a18";
   const open = 10 * (1 - cl(blink));
-  const w = exile ? -8 : 0; // gaunt: a narrower jaw and hollow cheeks
+  const g = exile ? 6 : 0; // gaunt: narrower cheeks and jaw
   return (
     <Box height={height}>
       <Legs color={exile ? "#8a8c90" : "#1e2028"} slim />
       {exile ? <Suit jacket="#9a9ca0" lapel="#8a8c90" tie="#3a3a4a" slim /> : <Overcoat c="#22252e" lapel="#1a1c24" />}
       <Arms color={exile ? "#9a9ca0" : "#22252e"} skin={SKIN} wave={wave} cuff="#f4f4f0" slim />
-      <Neck shade={SHADE} />
-      <Ears skin={SKIN} dx={88 + w * 0.5} y={268} />
-      {/* long, narrow face with a strong chin */}
-      <path d={`M 200 112 C 258 112 ${282 + w} 160 ${282 + w} 232 C ${282 + w} 304 ${276 + w} 356 ${258 + w * 0.5} 392 C 242 422 222 434 200 434 C 178 434 158 422 ${142 - w * 0.5} 392 C ${124 - w} 356 ${118 - w} 304 ${118 - w} 232 C ${118 - w} 160 142 112 200 112 Z`} fill={SKIN} stroke={INK} strokeWidth={LINE} />
-      <path d="M 176 422 Q 200 432 224 422" stroke={SHADE} strokeWidth={3} fill="none" />
-      {exile && <path d="M 140 300 Q 150 340 166 352 M 260 300 Q 250 340 234 352" stroke={SHADE} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />}
-      {/* hair slicked straight back from a receding M-shaped hairline (deep at the temples, a peak in the middle) */}
-      <path d="M 114 236 C 100 146 140 92 200 90 C 260 92 300 146 286 236 C 284 206 280 186 272 172 C 262 150 246 140 234 150 C 222 162 210 170 200 178 C 190 170 178 162 166 150 C 154 140 138 150 128 172 C 120 186 116 206 114 236 Z" fill={HAIR} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-      <path d="M 116 232 C 116 206 120 188 128 174 L 134 236 Z M 284 232 C 284 206 280 188 272 174 L 266 236 Z" fill={TEMPLE} />
-      {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${150 + i * 25} ${(i === 2 ? 172 : i === 1 || i === 3 ? 158 : 150)} C ${150 + i * 25} 132 ${160 + i * 20} 112 ${172 + i * 14} 98`} stroke={exile ? "#8a8884" : "#5a544e"} strokeWidth={3} fill="none" />)}
-      <path d="M 158 196 Q 200 188 242 196 M 164 214 Q 200 208 236 214" stroke={SHADE} strokeWidth={2.5} fill="none" opacity={0.6} />
-      <Brow color={BROW} y={236} dx={38} w={10} tilt={mood === "stern" ? 6 : -2} len={26} arch={3} />
-      {/* deep-set eyes: shadowed sockets */}
-      <ellipse cx={162} cy={256} rx={22} ry={13} fill={SHADE} opacity={0.45} />
-      <ellipse cx={238} cy={256} rx={22} ry={13} fill={SHADE} opacity={0.45} />
-      <Eyes open={open * 0.9} px={look * 4} iris="#2a1c12" y={258} dx={38} rx={13} lid={1} bags={exile} mood={mood} />
-      {!exile && <Tears y={258} dx={38} />}
-      <LongNose skin={SKIN} y={250} len={exile ? 92 : 88} w={0.85} />
-      <path d="M 150 330 Q 142 352 156 372 M 250 330 Q 258 352 244 372" stroke={SHADE} strokeWidth={3} fill="none" strokeLinecap="round" />
-      {talk > 0.05 ? <Mouth m={cl(talk)} y={376} w={16} mood={mood} /> : (
-        // thin, tight lips turned down at the corners
-        <path d="M 176 380 Q 200 372 224 380" stroke="#8a4a3e" strokeWidth={5} fill="none" strokeLinecap="round" />
+      <path d="M 176 360 L 176 406 L 224 406 L 224 360 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
+      {/* large ears, set high */}
+      {[200 - 86 + g, 200 + 86 - g].map((x) => <g key={x}><ellipse cx={x} cy={262} rx={17} ry={33} fill={SKIN} stroke={INK} strokeWidth={LINE} /><path d={`M ${x + (x < 200 ? 5 : -5)} 246 q ${x < 200 ? -8 : 8} 16 0 32`} stroke={INK} strokeWidth={2.5} fill="none" opacity={0.5} /></g>)}
+      {/* oval face, wide at the cheekbones, tapering to a firm chin with a small cleft */}
+      <path d={`M 200 122 C 254 122 ${282 - g} 160 ${284 - g} 222 C ${286 - g} 282 ${278 - g * 1.5} 330 ${262 - g * 1.5} 370 C 248 404 226 428 200 430 C 174 428 152 404 ${138 + g * 1.5} 370 C ${122 + g * 1.5} 330 ${114 + g} 282 ${116 + g} 222 C ${118 + g} 160 146 122 200 122 Z`} fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      <path d="M 200 414 L 200 426" stroke={SHADE} strokeWidth={3} strokeLinecap="round" />
+      <path d="M 134 300 Q 146 292 162 300 M 266 300 Q 254 292 238 300" stroke={SHADE} strokeWidth={3} fill="none" opacity={0.8} />
+      {exile && <path d="M 146 312 Q 152 348 170 362 M 254 312 Q 248 348 230 362" stroke={SHADE} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />}
+      {/* hair combed straight back: full on top, high forehead, receding at the temples, close at the sides */}
+      <path d="M 116 232 C 104 150 136 80 200 74 C 266 80 296 150 284 232 C 282 200 278 172 270 156 C 256 146 242 146 228 160 C 216 158 208 162 200 168 C 192 162 184 158 172 160 C 158 146 144 146 130 156 C 122 172 118 200 116 232 Z" fill={HAIR} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <path d="M 118 228 C 118 204 122 186 132 170 L 138 232 Z M 282 228 C 282 204 278 186 268 170 L 262 232 Z" fill={TEMPLE} />
+      {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M ${146 + i * 22} ${[146, 156, 162, 162, 154, 144][i]} C ${142 + i * 23} 130 ${150 + i * 21} 100 ${168 + i * 13} 82`} stroke={STRAND} strokeWidth={3} fill="none" strokeLinecap="round" />)}
+      <path d="M 156 124 Q 200 104 244 124" stroke="#fff" strokeWidth={4} opacity={0.15} fill="none" />
+      <path d="M 160 196 Q 200 188 240 196" stroke={SHADE} strokeWidth={2.5} fill="none" opacity={0.6} />
+      {/* thick, low, almost straight brows */}
+      <path d={`M 128 ${mood === "stern" ? 234 : 238} C 142 228 166 226 184 ${mood === "stern" ? 236 : 232}`} stroke={BROW} strokeWidth={11} fill="none" strokeLinecap="round" />
+      <path d={`M 272 ${mood === "stern" ? 234 : 238} C 258 228 234 226 216 ${mood === "stern" ? 236 : 232}`} stroke={BROW} strokeWidth={11} fill="none" strokeLinecap="round" />
+      {/* deep-set, hooded eyes, a little close together */}
+      <ellipse cx={162} cy={256} rx={21} ry={12} fill={SHADE} opacity={0.5} />
+      <ellipse cx={238} cy={256} rx={21} ry={12} fill={SHADE} opacity={0.5} />
+      <Eyes open={open * 0.95} px={look * 4} iris="#24180e" y={258} dx={37} rx={14} lid={1.2} bags={exile} mood={mood} />
+      {!exile && <Tears y={258} dx={37} />}
+      {/* the big nose: long straight bridge, a hump, a heavy tip that droops over short nostrils */}
+      <path d="M 193 250 C 193 276 189 296 186 312 C 180 324 176 334 180 344 C 186 352 194 356 200 360 C 206 356 214 352 220 344 C 224 334 220 324 214 312 C 211 296 207 276 207 250" fill={SKIN} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
+      <path d="M 198 282 q 7 8 2 20" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.45} />
+      <path d="M 184 344 q 6 -5 10 2 M 206 346 q 4 -7 10 -2" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.55} />
+      <path d="M 158 334 Q 150 360 164 382 M 242 334 Q 250 360 236 382" stroke={SHADE} strokeWidth={3} fill="none" strokeLinecap="round" />
+      {talk > 0.05 ? <Mouth m={cl(talk)} y={384} w={16} mood={mood} /> : (
+        // thin straight lips, the corners slightly down
+        <g><path d="M 174 386 Q 200 380 226 386" stroke="#7a4236" strokeWidth={5} fill="none" strokeLinecap="round" /><path d="M 184 394 Q 200 398 216 394" stroke={SHADE} strokeWidth={3} fill="none" /></g>
       )}
-      <path d="M 186 404 Q 200 410 214 404" stroke={SHADE} strokeWidth={3} fill="none" />
     </Box>
   );
 };
