@@ -320,3 +320,54 @@ export const JingleTruck: React.FC<{ x: number; y: number; s?: number; t?: numbe
 const PAK: [number, number][] = [[71.6, 36.7], [73.0, 36.9], [74.9, 37.1], [77.8, 35.5], [74.0, 34.0], [75.3, 32.3], [74.0, 30.5], [71.1, 27.9], [70.8, 24.2], [68.2, 23.7], [66.5, 25.4], [61.6, 25.2], [61.7, 26.6], [62.8, 28.3], [60.9, 29.8], [62.5, 29.3], [64.4, 29.6], [66.4, 30.0], [66.9, 31.3], [67.8, 31.6], [69.0, 31.6], [69.3, 32.0], [70.3, 33.4], [69.9, 34.0], [71.0, 34.4], [71.6, 35.2], [71.2, 36.0]];
 const g11 = (lon: number, lat: number): [number, number] => [(lon - 58) * 54, (40 - lat) * 62 + 300];
 export const pakPath = "M " + PAK.map(([lo, la]) => g11(lo, la).map((v) => v.toFixed(1)).join(" ")).join(" L ") + " Z";
+
+// ── Pakistan flag (waving), hoist at x,y
+export const PakFlag: React.FC<{ x: number; y: number; w: number; t?: number; pole?: boolean }> = ({ x, y, w, t = 0, pole = true }) => {
+  const h = w * 0.66, wv = (px: number) => Math.sin(t * 3 + px / 60) * (px / w) * 10;
+  const band = (x0: number, x1: number) => `M ${x0} ${wv(x0)} C ${(x0 * 2 + x1) / 3} ${wv((x0 * 2 + x1) / 3)} ${(x0 + x1 * 2) / 3} ${wv((x0 + x1 * 2) / 3)} ${x1} ${wv(x1)} L ${x1} ${h + wv(x1)} L ${x0} ${h + wv(x0)} Z`;
+  const cx = w * 0.62, cy = h / 2 + wv(w * 0.62);
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {pole && <path d={`M -8 -20 V ${h * 3}`} stroke="#8a7a5a" strokeWidth={10} strokeLinecap="round" />}
+      <path d={band(0, w * 0.25)} fill="#fff" /><path d={band(w * 0.25, w)} fill="#01411c" />
+      <circle cx={cx} cy={cy} r={h * 0.28} fill="#fff" /><circle cx={cx + h * 0.08} cy={cy - h * 0.06} r={h * 0.25} fill="#01411c" />
+      <path d={`M ${cx + h * 0.16} ${cy - h * 0.22} l ${h * 0.03} ${h * 0.07} l ${h * 0.07} 0 l ${-h * 0.055} ${h * 0.045} l ${h * 0.02} ${h * 0.07} l ${-h * 0.06} ${-h * 0.04} l ${-h * 0.06} ${h * 0.04} l ${h * 0.02} ${-h * 0.07} l ${-h * 0.055} ${-h * 0.045} l ${h * 0.07} 0 Z`} fill="#fff" />
+      <path d={band(0, w)} fill="none" stroke={INK} strokeWidth={4} />
+    </g>
+  );
+};
+
+// ── a minbar seen from the side: a carved wooden stair up to a platform under a small domed canopy.
+// x = centre of the top platform, y = floor. `front` draws only the two front canopy posts (put it over the
+// person standing on the platform, at y - 300).
+export const Minbar: React.FC<{ x: number; y: number; s?: number; front?: boolean }> = ({ x, y, s = 1, front }) => {
+  const wood = "#7a4a26", dark = "#5a3418", gold = "#d4af37";
+  if (front) return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {[-80, 80].map((px) => <g key={px}><rect x={px - 10} y={-660} width={20} height={360} fill={wood} stroke={INK} strokeWidth={4} /><rect x={px - 14} y={-330} width={28} height={20} fill={gold} stroke={INK} strokeWidth={3} /></g>)}
+      <path d="M -96 -650 Q 0 -760 96 -650 Z" fill={wood} stroke={INK} strokeWidth={5} />
+      <path d="M -60 -700 Q 0 -820 60 -700 Z" fill="#2f6f5a" stroke={INK} strokeWidth={5} />
+      <path d="M 0 -800 V -840" stroke={gold} strokeWidth={6} /><circle cx={0} cy={-846} r={8} fill={gold} />
+    </g>
+  );
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={-120} cy={6} rx={260} ry={16} fill="#000" opacity={0.25} />
+      <path d="M -380 0 L -380 -40 L -100 -300 L 100 -300 L 100 0 Z" fill={wood} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+      {/* carved lattice panel on the side of the stair */}
+      <path d="M -330 -40 L -110 -244 L 60 -244 L 60 -30 Z" fill={dark} stroke={INK} strokeWidth={3} />
+      {Array.from({ length: 6 }, (_, i) => Array.from({ length: 3 }, (_, j) => { const px = -270 + i * 56 + j * 10, py = -50 - j * 60 - i * 20; return py > -240 + (px + 110) * 0 && px > -320 + j * 60 ? <path key={`${i}${j}`} d={`M ${px} ${py} l 16 -16 l 16 16 l -16 16 Z`} fill="none" stroke={gold} strokeWidth={3} /> : null; }))}
+      {/* the steps on top of the stair, the rail */}
+      {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M ${-380 + i * 40} ${-40 - i * 37} h 40`} stroke={INK} strokeWidth={4} />)}
+      <path d="M -390 -110 L -110 -370" stroke={wood} strokeWidth={14} strokeLinecap="round" />
+      <path d="M -390 -110 L -110 -370" stroke={INK} strokeWidth={2} opacity={0.5} />
+      {[-360, -280, -200].map((px, i) => <path key={px} d={`M ${px} ${-128 - i * 74} V ${-60 - i * 74}`} stroke={wood} strokeWidth={8} />)}
+      {/* arched door at the foot */}
+      <path d="M -400 0 V -120 Q -360 -170 -320 -120 V 0" fill="none" stroke={wood} strokeWidth={16} />
+      <path d="M -400 -120 Q -360 -170 -320 -120" fill="none" stroke={gold} strokeWidth={4} />
+      {/* back posts of the canopy */}
+      {[-80, 80].map((px) => <rect key={px} x={px - 8} y={-650} width={16} height={350} fill={dark} stroke={INK} strokeWidth={3} />)}
+      <rect x={-100} y={-310} width={200} height={14} fill={gold} stroke={INK} strokeWidth={3} />
+    </g>
+  );
+};

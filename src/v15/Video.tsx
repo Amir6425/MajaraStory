@@ -12,6 +12,9 @@ import { Place } from "../v01/props";
 import { INK, WCDefs, Smoke, Flames, Crowd } from "../v07/props";
 import { AfgMap, C17, CITIES11, Cash, Kabul, Ranger, Runway, ControlTower, geo11 } from "../v11/props";
 import { Tower } from "../v06/props";
+import { Minbar, PakFlag } from "./props";
+import { USFlag } from "../v03/props";
+import { AfgFlag } from "../v11/props";
 import { B52, Cassette, Checkpoint, Grave, JingleTruck, Kite, Madrasa, Motorbike, MudTown, Palm, Rehal, SchoolDoor, Shrine, T55, TVSet, UNCompound, pakPath } from "./props";
 import { AUDIO_LEN_YT, LINES, WORDS_YT } from "./words-yt";
 import { AUDIO_LEN, WORDS as WORDS_IN } from "./words-insta";
@@ -375,27 +378,37 @@ const DateTag: React.FC<{ x: number; y: number; k: number; text: string }> = ({ 
   </g>
 ) : null;
 
-// ── SHook «کی طالبان رو ساخت؟» — night road in the mountains, a Taliban pickup drives right; a shadow hand above it
-// holds the strings. Title «طالبان؟».
+// ── SHook «کی طالبان رو ساخت؟» — the question across the top; behind, the four flags of the story wave in a row
+// (USA, Pakistan, Afghanistan, the Taliban); in front, Bush, Mullah Omar and Babar rise into the frame.
 const SHook: React.FC = () => {
   const t = useT();
-  const px = lin(t, 0, cl(1), 120, 620);
+  const z = lin(t, 0, cl(1), 1.04, 1.0);
+  const up = (d: number) => lerp(t, d, d + 0.45, 260, 0);
+  const op = (d: number) => fade(t, d, d + 0.25);
   return (
     <Stage>
-      <NightSkyB id="hkSky" top="#05060c" bot="#2a2438" />
-      <circle cx={820} cy={330} r={70} fill="#f4ecd0" opacity={0.9} />
-      <Hills y={1250} c="#1a1824" seed={1} amp={1.6} />
-      <Hills y={1300} c="#24202c" seed={4} />
-      <Desert y={1300} c="#3a3238" c2="#2a2430" />
-      <path d="M -100 1400 H 1180" stroke="#4a4048" strokeWidth={70} />
-      <Ranger x={px} y={1430} s={1.15} t={t} color="#4a5040" flag="taliban" riders={4} />
-      <path d={`M ${px + 230} 1320 L ${px + 900} 1250 L ${px + 900} 1420 Z`} fill="#fff6c8" opacity={0.12} />
-      <Puppeteer t={t} k={lerp(t, 0.15, 0.9, 0, 1)} xs={[px - 150, px - 100, px - 50, px]} y1={1290} />
-      <g transform={`translate(540 640) scale(${pop(t, wn(1) - 0.05, 0.45)})`}>
-        <Txt x={0} y={0} s={190} fill="#f7f6f2" stroke="#000" sw={14}>طالبان</Txt>
+      <Sky top="#1a1020" bot="#7a3a2a" id="hkSky" />
+      <Rays x={540} y={1000} t={t} c="#ffcc66" o={0.12} />
+      <Hills y={1180} c="#2a1820" seed={1} amp={1.4} />
+      <rect x={-100} y={1180} width={1280} height={800} fill="#1e1216" />
+      <Cam z={z} cx={540} cy={1000}>
+        <g opacity={op(0)}>
+          <USFlag x={70} y={620} w={190} t={t} />
+          <PakFlag x={320} y={600} w={190} t={t + 0.5} />
+          <AfgFlag x={590} y={600} w={190} t={t + 1} />
+          <g transform="translate(850 620)"><TalibanFlag w={190} t={t + 1.5} /></g>
+        </g>
+        <g opacity={op(0.1)} transform={`translate(0 ${up(0.1)})`}><At x={200} y={1480} h={780}><Bush blink={blinkAt(t, 1)} look={0.6} /></At></g>
+        <g opacity={op(0.2)} transform={`translate(0 ${up(0.2)})`}><At x={880} y={1480} h={780} flip><Babar mood="neutral" blink={blinkAt(t, 3)} look={0.6} /></At></g>
+        <g opacity={op(0.0)} transform={`translate(0 ${up(0)})`}><At x={540} y={1500} h={940}><Omar variant="plain" mood="stern" blink={blinkAt(t, 2)} /></At></g>
+      </Cam>
+      <rect x={0} y={1380} width={W} height={540} fill="url(#hkFade)" />
+      <defs><linearGradient id="hkFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#120a0c" stopOpacity="0" /><stop offset="0.5" stopColor="#120a0c" stopOpacity="1" /></linearGradient></defs>
+      <g transform={`translate(540 360) scale(${pop(t, 0, 0.4)})`}>
+        <rect x={-470} y={-100} width={940} height={150} rx={26} fill="#111" stroke="#ffcc33" strokeWidth={6} opacity={0.92} />
+        <Txt x={0} y={4} s={92} fill="#fff">کی <tspan fill="#ffcc33">طالبان</tspan> رو ساخت؟</Txt>
       </g>
-      <g transform={`translate(540 820) scale(${pop(t, wn(3), 0.4)})`}><Txt x={0} y={0} s={170} fill="#ffcc33" stroke="#000" sw={12}>؟</Txt></g>
-      <Vignette o={0.6} />
+      <Vignette o={0.55} />
     </Stage>
   );
 };
@@ -762,20 +775,27 @@ const S13: React.FC = () => {
   );
 };
 
-// ── S14 «ملا عمر خرقه‌ای که می‌گفتن مالِ پیامبره رو جلوی جمعیت پوشید؛ و شد «امیرالمؤمنین».» — April 1996, Kandahar:
-// Omar on the roof of the Cloak shrine holds the cloak up before the crowd; the title appears in gold.
+// ── S14 «ملا عمر خرقه‌ای که می‌گفتن مالِ پیامبره رو جلوی جمعیت پوشید؛ و شد «امیرالمؤمنین».» — April 1996,
+// Kandahar: in the courtyard of the Cloak shrine (blue dome, two minarets) Omar stands on the minbar wearing the
+// cloak and raises his hand; the crowd below cheers; the title appears in gold.
 const S14: React.FC = () => {
   const t = useT();
-  // (line 14)
+  const z = lin(t, cl(14), cl(15), 1, 1.06);
   return (
     <Stage>
       <Sky top="#6aa8dc" bot="#f4e8cc" id="s14Sky" />
-      <Rays x={540} y={760} t={t} o={0.25} />
-      <Shrine x={540} y={1240} s={1.15} />
-      <At x={540} y={1240 - 280 * 1.15 + 6} h={560}><Omar variant="amir" mood="stern" wave={lerp(t, wn(150), wn(153), 0, 0.85)} blink={blinkAt(t, 2)} /></At>
-      <Crowd y={1530} rows={3} n={9} s={1} t={t} cheer={fade(t, wn(154), wn(156))} />
-      <Txt x={540} y={320} s={58} fill="#1d1512" o={fade(t, wn(145), wn(145) + 0.3) * (1 - fade(t, wn(155), wn(156)))}>خرقه‌ی پیامبر</Txt>
-      <g transform={`translate(540 330) scale(${pop(t, wn(156) - 0.05, 0.45)})`}>
+      <Cam z={z} cx={540} cy={1000}>
+        <Rays x={540} y={700} t={t} o={0.18} />
+        <Shrine x={540} y={1120} s={1.25} />
+        <rect x={-100} y={1120} width={1280} height={900} fill="#e8dcc2" />
+        {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M ${-60 + i * 160} 1120 L ${-200 + i * 200} 1700`} stroke="#d0c2a4" strokeWidth={3} />)}
+        <Minbar x={660} y={1330} s={0.95} />
+        <At x={660} y={1330 - 300 * 0.95 + 4} h={560}><Omar variant="amir" mood="stern" wave={lerp(t, wn(150), wn(153), 0, 0.85)} blink={blinkAt(t, 2)} /></At>
+        <Minbar x={660} y={1330} s={0.95} front />
+        <Crowd y={1560} rows={3} n={9} s={1} t={t} cheer={fade(t, wn(154), wn(156))} />
+      </Cam>
+      <Txt x={540} y={330} s={58} fill="#1d1512" o={fade(t, wn(145), wn(145) + 0.3) * (1 - fade(t, wn(155), wn(156)))}>خرقه‌ی پیامبر</Txt>
+      <g transform={`translate(540 340) scale(${pop(t, wn(156) - 0.05, 0.45)})`}>
         <rect x={-380} y={-90} width={760} height={150} rx={20} fill="#111" stroke="#ffcc33" strokeWidth={6} opacity={0.94} />
         <Txt x={0} y={24} s={92} fill="#ffcc33">امیرالمؤمنین</Txt>
       </g>
