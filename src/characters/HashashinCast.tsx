@@ -194,14 +194,14 @@ export const Hassan: React.FC<Base & { mood?: Mood; book?: boolean }> = ({ mood 
 };
 
 // Khwaja Nizam al-Mulk ---------------------------------------------------------------------------------------------------
-export const Nizam: React.FC<Base & { mood?: Mood; scroll?: boolean }> = ({ mood = "neutral", scroll, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+export const Nizam: React.FC<Base & { mood?: Mood; scroll?: boolean; robe?: string }> = ({ mood = "neutral", scroll, robe = "#2c4a7a", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const SKIN = "#e2bc98", SHADE = "#b89274";
   const open = 10 * (1 - cl(blink));
   return (
     <Box height={height}>
       <Feet c="#5a2a1a" />
-      <Robe c="#2c4a7a" d="#1c3258" trim={GOLD} sash="#e8dcc0" tiraz />
-      <Arms color="#2c4a7a" skin={SKIN} wave={wave} cuff={GOLD} />
+      <Robe c={robe} d="#1c1c28" trim={GOLD} sash="#e8dcc0" tiraz />
+      <Arms color={robe} skin={SKIN} wave={wave} cuff={GOLD} />
       {scroll && <g transform="translate(306 600) rotate(-20)"><rect x={-8} y={-50} width={16} height={60} fill="#efe2c0" stroke={INK} strokeWidth={3} /><circle cx={0} cy={-50} r={9} fill="#d8c8a0" stroke={INK} strokeWidth={3} /></g>}
       <Head skin={SKIN} shade={SHADE} face="round" beard="full" beardC="#eeeae4" browC="#e0dcd4" browW={8} iris="#3a2a1e" open={open * 0.85} look={look} talk={talk} mood={mood} lid={0.7} bags wrinkles={0.9} nose={{ long: 6, w: 1.4 }} tash="full" earDx={96} />
       <Turban c="#f6f3ea" fold="#d4cebe" s={1.2} y={-6} tall={20} />
