@@ -14,7 +14,7 @@ const Cell: React.FC<{ x: number; y: number; label: string; children: React.Reac
 export const MojahedinSheet: React.FC = () => (
   <AbsoluteFill style={{ background: "linear-gradient(180deg,#e9e1cf,#d3c6aa)" }}>
     <Cell x={0} y={20} label="مسعود رجوی — ۱۳۵۸"><Rajavi variant="young" height={720} /></Cell>
-    <Cell x={360} y={20} label="مسعود رجوی — پاریس"><Rajavi variant="suit" height={720} /></Cell>
+    <Cell x={360} y={20} label="مسعود رجوی — پاریس"><Rajavi variant="suit" mood="smile" height={720} /></Cell>
     <Cell x={720} y={20} label="مسعود رجوی — عراق"><Rajavi variant="uniform" mood="stern" height={720} /></Cell>
     <Cell x={1080} y={20} label="مریم — ۱۹۸۵"><Maryam variant="young" mood="neutral" height={720} /></Cell>
     <Cell x={1440} y={20} label="مریم رجوی — امروز"><Maryam variant="today" height={720} /></Cell>

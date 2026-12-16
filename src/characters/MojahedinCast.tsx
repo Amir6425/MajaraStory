@@ -54,15 +54,18 @@ const Fatigues: React.FC<{ c: string; dark: string; skin: string; wave: number; 
 );
 
 // Massoud Rajavi ----------------------------------------------------------------------------------------------------
+// From the portrait (Wikimedia "MRAJAVI.jpg"): broad, full face with fair skin, thick wavy dark hair parted on his right
+// and falling across the forehead, medium brows, eyes that crinkle when he smiles, a thick drooping moustache, a wide
+// smile, light open-collar shirt, dark navy suit.
 export const Rajavi: React.FC<Base & { variant?: "young" | "suit" | "uniform"; mood?: Mood }> = ({ variant = "young", mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
-  const SKIN = "#d2a682", SHADE = "#ae8462";
-  const uni = variant === "uniform";
-  const HAIR = "#141110", STRAND = "#3a3430", TEMPLE = uni ? "#6a6660" : HAIR;
-  const open = 10 * (1 - cl(blink));
-  const fw = uni ? 8 : 0; // fuller face in the 80s–90s
+  const SKIN = "#e2b898", SHADE = "#c0967a";
+  const uni = variant === "uniform", young = variant === "young";
+  const HAIR = young ? "#221c18" : "#3a322e", STRAND = young ? "#4a403a" : "#5e5650", TEMPLE = "#7a746e";
+  const open = (mood === "smile" ? 7 : 10) * (1 - cl(blink));
+  const fw = young ? 4 : uni ? 12 : 9;
   return (
     <Box height={height}>
-      {variant === "young" && (
+      {young && (
         <g>
           <Legs color="#3a3a40" slim />
           <path d={torsoPath(true)} fill="#6e7078" stroke={INK} strokeWidth={LINE} />
@@ -73,30 +76,42 @@ export const Rajavi: React.FC<Base & { variant?: "young" | "suit" | "uniform"; m
           <Arms color="#6e7078" skin={SKIN} wave={wave} slim cuff="#f2f0ea" />
         </g>
       )}
-      {variant === "suit" && <g><Legs color="#1e2028" slim /><Suit jacket="#262a34" lapel="#1e222a" tie="#f4f4f0" tieless slim /><Arms color="#262a34" skin={SKIN} wave={wave} cuff="#f4f4f0" slim /></g>}
+      {variant === "suit" && (
+        <g>
+          <Legs color="#1a1e2c" />
+          <Suit jacket="#1e2436" lapel="#181d2c" tie="#e8eef4" shirt="#e8eef4" tieless />
+          <path d="M 170 402 L 184 446 L 200 420 M 230 402 L 216 446 L 200 420" fill="#e8eef4" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+          {[120, 146, 254, 280].map((x) => <path key={x} d={`M ${x} 432 L ${x + (x < 200 ? -8 : 8)} 660`} stroke="#2e3448" strokeWidth={2} opacity={0.8} />)}
+          <Arms color="#1e2436" skin={SKIN} wave={wave} cuff="#e8eef4" />
+        </g>
+      )}
       {uni && <Fatigues c="#8a8458" dark="#6a6442" skin={SKIN} wave={wave} slim={false} />}
-      <Neck shade={SHADE} />
-      <Ears skin={SKIN} dx={90 + fw} y={270} />
-      <Face skin={SKIN} w={fw} chin={uni ? 418 : 412} />
-      <path d={`M ${136 - fw} 292 Q 148 284 162 292 M ${264 + fw} 292 Q 252 284 238 292`} stroke={SHADE} strokeWidth={3} fill="none" opacity={0.8} />
-      {/* full black hair swept back and up, a side part on the left, a little volume over the forehead */}
-      <path d={`M ${110 - fw} 232 C ${96 - fw} 130 134 66 196 62 C 230 58 262 66 280 84 C ${300 + fw} 106 ${306 + fw} 150 ${290 + fw} 232 C ${286 + fw} 200 280 178 268 164 C 246 150 210 146 182 152 C 160 156 146 160 140 162 C 126 176 ${116 - fw} 200 ${110 - fw} 232 Z`} fill={HAIR} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-      <path d="M 140 162 C 150 126 170 96 204 80 M 160 160 C 172 124 200 94 236 82" stroke={STRAND} strokeWidth={3.5} fill="none" strokeLinecap="round" />
-      {[0, 1, 2, 3].map((i) => <path key={i} d={`M ${190 + i * 22} 152 C ${192 + i * 20} 128 ${204 + i * 16} 108 ${222 + i * 10} 94`} stroke={STRAND} strokeWidth={3.2} fill="none" strokeLinecap="round" />)}
-      <path d="M 166 106 C 196 92 236 92 262 108" stroke="#fff" strokeWidth={5} opacity={0.14} fill="none" strokeLinecap="round" />
-      {uni && <path d={`M ${112 - fw} 226 C ${112 - fw} 206 118 190 126 178 L 132 232 Z M ${288 + fw} 226 C ${288 + fw} 206 282 190 274 178 L 268 232 Z`} fill={TEMPLE} />}
-      <path d="M 156 192 Q 200 184 244 192" stroke={SHADE} strokeWidth={2.5} fill="none" opacity={0.55} />
-      {/* thick straight black brows */}
-      <path d={`M 128 ${mood === "stern" ? 232 : 236} C 142 226 164 224 184 ${mood === "stern" ? 236 : 230}`} stroke="#120e0c" strokeWidth={12} fill="none" strokeLinecap="round" />
-      <path d={`M 272 ${mood === "stern" ? 232 : 236} C 258 226 236 224 216 ${mood === "stern" ? 236 : 230}`} stroke="#120e0c" strokeWidth={12} fill="none" strokeLinecap="round" />
-      <ellipse cx={160} cy={258} rx={20} ry={11} fill={SHADE} opacity={0.4} />
-      <ellipse cx={240} cy={258} rx={20} ry={11} fill={SHADE} opacity={0.4} />
-      <Eyes open={open} px={look * 4} iris="#1a120c" y={260} dx={40} rx={13} lid={0.8} bags={uni} mood={mood} />
-      <Nose skin={SKIN} y={256} len={70} w={1.05} hook={3} />
-      <path d={`M ${152 - fw / 2} 322 Q ${144 - fw / 2} 348 ${158 - fw / 2} 366 M ${248 + fw / 2} 322 Q ${256 + fw / 2} 348 ${242 + fw / 2} 366`} stroke={SHADE} strokeWidth={3} fill="none" strokeLinecap="round" />
-      <Mouth m={cl(talk)} y={370} w={17} mood={mood} lip="#8a4a3e" />
+      <path d={`M ${174 - fw / 2} 356 L ${170 - fw / 2} 406 L ${230 + fw / 2} 406 L ${226 + fw / 2} 356 Z`} fill={SHADE} stroke={INK} strokeWidth={4} />
+      <Ears skin={SKIN} dx={92 + fw} y={272} />
+      <Face skin={SKIN} w={fw} top={124} chin={uni ? 420 : 416} />
+      {/* full cheeks */}
+      <path d={`M ${134 - fw} 296 Q 148 288 162 296 M ${266 + fw} 296 Q 252 288 238 296`} stroke={SHADE} strokeWidth={3} fill="none" opacity={0.8} />
+      <ellipse cx={150 - fw / 2} cy={318} rx={18} ry={10} fill="#e89a86" opacity={0.25} />
+      <ellipse cx={250 + fw / 2} cy={318} rx={18} ry={10} fill="#e89a86" opacity={0.25} />
+      {/* thick wavy hair: full over the ears, parted on his right (viewer's left), a wave falling across the forehead */}
+      <path d={`M ${106 - fw} 250 C ${88 - fw} 150 128 76 200 72 C ${274 + fw} 76 ${314 + fw} 150 ${294 + fw} 250 C ${290 + fw} 226 ${286 + fw} 206 ${278 + fw} 192 C 268 178 256 166 240 160 C 218 150 190 146 168 148 C 156 150 148 150 142 146 L 146 140 C 130 160 ${118 - fw} 192 ${114 - fw} 214 C ${110 - fw} 226 ${108 - fw} 238 ${106 - fw} 250 Z`} fill={HAIR} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      {/* the fringe wave sweeping right across the forehead */}
+      <path d={`M 146 140 C 176 120 226 122 256 140 C 270 150 278 170 ${278 + fw} 192 C 268 178 256 166 240 160 C 218 150 190 146 168 148 C 156 150 148 150 142 146 Z`} fill={HAIR} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 152 96 L 146 140" stroke={INK} strokeWidth={3} opacity={0.6} />
+      {[[156, 132, 200, 104, 250, 98], [176, 136, 230, 116, 276, 128], [200, 142, 248, 136, 280, 166], [136, 140, 130, 110, 154, 88]].map(([x0, y0, x1, y1, x2, y2], i) => <path key={i} d={`M ${x0} ${y0} Q ${x1} ${y1} ${x2} ${y2}`} stroke={STRAND} strokeWidth={3.4} fill="none" strokeLinecap="round" />)}
+      <path d="M 170 100 C 200 88 236 90 260 104" stroke="#fff" strokeWidth={5} opacity={0.14} fill="none" strokeLinecap="round" />
+      {!young && <path d={`M ${108 - fw} 246 C ${108 - fw} 226 ${112 - fw} 210 ${118 - fw} 200 L ${124 - fw} 248 Z M ${292 + fw} 246 C ${292 + fw} 226 ${288 + fw} 210 ${282 + fw} 200 L ${276 + fw} 248 Z`} fill={TEMPLE} />}
+      {/* medium dark brows, a little arched */}
+      <Brow color="#2a201c" y={mood === "stern" ? 232 : 228} dx={42} w={9} tilt={mood === "stern" ? 6 : 0} len={26} arch={mood === "smile" ? 9 : 6} />
+      <Eyes open={open} px={look * 4} iris="#2a1a10" y={258} dx={42} rx={13} lid={0.6} bags={!young} mood={mood} />
+      {mood === "smile" && <path d="M 116 262 l -10 -4 M 116 270 l -10 4 M 284 262 l 10 -4 M 284 270 l 10 4" stroke={SHADE} strokeWidth={2.5} strokeLinecap="round" />}
+      <Nose skin={SKIN} y={258} len={64} w={1.15} />
+      <path d={`M ${148 - fw / 2} 326 Q ${138 - fw / 2} 352 ${154 - fw / 2} 374 M ${252 + fw / 2} 326 Q ${262 + fw / 2} 352 ${246 + fw / 2} 374`} stroke={SHADE} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+      {talk > 0.05 ? <Mouth m={cl(talk)} y={374} w={18} mood={mood} lip="#8a4a3e" /> : mood === "smile"
+        ? <path d="M 162 362 Q 200 398 238 362 Q 200 374 162 362 Z" fill="#fff" stroke="#8a4a3e" strokeWidth={4} strokeLinejoin="round" />
+        : <Mouth m={0} y={374} w={18} mood={mood} lip="#8a4a3e" />}
       {/* the moustache: thick, covering the upper lip, corners drooping */}
-      <Moustache y={346} c="#141110" w={40} thick={22} droop={12} />
+      <Moustache y={348} c={young ? "#1a1412" : "#2a2420"} w={42} thick={20} droop={12} />
     </Box>
   );
 };
