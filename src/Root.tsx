@@ -26,6 +26,7 @@ import { SadatSheet, SADAT_SHEET } from "./characters/SadatSheet";
 import { MojahedinSheet, MOJAHEDIN_SHEET } from "./characters/MojahedinSheet";
 import { V16, V16_FRAMES, V16_FRAMES_YT } from "./v16/Video";
 import { V17, V17_FRAMES, V17_FRAMES_YT } from "./v17/Video";
+import { V18, V18_FRAMES } from "./v18/Video";
 import { V16Cover } from "./v16/Cover";
 import { HashashinSheet, HASHASHIN_SHEET } from "./characters/HashashinSheet";
 import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
@@ -137,6 +138,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V16-Sadat" component={V16} width={1080} height={1920} fps={30} durationInFrames={V16_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V17-Mojahedin" component={V17} width={1080} height={1920} fps={30} durationInFrames={V17_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V17-Mojahedin-YT" component={V17} width={1080} height={1920} fps={30} durationInFrames={V17_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
+    <Composition id="V18-Saddam-EN" component={V18} width={1080} height={1920} fps={30} durationInFrames={V18_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V16-Sadat-YT" component={V16} width={1080} height={1920} fps={30} durationInFrames={V16_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="Mojahedin-Sheet" component={MojahedinSheet} width={MOJAHEDIN_SHEET.w} height={MOJAHEDIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Sadat-Sheet" component={SadatSheet} width={SADAT_SHEET.w} height={SADAT_SHEET.h} fps={30} durationInFrames={1} />

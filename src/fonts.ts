@@ -4,10 +4,15 @@ import { continueRender, delayRender, staticFile } from "remotion";
 // Your own fonts: drop the .ttf into public/fonts/ and change the family/file below — every style reads these two names.
 export const FONT_TEXT = "IRANSansX";
 export const FONT_NUM = "IRANSansX Black";
+// English videos: Oswald Bold (captions, titles) and Special Elite (typewriter dossier labels), both Google Fonts (OFL/Apache).
+export const FONT_EN = "Oswald";
+export const FONT_TYPE = "Special Elite";
 
 const fonts: [string, string][] = [
   [FONT_TEXT, "fonts/IRANSansXFaNum-DemiBold.ttf"],
   [FONT_NUM, "fonts/IRANSansXFaNum-Black.ttf"],
+  [FONT_EN, "fonts/Oswald-Bold.ttf"],
+  [FONT_TYPE, "fonts/SpecialElite-Regular.ttf"],
 ];
 
 const handle = delayRender("Loading fonts");
