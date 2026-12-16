@@ -10,7 +10,7 @@ import { Place } from "../v01/props";
 import { INK, WCDefs, Smoke, Crowd, Flames, Typewriter, Eiffel, Sandbags, Wire } from "../v07/props";
 import { T55 } from "../v15/props";
 import { Azadi, CellBars, GunTruck, ParadeJet, Podium } from "../v16/props";
-import { AirForce707, AlbaniaHills, Bank, Banner, Barracks, Bulb, CampGate, Doc, Fence, Heart, IraqFlag, KhomeiniPortrait, Leaflets, MekEmblem, MekFlag, OldTehran, Phone, Pistol, Placard, Radio, SaddamStatue, Sedan } from "./props";
+import { AirForce707, AlbaniaHills, Bank, Banner, Barracks, Bulb, CampGate, Doc, Fence, Heart, IraqFlag, Leaflets, MekEmblem, MekFlag, OldTehran, Phone, Pistol, Placard, Radio, SaddamStatue, Sedan } from "./props";
 import { AUDIO_LEN_YT, LINES, WORDS_YT } from "./words-yt";
 import { AUDIO_LEN, WORDS as WORDS_IN } from "./words-insta";
 import { MajaraLogo } from "../v02/Video";
@@ -737,10 +737,8 @@ const S6: React.FC = () => {
           <OldTehran y={1140} />
           <Banner x={540} y={720} w={980} text="استقلال، آزادی، جمهوری اسلامی" t={t} s={50} />
           <path d="M 50 720 L -100 620 M 1030 720 L 1180 620" stroke="#5a4a3a" strokeWidth={6} />
-          {[[120, 940, -6], [420, 900, 4], [700, 930, -3], [960, 910, 5]].map(([x, y, r], i) => (
-            i % 2 === 0
-              ? <KhomeiniPortrait key={i} x={x} y={y + Math.sin(t * 3 + i) * 10} w={190} rot={r + Math.sin(t * 2 + i) * 2} stick />
-              : <Placard key={i} x={x} y={y + 40 + Math.sin(t * 3 + i) * 10} text={i === 1 ? "استقلال، آزادی" : "مرگ بر شاه"} rot={r} s={0.95} w={330} />
+          {[[150, 960, -6, "مرگ بر شاه"], [420, 920, 4, "استقلال، آزادی"], [690, 950, -3, "جمهوری اسلامی"], [950, 930, 5, "مرگ بر شاه"]].map(([x, y, r, txt], i) => (
+            <Placard key={i} x={x as number} y={(y as number) + Math.sin(t * 3 + i) * 10} text={txt as string} rot={(r as number) + Math.sin(t * 2 + i) * 2} s={0.9} w={300} bg={i % 2 ? "#f4efe2" : "#fff"} />
           ))}
           <Crowd y={1260} rows={4} n={8} s={1.25} t={t} cheer={1} />
         </Cam>
