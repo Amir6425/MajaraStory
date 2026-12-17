@@ -275,7 +275,7 @@ export const NameCard: React.FC<{ x: number; y: number; k: number; name: string;
 ) : null;
 // a big red X drawn over something
 // eslint-disable-next-line
-export const XMark: React.FC<{ x: number; y: number; k: number; s?: number }> = ({ x, y, k, s = 1 }) => k > 0 ? (
+export const XMark: React.FC<{ x: number; y: number; k: number; s?: number }> = ({ x, y, k, s = 1 }) => k > 0.03 ? (
   <g transform={`translate(${x} ${y}) scale(${s})`} stroke="#d4161c" strokeWidth={30} strokeLinecap="round">
     <path d={`M -150 -150 L ${-150 + 300 * Math.min(1, k * 2)} ${-150 + 300 * Math.min(1, k * 2)}`} />
     {k > 0.5 && <path d={`M 150 -150 L ${150 - 300 * (k - 0.5) * 2} ${-150 + 300 * (k - 0.5) * 2}`} />}
@@ -522,11 +522,11 @@ const S1: React.FC = () => {
       {Array.from({ length: 30 }, (_, r) => <path key={r} d={`M -50 ${r * 60} H 1130`} stroke="#2a1c16" strokeWidth={4} />)}
       {Array.from({ length: 30 }, (_, r) => Array.from({ length: 10 }, (_, c) => <path key={`${r}-${c}`} d={`M ${c * 120 + (r % 2) * 60} ${r * 60} V ${r * 60 + 60}`} stroke="#2a1c16" strokeWidth={3} />))}
       <Cam z={lin(t, down, cl(2), 1.04, 1.12)} cx={540} cy={1000}>
-        <Bulb x={540} y={560} t={t} />
+        <Bulb x={560} y={400} t={t} />
         <ellipse cx={540} cy={1100} rx={620} ry={520} fill="#ffcc77" opacity={0.1} />
-        {/* the Shah's portrait on the wall, crossed out */}
-        <Framed x={540} y={780} w={200} k={pop(t, wn(19) - 0.2)} rot={-2}><Shah variant="uniform" /></Framed>
-        <XMark x={540} y={790} k={shahX} s={0.75} />
+        {/* the Shah's portrait on the wall, high above the three heads, crossed out */}
+        <Framed x={785} y={560} w={250} k={pop(t, wn(19) - 0.2)} rot={-2}><Shah variant="uniform" /></Framed>
+        <XMark x={785} y={570} k={shahX} s={0.9} />
         <At x={180} y={1470} h={800}><Founder seed={0} mood="stern" blink={blinkAt(t, 1)} look={0.6} talk={t > wn(19) && t < wn(23) ? talkAt(t) * 0.5 : 0} /></At>
         <At x={900} y={1470} h={780} flip><Founder seed={1} mood="stern" blink={blinkAt(t, 2)} look={0.5} /></At>
         <At x={540} y={1500} h={860}><Founder seed={2} mood="stern" blink={blinkAt(t, 3)} /></At>
@@ -539,8 +539,8 @@ const S1: React.FC = () => {
           <g transform="translate(820 1232) rotate(-4)"><AK s={0.9} /></g>
         </g>
       </Cam>
-      <Badge x={540} y={420} k={pop(t, wn(16) - 0.1)} text="سازمان مخفی" bg="#111" fg="#ffcc33" s={56} />
-      <Badge x={540} y={420} k={pop(t, wn(22))} text="با اسلحه" s={64} />
+      <Badge x={300} y={470} k={pop(t, wn(16) - 0.1)} text="سازمان مخفی" bg="#111" fg="#ffcc33" s={56} />
+      <Badge x={300} y={470} k={pop(t, wn(22))} text="با اسلحه" s={64} />
       <Film t={t} o={0.7} />
       <Sepia o={0.14} />
       <Vignette o={0.65} />
