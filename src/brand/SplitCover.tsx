@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { FONT_NUM } from "../fonts";
+import { FONT_EN, FONT_NUM } from "../fonts";
 
 // The house cover layout (as on the Saddam cover, V01): 1080x1920, diagonal split with a gold line, warm glow in the
 // middle, target rings behind the hunted man, two-line title (white, then big yellow), red label at the bottom.
@@ -9,8 +9,8 @@ export const SplitCover: React.FC<{
   left: [string, string, string]; right: [string, string, string]; // gradient stops top / middle / bottom
   target?: "left" | "right"; title: [React.ReactNode, React.ReactNode]; sizes?: [number, number]; label: string;
   back?: React.ReactNode; // extra scenery drawn in the svg (1080x1920) under the characters
-  charLeft: React.ReactNode; charRight: React.ReactNode;
-}> = ({ left, right, target, title, sizes = [112, 150], label, back, charLeft, charRight }) => (
+  charLeft: React.ReactNode; charRight: React.ReactNode; en?: boolean; // en: English title / label (Oswald, left-to-right)
+}> = ({ left, right, target, title, sizes = [112, 150], label, back, charLeft, charRight, en }) => (
   <AbsoluteFill style={{ background: "#120c0a", overflow: "hidden" }}>
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
       <defs>
@@ -34,13 +34,13 @@ export const SplitCover: React.FC<{
     {charLeft}
     {charRight}
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 78%, rgba(0,0,0,0.6) 100%)" }} />
-    <div style={{ position: "absolute", top: 330, left: 0, right: 0, textAlign: "center", direction: "rtl", fontFamily: FONT_NUM,
+    <div style={{ position: "absolute", top: 330, left: 0, right: 0, textAlign: "center", direction: en ? "ltr" : "rtl", fontFamily: en ? FONT_EN : FONT_NUM, textTransform: en ? "uppercase" : undefined,
       WebkitTextStroke: "14px #000", paintOrder: "stroke fill", lineHeight: 1.12, textShadow: "0 10px 0 rgba(0,0,0,0.45)" }}>
       <div style={{ fontSize: sizes[0], color: "#fff" }}>{title[0]}</div>
       <div style={{ fontSize: sizes[1], color: "#ffcc33" }}>{title[1]}</div>
     </div>
     <div style={{ position: "absolute", bottom: 330, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-      <div style={{ fontFamily: FONT_NUM, fontSize: 56, color: "#fff", background: "#e2372b", padding: "6px 36px", borderRadius: 18, border: "5px solid #000", direction: "rtl" }}>{label}</div>
+      <div style={{ fontFamily: en ? FONT_EN : FONT_NUM, fontSize: 56, color: "#fff", background: "#e2372b", padding: "6px 36px", borderRadius: 18, border: "5px solid #000", direction: en ? "ltr" : "rtl", letterSpacing: en ? 2 : 0 }}>{label}</div>
     </div>
   </AbsoluteFill>
 );
