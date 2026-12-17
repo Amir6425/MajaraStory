@@ -30,6 +30,8 @@ import { V18, V18_FRAMES } from "./v18/Video";
 import { BahrainSheet, BAHRAIN_SHEET } from "./characters/BahrainSheet";
 import { V19, V19_FRAMES, V19Hook, V19_HOOK_FRAMES } from "./v19/Video";
 import { V16Cover } from "./v16/Cover";
+import { V17Cover } from "./v17/Cover";
+import { V19Cover } from "./v19/Cover";
 import { HashashinSheet, HASHASHIN_SHEET } from "./characters/HashashinSheet";
 import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import "./index.css";
@@ -137,6 +139,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V15-Taliban" component={V15} width={1080} height={1920} fps={30} durationInFrames={V15_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V15-Taliban-YT" component={V15} width={1080} height={1920} fps={30} durationInFrames={V15_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="V16-Cover" component={V16Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V17-Cover" component={V17Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V19-Cover" component={V19Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V16-Sadat" component={V16} width={1080} height={1920} fps={30} durationInFrames={V16_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V17-Mojahedin" component={V17} width={1080} height={1920} fps={30} durationInFrames={V17_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V17-Mojahedin-YT" component={V17} width={1080} height={1920} fps={30} durationInFrames={V17_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
