@@ -12,7 +12,7 @@ import { MajaraLogo } from "../v02/Video";
 import { At, Badge, Bubble, Cam, Clouds, Counter, Film, Flash, NameCard, Sepia, Sky, Stage, Stamp, Stars, Sun, Txt, Vignette, XMark, YearCard, Arrow, Shadow, Rays } from "../v17/Video";
 import { BahrainFlag, BenchRow, Carrack, Derrick, Dhow, FlagPole, Fort, GulfMap, Gunboat, Hovercraft, INK, IranFlag, IslandIcon, MajlisHall, Newspaper, Oyster, QMark, LionSun, Scales, SCChamber, UKFlag, UNFlag, UNHQ, at, geo } from "./props";
 import { AUDIO_LEN, LINES, WORDS } from "./words-insta";
-import { HOOK_LEN, HOOK_OFF, HOOK_WORDS } from "./words-hook";
+import { HOOK_LEN, HOOK_WORDS } from "./words-hook";
 
 // Video 19 — Bahrain, 1349: how Iran's "14th province" became independent, and the three islands.
 // Persian narration (Peyman). 1080x1920, 30 fps. Instagram version (follow line, MajaraStory end card, no sponsor).
@@ -973,15 +973,10 @@ const ISLE = ISLE_LL.map(([lo, la]) => [(lo - 50.55) * 1900, (26.02 - la) * 1900
 const MUH = [[50.585, 26.255], [50.62, 26.27], [50.655, 26.27], [50.66, 26.255], [50.635, 26.24], [50.6, 26.24]].map(([lo, la]) => [(lo - 50.55) * 1900, (26.02 - la) * 1900]);
 const MUH_D = "M " + MUH.map((p) => p.join(" ")).join(" L ") + " Z";
 const ISLE_D = (() => { const p = ISLE; let d = `M ${p[0][0]} ${p[0][1]}`; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], c = p[(i + 2) % p.length]; const m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m2 = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; d += i === 0 ? ` M ${m1[0]} ${m1[1]}` : ""; d += ` Q ${b[0]} ${b[1]} ${m2[0]} ${m2[1]}`; } return d + " Z"; })();
-const HookLine: React.FC<{ t: number; a: number; b: number; y?: number; children: React.ReactNode }> = ({ t, a, b, y = 520, children }) => {
-  if (t < a - 0.15 || t > b) return null;
-  const k = pop(t, a - 0.15, 0.3), o = 1 - fade(t, b - 0.12, b);
-  return <g opacity={o} transform={`translate(540 ${y}) scale(${k})`}>{children}</g>;
-};
 const V19Hook0: React.FC = () => {
   const t = useCurrentFrame() / FPS;
-  const lost = HW(6 + 17) - 0.1, swap = lin(t, lost, lost + 0.7, 0, 1);
-  const s = lerp(t, 0, HOOK_LEN, 1, 1.07), dx = lerp(t, lost, lost + 1.6, 0, 120), dy = Math.sin(t * 1.3) * 6;
+  const lost = HW(4) - 0.05, swap = lin(t, lost, lost + 0.5, 0, 1);
+  const s = lerp(t, 0, HOOK_LEN, 1, 1.07), dx = lerp(t, lost, HOOK_LEN, 0, 90), dy = Math.sin(t * 1.3) * 6;
   return (
     <AbsoluteFill>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
@@ -1015,18 +1010,13 @@ const V19Hook0: React.FC = () => {
         <rect width={W} height={760} fill="url(#hktop)" />
         <defs><linearGradient id="hktop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#06121d" stopOpacity={0.9} /><stop offset="1" stopColor="#06121d" stopOpacity={0} /></linearGradient></defs>
         <g transform={`translate(540 340) scale(${pop(t, Math.max(0, HW(0) - 0.2), 0.3)})`}><Txt x={0} y={0} s={150} fill="#ffcc33" stroke="#000" sw={14}>بحرین</Txt></g>
-        <HookLine t={t} a={HW(1)} b={HOOK_OFF}><Txt x={0} y={0} s={78} fill="#fff" stroke="#000" sw={10}>چجوری از ایران <tspan fill="#ff5a4a">جدا شد؟</tspan></Txt></HookLine>
-        <HookLine t={t} a={HW(6)} b={HW(6 + 8) - 0.05}><Txt x={0} y={0} s={96} fill="#fff" stroke="#000" sw={12}>سال ۱۳۴۹</Txt></HookLine>
-        <HookLine t={t} a={HW(6 + 8)} b={HW(6 + 13) - 0.05}><Txt x={0} y={0} s={74} fill="#fff" stroke="#000" sw={10}>ایران یکی از استان‌هاش رو</Txt></HookLine>
-        <HookLine t={t} a={HW(6 + 13)} b={lost}><Txt x={0} y={0} s={78} fill="#fff" stroke="#000" sw={10}>بدون شلیک یه گلوله</Txt></HookLine>
-        <HookLine t={t} a={lost + 0.1} b={HOOK_LEN + 1}><Txt x={0} y={0} s={92} fill="#ff5a4a" stroke="#000" sw={12}>از دست داد</Txt></HookLine>
+        <g transform={`translate(540 520) scale(${pop(t, HW(1) - 0.12, 0.3)})`}><Txt x={0} y={0} s={78} fill="#fff" stroke="#000" sw={10}>چجوری از ایران <tspan fill="#ff5a4a">جدا شد؟</tspan></Txt></g>
         <Vignette o={0.45} />
       </svg>
     </AbsoluteFill>
   );
 };
-const HOOK_MAIN = HOOK_WORDS.slice(6).map(([a, b, w]) => [a - HOOK_OFF, b - HOOK_OFF, w] as [number, number, string]);
-const HOOK_CHUNKS = mkChunks([...HOOK_WORDS.slice(0, 6), ...mergeYears(HOOK_MAIN).map(([a, b, w]) => [a + HOOK_OFF, b + HOOK_OFF, w] as [number, number, string])]);
+const HOOK_CHUNKS = mkChunks(HOOK_WORDS);
 export const V19Hook: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     <V19Hook0 />
