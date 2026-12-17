@@ -10,8 +10,9 @@ import { BallotBox } from "../v13/props";
 import { Boeing707, Podium } from "../v16/props";
 import { MajaraLogo } from "../v02/Video";
 import { At, Badge, Bubble, Cam, Clouds, Counter, Film, Flash, NameCard, Sepia, Sky, Stage, Stamp, Stars, Sun, Txt, Vignette, XMark, YearCard, Arrow, Shadow, Rays } from "../v17/Video";
-import { BahrainFlag, BenchRow, Carrack, Derrick, Dhow, FlagPole, Fort, GulfMap, Gunboat, Hovercraft, INK, IranFlag, IslandIcon, MajlisHall, Newspaper, Oyster, QMark, Scales, SCChamber, UKFlag, UNFlag, UNHQ, at, geo } from "./props";
+import { BahrainFlag, BenchRow, Carrack, Derrick, Dhow, FlagPole, Fort, GulfMap, Gunboat, Hovercraft, INK, IranFlag, IslandIcon, MajlisHall, Newspaper, Oyster, QMark, LionSun, Scales, SCChamber, UKFlag, UNFlag, UNHQ, at, geo } from "./props";
 import { AUDIO_LEN, LINES, WORDS } from "./words-insta";
+import { HOOK_LEN, HOOK_OFF, HOOK_WORDS } from "./words-hook";
 
 // Video 19 — Bahrain, 1349: how Iran's "14th province" became independent, and the three islands.
 // Persian narration (Peyman). 1080x1920, 30 fps. Instagram version (follow line, MajaraStory end card, no sponsor).
@@ -109,7 +110,7 @@ const Firework: React.FC<{ x: number; y: number; t: number; at: number; c: strin
 // The hook line is written at the top with «بحرین» above it; below, the Persian Gulf with Bahrain glowing. The
 // Iranian flag of the time (lion and sun) stands on the left, the Bahraini flag on the right; at «از دست داد» the
 // island turns from Iran's green to Bahrain's red, the Iranian flag comes down and the Bahraini one goes up.
-const S0: React.FC = () => {
+const S0: React.FC<{ pre?: boolean }> = ({ pre }) => {
   const t = useT();
   const lost = wn(17) - 0.1;
   const swap = lin(t, lost, lost + 0.8, 0, 1);
@@ -123,8 +124,8 @@ const S0: React.FC = () => {
       <rect x={0} y={1320} width={W} height={600} fill="#000" opacity={0.25} />
       <FlagPole x={170} y={1440} h={640} raise={1 - swap * 0.75}><IranFlag w={300} t={t} /></FlagPole>
       <FlagPole x={760} y={1440} h={640} raise={0.25 + swap * 0.75}><BahrainFlag w={270} t={t + 1} /></FlagPole>
-      {(() => { const [mx, my] = geo(51.6, 26.9), [bx, by] = at("bahrain"); return <Label x={540 + (bx - mx) * z} y={1060 + (by - my) * z + 90} k={pop(t, 0.3)} text="بحرین" s={44} bg="#ce1126" />; })()}
-      <g transform={`translate(540 330) scale(${pop(t, 0, 0.3)})`}><Txt x={0} y={0} s={140} fill="#ffcc33" stroke="#000" sw={16}>بحرین</Txt></g>
+      {(() => { const [mx, my] = geo(51.6, 26.9), [bx, by] = at("bahrain"); return <Label x={540 + (bx - mx) * z} y={1060 + (by - my) * z + 90} k={pre ? 1 : pop(t, 0.3)} text="بحرین" s={44} bg="#ce1126" />; })()}
+      <g transform={`translate(540 330) scale(${pre ? 1 : pop(t, 0, 0.3)})`}><Txt x={0} y={0} s={140} fill="#ffcc33" stroke="#000" sw={16}>بحرین</Txt></g>
       <g transform={`translate(540 470) scale(${pop(t, wn(8) - 0.15, 0.3)})`}><Txt x={0} y={0} s={66} fill="#fff" stroke="#000" sw={10}>ایران یکی از استان‌هاش رو</Txt></g>
       <g transform={`translate(540 560) scale(${pop(t, wn(13) - 0.15, 0.3)})`}><Txt x={0} y={0} s={66} fill="#fff" stroke="#000" sw={10}>بدون شلیک یه گلوله</Txt></g>
       <g transform={`translate(540 655) scale(${pop(t, lost, 0.3)})`}><Txt x={0} y={0} s={74} fill="#ff5a4a" stroke="#000" sw={10}>از دست داد</Txt></g>
@@ -936,10 +937,10 @@ const mkChunks = (WS: [number, number, string][]): Chunk[] => {
 };
 const CHUNKS = mkChunks(mergeYears(WORDS.slice(0, NAR_END)));
 const show = (w: string) => w.replace(/[«»]/g, "").replace(/[ً-ْ]/g, "");
-const Captions: React.FC = () => {
+const Captions: React.FC<{ chunks?: Chunk[]; end?: number }> = ({ chunks = CHUNKS, end = T0 }) => {
   const t = useCurrentFrame() / FPS;
-  if (t >= T0) return null;
-  const c = CHUNKS.find((k) => t >= k.a && t < k.b);
+  if (t >= end) return null;
+  const c = chunks.find((k) => t >= k.a && t < k.b);
   if (!c) return null;
   const pop2 = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
   return (
@@ -957,5 +958,79 @@ export const V19: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
     {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
     <Captions />
     {withAudio && <Audio src={staticFile("vo19/narration-insta.mp3")} />}
+  </AbsoluteFill>
+);
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// ── New hook (stand-alone, to be put in front of the video later): «بحرین، چجوری از ایران جدا شد؟» then the
+// original hook line. A calm, uncluttered frame: dark sea, the island of Bahrain alone and large in the middle,
+// painted in Iran's colours; one title and one changing line of text at the top. At «از دست داد» the island
+// drifts a little away and its colours turn into Bahrain's flag.
+export const V19_HOOK_FRAMES = Math.round(HOOK_LEN * FPS);
+const HW = (i: number) => HOOK_WORDS[i][0];
+const ISLE_LL = [[50.45, 26.235], [50.52, 26.24], [50.575, 26.235], [50.605, 26.215], [50.62, 26.19], [50.625, 26.165], [50.655, 26.16], [50.66, 26.135], [50.64, 26.11], [50.615, 26.095], [50.62, 26.05], [50.615, 26.0], [50.6, 25.94], [50.585, 25.88], [50.57, 25.83], [50.555, 25.795], [50.54, 25.8], [50.525, 25.84], [50.505, 25.9], [50.485, 25.96], [50.47, 26.01], [50.455, 26.06], [50.45, 26.11], [50.445, 26.16], [50.44, 26.2]];
+const ISLE = ISLE_LL.map(([lo, la]) => [(lo - 50.55) * 1900, (26.02 - la) * 1900]);
+const MUH = [[50.585, 26.255], [50.62, 26.27], [50.655, 26.27], [50.66, 26.255], [50.635, 26.24], [50.6, 26.24]].map(([lo, la]) => [(lo - 50.55) * 1900, (26.02 - la) * 1900]);
+const MUH_D = "M " + MUH.map((p) => p.join(" ")).join(" L ") + " Z";
+const ISLE_D = (() => { const p = ISLE; let d = `M ${p[0][0]} ${p[0][1]}`; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], c = p[(i + 2) % p.length]; const m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m2 = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; d += i === 0 ? ` M ${m1[0]} ${m1[1]}` : ""; d += ` Q ${b[0]} ${b[1]} ${m2[0]} ${m2[1]}`; } return d + " Z"; })();
+const HookLine: React.FC<{ t: number; a: number; b: number; y?: number; children: React.ReactNode }> = ({ t, a, b, y = 520, children }) => {
+  if (t < a - 0.15 || t > b) return null;
+  const k = pop(t, a - 0.15, 0.3), o = 1 - fade(t, b - 0.12, b);
+  return <g opacity={o} transform={`translate(540 ${y}) scale(${k})`}>{children}</g>;
+};
+const V19Hook0: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  const lost = HW(6 + 17) - 0.1, swap = lin(t, lost, lost + 0.7, 0, 1);
+  const s = lerp(t, 0, HOOK_LEN, 1, 1.07), dx = lerp(t, lost, lost + 1.6, 0, 120), dy = Math.sin(t * 1.3) * 6;
+  return (
+    <AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+        <defs>
+          <radialGradient id="hkbg" cx="0.5" cy="0.55" r="0.75"><stop offset="0" stopColor="#1f4f6e" /><stop offset="0.6" stopColor="#0f2c42" /><stop offset="1" stopColor="#06121d" /></radialGradient>
+          <clipPath id="hkisle"><path d={ISLE_D} /><path d={MUH_D} /></clipPath>
+          <filter id="hkglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18" /></filter>
+        </defs>
+        <rect width={W} height={H} fill="url(#hkbg)" />
+        {Array.from({ length: 9 }, (_, i) => {
+          const y = 820 + i * 110, ph = t * 0.6 + i * 0.9;
+          return <path key={i} d={`M -40 ${y} q 135 ${-14 * Math.sin(ph)} 270 0 t 270 0 t 270 0 t 270 0 t 270 0`} stroke="#5fa3c8" strokeWidth={3} fill="none" opacity={0.08 + 0.04 * Math.sin(ph)} />;
+        })}
+        <g transform={`translate(${540 + dx} ${1080 + dy}) scale(${s})`}>
+          <ellipse cx={0} cy={40} rx={330} ry={470} fill="#7fd0ff" opacity={0.10} filter="url(#hkglow)" />
+          <path d={ISLE_D} fill="#000" opacity={0.35} transform="translate(14 22)" /><path d={MUH_D} fill="#000" opacity={0.35} transform="translate(14 22)" />
+          <g clipPath="url(#hkisle)">
+            <g opacity={1 - swap}>
+              <rect x={-300} y={-520} width={600} height={370} fill="#239f40" />
+              <rect x={-300} y={-150} width={600} height={300} fill="#ffffff" />
+              <rect x={-300} y={150} width={600} height={360} fill="#da0000" />
+              <g transform="translate(0 -10)"><LionSun s={1.25} /></g>
+            </g>
+            <g opacity={swap}>
+              <rect x={-300} y={-520} width={600} height={1040} fill="#ce1126" />
+              <path d={`M -300 -520 L 300 -520 L 300 -130 ${Array.from({ length: 6 }, (_, i) => `L ${300 - i * 110 - 55} -60 L ${300 - (i + 1) * 110} -130`).join(" ")} L -300 -130 Z`} fill="#ffffff" />
+            </g>
+          </g>
+          <path d={ISLE_D} fill="none" stroke="#f3d27a" strokeWidth={7} strokeLinejoin="round" opacity={0.9} /><path d={MUH_D} fill="none" stroke="#f3d27a" strokeWidth={6} strokeLinejoin="round" opacity={0.9} />
+        </g>
+        <rect width={W} height={760} fill="url(#hktop)" />
+        <defs><linearGradient id="hktop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#06121d" stopOpacity={0.9} /><stop offset="1" stopColor="#06121d" stopOpacity={0} /></linearGradient></defs>
+        <g transform={`translate(540 340) scale(${pop(t, Math.max(0, HW(0) - 0.2), 0.3)})`}><Txt x={0} y={0} s={150} fill="#ffcc33" stroke="#000" sw={14}>بحرین</Txt></g>
+        <HookLine t={t} a={HW(1)} b={HOOK_OFF}><Txt x={0} y={0} s={78} fill="#fff" stroke="#000" sw={10}>چجوری از ایران <tspan fill="#ff5a4a">جدا شد؟</tspan></Txt></HookLine>
+        <HookLine t={t} a={HW(6)} b={HW(6 + 8) - 0.05}><Txt x={0} y={0} s={96} fill="#fff" stroke="#000" sw={12}>سال ۱۳۴۹</Txt></HookLine>
+        <HookLine t={t} a={HW(6 + 8)} b={HW(6 + 13) - 0.05}><Txt x={0} y={0} s={74} fill="#fff" stroke="#000" sw={10}>ایران یکی از استان‌هاش رو</Txt></HookLine>
+        <HookLine t={t} a={HW(6 + 13)} b={lost}><Txt x={0} y={0} s={78} fill="#fff" stroke="#000" sw={10}>بدون شلیک یه گلوله</Txt></HookLine>
+        <HookLine t={t} a={lost + 0.1} b={HOOK_LEN + 1}><Txt x={0} y={0} s={92} fill="#ff5a4a" stroke="#000" sw={12}>از دست داد</Txt></HookLine>
+        <Vignette o={0.45} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const HOOK_MAIN = HOOK_WORDS.slice(6).map(([a, b, w]) => [a - HOOK_OFF, b - HOOK_OFF, w] as [number, number, string]);
+const HOOK_CHUNKS = mkChunks([...HOOK_WORDS.slice(0, 6), ...mergeYears(HOOK_MAIN).map(([a, b, w]) => [a + HOOK_OFF, b + HOOK_OFF, w] as [number, number, string])]);
+export const V19Hook: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <V19Hook0 />
+    <Captions chunks={HOOK_CHUNKS} end={HOOK_LEN + 1} />
+    {withAudio && <Audio src={staticFile("vo19/hook-new.mp3")} />}
   </AbsoluteFill>
 );
