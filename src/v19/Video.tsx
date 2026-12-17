@@ -106,30 +106,35 @@ const Firework: React.FC<{ x: number; y: number; t: number; at: number; c: strin
 };
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-// ── S0 hook «سالِ ۱۳۴۹، ایران یکی از استان‌هاش رو بدونِ شلیکِ یه گلوله از دست داد.»
-// The hook line is written at the top with «بحرین» above it; below, the Persian Gulf with Bahrain glowing. The
-// Iranian flag of the time (lion and sun) stands on the left, the Bahraini flag on the right; at «از دست داد» the
-// island turns from Iran's green to Bahrain's red, the Iranian flag comes down and the Bahraini one goes up.
-const S0: React.FC<{ pre?: boolean }> = ({ pre }) => {
+// ── S0 «سالِ ۱۳۴۹، ایران یکی از استان‌هاش رو بدونِ شلیکِ یه گلوله از دست داد.» — a quiet golden evening on the
+// Manama shore: coral-stone houses, palms, a dhow sailing by (bow first). In the middle of the beach the Iranian flag
+// of the time flies on a tall pole; nobody fights, nothing is fired. At «از دست داد» the flag is slowly lowered and
+// the light goes cold. Only the year card on top.
+const S0: React.FC = () => {
   const t = useT();
-  const lost = wn(17) - 0.1;
-  const swap = lin(t, lost, lost + 0.8, 0, 1);
-  const z = lerp(t, 0, cl(1), 1.45, 1.75);
+  const lost = wn(17) - 0.1, end = cl(1);
+  const down = lerp(t, lost, lost + 0.9, 0, 1);
+  const z = lerp(t, 0, end, 1, 1.06);
   return (
     <Stage>
-      <MapView z={z} lon={51.6} lat={26.9} sy={1060}>
-        <GulfMap t={t} hi={1} bahrainFill={swap < 0.5 ? "#4aa05a" : "#ce1126"} iran={0.6} />
-      </MapView>
-      <TopScrim o={0.85} h={820} />
-      <rect x={0} y={1320} width={W} height={600} fill="#000" opacity={0.25} />
-      <FlagPole x={170} y={1440} h={640} raise={1 - swap * 0.75}><IranFlag w={300} t={t} /></FlagPole>
-      <FlagPole x={760} y={1440} h={640} raise={0.25 + swap * 0.75}><BahrainFlag w={270} t={t + 1} /></FlagPole>
-      {(() => { const [mx, my] = geo(51.6, 26.9), [bx, by] = at("bahrain"); return <Label x={540 + (bx - mx) * z} y={1060 + (by - my) * z + 90} k={pre ? 1 : pop(t, 0.3)} text="بحرین" s={44} bg="#ce1126" />; })()}
-      <g transform={`translate(540 330) scale(${pre ? 1 : pop(t, 0, 0.3)})`}><Txt x={0} y={0} s={140} fill="#ffcc33" stroke="#000" sw={16}>بحرین</Txt></g>
-      <g transform={`translate(540 470) scale(${pop(t, wn(8) - 0.15, 0.3)})`}><Txt x={0} y={0} s={66} fill="#fff" stroke="#000" sw={10}>ایران یکی از استان‌هاش رو</Txt></g>
-      <g transform={`translate(540 560) scale(${pop(t, wn(13) - 0.15, 0.3)})`}><Txt x={0} y={0} s={66} fill="#fff" stroke="#000" sw={10}>بدون شلیک یه گلوله</Txt></g>
-      <g transform={`translate(540 655) scale(${pop(t, lost, 0.3)})`}><Txt x={0} y={0} s={74} fill="#ff5a4a" stroke="#000" sw={10}>از دست داد</Txt></g>
-      <YearCard x={880} y={790} k={pop(t, 0.2)} text="۱۳۴۹" s={0.55} dark />
+      <Cam z={z} cy={1150}>
+        <Sky top="#e8955a" bot="#fbe2b4" id="s0sky" />
+        <Sun x={300} y={930} r={90} c="#fff0c8" />
+        <Clouds t={t} y={330} o={0.45} speed={10} />
+        <Sea y={960} t={t} c="#c88a5a" c2="#4a5a72" />
+        <Dhow x={lerp(t, 0, end, 120, 470)} y={1080} s={0.62} t={t} sail="#f4e6c8" crew={2} />
+        <Beach y={1250} />
+        <GulfHouse x={180} y={1340} s={0.55} />
+        <GulfHouse x={900} y={1330} s={0.5} tower={false} />
+        <DatePalm x={70} y={1560} s={0.85} t={t} />
+        <DatePalm x={1020} y={1540} s={0.95} t={t + 1} />
+        <ellipse cx={540} cy={1562} rx={70} ry={14} fill="#000" opacity={0.2} />
+        <FlagPole x={540} y={1560} h={860} raise={1 - down * 0.85}><IranFlag w={340} t={t} /></FlagPole>
+        <rect x={-100} y={-100} width={W + 200} height={H + 200} fill="#1a2440" opacity={down * 0.35} />
+      </Cam>
+      <TopScrim o={0.45} h={620} />
+      <YearCard x={540} y={400} k={pop(t, wn(0))} text="۱۳۴۹" />
+      <Film t={t} o={0.35} />
       <Vignette o={0.5} />
     </Stage>
   );
