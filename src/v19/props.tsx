@@ -161,8 +161,8 @@ export const FlagPole: React.FC<{ x: number; y: number; h: number; raise?: numbe
 );
 
 // ── boats. Dhow: lateen-rigged wooden boat, bow at +x. (x,y) = waterline centre.
-export const Dhow: React.FC<{ x: number; y: number; s?: number; t?: number; sail?: string; crew?: number; flag?: string }> = ({ x, y, s = 1, t = 0, sail = "#f2e8d0", crew = 3, flag }) => (
-  <g transform={`translate(${x} ${y + Math.sin(t * 2.4 + x) * 4 / s}) rotate(${Math.sin(t * 1.9 + x) * 1.6}) scale(${s})`}>
+export const Dhow: React.FC<{ x: number; y: number; s?: number; t?: number; sail?: string; crew?: number; flag?: string; noBob?: boolean }> = ({ x, y, s = 1, t = 0, sail = "#f2e8d0", crew = 3, flag, noBob }) => (
+  <g transform={`translate(${x} ${y + (noBob ? 0 : Math.sin(t * 2.4) * 4)}) rotate(${noBob ? 0 : Math.sin(t * 1.9) * 1.6}) scale(${s})`}>
     <path d="M -260 -70 C -200 -40 160 -40 280 -110 L 250 -40 C 200 10 -180 14 -230 -20 Z" fill="#8a5a30" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
     {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M -230 ${-50 + i * 14} C -100 ${-24 + i * 12} 120 ${-30 + i * 12} 260 ${-90 + i * 16}`} stroke="#6a4020" strokeWidth={3} fill="none" opacity={0.7} />)}
     <path d="M -250 -70 L -270 -120 L -236 -116 L -224 -66" fill="#7a4a24" stroke={INK} strokeWidth={5} strokeLinejoin="round" />

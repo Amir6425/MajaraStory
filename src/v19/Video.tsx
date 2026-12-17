@@ -12,14 +12,15 @@ import { MajaraLogo } from "../v02/Video";
 import { At, Badge, Bubble, Cam, Clouds, Counter, Film, Flash, NameCard, Sepia, Sky, Stage, Stamp, Stars, Sun, Txt, Vignette, XMark, YearCard, Arrow, Shadow, Rays } from "../v17/Video";
 import { BahrainFlag, BenchRow, Carrack, Derrick, Dhow, FlagPole, Fort, GulfMap, Gunboat, Hovercraft, INK, IranFlag, IslandIcon, MajlisHall, Newspaper, Oyster, QMark, LionSun, Scales, SCChamber, UKFlag, UNFlag, UNHQ, at, geo } from "./props";
 import { AUDIO_LEN, LINES, WORDS } from "./words-insta";
-import { HOOK_LEN, HOOK_WORDS } from "./words-hook";
+import { HOOK_FRAMES, HOOK_LEN, HOOK_WORDS } from "./words-hook";
 
 // Video 19 — Bahrain, 1349: how Iran's "14th province" became independent, and the three islands.
 // Persian narration (Peyman). 1080x1920, 30 fps. Instagram version (follow line, MajaraStory end card, no sponsor).
 // Word i starts at WORDS[i][0]; LINES[k] = first word of line k. Ships and planes move bow / nose first (+x).
 const W = 1080, H = 1920, FPS = 30;
-export const V19_FRAMES = Math.round((AUDIO_LEN - 0.12) * FPS);
-const fr = (t: number) => Math.min(V19_FRAMES, Math.round(t * FPS));
+const MAIN_FRAMES = Math.round((AUDIO_LEN - 0.12) * FPS);
+export const V19_FRAMES = MAIN_FRAMES + HOOK_FRAMES; // the hook question comes first
+const fr = (t: number) => Math.min(MAIN_FRAMES, Math.round(t * FPS));
 const wn = (i: number) => WORDS[i][0];
 const cutN = (n: number) => (n === 0 ? 0 : Math.max(WORDS[n - 1][1] + 0.05, WORDS[n][0] - 0.03));
 const cl = (k: number) => cutN(LINES[k]);
@@ -71,6 +72,58 @@ const GulfHouse: React.FC<{ x: number; y: number; s?: number; tower?: boolean }>
     {tower && <g><rect x={60} y={-330} width={80} height={160} fill="#e4d4b0" stroke={INK} strokeWidth={5} />{[0, 1, 2].map((i) => <rect key={i} x={70 + i * 22} y={-320} width={14} height={90} fill="#3a2a1a" />)}</g>}
   </g>
 );
+// shimmering path of sunlight on the water below a low sun
+const SunGlitter: React.FC<{ x: number; y: number; t: number; h?: number; c?: string }> = ({ x, y, t, h = 260, c = "#ffe8b0" }) => (
+  <g>
+    {Array.from({ length: 22 }, (_, i) => {
+      const yy = y + 8 + (i * i) * (h / 484), w = 30 + i * 9, o = 0.55 - i * 0.02;
+      const sh = Math.sin(t * 3 + i * 1.7) * (6 + i);
+      return <rect key={i} x={x - w / 2 + sh} y={yy} width={w * (0.6 + 0.4 * Math.abs(Math.sin(t * 2 + i)))} height={3 + i * 0.25} rx={2} fill={c} opacity={Math.max(0.08, o)} />;
+    })}
+  </g>
+);
+// a few gulls gliding across, wings flapping
+const Gulls: React.FC<{ t: number; y: number; n?: number; speed?: number; c?: string }> = ({ t, y, n = 4, speed = 40, c = "#3a2a2a" }) => (
+  <g>
+    {Array.from({ length: n }, (_, i) => {
+      const x = ((i * 290 + t * (speed + i * 6)) % 1400) - 160, yy = y + (i % 3) * 60 + Math.sin(t * 0.8 + i) * 14, f = Math.sin(t * 7 + i * 2) * 9, sc = 0.7 + (i % 3) * 0.25;
+      return <path key={i} d={`M ${-22 * sc} ${-f * sc} Q ${-10 * sc} ${-10 * sc} 0 0 Q ${10 * sc} ${-10 * sc} ${22 * sc} ${-f * sc}`} transform={`translate(${x} ${yy})`} stroke={c} strokeWidth={3.5} fill="none" strokeLinecap="round" />;
+    })}
+  </g>
+);
+// low silhouette of a far shore: palms, a fort and houses, on the horizon
+const FarShore: React.FC<{ x: number; y: number; w: number; c?: string; s?: number }> = ({ x, y, w, c = "#7a4a48", s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} fill={c}>
+    <path d={`M 0 0 Q ${w * 0.2} -26 ${w * 0.5} -20 T ${w} 0 Z`} />
+    <rect x={w * 0.3} y={-62} width={70} height={44} /><rect x={w * 0.3 - 8} y={-80} width={22} height={62} /><rect x={w * 0.3 + 56} y={-80} width={22} height={62} />
+    {[0.12, 0.2, 0.62, 0.7, 0.84].map((f, i) => <g key={i} transform={`translate(${w * f} -18)`}><path d="M 0 0 L 2 -60" stroke={c} strokeWidth={5} /><path d="M 2 -60 q -22 2 -30 14 M 2 -60 q 22 2 30 14 M 2 -60 q -16 -12 -26 -6 M 2 -60 q 16 -12 26 -6" stroke={c} strokeWidth={5} fill="none" /></g>)}
+    {[0.42, 0.5, 0.56].map((f, i) => <rect key={i} x={w * f} y={-40 - i * 6} width={34} height={24 + i * 6} />)}
+  </g>
+);
+// a wooden jetty running out into the water, with a small moored boat
+const Jetty: React.FC<{ x: number; y: number; t: number; s?: number }> = ({ x, y, t, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    {Array.from({ length: 7 }, (_, i) => <rect key={i} x={-20 + i * 70} y={-6 + i * 4} width={12} height={70 - i * 6} fill="#5a3a1a" stroke={INK} strokeWidth={3} />)}
+    <path d="M -40 -20 L 470 0 L 470 16 L -40 -2 Z" fill="#9a6a3a" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${-30 + i * 42} ${-19 + i * 1.6} v 17`} stroke="#6a4420" strokeWidth={2} />)}
+    <g transform={`translate(300 ${70 + Math.sin(t * 2.2) * 3}) rotate(${Math.sin(t * 1.7) * 2})`}>
+      <path d="M -90 -20 C -60 0 60 0 100 -28 L 86 0 C 50 16 -60 16 -80 0 Z" fill="#c8843a" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M -70 -12 C -30 2 40 2 86 -18" stroke="#8a5420" strokeWidth={3} fill="none" />
+    </g>
+    <path d={`M 200 30 Q 250 ${60 + Math.sin(t * 2.2) * 3} 290 ${66 + Math.sin(t * 2.2) * 3}`} stroke="#3a2a1a" strokeWidth={2} fill="none" />
+  </g>
+);
+// a slim minaret silhouette
+const Minaret: React.FC<{ x: number; y: number; s?: number; c?: string }> = ({ x, y, s = 1, c = "#e4d4b0" }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <rect x={-22} y={-300} width={44} height={300} fill={c} stroke={INK} strokeWidth={4} />
+    <rect x={-34} y={-220} width={68} height={16} fill={c} stroke={INK} strokeWidth={4} />
+    <rect x={-16} y={-360} width={32} height={60} fill={c} stroke={INK} strokeWidth={4} />
+    <path d="M -20 -360 Q 0 -410 20 -360 Z" fill="#c8a040" stroke={INK} strokeWidth={4} />
+    <path d="M 0 -400 v -20" stroke={INK} strokeWidth={3} />
+    {[0, 1].map((i) => <rect key={i} x={-7} y={-180 + i * 70} width={14} height={30} rx={7} fill="#3a2a1a" />)}
+  </g>
+);
 // a dark scrim behind the overlay text at the top
 const TopScrim: React.FC<{ o?: number; h?: number }> = ({ o = 0.65, h = 760 }) => (
   <g pointerEvents="none"><defs><linearGradient id={`ts${h}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity={o} /><stop offset="1" stopColor="#000" stopOpacity={0} /></linearGradient></defs><rect x={0} y={0} width={W} height={h} fill={`url(#ts${h})`} /></g>
@@ -118,16 +171,25 @@ const S0: React.FC = () => {
   return (
     <Stage>
       <Cam z={z} cy={1150}>
-        <Sky top="#e8955a" bot="#fbe2b4" id="s0sky" />
+        <Sky top="#d9784e" bot="#fbe2b4" id="s0sky" />
         <Sun x={300} y={930} r={90} c="#fff0c8" />
-        <Clouds t={t} y={330} o={0.45} speed={10} />
+        <Clouds t={t} y={300} o={0.45} speed={10} />
+        <Gulls t={t} y={560} n={4} speed={34} c="#5a3a32" />
         <Sea y={960} t={t} c="#c88a5a" c2="#4a5a72" />
-        <Dhow x={lerp(t, 0, end, 120, 470)} y={1080} s={0.62} t={t} sail="#f4e6c8" crew={2} />
+        <SunGlitter x={300} y={960} t={t} h={260} />
+        <FarShore x={620} y={968} w={460} c="#8a5a50" s={0.6} />
+        <Dhow x={lin(t, 0, end, 760, 900)} y={1010} s={0.26} t={t + 3} sail="#f0dcc0" crew={1} />
+        <Dhow x={lin(t, 0, end, 110, 330)} y={1085} s={0.6} t={t} sail="#f4e6c8" crew={2} />
+        <Jetty x={700} y={1225} t={t} s={0.75} />
         <Beach y={1250} />
-        <GulfHouse x={180} y={1340} s={0.55} />
-        <GulfHouse x={900} y={1330} s={0.5} tower={false} />
+        <Minaret x={330} y={1330} s={0.62} />
+        <GulfHouse x={180} y={1345} s={0.55} />
+        <GulfHouse x={880} y={1335} s={0.5} tower={false} />
+        <GulfHouse x={1010} y={1360} s={0.42} />
         <DatePalm x={70} y={1560} s={0.85} t={t} />
         <DatePalm x={1020} y={1540} s={0.95} t={t + 1} />
+        <DatePalm x={760} y={1420} s={0.55} t={t + 2} />
+        {[[250, 1640], [430, 1700], [690, 1660], [860, 1720]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><ellipse rx={14} ry={6} fill="#f4ead8" stroke={INK} strokeWidth={2} /><path d="M -10 0 q 10 -12 20 0" stroke="#c8a878" strokeWidth={2} fill="none" /></g>)}
         <ellipse cx={540} cy={1562} rx={70} ry={14} fill="#000" opacity={0.2} />
         <FlagPole x={540} y={1560} h={860} raise={1 - down * 0.85}><IranFlag w={340} t={t} /></FlagPole>
         <rect x={-100} y={-100} width={W + 200} height={H + 200} fill="#1a2440" opacity={down * 0.35} />
@@ -289,16 +351,27 @@ const S4: React.FC = () => {
   const t = useT();
   const a = cl(4), mapAt = wn(78) - 0.1, b = cl(5);
   if (t < mapAt) {
-    const dx = lerp(t, a, mapAt + 0.3, -300, 240);
+    const dx = lin(t, a - 0.2, mapAt + 0.2, -40, 300);
+    const bob = Math.sin((t + 2) * 2.4) * 4, rot = Math.sin((t + 2) * 1.9) * 1.6;
     return (
       <Stage>
-        <Sky top="#e07a48" bot="#f6d090" id="s4sky" />
-        <Sun x={820} y={820} r={100} c="#ffe0a0" />
-        <Sea y={900} t={t} c="#b8704a" c2="#5a3a3a" />
-        <Dhow x={dx - 380} y={1000} s={0.5} t={t} sail="#e8d8b8" crew={2} flag="#c4161c" />
-        <Dhow x={dx + 520} y={1040} s={0.55} t={t + 1} sail="#f0e0c0" crew={2} flag="#c4161c" />
-        <Dhow x={dx + 60} y={1280} s={1.0} t={t + 2} sail="#f6ead0" crew={3} flag="#c4161c" />
-        <g transform={`translate(${dx + 280} 1218)`}><At x={0} y={0} h={360}><Sheikh variant="fateh" mood="stern" sword blink={blinkAt(t, 1)} /></At></g>
+        <Sky top="#c8603e" bot="#f6d090" id="s4sky" />
+        <Sun x={820} y={840} r={100} c="#ffe0a0" />
+        <Clouds t={t} y={360} o={0.35} speed={8} color="#ffe6c8" />
+        <Gulls t={t} y={600} n={5} speed={46} c="#4a2a2a" />
+        <Sea y={900} t={t} c="#b8704a" c2="#4a3040" />
+        <SunGlitter x={820} y={900} t={t} h={300} c="#ffd890" />
+        <FarShore x={-40} y={906} w={520} c="#6a3a3a" s={0.55} />
+        <FarShore x={760} y={910} w={420} c="#7a4a44" s={0.4} />
+        {[0, 1, 2].map((i) => <Dhow key={i} x={dx * 0.4 + 200 + i * 260} y={935 + i * 6} s={0.18} t={t + i * 0.7} sail="#ead8b8" crew={1} flag="#c4161c" />)}
+        <Dhow x={dx - 330} y={1010} s={0.48} t={t} sail="#e8d8b8" crew={2} flag="#c4161c" />
+        <Dhow x={dx + 560} y={1050} s={0.55} t={t + 1} sail="#f0e0c0" crew={2} flag="#c4161c" />
+        <g transform={`translate(${dx + 200} ${1330 + bob}) rotate(${rot}) scale(1.12)`}>
+          <Dhow x={0} y={0} s={1.0} t={t + 2} sail="#f6ead0" crew={3} flag="#c4161c" noBob />
+          <At x={220} y={-62} h={360}><Sheikh variant="fateh" mood="stern" sword blink={blinkAt(t, 1)} /></At>
+        </g>
+        {[0, 1, 2].map((i) => <path key={i} d={`M ${dx - 160 - i * 140} ${1352 + i * 10} q 70 ${10 + i * 4} 150 2`} stroke="#f4e0c8" strokeWidth={6 - i} fill="none" opacity={0.45 - i * 0.12} />)}
+        {Array.from({ length: 7 }, (_, i) => { const x = ((i * 210 - t * 30) % 1300 + 1300) % 1300 - 110, y = 1500 + (i % 3) * 110; return <path key={i} d={`M ${x} ${y} q 40 -16 80 0 q 40 16 80 0`} stroke="#e8b890" strokeWidth={5} fill="none" opacity={0.35} />; })}
         <TopScrim o={0.55} h={720} />
         <YearCard x={540} y={380} k={pop(t, wn(64) - 0.1)} text="۱۱۶۲" />
         <NameCard x={540} y={580} k={pop(t, wn(76) - 0.1)} name="آل خلیفه" sub="قبیله‌ای عرب" />
@@ -907,7 +980,7 @@ const SCENE_LIST: [number, React.FC][] = [
 const SCENES: [number, number, React.FC][] = SCENE_LIST.map(([k, C], j) => {
   const nx = j + 1 < SCENE_LIST.length ? SCENE_LIST[j + 1][0] : -2;
   const a = k < 0 ? T0 : cl(k);
-  const b = nx === -2 ? V19_FRAMES / FPS + 1 : nx < 0 ? T0 : cl(nx);
+  const b = nx === -2 ? MAIN_FRAMES / FPS + 1 : nx < 0 ? T0 : cl(nx);
   return [a, b, C];
 });
 
@@ -960,9 +1033,12 @@ const Captions: React.FC<{ chunks?: Chunk[]; end?: number }> = ({ chunks = CHUNK
 
 export const V19: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
   <AbsoluteFill style={{ background: "#000" }}>
-    {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
-    <Captions />
-    {withAudio && <Audio src={staticFile("vo19/narration-insta.mp3")} />}
+    <Sequence from={0} durationInFrames={HOOK_FRAMES}><V19Hook0 /><Captions chunks={HOOK_CHUNKS} end={HOOK_LEN + 1} /></Sequence>
+    <Sequence from={HOOK_FRAMES}>
+      {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
+      <Captions />
+    </Sequence>
+    {withAudio && <Audio src={staticFile("vo19/narration-full.mp3")} />}
   </AbsoluteFill>
 );
 
