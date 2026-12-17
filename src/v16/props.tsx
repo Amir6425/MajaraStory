@@ -270,23 +270,23 @@ export const Pontoon: React.FC<{ y: number }> = ({ y }) => (
 );
 
 // ── 1977: the EgyptAir Boeing 707, Jerusalem and the Knesset ───────────────────────────────────────────────────────
-export const Boeing707: React.FC<{ x: number; y: number; s?: number; rot?: number; gear?: boolean }> = ({ x, y, s = 1, rot = 0, gear }) => (
+export const Boeing707: React.FC<{ x: number; y: number; s?: number; rot?: number; gear?: boolean; plain?: boolean }> = ({ x, y, s = 1, rot = 0, gear, plain }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
     {/* far wing and engines */}
     <path d="M 10 -6 L -90 -70 L -60 -70 L 70 -10 Z" fill="#c8ccd0" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
     {[-40, 10].map((ex, i) => <rect key={i} x={ex - 4} y={-46 + i * 16} width={46} height={16} rx={8} fill="#b8bcc0" stroke={INK} strokeWidth={3} />)}
     {/* fuselage */}
     <path d="M -300 -20 C -300 -40 -280 -46 -250 -46 L 230 -46 C 290 -46 320 -30 330 -10 C 320 10 290 14 230 14 L -250 14 C -280 14 -300 4 -300 -20 Z" fill="#f4f4f0" stroke={INK} strokeWidth={5} />
-    <path d="M -290 -8 H 320" stroke="#c8102e" strokeWidth={6} />
+    <path d="M -290 -8 H 320" stroke={plain ? "#2a6ab0" : "#c8102e"} strokeWidth={6} />
     <path d="M -290 0 H 318" stroke="#1a3a6a" strokeWidth={4} />
     {/* tail fin with the Horus falcon in a circle */}
-    <path d="M -230 -46 L -290 -160 L -250 -160 L -170 -46 Z" fill="#c8102e" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-    <circle cx={-252} cy={-110} r={20} fill="#fff" stroke={INK} strokeWidth={2} />
-    <path d="M -262 -104 Q -252 -126 -240 -112 L -246 -100 Z" fill="#1a3a6a" />
+    <path d="M -230 -46 L -290 -160 L -250 -160 L -170 -46 Z" fill={plain ? "#2a6ab0" : "#c8102e"} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    {!plain && <circle cx={-252} cy={-110} r={20} fill="#fff" stroke={INK} strokeWidth={2} />}
+    {!plain && <path d="M -262 -104 Q -252 -126 -240 -112 L -246 -100 Z" fill="#1a3a6a" />}
     <path d="M -230 -14 L -300 -40 L -280 -40 L -200 -16 Z" fill="#d8dce0" stroke={INK} strokeWidth={3} />
     {Array.from({ length: 22 }, (_, i) => <circle key={i} cx={-200 + i * 20} cy={-26} r={4.5} fill="#2a3a4a" />)}
     <path d="M 290 -36 L 316 -24 L 300 -20 Z" fill="#2a3a4a" />
-    <text x={20} y={-54} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={26} fill="#1a3a6a">EGYPTAIR</text>
+    {!plain && <text x={20} y={-54} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={26} fill="#1a3a6a">EGYPTAIR</text>}
     {/* near wing and engines */}
     <path d="M 60 -4 L -60 96 L -20 96 L 130 0 Z" fill="#dfe2e6" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
     {[-20, 40].map((ex, i) => <g key={i}><rect x={ex - 6} y={58 - i * 32} width={60} height={20} rx={10} fill="#c8ccd0" stroke={INK} strokeWidth={3} /><path d={`M ${ex + 16} ${58 - i * 32} l 10 -12`} stroke={INK} strokeWidth={3} /></g>)}
