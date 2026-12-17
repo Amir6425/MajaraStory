@@ -7,6 +7,7 @@ import {
   Backdrop, Beam, Cash, Civilian, CivilianAt, Farmhouse, H, Hideout, INK, Moon, Palace, Palm, Pistol, Place, SaddamAt, SoldierAt, Statue, W,
 } from "../v01/props";
 import { AUDIO_LEN, WORDS } from "./words";
+import { AUDIO_LEN2, SEGS, SUB_AT, WORDS2 } from "./words-yt2";
 
 // Video 18 — the capture of Saddam Hussein, English narration (YouTube). 1080x1920, 30 fps.
 // A different look from V01: a "case file" grade (cool, low-saturation, film grain), typewriter date stamps,
@@ -17,7 +18,10 @@ const fr = (t: number) => Math.round(t * FPS);
 export const TAIL = 0.5;
 export const V18_FRAMES = fr(AUDIO_LEN + TAIL);
 
-const useT = (t0: number) => t0 + useCurrentFrame() / FPS;
+// a scene's clock is the narration time of public/vo18/narration.mp3; in the re-cut a scene can start a little
+// earlier or later than its own t0, so the Sequence gives it the time it actually starts at
+const SceneT0 = React.createContext<number | null>(null);
+const useT = (t0: number) => (React.useContext(SceneT0) ?? t0) + useCurrentFrame() / FPS;
 const ease = Easing.bezier(0.45, 0, 0.25, 1);
 const lerp = (t: number, a: number, b: number, v0: number, v1: number) =>
   interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
@@ -201,7 +205,7 @@ const Card: React.FC<{ face: "back" | "man" | "saddam"; rank?: string; suit?: st
       <rect x={-78} y={-120} width={156} height={190} rx={8} fill={face === "saddam" ? "#8a9bb0" : "#9aa59a"} stroke={INK} strokeWidth={3} />
       <g clipPath={`url(#${id})`}>
         {face === "saddam"
-          ? <SaddamAt x={0} y={430} h={620} variant="uniform" mood="stern" />
+          ? <SaddamAt x={0} y={205} h={340} variant="uniform" mood="stern" />
           : <Place x={0} y={430} h={620}><Civilian kind={seed % 3 === 0 ? "elder" : seed % 3 === 1 ? "man" : "aide"} height={620} tone={seed} /></Place>}
       </g>
       <rect x={-78} y={84} width={156} height={30} fill="#e9e2cf" />
@@ -270,7 +274,7 @@ const S6: React.FC = () => {
           <text x={0} y={-410} textAnchor="middle" fontFamily={FONT_EN} fontSize={150} fill="#2a1d14" letterSpacing={10}>WANTED</text>
           <defs><clipPath id="wp6"><rect x={-230} y={-370} width={460} height={420} /></clipPath></defs>
           <rect x={-230} y={-370} width={460} height={420} fill="#9a8f7a" stroke={INK} strokeWidth={5} />
-          <g clipPath="url(#wp6)"><SaddamAt x={0} y={680} h={1000} variant="uniform" mood="stern" blink={blinkAt(t, 1)} /></g>
+          <g clipPath="url(#wp6)"><SaddamAt x={0} y={310} h={720} variant="uniform" mood="stern" blink={blinkAt(t, 1)} /></g>
           <text x={0} y={120} textAnchor="middle" fontFamily={FONT_TYPE} fontSize={46} fill="#2a1d14">SADDAM HUSSEIN</text>
           <text x={0} y={230} textAnchor="middle" fontFamily={FONT_EN} fontSize={74} fill="#8a1f18" opacity={lerp(t, 22.2, 22.5, 0, 1)}>REWARD</text>
           <text x={0} y={380} textAnchor="middle" fontFamily={FONT_EN} fontSize={132} fill="#1b5e2a" opacity={lerp(t, 22.8, 23.0, 0, 1)}>${v},000,000</text>
@@ -793,7 +797,7 @@ const STAMPS: [number, string][] = [
 // ─────────────────────────────── captions: 1–3 words, uppercase Oswald; the key word in black on a yellow box
 type Chunk = { a: number; b: number; words: string[]; key: number };
 const clean = (w: string) => w.replace(/["“”]/g, "");
-const CHUNKS: Chunk[] = (() => {
+const mkChunks = (WS: [number, number, string][]): Chunk[] => {
   const out: Chunk[] = [];
   let cur: [number, number, string][] = [];
   const flush = () => {
@@ -803,14 +807,15 @@ const CHUNKS: Chunk[] = (() => {
     out.push({ a: cur[0][0], b: cur[cur.length - 1][1], words, key });
     cur = [];
   };
-  for (const w of WORDS) {
+  for (const w of WS) {
     cur.push(w);
     const punct = /[,.:;!?]"?$/.test(w[2]);
     if (punct || cur.length >= 3 || w[1] - cur[0][0] > 1.0 || cur.map((x) => x[2]).join(" ").length > 15) flush();
   }
   flush();
   return out.map((c, i) => ({ ...c, b: i + 1 < out.length ? Math.min(out[i + 1].a, c.b + 0.7) : c.b + 0.6 }));
-})();
+};
+const CHUNKS: Chunk[] = mkChunks(WORDS);
 
 // stretches where the action sits at the bottom of the frame: captions move to the middle there
 const MID_CAPTIONS: [number, number][] = [[59.41, 63.35], [64.05, 67.0], [33.42, 36.6]];
@@ -836,10 +841,11 @@ const Captions: React.FC = () => {
 };
 
 // the case-file grade on top of everything: cool shadows, warm highlights, film grain, thin frame
-const Grade: React.FC = () => {
+const Grade: React.FC<{ stamps?: [number, string][]; until?: number }> = ({ stamps = STAMPS, until = 1e9 }) => {
   const f = useCurrentFrame();
   const t = f / FPS;
-  const st = [...STAMPS].reverse().find(([a]) => t >= a);
+  if (t >= until) return null;
+  const st = [...stamps].reverse().find(([a]) => t >= a);
   const sinceSt = st ? t - st[0] : 0;
   const n = st ? Math.min(st[1].length, Math.floor(sinceSt * 30)) : 0;
   return (
@@ -874,5 +880,109 @@ export const V18: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
     <Grade />
     <Captions />
     {withAudio && <Audio src={staticFile("vo18/narration.mp3")} />}
+  </AbsoluteFill>
+);
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// YouTube re-cut (V18-YT): the 1959 swim is told at the end, right before "Forty-four years after he swam…", as in
+// the Persian version; "He had disappeared like this once before." is dropped. Scenes keep their own clocks
+// (narration.mp3 time) and are placed where their audio now plays. Captions in the house style (white words, the
+// key word in yellow, black outline, no box). A "TheClippedHistory" tag shows top-left 5 s on / 5 s off. Ends on
+// a subscribe card with its own narrated line.
+const newT = (old: number) => {
+  for (const [a, b, n] of SEGS) if (old >= a - 1e-6 && old < b - 1e-6) return n + old - a;
+  for (const [a, b, n] of SEGS) if (Math.abs(old - b) < 1e-6) return n + b - a;
+  return -1;
+};
+const SCENES2: [number, number, React.FC][] = [
+  [0, 5.49, H1], [5.49, 8.63, H2], [8.63, 11.59, S3], [11.59, 15.65, S4], [15.65, 21.8, S5], [21.8, 24.8, S6],
+  [33.32, 37.77, S9], [37.77, 41.26, S10], [41.26, 44.1, S11], [44.1, 49.73, S12], [49.73, 56.19, S13], [56.19, 59.41, S14],
+  [59.41, 64.05, S15], [64.05, 71.73, S16], [71.73, 73.94, S17], [73.94, 78.28, S18],
+  [26.93, 33.32, S8], [78.28, AUDIO_LEN, S19],
+];
+const END_AT = newT(AUDIO_LEN);
+export const V18YT_FRAMES = fr(AUDIO_LEN2);
+const STAMPS2: [number, string][] = [
+  [0, "AD-DAWR, IRAQ · DEC 13, 2003"], [newT(8.63), "BAGHDAD · 1979–2003"], [newT(11.59), "IRAQ · SPRING 2003"], [newT(15.65), "IRAQ · APRIL 2003"],
+  [newT(21.8), "JULY 2003"], [newT(33.32), "TIKRIT REGION · 2003"], [newT(44.1), "OPERATION RED DAWN"], [newT(73.94), "BAGHDAD · DEC 14, 2003"],
+  [newT(26.93), "FLASHBACK · 1959"], [newT(78.28), "THE TIGRIS"],
+];
+const MID2: [number, number][] = [[newT(59.41), newT(63.35)], [newT(64.05), newT(67.0)], [newT(33.42), newT(36.6)]];
+const CHUNKS2 = mkChunks(WORDS2);
+const Captions2: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  const c = CHUNKS2.find((k) => t >= k.a && t < k.b);
+  if (!c) return null;
+  const s = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
+  const mid = MID2.some(([a, b]) => c.a >= a && c.a < b);
+  return (
+    <AbsoluteFill style={{ justifyContent: mid ? "center" : "flex-end", alignItems: "center", paddingBottom: mid ? 0 : 300 }}>
+      <div style={{ fontFamily: FONT_EN, fontSize: 76, lineHeight: 1.15, textAlign: "center", whiteSpace: "nowrap", textTransform: "uppercase", letterSpacing: 1,
+        transform: `scale(${s})`, WebkitTextStroke: "11px #000", paintOrder: "stroke fill", textShadow: "0 6px 0 rgba(0,0,0,0.4)" }}>
+        {c.words.map((w, i) => <span key={i} style={{ color: i === c.key ? "#ffcc33" : "#ffffff" }}>{w}{i < c.words.length - 1 ? " " : ""}</span>)}
+      </div>
+    </AbsoluteFill>
+  );
+};
+const YtIcon: React.FC<{ s?: number }> = ({ s = 1 }) => (
+  <svg width={68 * s} height={48 * s} viewBox="0 0 68 48"><rect x={0} y={0} width={68} height={48} rx={13} fill="#ff0000" /><path d="M 27 14 L 46 24 L 27 34 Z" fill="#fff" /></svg>
+);
+// channel tag: top-left, 5 s on, 5 s off
+const ChannelTag: React.FC<{ until: number }> = ({ until }) => {
+  const t = useCurrentFrame() / FPS;
+  if (t >= until) return null;
+  const ph = t % 10, o = ph < 5 ? Math.min(1, ph / 0.3, (5 - ph) / 0.3) : 0;
+  if (o <= 0) return null;
+  return (
+    <div style={{ position: "absolute", left: 50, top: 66, opacity: o, display: "flex", alignItems: "center", gap: 12, background: "rgba(0,0,0,0.5)",
+      padding: "8px 18px 8px 12px", borderRadius: 40, fontFamily: FONT_EN, fontSize: 34, color: "#fff", letterSpacing: 0.5 }}>
+      <YtIcon s={0.62} />TheClippedHistory
+    </div>
+  );
+};
+// end card: the YouTube logo, the channel name and a subscribe button that gets clicked on "subscribe"
+const SubCard: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = END_AT + f / FPS;
+  const wSub = WORDS2.find((w) => w[2] === "subscribe")?.[0] ?? SUB_AT + 1.4;
+  const inK = interpolate(t, [END_AT, END_AT + 0.4], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const click = t >= wSub + 0.25;
+  const press = interpolate(t, [wSub + 0.15, wSub + 0.25, wSub + 0.4], [1, 0.9, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const hx = interpolate(t, [wSub - 0.5, wSub + 0.2], [900, 470], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const hy = interpolate(t, [wSub - 0.5, wSub + 0.2], [1700, 1190], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const bell = click ? Math.sin((t - wSub - 0.3) * 30) * 18 * Math.max(0, 1 - (t - wSub - 0.3) * 1.5) : 0;
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 42%, #2a2e36 0%, #121418 60%, #08090b 100%)", alignItems: "center" }}>
+      <div style={{ position: "absolute", top: 520, transform: `scale(${0.6 + 0.4 * inK})`, opacity: inK, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <div style={{ width: 300, height: 300, borderRadius: 150, background: "#1d2026", border: "8px solid #ff0000", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 80px rgba(255,0,0,0.35)" }}>
+          <YtIcon s={2.9} />
+        </div>
+        <div style={{ marginTop: 50, fontFamily: FONT_EN, fontSize: 84, color: "#fff", letterSpacing: 1 }}>TheClippedHistory</div>
+        <div style={{ marginTop: 6, fontFamily: FONT_TYPE, fontSize: 38, color: "#b8bcc4" }}>@TheClippedHistory · History in minutes</div>
+        <div style={{ marginTop: 70, display: "flex", alignItems: "center", gap: 26, transform: `scale(${press})` }}>
+          <div style={{ fontFamily: FONT_EN, fontSize: 64, letterSpacing: 2, padding: "22px 64px", borderRadius: 60, color: click ? "#d8d8d8" : "#fff", background: click ? "#3a3d44" : "#ff0000",
+            boxShadow: click ? "none" : "0 8px 30px rgba(255,0,0,0.45)" }}>{click ? "SUBSCRIBED" : "SUBSCRIBE"}</div>
+          <svg width={86} height={86} viewBox="0 0 40 40" style={{ transform: `rotate(${bell}deg)`, opacity: click ? 1 : 0.35 }}>
+            <path d="M 20 5 C 13 5 10 10 10 16 V 24 L 6 29 H 34 L 30 24 V 16 C 30 10 27 5 20 5 Z" fill="#fff" /><circle cx={20} cy={33} r={4} fill="#fff" />
+          </svg>
+        </div>
+      </div>
+      <svg width={120} height={140} viewBox="0 0 60 70" style={{ position: "absolute", left: hx, top: hy, opacity: t > wSub - 0.5 && t < wSub + 1.6 ? 1 : 0 }}>
+        <path d="M 18 4 C 18 0 26 0 26 4 V 30 C 26 26 34 26 34 30 C 34 26 42 26 42 31 C 42 27 50 27 50 32 V 50 C 50 62 42 68 32 68 C 22 68 16 62 10 52 L 4 40 C 2 36 8 32 12 36 L 18 44 Z" fill="#fff" stroke="#000" strokeWidth={3} strokeLinejoin="round" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+export const V18YT: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    {SCENES2.map(([a, b, C], i) => {
+      const n = newT(a), from = fr(n), dur = fr(n + (b - a)) - from;
+      return <Sequence key={i} from={from} durationInFrames={dur}><SceneT0.Provider value={a}><C /></SceneT0.Provider></Sequence>;
+    })}
+    <Grade stamps={STAMPS2} until={END_AT} />
+    <Sequence from={fr(END_AT)}><SubCard /></Sequence>
+    <Captions2 />
+    <ChannelTag until={END_AT} />
+    {withAudio && <Audio src={staticFile("vo18/narration-yt2.mp3")} />}
   </AbsoluteFill>
 );

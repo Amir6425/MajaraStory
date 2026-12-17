@@ -26,7 +26,7 @@ import { SadatSheet, SADAT_SHEET } from "./characters/SadatSheet";
 import { MojahedinSheet, MOJAHEDIN_SHEET } from "./characters/MojahedinSheet";
 import { V16, V16_FRAMES, V16_FRAMES_YT } from "./v16/Video";
 import { V17, V17_FRAMES, V17_FRAMES_YT } from "./v17/Video";
-import { V18, V18_FRAMES } from "./v18/Video";
+import { V18, V18_FRAMES, V18YT, V18YT_FRAMES } from "./v18/Video";
 import { BahrainSheet, BAHRAIN_SHEET } from "./characters/BahrainSheet";
 import { V19, V19_FRAMES, V19Hook, V19_HOOK_FRAMES } from "./v19/Video";
 import { V16Cover } from "./v16/Cover";
@@ -148,6 +148,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V19-Hook" component={V19Hook} width={1080} height={1920} fps={30} durationInFrames={V19_HOOK_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Bahrain-Sheet" component={BahrainSheet} width={BAHRAIN_SHEET.w} height={BAHRAIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V18-Saddam-EN" component={V18} width={1080} height={1920} fps={30} durationInFrames={V18_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V18-YT" component={V18YT} width={1080} height={1920} fps={30} durationInFrames={V18YT_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V16-Sadat-YT" component={V16} width={1080} height={1920} fps={30} durationInFrames={V16_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="Mojahedin-Sheet" component={MojahedinSheet} width={MOJAHEDIN_SHEET.w} height={MOJAHEDIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Sadat-Sheet" component={SadatSheet} width={SADAT_SHEET.w} height={SADAT_SHEET.h} fps={30} durationInFrames={1} />
