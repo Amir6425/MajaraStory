@@ -241,6 +241,99 @@ const Split: React.FC<{ t: number; a: number; title?: boolean; dy?: number }> = 
   );
 };
 
+// ── detail pieces ───────────────────────────────────────────────────────────────────────────────────────────────
+const Gull: React.FC<{ x: number; y: number; t: number; s?: number; seed?: number; c?: string }> = ({ x, y, t, s = 1, seed = 0, c = "#f4f4f0" }) => {
+  const f = Math.sin(t * 9 + seed) * 16;
+  return <path transform={`translate(${x} ${y}) scale(${s})`} d={`M -40 ${-f} Q -20 ${-12 - f * 0.4} 0 0 Q 20 ${-12 - f * 0.4} 40 ${-f}`} stroke={c} strokeWidth={6} fill="none" strokeLinecap="round" />;
+};
+const Gulls: React.FC<{ t: number; y: number; n?: number; c?: string; speed?: number }> = ({ t, y, n = 5, c, speed = 40 }) => (
+  <g>{Array.from({ length: n }, (_, i) => <Gull key={i} x={((i * 233 + t * (speed + i * 6)) % 1300) - 110} y={y + ((i * 67) % 140) + Math.sin(t * 1.3 + i) * 12} t={t} s={0.6 + (i % 3) * 0.2} seed={i * 1.7} c={c} />)}</g>
+);
+// a Bosphorus ferry, bow to the right (+x)
+const Ferry: React.FC<{ x: number; y: number; s?: number; t?: number; night?: boolean }> = ({ x, y, s = 1, t = 0, night }) => (
+  <g transform={`translate(${x} ${y + Math.sin(t * 1.6) * 4}) scale(${s})`}>
+    <path d="M -200 -40 L 210 -40 L 180 20 L -180 20 Z" fill={night ? "#cfd4dc" : "#f4f4f0"} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+    <rect x={-150} y={-90} width={290} height={50} fill={night ? "#d8dce4" : "#fbfbf8"} stroke={INK} strokeWidth={5} />
+    {Array.from({ length: 7 }, (_, i) => <rect key={i} x={-136 + i * 40} y={-78} width={26} height={24} fill={night ? "#ffd27a" : "#3a5a7a"} stroke={INK} strokeWidth={2} />)}
+    <rect x={-20} y={-150} width={40} height={60} fill="#1a1a1a" stroke={INK} strokeWidth={4} /><rect x={-20} y={-150} width={40} height={14} fill="#c4161c" />
+    <path d="M -180 -2 H 190" stroke="#2a4a7a" strokeWidth={6} />
+    <path d={`M -200 22 q 40 ${6 + Math.sin(t * 4) * 3} 80 0 t 80 0 t 80 0 t 80 0 t 80 0`} stroke="#fff" strokeWidth={4} fill="none" opacity={0.7} />
+  </g>
+);
+// chimney smoke curling up
+const Puff: React.FC<{ x: number; y: number; t: number; c?: string; o?: number }> = ({ x, y, t, c = "#8a8a8a", o = 0.45 }) => (
+  <g>{Array.from({ length: 5 }, (_, i) => { const k = ((t * 0.5 + i / 5) % 1); return <circle key={i} cx={x + Math.sin(k * 6 + i) * 14 + k * 30} cy={y - k * 180} r={12 + k * 34} fill={c} opacity={o * (1 - k)} />; })}</g>
+);
+// a helicopter, nose right (+x), rotor blur and a blinking light
+const Heli: React.FC<{ x: number; y: number; s?: number; t: number }> = ({ x, y, s = 1, t }) => (
+  <g transform={`translate(${x} ${y + Math.sin(t * 2) * 6}) scale(${s})`}>
+    <path d="M -230 -10 L -90 -14 L -90 6 L -230 0 Z" fill="#1a1e24" stroke={INK} strokeWidth={4} />
+    <path d="M -240 -40 L -222 -40 L -214 10 L -232 10 Z" fill="#1a1e24" />
+    <path d="M -110 -50 Q -110 -80 -40 -80 L 60 -80 Q 130 -70 140 -10 Q 140 30 80 34 L -90 34 Q -116 30 -110 -50 Z" fill="#2a3038" stroke={INK} strokeWidth={5} />
+    <path d="M 60 -66 Q 118 -58 126 -14 L 60 -14 Z" fill="#6a8aa8" opacity={0.8} />
+    <path d="M -80 52 H 110 M -50 34 V 52 M 70 34 V 52" stroke="#1a1e24" strokeWidth={6} />
+    <rect x={-10} y={-96} width={20} height={16} fill="#1a1e24" />
+    <ellipse cx={0} cy={-100} rx={210} ry={10} fill="#9aa4b0" opacity={0.35 + 0.2 * Math.sin(t * 40)} />
+    <circle cx={-230} cy={-44} r={7} fill="#ff3a2a" opacity={Math.sin(t * 6) > 0 ? 1 : 0.15} />
+  </g>
+);
+const Searchlight: React.FC<{ x: number; y: number; t: number; seed?: number; o?: number }> = ({ x, y, t, seed = 0, o = 0.14 }) => {
+  const a = Math.sin(t * 0.7 + seed) * 22 - 90;
+  return <path d="M 0 0 L -60 -1400 L 60 -1400 Z" transform={`translate(${x} ${y}) rotate(${a + 90})`} fill="#e8f0ff" opacity={o} />;
+};
+const Confetti: React.FC<{ t: number; t0: number; n?: number }> = ({ t, t0, n = 40 }) => t > t0 ? (
+  <g>{Array.from({ length: n }, (_, i) => { const k = t - t0, x = (i * 97) % 1080 + Math.sin(k * 2 + i) * 30, y = -40 + k * (260 + (i % 5) * 60) - ((i * 53) % 300); return y > -40 && y < 1500 ? <rect key={i} x={x} y={y} width={16} height={10} fill={["#e30a17", "#fff", "#ffcc33", "#1f6aa8"][i % 4]} transform={`rotate(${k * 200 + i * 30} ${x} ${y})`} /> : null; })}</g>
+) : null;
+const Motes: React.FC<{ t: number; x0: number; x1: number; y0: number; y1: number; n?: number; c?: string }> = ({ t, x0, x1, y0, y1, n = 24, c = "#fff8e0" }) => (
+  <g>{Array.from({ length: n }, (_, i) => { const k = (t * 0.06 + i / n) % 1; return <circle key={i} cx={x0 + ((i * 131) % (x1 - x0)) + Math.sin(t + i) * 10} cy={y1 - k * (y1 - y0)} r={2 + (i % 3)} fill={c} opacity={0.5 * Math.sin(k * Math.PI)} />; })}</g>
+);
+// a mosque dome that turns into a soldier's helmet (0..1)
+const DomeHelmet: React.FC<{ x: number; y: number; k: number; s?: number }> = ({ x, y, k, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g opacity={1 - k}>
+      <rect x={-90} y={-20} width={180} height={40} fill="#d8c8a8" stroke={INK} strokeWidth={5} />
+      <path d="M -80 -20 A 80 80 0 0 1 80 -20 Z" fill="#5a8a9a" stroke={INK} strokeWidth={5} />
+      <path d="M 0 -100 V -128" stroke="#d4af37" strokeWidth={6} /><path d="M -10 -136 a 10 10 0 1 0 20 0" fill="none" stroke="#d4af37" strokeWidth={5} />
+    </g>
+    <g opacity={k}>
+      <path d="M -96 10 C -96 -100 96 -100 96 10 Z" fill="#4a5a32" stroke={INK} strokeWidth={6} />
+      <rect x={-110} y={4} width={220} height={22} rx={8} fill="#3a4a22" stroke={INK} strokeWidth={5} />
+      {Array.from({ length: 5 }, (_, i) => <ellipse key={i} cx={-60 + i * 30} cy={-40 + (i % 2) * 24} rx={14} ry={8} fill="#2e3a1e" opacity={0.7} />)}
+    </g>
+  </g>
+);
+const Tally: React.FC<{ x: number; y: number; n: number }> = ({ x, y, n }) => (
+  <g stroke="#cfc8b8" strokeWidth={5} strokeLinecap="round" opacity={0.6}>
+    {Array.from({ length: n }, (_, i) => { const g = Math.floor(i / 5), r = i % 5, gx = x + g * 70; return r < 4 ? <path key={i} d={`M ${gx + r * 12} ${y} v 50`} /> : <path key={i} d={`M ${gx - 6} ${y + 40} L ${gx + 46} ${y + 8}`} />; })}
+  </g>
+);
+const StudioCam: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M -10 0 L -90 260 M 10 0 L 90 260 M 0 0 V 270" stroke="#2a2a2e" strokeWidth={10} />
+    <rect x={-130} y={-120} width={220} height={120} rx={14} fill="#2a2c32" stroke={INK} strokeWidth={6} />
+    <rect x={90} y={-100} width={70} height={80} rx={10} fill="#1a1a1e" stroke={INK} strokeWidth={5} />
+    <circle cx={-100} cy={-100} r={9} fill="#ff2a2a" />
+  </g>
+);
+const YesMeter: React.FC<{ x: number; y: number; k: number; v: number }> = ({ x, y, k, v }) => k > 0 ? (
+  <g transform={`translate(${x} ${y}) scale(${k})`}>
+    <rect x={-400} y={-50} width={800} height={100} rx={20} fill="#c4161c" stroke={INK} strokeWidth={6} />
+    <rect x={-400} y={-50} width={800 * v} height={100} rx={20} fill="#1f8a3a" />
+    <rect x={-400} y={-50} width={800} height={100} rx={20} fill="none" stroke={INK} strokeWidth={6} />
+    <path d="M 0 -70 V 70" stroke="#fff" strokeWidth={4} strokeDasharray="10 8" />
+    <Txt x={-220} y={18} s={50} fill="#fff">{`بله ${String(Math.round(v * 100)).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d])}٪`}</Txt>
+    <Txt x={260} y={18} s={50} fill="#fff">نه</Txt>
+  </g>
+) : null;
+const Palace: React.FC<{ y: number; c: string }> = ({ y, c }) => (
+  <g>
+    <rect x={120} y={y - 260} width={840} height={260} fill={c} />
+    {Array.from({ length: 14 }, (_, i) => <rect key={i} x={150 + i * 58} y={y - 220} width={30} height={200} fill="#000" opacity={0.2} />)}
+    <rect x={380} y={y - 340} width={320} height={80} fill={c} />
+    <rect x={90} y={y - 280} width={900} height={24} fill={c} />
+  </g>
+);
+
 // ── S0 «اردوغان چجوری از نون‌فروشی رسید به ریاست‌جمهوری؟» — split frame, title.
 const S0: React.FC = () => {
   const t = useT();
