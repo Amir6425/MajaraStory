@@ -32,6 +32,8 @@ import { V19, V19_FRAMES, V19Hook, V19_HOOK_FRAMES } from "./v19/Video";
 import { V16Cover } from "./v16/Cover";
 import { V17Cover } from "./v17/Cover";
 import { V19Cover } from "./v19/Cover";
+import { ErdoganSheet } from "./characters/ErdoganSheet";
+import { V20, V20_FRAMES, V20Cover } from "./v20/Video";
 import { V18Cover } from "./v18/Cover";
 import { CHBanner, CHLogo, CHWatermark } from "./brand/ClippedHistory";
 import { HashashinSheet, HASHASHIN_SHEET } from "./characters/HashashinSheet";
@@ -156,6 +158,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V17-Mojahedin-YT" component={V17} width={1080} height={1920} fps={30} durationInFrames={V17_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="V19-Bahrain" component={V19} width={1080} height={1920} fps={30} durationInFrames={V19_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V19-Hook" component={V19Hook} width={1080} height={1920} fps={30} durationInFrames={V19_HOOK_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V20-Erdogan" component={V20} width={1080} height={1920} fps={30} durationInFrames={V20_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V20-Cover" component={V20Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Bahrain-Sheet" component={BahrainSheet} width={BAHRAIN_SHEET.w} height={BAHRAIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V18-Saddam-EN" component={V18} width={1080} height={1920} fps={30} durationInFrames={V18_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V18-YT" component={V18YT} width={1080} height={1920} fps={30} durationInFrames={V18YT_FRAMES} defaultProps={{ withAudio: true }} />
@@ -178,6 +182,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Gaddafi-Sheet" component={GaddafiSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
     <Composition id="Libya-Sheet" component={LibyaSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
     <Composition id="Raid-Sheet" component={RaidSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
+    <Composition id="Erdogan-Sheet" component={ErdoganSheet} width={2160} height={1740} fps={30} durationInFrames={1} />
     {/* your videos */}
   </>
 );
