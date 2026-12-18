@@ -67,6 +67,7 @@ import { V10, V10_FRAMES, V10_FRAMES_YT } from "./v10/Video";
 import { V10Cover } from "./v10/Cover";
 import { RazeWM } from "./brand/RazeWM";
 import { HAMDEL_FRAMES, HamdelSponsor } from "./sponsor/Hamdel";
+import { OUTRO_INSTA_FRAMES, OUTRO_YT_EN_FRAMES, OUTRO_YT_FA_FRAMES, OutroInsta, OutroYTEn, OutroYTFa } from "./brand/Outros";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -147,6 +148,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CH-Logo" component={CHLogo} width={800} height={800} fps={30} durationInFrames={1} />
     <Composition id="CH-Banner" component={CHBanner} width={2560} height={1440} fps={30} durationInFrames={1} />
     <Composition id="CH-Watermark" component={CHWatermark} width={300} height={300} fps={30} durationInFrames={1} />
+    <Composition id="Outro-Insta" component={OutroInsta} width={1080} height={1920} fps={30} durationInFrames={OUTRO_INSTA_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="Outro-YT-FA" component={OutroYTFa} width={1080} height={1920} fps={30} durationInFrames={OUTRO_YT_FA_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="Outro-YT-EN" component={OutroYTEn} width={1080} height={1920} fps={30} durationInFrames={OUTRO_YT_EN_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V16-Sadat" component={V16} width={1080} height={1920} fps={30} durationInFrames={V16_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V17-Mojahedin" component={V17} width={1080} height={1920} fps={30} durationInFrames={V17_FRAMES} defaultProps={{ withAudio: true, version: "insta" as const }} />
     <Composition id="V17-Mojahedin-YT" component={V17} width={1080} height={1920} fps={30} durationInFrames={V17_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
