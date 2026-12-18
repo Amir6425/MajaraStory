@@ -358,8 +358,10 @@ const S1: React.FC = () => {
       <Bg id="s1sky" c={["#f0a060", "#f6d4a0", "#d8b088"]} />
       <circle cx={760} cy={720} r={120} fill="#fff0c0" opacity={0.9} />
       <g transform={`translate(540 960) scale(${z}) translate(-540 -960)`}>
-        <Istanbul y={880} c="#6a4a5a" />
+        <Istanbul y={880} c="#6a4a5a" lit={lin(t, a + 1, a + 3, 0, 0.7)} />
         <Sea y={880} t={t} c="#c88a6a" c2="#8a5a5a" />
+        <Ferry x={lerp(t, a, lineEnd(1) + 1, 80, 520)} y={960} s={0.55} t={t} />
+        <Gulls t={t} y={430} n={6} c="#3a2a2a" speed={30} />
         {/* the poor quarter: crooked little houses on the slope */}
         {Array.from({ length: 7 }, (_, i) => {
           const x = -40 + i * 165, h = 220 + ((i * 61) % 120), y = 1460;
@@ -368,6 +370,7 @@ const S1: React.FC = () => {
             <path d={`M ${x - 14} ${y - h} L ${x + 85} ${y - h - 70} L ${x + 184} ${y - h} Z`} fill="#9a4a2a" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
             <rect x={x + 26} y={y - h + 50} width={44} height={54} fill="#ffd27a" opacity={lin(t, a + 1, a + 3, 0.2, 0.9)} stroke={INK} strokeWidth={3} />
             <rect x={x + 100} y={y - 120} width={46} height={120} fill="#5a3a22" stroke={INK} strokeWidth={4} />
+            {i % 3 === 1 && <g><rect x={x + 120} y={y - h - 60} width={26} height={50} fill="#7a4a2a" stroke={INK} strokeWidth={3} /><Puff x={x + 133} y={y - h - 66} t={t + i} c="#9a8a8a" o={0.35} /></g>}
             {i % 2 === 0 && <path d={`M ${x + 170} ${y - h + 40} Q ${x + 250} ${y - h + 70} ${x + 330} ${y - h + 40}`} stroke="#5a4a3a" strokeWidth={3} fill="none" />}
             {i % 2 === 0 && [0, 1, 2].map((q) => <rect key={q} x={x + 190 + q * 40} y={y - h + 48 + Math.abs(q - 1) * -6} width={26} height={36} fill={["#f4f0e4", "#7aa0c8", "#e28a6a"][q]} stroke={INK} strokeWidth={2} />)}
           </g>;
@@ -394,6 +397,11 @@ const S2: React.FC = () => {
     <Stage>
       <Bg id="s2sky" c={["#9cc8e8", "#e8f0f0"]} />
       <OldStreet t={t} />
+      <Gulls t={t} y={160} n={4} c="#5a5a6a" />
+      <path d="M -20 300 Q 540 380 1100 290" stroke="#4a3a2a" strokeWidth={4} fill="none" />
+      {[[80, "#e2372b"], [200, "#f4f0e4"], [330, "#3a7ac8"], [460, "#f2c84a"], [640, "#f4f0e4"], [790, "#7aa04a"], [940, "#e28a6a"]].map(([lx, c], i) => { const ly = 300 + 80 * (1 - Math.pow(((lx as number) - 540) / 560, 2)) - 6; return <path key={i} d={`M ${(lx as number) - 34} ${ly} h 68 l ${-4 + Math.sin(t * 2 + i) * 4} 86 h -60 Z`} fill={c as string} stroke={INK} strokeWidth={3} strokeLinejoin="round" />; })}
+      <g transform="translate(930 1412)"><ellipse cx={0} cy={0} rx={46} ry={26} fill="#3a3a3a" /><circle cx={-40} cy={-30} r={24} fill="#3a3a3a" /><path d="M -58 -50 l 6 -22 l 10 18 M -30 -52 l 4 -22 l 10 18" fill="#3a3a3a" /><path d={`M 44 0 q 40 ${-30 + Math.sin(t * 3) * 14} 20 -60`} stroke="#3a3a3a" strokeWidth={10} fill="none" strokeLinecap="round" /><circle cx={-48} cy={-32} r={4} fill="#ffd23a" /><circle cx={-32} cy={-32} r={4} fill="#ffd23a" /></g>
+      <Puff x={x - 30} y={1450 - bob - 1000} t={t} c="#fff8e8" o={0.35} />
       <At x={x} y={1450 - bob} h={980} rot={Math.sin(t * 7) * 2}><Erdogan variant="boy" tray jug mood="smile" talk={talking(t, wn(32), wn(36) + 0.6) * 0.8} blink={blinkAt(t, 1)} /></At>
       <TopScrim o={0.35} h={560} />
       <Bubble x={x + 200} y={330} k={pop(t, wn(32) - 0.15)} text="نونِ کنجدی!" s={56} dir={-1} />
@@ -417,9 +425,13 @@ const S3: React.FC = () => {
       <Bg id="s3sky" c={["#8ac0e8", "#dcecf0"]} />
       <rect x={-100} y={1060} width={W + 200} height={900} fill="#8aa84a" />
       <path d="M -100 1060 H 1180" stroke="#f4f4ec" strokeWidth={8} />
+      <circle cx={880} cy={260} r={80} fill="#fff4c8" opacity={0.9} />
+      <rect x={-50} y={990} width={W + 100} height={70} fill="#6a5a4a" />
+      {Array.from({ length: 14 }, (_, i) => <g key={i} transform={`translate(${560 + i * 40} ${1000 + Math.abs(Math.sin(t * 6 + i)) * -6})`}><circle cx={0} cy={-34} r={14} fill={["#c89a78", "#e2b896", "#a87a58"][i % 3]} stroke={INK} strokeWidth={2} /><rect x={-14} y={-20} width={28} height={30} rx={8} fill={["#c4161c", "#f4f4f0", "#2a4a8a", "#3a3a3a"][i % 4]} stroke={INK} strokeWidth={2} /></g>)}
       <path d="M 120 1060 V 760 H 520 V 1060" fill="none" stroke="#f4f4ec" strokeWidth={14} />
       {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${120 + i * 50} 760 V 1060`} stroke="#fff" strokeWidth={2} opacity={0.4} />)}
       {Array.from({ length: 30 }, (_, i) => <path key={i} d={`M ${(i * 71) % 1080} ${1100 + ((i * 53) % 380)} l 6 -16 l 6 16`} stroke="#5a7a2a" strokeWidth={3} fill="none" />)}
+      {kick > 0 && <g opacity={1 - lin(t, a + 0.5, a + 1.3, 0, 1)}>{[0, 1, 2].map((i) => <circle key={i} cx={470 + i * 30 + lin(t, a + 0.4, a + 1.3, 0, 40)} cy={1420 - i * 12} r={20 + lin(t, a + 0.4, a + 1.3, 0, 30)} fill="#c8b48a" opacity={0.6} />)}</g>}
       <At x={360} y={1450} h={960} rot={kick > 0 && kick < 1 ? -4 : 0}><Erdogan variant="player" mood="smile" wave={kick > 0 && kick < 1 ? 0.3 : 0} blink={blinkAt(t, 2)} /></At>
       <g transform={`translate(${bx} ${by}) rotate(${t * 400})`}>
         <circle r={46} fill="#fff" stroke={INK} strokeWidth={6} />
@@ -445,9 +457,12 @@ const S4: React.FC = () => {
       <Bg id="s4sky" c={["#6ab0e8", "#e4f0f4"]} />
       <Istanbul y={1000} c="#7a8aa0" />
       <Sea y={1000} t={t} />
+      <Ferry x={lerp(t, a - 1, lineEnd(4) + 1, -200, 1300)} y={1090} s={0.6} t={t} />
+      <Gulls t={t} y={620} n={6} />
       <Rays x={540} y={900} t={t} c="#fff4c8" o={0.12} />
       <At x={540} y={1430} h={1000}><Erdogan variant="suit" mood="smile" wave={lerp(t, wn(57), wn(57) + 0.4, 0, 0.85) + Math.sin(t * 6) * 0.05 * (t > wn(57) ? 1 : 0)} blink={blinkAt(t, 2)} /></At>
       <Crowd y={1500} rows={2} n={9} s={0.9} t={t} cheer={fade(t, wn(57), wn(57) + 0.3)} />
+      <Confetti t={t} t0={wn(57)} n={50} />
       <TopScrim o={0.45} h={600} />
       <YearCard x={540} y={360} k={pop(t, a + 0.02)} text="۱۹۹۴" s={0.9} />
       <Badge x={540} y={560} k={pop(t, wn(57) - 0.1)} text="شهردارِ استانبول" bg="#1f6aa8" s={58} />
@@ -464,12 +479,15 @@ const S5: React.FC = () => {
   return (
     <Stage>
       <Bg id="s5sky" c={["#2a2040", "#6a3a4a", "#c06a4a"]} />
+      <Searchlight x={200} y={1300} t={t} o={0.1} /><Searchlight x={880} y={1300} t={t} seed={2} o={0.1} />
       <Istanbul y={1100} c="#2a1e2c" lit={0.6} />
+      {[150, 930].map((fx, i) => <Flag key={fx} x={fx - 90} y={720} w={180} t={t + i} />)}
       <At x={540} y={1380} h={900}><Erdogan variant="suit" mood="stern" talk={talking(t, wn(75), wn(82) + 0.5)} wave={t > wn(79) ? 0.35 : 0} blink={blinkAt(t, 3)} /></At>
       <Podium x={540} y={1470} s={1.25} />
       <Crowd y={1560} rows={2} n={10} s={0.95} t={t} dark />
       <TopScrim o={0.5} h={760} />
       <YearCard x={540} y={290} k={pop(t, a + 0.02) * (1 - fade(t, wn(75) - 0.25, wn(75) - 0.05))} text="۱۹۹۷" s={0.85} />
+      <g opacity={fade(t, wn(80) - 0.2, wn(80) + 0.1)}><circle cx={870} cy={1060} r={120} fill="#f4efe2" stroke={INK} strokeWidth={6} opacity={0.95} /><DomeHelmet x={870} y={1100} k={lin(t, wn(81) - 0.1, wn(81) + 0.5, 0, 1)} s={0.85} /></g>
       <Quote x={540} y={330} k={pop(t, wn(75) - 0.2, 0.3)} t={t} lines={[["مسجدها پادگانِ ما", wn(75) - 0.15], ["گنبدها کلاه‌خودِ ما", wn(80) - 0.1]]} />
       <Vignette o={0.4} />
     </Stage>
@@ -491,6 +509,7 @@ const S6: React.FC = () => {
         <Bg id="s6bg" c={["#5a3a24", "#2a1a10"]} />
         {Array.from({ length: 9 }, (_, i) => <rect key={i} x={-20 + i * 130} y={0} width={90} height={1100} fill="#6a4a30" opacity={0.6} />)}
         <Flag x={40} y={380} w={260} t={0} pole={false} />
+        <g transform="translate(860 520)" stroke="#d8b048" strokeWidth={8} fill="none"><path d="M 0 -120 V 100 M -110 -80 H 110 M -60 120 H 60" /><path d="M -110 -80 L -150 10 H -70 Z M 110 -80 L 70 10 H 150 Z" fill="#d8b048" opacity={0.85} /><circle cx={0} cy={-130} r={14} fill="#d8b048" /></g>
         <At x={540} y={1240} h={860}><Judge mood="stern" talk={talking(t, a, wn(88)) * 0.5} blink={blinkAt(t, 1)} /></At>
         <rect x={-50} y={1000} width={W + 100} height={500} fill="#7a4a28" stroke={INK} strokeWidth={8} />
         <path d="M -50 1060 H 1130" stroke="#5a3418" strokeWidth={6} />
@@ -520,6 +539,9 @@ const S7: React.FC = () => {
       <rect x={430} y={360} width={220} height={180} fill="#8ab0d0" opacity={0.75} stroke={INK} strokeWidth={6} />
       {[470, 520, 570, 620].map((x) => <rect key={x} x={x - 6} y={360} width={12} height={180} fill="#2a2a2e" />)}
       <path d="M 430 540 L 250 1450 L 950 1450 L 650 540 Z" fill="#cfe0f0" opacity={0.12} />
+      <Motes t={t} x0={330} x1={820} y0={560} y1={1400} n={28} />
+      <Tally x={90} y={700} n={Math.round(lin(t, a, lineEnd(7), 12, 24))} />
+      <Tally x={760} y={820} n={15} />
       <rect x={-50} y={1450} width={W + 100} height={600} fill="#1a1a1e" />
       <rect x={280} y={1240} width={520} height={60} fill="#3a3a40" stroke={INK} strokeWidth={5} />
       <At x={540} y={1450 + lerp(t, a, a + 1.4, 0, 30)} h={lerp(t, a, a + 1.4, 920, 900)}><Erdogan variant="suit" mood="scared" look={-0.5} blink={blinkAt(t, 4)} /></At>
@@ -547,6 +569,8 @@ const S8: React.FC = () => {
       <Bulb x={720} y={640} s={1.15} on={on} t={t} />
       <At x={lerp(t, a + 0.4, wn(109), 260, 560)} y={1450} h={lerp(t, a + 0.4, wn(109), 820, 960)} opacity={fade(t, a + 0.35, a + 0.6)}><Erdogan variant="suit" mood={on > 0.5 ? "smile" : "neutral"} look={on > 0.5 ? 0.6 : 0} blink={blinkAt(t, 2)} /></At>
       <rect x={-50} y={1450} width={W + 100} height={600} fill="#2a2a30" />
+      <g opacity={on}><Crowd y={1560} rows={2} n={10} s={0.85} t={t} cheer={on} /></g>
+      <Confetti t={t} t0={wn(111)} n={30} />
       <TopScrim o={0.3} h={360} />
       <Badge x={540} y={250} k={pop(t, wn(110) - 0.05) * (out > 0 ? 1 : 1)} text="حزبِ جدید" bg="#f2a516" fg={INK} s={64} />
       <Vignette o={0.4} />
@@ -568,6 +592,7 @@ const S9: React.FC = () => {
         {[0, 1, 2, 3, 4].map((i) => { const t0 = a + 0.2 + i * 0.35, y = lin(t, t0, t0 + 0.6, 500, 1040); const vis = t > t0 && y < 1040; return vis ? <Ballot key={i} x={500 + (i % 2) * 60} y={y} rot={(i % 3 - 1) * 12} s={0.7} text="رأی" /> : null; })}
         <BallotBox x={520} y={1400} s={2.2} />
         <Badge x={540} y={700} k={pop(t, wn(121) - 0.1)} text="برنده!" bg="#1f8a3a" s={74} />
+        <Confetti t={t} t0={wn(121)} n={40} />
       </g>
       {sw > 0 && <g opacity={sw} transform={`translate(${(1 - sw) * 300} 0)`}>
         <rect x={-50} y={1060} width={W + 100} height={900} fill="#8a6a4a" />
@@ -635,12 +660,14 @@ const S11: React.FC = () => {
       <Bg id="s11bg" c={["#2a3a5a", "#101828"]} />
       <g opacity={1 - sw}>
         <At x={300} y={1450} h={lerp(t, a, wn(146), 940, 960)}><Erdogan variant="suit" mood="neutral" blink={blinkAt(t, 3)} /></At>
+        {Array.from({ length: n - 1 }, (_, i) => { const t0 = a + (i / 10) * (wn(143) + 0.2 - a), k = lin(t, t0, t0 + 0.8, 0, 1); return k > 0 && k < 1 ? <g key={i} opacity={1 - k} transform={`translate(${760 + k * 300} ${900 - k * 500}) rotate(${k * 120})`}><rect x={-140} y={-80} width={280} height={240} fill="#f4efe2" stroke={INK} strokeWidth={5} /></g> : null; })}
         <Calendar x={760} y={900} k={pop(t, a)} text={fa(n)} />
         <Badge x={760} y={1150} k={pop(t, wn(143) - 0.05)} text="سال" bg="#1d1512" fg="#ffcc33" s={56} />
       </g>
       {sw > 0 && <g opacity={sw}>
         <Bg id="s11b" c={["#8a1a20", "#2a060a"]} />
         <Rays x={540} y={900} t={t} c="#ffd27a" o={0.2} />
+        <Palace y={1300} c="#5a0e14" />
         <Flag x={340} y={420} w={400} t={t} pole={false} />
         <At x={540} y={1450} h={1020}><Erdogan variant="old" mood="stern" sash blink={blinkAt(t, 1)} /></At>
         <Badge x={540} y={330} k={pop(t, wn(148) - 0.05)} text="رئیس‌جمهور" bg="#ffcc33" fg={INK} s={70} />
@@ -663,8 +690,10 @@ const S12: React.FC = () => {
       <circle cx={860} cy={300} r={60} fill="#f4ecd0" />
       <Istanbul y={1120} c="#0e1220" lit={0.8} />
       <Sea y={1120} t={t} night />
+      <Searchlight x={160} y={1040} t={t} o={0.12} /><Searchlight x={920} y={1040} t={t} seed={3} o={0.12} />
       <Bridge y={1040} night lit={1} />
-      {[0, 1].map((i) => { const x = lerp(t, wn(157) - 0.3 + i * 0.3, lineEnd(12), -400 - i * 420, 700 - i * 460); return <ModernTank key={i} x={x} y={1000} s={0.5} t={t} c="#4a5236" />; })}
+      <Heli x={lerp(t, cl(12), lineEnd(12) + 0.5, -300, 1250)} y={560} s={0.55} t={t} />
+      {[0, 1].map((i) => { const x = lerp(t, wn(157) - 0.3 + i * 0.3, lineEnd(12), -400 - i * 420, 700 - i * 460); return <g key={i}><path d={`M ${x + 200} ${1000 - 70} L ${x + 520} ${1000 - 110} L ${x + 520} ${1000 - 20} Z`} fill="#fff6c8" opacity={0.18} /><ModernTank x={x} y={1000} s={0.5} t={t} c="#4a5236" /></g>; })}
       {t > coup && <rect width={W} height={H} fill="#c4161c" opacity={0.08 + 0.06 * Math.sin(t * 10)} />}
       <Flash t={t} at={coup} d={0.2} color="#fff" />
       <TopScrim o={0.35} h={600} />
@@ -684,7 +713,10 @@ const S13: React.FC = () => {
     <Stage>
       <Bg id="s13sky" c={["#0a1022", "#20304e"]} />
       <Stars n={50} o={0.6} />
+      <circle cx={820} cy={300} r={60} fill="#f4ecd0" />
       <Sea y={900} t={t} night />
+      {Array.from({ length: 8 }, (_, i) => <rect key={i} x={790 + Math.sin(t * 2 + i) * 10} y={920 + i * 16} width={60 - i * 4} height={5} fill="#f4ecd0" opacity={0.5} />)}
+      <g><rect x={20} y={560} width={300} height={360} fill="#e8e0d0" stroke={INK} strokeWidth={5} />{Array.from({ length: 12 }, (_, i) => <rect key={i} x={44 + (i % 4) * 68} y={590 + Math.floor(i / 4) * 100} width={44} height={56} fill={i % 3 ? "#ffd27a" : "#3a4a6a"} stroke={INK} strokeWidth={2} />)}</g>
       <path d="M -50 1050 Q 300 990 600 1030 T 1130 1010 V 1960 H -50 Z" fill="#c8b490" />
       {[140, 940].map((x, i) => <g key={x} transform={`translate(${x} 1100) scale(${i ? -1 : 1} 1)`}>
         <path d="M 0 0 C -10 -160 10 -320 -10 -440" stroke="#5a4a2a" strokeWidth={24} fill="none" />
@@ -708,6 +740,7 @@ const S14: React.FC = () => {
     <Stage>
       <Bg id="s14bg" c={["#141a2a", "#06080e"]} />
       <g opacity={1 - tv}>
+        {[0, 1, 2].map((i) => { const k = ((t * 1.2 + i / 3) % 1); return <rect key={i} x={540 - 220 - k * 120} y={900 - 400 - k * 120} width={440 + k * 240} height={800 + k * 240} rx={60} fill="none" stroke="#7ad0ff" strokeWidth={6} opacity={0.5 * (1 - k)} />; })}
         <CallPhone x={540} y={900} s={pop(t, a, 0.4) * 1.7} t={t} rot={Math.sin(t * 2) * 2} />
         <Badge x={540} y={330} k={pop(t, wn(175) - 0.1)} text="تماسِ تصویری" bg="#1f8a3a" s={58} />
       </g>
@@ -735,9 +768,11 @@ const S15: React.FC = () => {
     <Stage>
       <Bg id="s15bg" c={["#1a2a4a", "#0a1020"]} />
       {Array.from({ length: 8 }, (_, i) => <rect key={i} x={i * 140} y={0} width={80} height={H} fill="#22345a" />)}
+      {[160, 540, 920].map((lx) => <g key={lx}><path d={`M ${lx} 0 L ${lx - 140} 700 L ${lx + 140} 700 Z`} fill="#dfe8ff" opacity={0.06} /><rect x={lx - 40} y={-10} width={80} height={50} rx={10} fill="#2a2a30" stroke={INK} strokeWidth={4} /></g>)}
       <rect x={-50} y={1180} width={W + 100} height={800} fill="#0e1626" />
       <At x={380} y={1460} h={1040} flip><Anchor mood="neutral" wave={0.62} talk={talking(t, a, wn(188)) * 0.5} blink={blinkAt(t, 1)} /></At>
       <CallPhone x={640} y={780} s={1.1} rot={-6} t={t} />
+      <StudioCam x={960} y={1180} s={0.75} />
       <LiveTag x={180} y={300} t={t} />
       <rect x={0} y={1290} width={W} height={90} fill="#c4161c" />
       <Txt x={540} y={1350} s={50} fill="#fff">کودتا در ترکیه</Txt>
@@ -756,13 +791,14 @@ const S16: React.FC = () => {
   return (
     <Stage>
       <Bg id="s16n" c={["#05070f", "#1a2440"]} />
-      <g opacity={dawn}><Bg id="s16d" c={["#f0a060", "#f8d8a8"]} /></g>
+      <g opacity={dawn}><Bg id="s16d" c={["#f0a060", "#f8d8a8"]} /><circle cx={540} cy={lerp(t, wn(202), lineEnd(16) + 0.5, 1050, 820)} r={110} fill="#fff0c0" /></g>
       <Istanbul y={1000} c={dawn > 0.5 ? "#6a4a5a" : "#0e1220"} lit={1 - dawn} />
       <rect x={-50} y={1000} width={W + 100} height={1000} fill={dawn > 0.5 ? "#8a7a6a" : "#2a2a30"} />
       {[[600, 1120, 0, "man"], [720, 1110, 1, "woman"], [840, 1125, 2, "man"], [960, 1110, 3, "woman"], [1060, 1120, 4, "man"]].map(([x, y, s, k], i) => {
         const yy = (y as number) + lerp(t, a + i * 0.12, a + i * 0.12 + 0.6, 300, 0);
         return <At key={i} x={x as number} y={yy} h={460}><Civil seed={s as number} kind={k as "man" | "woman"} scarf={k === "woman" && i % 2 === 1} flag={i % 2 === 0} wave={0.85 + Math.sin(t * 4 + i) * 0.06} mood={dawn > 0.5 ? "smile" : "stern"} /></At>;
       })}
+      <Puff x={250} y={1080} t={t} c="#5a5a5a" o={0.4} />
       <ModernTank x={260} y={1240} s={0.8} c="#4a5236" />
       {/* people lying down in front of the tank */}
       {[0, 1, 2].map((i) => <g key={i} opacity={fade(t, wn(197) + i * 0.15, wn(197) + i * 0.15 + 0.3)}><At x={1030 - i * 20} y={1250 + i * 85} h={380} rot={-90}><Civil seed={i + 1} kind={i === 1 ? "woman" : "man"} scarf={i === 1} mood="stern" /></At></g>)}
@@ -781,9 +817,11 @@ const S17: React.FC = () => {
   return (
     <Stage>
       <Bg id="s17bg" c={["#14100e", "#050404"]} />
+      <path d="M 540 120 V 1300" stroke="#6a5a44" strokeWidth={10} />
+      <Flag x={540} y={470} w={300} t={t} pole={false} />
       {Array.from({ length: 9 }, (_, i) => <Candle key={i} x={110 + i * 108} y={1350 + (i % 2) * 40} t={t} s={1.1 + (i % 3) * 0.15} />)}
       {Array.from({ length: 7 }, (_, i) => <Carnation key={i} x={160 + i * 130} y={1460} rot={(i % 3 - 1) * 14} />)}
-      <Counter x={540} y={700} k={pop(t, wn(209) - 0.1)} value="+۲۵۰" label="کشته" s={1.0} />
+      <Counter x={540} y={930} k={pop(t, wn(209) - 0.1)} value="+۲۵۰" label="کشته" s={1.0} />
       <Vignette o={0.5} />
     </Stage>
   );
@@ -810,6 +848,7 @@ const S18: React.FC = () => {
       <g opacity={1 - sw * 0.75}>
         <At x={540} y={1450} h={lerp(t, a, wn(219), 1000, 1080)}><Erdogan variant="old" mood="stern" talk={0} blink={blinkAt(t, 2)} /></At>
       </g>
+      {Array.from({ length: 14 }, (_, i) => { const t0 = wn(224) + i * 0.12, k = lin(t, t0, t0 + 2.2, 0, 1); return k > 0 && k < 1 ? <g key={i} transform={`translate(${(i * 157) % 1000 + 40 + Math.sin(k * 6 + i) * 40} ${-60 + k * 1500}) rotate(${k * 300 + i * 40})`}><rect x={-50} y={-34} width={100} height={68} fill="#f4efe2" stroke={INK} strokeWidth={3} /><rect x={-34} y={-14} width={68} height={28} fill="none" stroke="#c4161c" strokeWidth={4} /></g> : null; })}
       <TopScrim o={0.4} h={600} />
       <Counter x={540} y={420} k={pop(t, wn(221) - 0.1)} value="+۱۰۰ هزار" label="دستگیر یا اخراج" s={0.95} />
       {chip(830, wn(229), "ارتش", <g><path d="M -70 20 C -70 -60 70 -60 70 20 Z" fill="#4a5a32" stroke={INK} strokeWidth={6} /><rect x={-80} y={14} width={160} height={16} rx={6} fill="#3a4a22" stroke={INK} strokeWidth={4} /></g>)}
@@ -840,6 +879,7 @@ const S19: React.FC = () => {
       <At x={860} y={1450} h={720} opacity={fade(t, wn(240) - 0.2, wn(240) + 0.2)}><Erdogan variant="old" mood="smile" blink={blinkAt(t, 3)} /></At>
       <TopScrim o={0.35} h={560} />
       <Badge x={540} y={330} k={pop(t, wn(239) - 0.1)} text="رفراندوم" bg="#1f6aa8" s={62} />
+      <YesMeter x={540} y={530} k={pop(t, wn(239) + 0.2) * (1 - fade(t, wn(247), wn(248) - 0.05))} v={lin(t, wn(239) + 0.3, wn(239) + 1.4, 0.5, 0.514)} />
       <Badge x={540} y={520} k={pop(t, wn(248) - 0.05)} text="برای همیشه حذف شد" bg="#c4161c" s={54} />
       <Vignette o={0.35} />
     </Stage>
