@@ -1017,7 +1017,9 @@ const CoverInner: React.FC = () => {
       <Rays x={540} y={1000} t={t} c="#c8a0e0" o={0.12} />
       {[0, 1].map((i) => <MekFlag key={i} x={i ? 800 : 30} y={760} w={250} t={t + i} />)}
       <Shadow o={0.85}>{[0, 1, 2, 3, 4, 5].map((i) => <At key={i} x={60 + i * 192} y={1580} h={520} flip={i > 2}><Fighter kind={i % 2 ? "woman" : "man"} seed={i} rifle={false} /></At>)}</Shadow>
-      <At x={540} y={1610} h={1040}><Maryam variant="today" mood="smile" /></At>
+      <g style={{ filter: "grayscale(1)" }}><Framed x={840} y={900} w={230} k={1} rot={6} label="مسعود؟"><Rajavi variant="uniform" mood="stern" /></Framed></g>
+      <Txt x={980} y={800} s={170} fill="#ffcc33" stroke="#000" sw={12}>؟</Txt>
+      <At x={500} y={1610} h={1040}><Maryam variant="today" mood="smile" /></At>
       <Txt x={540} y={430} s={170} fill="#ffcc33" stroke="#000" sw={16}>مریم رجوی</Txt>
       <Txt x={540} y={570} s={74} fill="#fff" stroke="#000" sw={11}>رهبر مجاهدین خلق کیه؟</Txt>
       <g transform="translate(540 1720)">
