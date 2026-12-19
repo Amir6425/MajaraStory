@@ -165,6 +165,107 @@ const SeatedRow: React.FC<{ y: number }> = ({ y }) => (
   </g>
 );
 
+// an old Iranian birth certificate page: wide enough for the full name
+const BirthCert: React.FC<{ x: number; y: number; k: number; rot?: number }> = ({ x, y, k, rot = 0 }) => k > 0 ? (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${k})`}>
+    <rect x={-290} y={-290} width={580} height={580} rx={10} fill="#000" opacity={0.25} transform="translate(12 14)" />
+    <rect x={-290} y={-290} width={580} height={580} rx={10} fill="#f6efdc" stroke={INK} strokeWidth={6} />
+    <rect x={-268} y={-268} width={536} height={536} rx={6} fill="none" stroke="#5a7a5a" strokeWidth={4} strokeDasharray="14 6" />
+    <circle cx={0} cy={-200} r={40} fill="#e8dcc0" stroke="#5a7a5a" strokeWidth={4} />
+    <path d="M -14 -186 L 0 -222 L 14 -186 M -22 -200 H 22" stroke="#5a7a5a" strokeWidth={5} fill="none" strokeLinecap="round" />
+    <Txt x={0} y={-118} s={54}>شناسنامه</Txt>
+    <path d="M -200 -96 H 200" stroke={INK} strokeWidth={3} />
+    {["نام: مریم", "نام خانوادگی: قجر عضدانلو", "تاریخ تولد: ۱۳۳۲", "محل تولد: تهران"].map((l, i) => (
+      <g key={i}>
+        <Txt x={0} y={-36 + i * 72} s={38}>{l}</Txt>
+        <path d={`M -230 ${-22 + i * 72} H 230`} stroke={INK} strokeWidth={2} opacity={0.2} strokeDasharray="6 6" />
+      </g>
+    ))}
+    <circle cx={190} cy={230} r={34} fill="none" stroke="#7a3a8a" strokeWidth={4} opacity={0.6} />
+    <circle cx={190} cy={230} r={24} fill="none" stroke="#7a3a8a" strokeWidth={2} opacity={0.6} />
+  </g>
+) : null;
+// a Tehran doroshke of the 1950s seen from the side, moving right: the horse in front (head, ear, mane, tail, trotting
+// legs), the shafts and reins, the open carriage on two spoked wheels with its folded hood, the driver on the box
+const Doroshke: React.FC<{ x: number; y: number; t: number; s?: number }> = ({ x, y, t, s = 1 }) => {
+  const sp = t * 7; // wheel turn
+  const bob = Math.abs(Math.sin(t * 9)) * 4;
+  const leg = (ph: number) => Math.sin(t * 9 + ph) * 16;
+  const Wheel = ({ cx, r }: { cx: number; r: number }) => (
+    <g transform={`translate(${cx} ${-r})`}>
+      <circle r={r} fill="none" stroke={INK} strokeWidth={7} />
+      <circle r={r - 6} fill="none" stroke="#8a5a2a" strokeWidth={4} />
+      {Array.from({ length: 8 }, (_, i) => { const an = sp * (40 / r) + (i * Math.PI) / 4; return <path key={i} d={`M 0 0 L ${Math.cos(an) * (r - 6)} ${Math.sin(an) * (r - 6)}`} stroke="#5a3418" strokeWidth={4} />; })}
+      <circle r={8} fill="#5a3418" stroke={INK} strokeWidth={3} />
+    </g>
+  );
+  const HorseLeg = ({ lx, ph, front }: { lx: number; ph: number; front?: boolean }) => {
+    const sw = leg(ph);
+    return (
+      <g>
+        <path d={`M ${lx} -112 L ${lx + sw * 0.5} -58 L ${lx + sw} -6`} stroke={front ? "#6a3a1c" : "#5a3016"} strokeWidth={15} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x={lx + sw - 10} y={-10} width={20} height={10} rx={2} fill="#2a1a10" />
+      </g>
+    );
+  };
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={20} cy={2} rx={300} ry={14} fill="#000" opacity={0.18} />
+      {/* far legs (darker), behind the body */}
+      <HorseLeg lx={150} ph={Math.PI} /><HorseLeg lx={252} ph={0} />
+      {/* tail */}
+      <path d={`M 112 -150 C 80 -140 ${78 + Math.sin(t * 6) * 6} -100 ${86 + Math.sin(t * 6) * 8} -60`} stroke="#2a1a10" strokeWidth={16} fill="none" strokeLinecap="round" />
+      <g transform={`translate(0 ${-bob})`}>
+        {/* body */}
+        <path d="M 110 -150 C 110 -180 150 -186 200 -182 C 240 -180 270 -178 282 -160 C 292 -138 280 -110 250 -106 L 140 -106 C 116 -108 106 -126 110 -150 Z" fill="#7a4a24" stroke={INK} strokeWidth={5} />
+        {/* neck and head */}
+        <path d="M 252 -170 C 262 -210 280 -244 304 -262 L 326 -256 C 344 -244 368 -222 380 -206 C 388 -196 382 -186 372 -186 C 360 -188 344 -196 330 -206 C 318 -190 304 -160 286 -134 Z" fill="#7a4a24" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+        <path d="M 300 -264 L 296 -290 L 314 -268 Z" fill="#7a4a24" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        <path d="M 302 -262 C 286 -246 272 -220 262 -180" stroke="#2a1a10" strokeWidth={12} fill="none" strokeLinecap="round" />
+        <circle cx={330} cy={-238} r={5} fill={INK} />
+        <circle cx={372} cy={-196} r={3} fill={INK} />
+        {/* bridle and collar */}
+        <path d="M 316 -256 L 352 -196 M 322 -228 L 372 -206" stroke="#c4161c" strokeWidth={4} />
+        <path d="M 252 -176 C 240 -150 244 -120 262 -110" stroke="#3a2010" strokeWidth={14} fill="none" strokeLinecap="round" />
+        <circle cx={248} cy={-142} r={6} fill="#d4af37" stroke={INK} strokeWidth={2} />
+        {/* harness strap */}
+        <path d="M 160 -184 V -108" stroke="#3a2010" strokeWidth={10} />
+      </g>
+      {/* near legs */}
+      <HorseLeg lx={130} ph={0} front /><HorseLeg lx={236} ph={Math.PI} front />
+      {/* shafts */}
+      <path d="M 10 -100 L 250 -140" stroke="#5a3418" strokeWidth={8} strokeLinecap="round" />
+      {/* carriage body */}
+      <path d="M -250 -150 L -60 -150 L -40 -96 L -230 -96 Q -250 -100 -250 -120 Z" fill="#2a2420" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <path d="M -240 -138 H -70" stroke="#d4af37" strokeWidth={3} />
+      {/* folded hood behind the passenger seat */}
+      <path d="M -255 -150 C -270 -210 -230 -250 -180 -246 L -186 -150 Z" fill="#3a3430" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      {[-236, -212].map((hx) => <path key={hx} d={`M ${hx} -150 C ${hx - 6} -190 ${hx + 10} -228 ${hx + 30} -238`} stroke="#5a524c" strokeWidth={3} fill="none" />)}
+      {/* driver's box and footboard */}
+      <rect x={-84} y={-186} width={56} height={40} rx={4} fill="#2a2420" stroke={INK} strokeWidth={4} />
+      <path d="M -40 -110 L 14 -122" stroke="#5a3418" strokeWidth={8} strokeLinecap="round" />
+      {/* the driver: felt hat, moustache, dark jacket, holding the reins */}
+      <g transform={`translate(-58 ${-186 - bob * 0.5})`}>
+        <path d="M -16 0 L -4 -70 L 30 -70 L 34 0 Z" fill="#3a3a4a" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        <path d="M 30 -4 L 62 0 L 66 64" stroke="#2a2a36" strokeWidth={16} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x={56} y={60} width={22} height={10} rx={3} fill="#1a1410" />
+        <circle cx={12} cy={-94} r={24} fill="#d8a878" stroke={INK} strokeWidth={4} />
+        <path d="M 22 -84 Q 30 -80 36 -86" stroke={INK} strokeWidth={4} fill="none" />
+        <circle cx={24} cy={-98} r={3} fill={INK} />
+        <path d="M -18 -110 H 42" stroke={INK} strokeWidth={7} strokeLinecap="round" />
+        <path d="M -8 -110 C -8 -130 32 -130 32 -110 Z" fill="#4a3a2a" stroke={INK} strokeWidth={4} />
+        <path d="M 20 -54 L 56 -46" stroke="#3a3a4a" strokeWidth={12} strokeLinecap="round" />
+        <circle cx={58} cy={-46} r={8} fill="#d8a878" stroke={INK} strokeWidth={3} />
+        {/* the whip, swaying */}
+        <path d={`M 56 -50 L 74 -120 Q ${110 + Math.sin(t * 5) * 14} -150 ${150 + Math.sin(t * 5) * 20} -120`} stroke="#3a2010" strokeWidth={3} fill="none" />
+      </g>
+      {/* the reins from his hands to the bit */}
+      <path d={`M 2 ${-232 - bob * 0.5} Q 190 ${-200 - bob} 350 ${-208 - bob}`} stroke="#3a2010" strokeWidth={3} fill="none" />
+      <Wheel cx={-180} r={58} /><Wheel cx={-40} r={40} />
+    </g>
+  );
+};
+
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // ── S0 «مریم رجوی، رئیسِ فعلیِ مجاهدینِ خلق.» — Maryam Rajavi today in her lilac scarf, the MEK flag waving behind her,
 // the rows of khaki-clad members in silhouette at her feet; her name, then the title under it.
@@ -203,20 +304,12 @@ const S1: React.FC = () => {
         <OldTehran y={1300} />
         <rect x={-100} y={1300} width={1280} height={700} fill="#a8946e" />
         <path d="M -100 1330 H 1180" stroke="#8a7656" strokeWidth={8} />
-        {/* a horse cart rolls to the right, horse in front */}
-        <g transform={`translate(${lin(t, a, cl(2), -260, 760)} 1440)`}>
-          <circle cx={-120} cy={-30} r={34} fill="none" stroke={INK} strokeWidth={6} /><circle cx={-20} cy={-30} r={34} fill="none" stroke={INK} strokeWidth={6} />
-          <rect x={-170} y={-110} width={200} height={60} fill="#8a5a2a" stroke={INK} strokeWidth={5} />
-          <path d="M 30 -80 L 110 -90" stroke={INK} strokeWidth={6} />
-          <g transform={`translate(170 -60) rotate(${Math.sin(t * 9) * 2})`}>
-            <path d="M -70 -50 Q -60 -90 20 -80 L 50 -120 L 70 -110 L 60 -60 Q 40 -30 20 -30 L -60 -30 Z" fill="#7a4a2a" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-            {[-56, -30, 0, 20].map((lx, i) => <path key={i} d={`M ${lx} -32 L ${lx + Math.sin(t * 12 + i * 1.6) * 10} 26`} stroke="#5a3418" strokeWidth={9} strokeLinecap="round" />)}
-          </g>
-        </g>
+        {/* a horse-drawn carriage (doroshke) rolls to the right, horse in front, the driver on the box with the reins */}
+        <Doroshke x={lin(t, a, cl(2), -380, 820)} y={1450} t={t} s={1.05} />
       </Cam>
-      <Doc x={540} y={830} k={pop(t, wn(6) - 0.15)} s={0.95} rot={-3} title="شناسنامه" lines={["نام: مریم", "نام خانوادگی: قجر عضدانلو", "تولد: ۱۳۳۲، تهران"]} />
-      <YearCard x={540} y={360} k={pop(t, wn(8) - 0.1)} text="۱۳۳۲" />
-      <Badge x={540} y={1300} k={pop(t, wn(17) - 0.08)} text="تهران" bg="#1d2b4a" fg="#f4e6c0" s={54} />
+      <g transform="translate(540 800) scale(0.92)"><BirthCert x={0} y={0} k={pop(t, wn(6) - 0.15)} rot={-3} /></g>
+      <YearCard x={540} y={330} k={pop(t, wn(8) - 0.1)} text="۱۳۳۲" />
+      <Badge x={540} y={480} k={pop(t, wn(17) - 0.08)} text="تهران" bg="#1d2b4a" fg="#f4e6c0" s={54} />
       <Film t={t} o={0.7} />
       <Sepia o={0.16} />
       <Vignette o={0.55} />
