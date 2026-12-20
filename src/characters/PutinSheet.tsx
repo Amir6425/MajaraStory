@@ -1,10 +1,10 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { FONT_NUM } from "../fonts";
-import { Chef, Kim, Lenin, Pezeshkian, Pope, PutinV, Queen, Stalin, Yeltsin } from "./PutinCast";
+import { Boy, Chef, Kim, Lenin, Mother, NKSoldier, Pezeshkian, Pope, PutinV, Queen, RuSoldier, Stalin, Yeltsin } from "./PutinCast";
 import { Bashar } from "./SyriaCast";
 
-export const PUTIN_SHEET = { w: 2800, h: 1780 };
+export const PUTIN_SHEET = { w: 2800, h: 2650 };
 export const PutinSheet: React.FC = () => {
   const rows: [React.ReactNode, string][][] = [
     [
@@ -24,6 +24,15 @@ export const PutinSheet: React.FC = () => {
       [<Pope height={760} />, "پاپ"],
       [<Queen height={760} />, "ملکه الیزابت"],
       [<Pezeshkian height={760} />, "پزشکیان"],
+    ],
+    [
+      [<PutinV variant="judo" young height={760} mood="stern" />, "پوتین — جودوی بچگی"],
+      [<Mother baby height={760} />, "مادر با نوزاد"],
+      [<Boy seed={0} height={700} mood="stern" />, "بچه‌ی کوچه"],
+      [<Boy seed={1} gi height={700} />, "حریف جودو"],
+      [<RuSoldier height={760} />, "سرباز روس"],
+      [<NKSoldier height={760} />, "سرباز کره‌ی شمالی"],
+      [<Lenin cap height={760} />, "لنین — کلاه"],
     ],
   ];
   return (

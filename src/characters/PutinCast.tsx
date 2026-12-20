@@ -65,13 +65,13 @@ const Nose: React.FC<{ skin: string; y0?: number; y1?: number; w?: number }> = (
 const ROUND = "M 200 122 C 268 122 300 170 300 238 C 300 318 262 394 200 398 C 138 394 100 318 100 238 C 100 170 132 122 200 122 Z";
 
 // Vladimir Putin -----------------------------------------------------------------------------------------------
-export const PutinV: React.FC<Base & { variant?: "kid" | "kgb" | "today" | "judo"; mood?: Mood }> = ({ variant = "today", mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
-  const kid = variant === "kid", kgb = variant === "kgb", judo = variant === "judo";
+export const PutinV: React.FC<Base & { variant?: "kid" | "kgb" | "today" | "judo"; mood?: Mood; young?: boolean }> = ({ variant = "today", mood = "neutral", young, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const kid = variant === "kid" || !!young, kgb = variant === "kgb", judo = variant === "judo";
   const SKIN = "#f0caa9", SHADE = "#d6a886";
   const open = 1 - cl(blink);
   const smirk = mood === "smile" ? 1 : 0.35;
   const age = kid ? 0 : kgb ? 0.4 : 1; // lines and hair loss come with the years
-  const id = `pv-${variant}`;
+  const id = `pv-${variant}${young ? "y" : ""}`;
   const face = kid
     ? "M 200 118 C 262 118 294 160 294 220 C 294 290 270 360 200 390 C 130 360 106 290 106 220 C 106 160 138 118 200 118 Z"
     : "M 200 112 C 258 112 290 152 292 210 C 294 250 292 282 284 306 C 272 344 244 388 200 396 C 156 388 128 344 116 306 C 108 282 106 250 108 210 C 110 152 142 112 200 112 Z";
@@ -94,7 +94,7 @@ export const PutinV: React.FC<Base & { variant?: "kid" | "kgb" | "today" | "judo
           <rect x={186} y={586} width={28} height={22} rx={4} fill="#262626" stroke={INK} strokeWidth={2} />
           <Arms color="#f6f4ee" skin={SKIN} wave={wave} />
         </g>
-      ) : kid ? (
+      ) : variant === "kid" ? (
         <g>
           <Legs color="#2a3a6a" />
           <Suit jacket="#2a3a6a" lapel="#24335e" tie="#d32f2f" tieless />
@@ -467,10 +467,11 @@ export const Pezeshkian: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral",
       <Grad id="pez-f" skin={SKIN} shade={SHADE} />
       <Ears skin={SKIN} y={240} />
       <path d="M 200 112 C 260 112 292 156 292 216 C 292 270 286 310 270 340 C 250 376 226 392 200 394 C 174 392 150 376 130 340 C 114 310 108 270 108 216 C 108 156 140 112 200 112 Z" fill="url(#pez-f)" stroke={INK} strokeWidth={LINE} />
-      <ellipse cx={186} cy={142} rx={38} ry={16} fill="#fff" opacity={0.22} />
-      {/* short grey hair only at the sides */}
-      <path d="M 108 230 C 104 196 110 176 122 164 L 132 214 Z M 292 230 C 296 196 290 176 278 164 L 268 214 Z" fill={GREY} stroke={INK} strokeWidth={3} />
-      <path d="M 160 176 Q 200 170 240 176 M 166 192 Q 200 188 234 192" stroke={SHADE} strokeWidth={2.4} fill="none" />
+      {/* short grey-white hair combed back over the whole crown; the hairline recedes only at the temples */}
+      <path d="M 106 232 C 98 160 136 102 200 100 C 264 102 302 160 294 232 C 290 206 284 186 276 174 C 266 162 254 156 244 160 C 232 150 216 146 200 150 C 184 146 168 150 156 160 C 146 156 134 162 124 174 C 116 186 110 206 106 232 Z" fill="#c8c4bc" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 150 140 Q 176 116 214 112 M 172 150 Q 204 124 250 124 M 206 150 Q 240 132 276 150 M 132 170 Q 140 140 170 122" stroke="#ece9e2" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <path d="M 156 160 Q 176 150 200 150 Q 224 150 244 160" stroke="#9a968e" strokeWidth={2.5} fill="none" />
+      <path d="M 166 182 Q 200 176 234 182" stroke={SHADE} strokeWidth={2.4} fill="none" />
       <g stroke="#8a8680" strokeWidth={7} strokeLinecap="round" fill="none"><path d={`M 136 234 Q 160 226 184 ${232 + (mood === "stern" ? 4 : 0)}`} /><path d={`M 264 234 Q 240 226 216 ${232 + (mood === "stern" ? 4 : 0)}`} /></g>
       <Almond x={162} y={256} w={28} h={8} droop={5} f={-1} iris="#4a3020" px={look * 3} lid={0.4} id="pez-el" open={open} />
       <Almond x={238} y={256} w={28} h={8} droop={5} f={1} iris="#4a3020" px={look * 3} lid={0.4} id="pez-er" open={open} />
@@ -481,6 +482,184 @@ export const Pezeshkian: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral",
       <path d="M 166 326 C 180 314 220 314 234 326 C 222 332 210 330 200 328 C 190 330 178 332 166 326 Z" fill="#a4a09a" stroke={INK} strokeWidth={3} />
       {[[140, 330], [160, 360], [200, 380], [240, 360], [260, 330], [180, 372], [220, 372]].map(([x, y], i) => <path key={i} d={`M ${x} ${y} l 4 8`} stroke="#8a8680" strokeWidth={2} />)}
       {cl(talk) > 0.05 ? <Mouth m={cl(talk) * 0.7} y={340} w={13} /> : <path d={`M 186 342 Q 200 ${mood === "smile" ? 350 : 344} 214 342`} stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />}
+    </Box>
+  );
+};
+
+// Putin's mother, Maria — a Leningrad factory worker of the 1950s: headscarf, cardigan, long skirt ------------------
+export const Mother: React.FC<Base & { mood?: Mood; baby?: boolean }> = ({ mood = "smile", baby, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const SKIN = "#f0caa9", SHADE = "#d4a886";
+  const open = 1 - cl(blink);
+  return (
+    <Box height={height}>
+      <g stroke="#3a3430" strokeWidth={18} strokeLinecap="round"><path d="M 178 690 L 176 756 M 222 690 L 224 756" /></g>
+      <g fill="#2a2420" stroke={INK} strokeWidth={2}><ellipse cx={170} cy={764} rx={22} ry={9} /><ellipse cx={230} cy={764} rx={22} ry={9} /></g>
+      <path d="M 200 560 L 290 560 L 312 706 L 88 706 L 110 560 Z" fill="#4a3a5a" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+      <path d="M 200 398 C 286 398 304 470 300 560 L 100 560 C 96 470 114 398 200 398 Z" fill="#8a6a4a" stroke={INK} strokeWidth={LINE} />
+      <path d="M 200 410 V 560" stroke="#5a4430" strokeWidth={3} />
+      {[440, 480, 520].map((y) => <circle key={y} cx={206} cy={y} r={5} fill="#d8c8a0" stroke={INK} strokeWidth={1.5} />)}
+      <path d="M 120 560 H 280 L 276 680 Q 200 690 124 680 Z" fill="#e8e0cc" stroke={INK} strokeWidth={3} opacity={0.9} />
+      <Arms color="#8a6a4a" skin={SKIN} wave={wave} />
+      {baby && (
+        <g transform="translate(196 500)">
+          <ellipse cx={0} cy={0} rx={70} ry={36} fill="#f4efe2" stroke={INK} strokeWidth={4} />
+          <path d="M -60 -6 Q 0 30 60 -6" stroke="#c8bca4" strokeWidth={3} fill="none" />
+          <circle cx={-44} cy={-14} r={26} fill={SKIN} stroke={INK} strokeWidth={3.5} />
+          <path d="M -70 -20 C -66 -48 -24 -50 -20 -22 Z" fill="#f4efe2" stroke={INK} strokeWidth={3} />
+          <path d="M -52 -12 q 4 3 8 0 M -40 -12 q 4 3 8 0" stroke={INK} strokeWidth={2.5} fill="none" />
+          <circle cx={-44} cy={-2} r={2.5} fill="#c06a6a" />
+        </g>
+      )}
+      <path d="M 170 360 L 170 404 L 230 404 L 230 360 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
+      <Grad id="mom-f" skin={SKIN} shade={SHADE} />
+      <path d="M 200 132 C 260 132 288 172 288 230 C 288 300 260 362 200 384 C 140 362 112 300 112 230 C 112 172 140 132 200 132 Z" fill="url(#mom-f)" stroke={INK} strokeWidth={LINE} />
+      {/* the headscarf tied under the chin */}
+      <path d="M 96 250 C 84 140 140 96 200 96 C 260 96 316 140 304 250 C 296 210 286 180 270 166 C 240 150 160 150 130 166 C 114 180 104 210 96 250 Z" fill="#b8323a" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      {[[150, 120], [200, 110], [250, 120], [128, 160], [272, 160], [176, 140], [226, 140]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={5} fill="#f4e6c0" />)}
+      <path d="M 96 250 C 100 300 130 360 170 390 M 304 250 C 300 300 270 360 230 390" stroke="#b8323a" strokeWidth={14} fill="none" strokeLinecap="round" />
+      <path d="M 186 392 L 200 404 L 214 392 L 206 430 L 194 430 Z" fill="#a82a32" stroke={INK} strokeWidth={3} />
+      <path d="M 140 172 C 160 162 186 160 200 168 C 214 160 240 162 260 172" stroke="#8a6a46" strokeWidth={10} fill="none" strokeLinecap="round" />
+      <g stroke="#8a6a46" strokeWidth={5} strokeLinecap="round" fill="none"><path d="M 140 232 Q 160 224 182 230" /><path d="M 260 232 Q 240 224 218 230" /></g>
+      <Almond x={162} y={254} w={28} h={9} droop={3} f={-1} iris="#6a8aa8" px={look * 3} lid={0.2} id="mom-el" open={open} />
+      <Almond x={238} y={254} w={28} h={9} droop={3} f={1} iris="#6a8aa8" px={look * 3} lid={0.2} id="mom-er" open={open} />
+      <Nose skin={SKIN} y1={298} w={14} />
+      <Blush y={300} dx={56} o={0.45} />
+      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={336} w={14} /> : <Mouth m={0} y={336} w={16} mood={mood} />}
+    </Box>
+  );
+};
+
+// a Leningrad courtyard boy of the 1960s: cap, short jacket, shorts and long socks ---------------------------------
+export const Boy: React.FC<Base & { mood?: Mood; seed?: number; gi?: boolean }> = ({ mood = "neutral", seed = 0, gi, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const SKIN = ["#f0caa9", "#e8bf9a", "#f2d0b2"][seed % 3], SHADE = "#d2a684";
+  const HAIR = ["#5a3a22", "#2a2220", "#c49a5a"][seed % 3];
+  const coat = ["#5a6a4a", "#7a4a3a", "#4a5a7a"][seed % 3];
+  const open = 1 - cl(blink);
+  return (
+    <Box height={height}>
+      {gi ? (
+        <g>
+          <path d="M 172 650 L 166 756 M 228 650 L 234 756" stroke="#f6f4ee" strokeWidth={30} strokeLinecap="round" />
+          <g fill={SKIN} stroke={INK} strokeWidth={2.5}><ellipse cx={158} cy={766} rx={22} ry={9} /><ellipse cx={242} cy={766} rx={22} ry={9} /></g>
+          <path d={torsoPath(false, true)} fill="#f6f4ee" stroke={INK} strokeWidth={LINE} />
+          <path d="M 164 404 L 232 600 M 236 404 L 186 520" stroke="#e2ddd0" strokeWidth={22} />
+          <path d="M 176 406 L 200 470 L 224 406 Z" fill={SKIN} stroke={INK} strokeWidth={3} />
+          <rect x={92} y={584} width={216} height={26} rx={6} fill={["#e8c23a", "#e07a2a", "#f6f4ee"][seed % 3]} stroke={INK} strokeWidth={3} />
+          <Arms color="#f6f4ee" skin={SKIN} wave={wave} />
+        </g>
+      ) : (
+        <g>
+          <path d="M 174 640 L 172 756 M 226 640 L 228 756" stroke="#c8bca4" strokeWidth={22} strokeLinecap="round" />
+          <g fill="#2a2420" stroke={INK} strokeWidth={2}><ellipse cx={166} cy={764} rx={24} ry={10} /><ellipse cx={234} cy={764} rx={24} ry={10} /></g>
+          <path d="M 120 600 L 280 600 L 270 670 L 210 670 L 200 640 L 190 670 L 130 670 Z" fill="#3a3a44" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+          <path d={torsoPath(true)} fill={coat} stroke={INK} strokeWidth={LINE} />
+          <path d="M 200 410 V 600" stroke={INK} strokeWidth={3} opacity={0.5} />
+          <Arms color={coat} skin={SKIN} wave={wave} slim />
+        </g>
+      )}
+      <path d="M 172 360 L 172 404 L 228 404 L 228 360 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
+      <Ears skin={SKIN} y={236} x0={116} x1={284} />
+      <path d="M 200 130 C 258 130 286 168 286 224 C 286 290 262 352 200 380 C 138 352 114 290 114 224 C 114 168 142 130 200 130 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      <path d="M 114 214 C 106 152 146 116 200 116 C 256 116 296 152 286 214 C 276 186 256 166 226 162 C 196 172 160 170 136 170 C 124 180 118 196 114 214 Z" fill={HAIR} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      {!gi && seed % 2 === 0 && (
+        <g>
+          <path d="M 112 184 C 112 120 288 120 288 184 Z" fill="#4a4a52" stroke={INK} strokeWidth={5} />
+          <path d="M 196 184 C 230 178 280 184 312 198 C 290 206 240 200 200 196 Z" fill="#3a3a42" stroke={INK} strokeWidth={4} />
+        </g>
+      )}
+      <g stroke={HAIR} strokeWidth={6} strokeLinecap="round" fill="none"><path d={`M 140 ${228 + (mood === "stern" ? 6 : 0)} L 182 ${232 + (mood === "stern" ? 8 : 0)}`} /><path d={`M 260 ${228 + (mood === "stern" ? 6 : 0)} L 218 ${232 + (mood === "stern" ? 8 : 0)}`} /></g>
+      <Almond x={162} y={254} w={32} h={12} droop={1} f={-1} iris="#5a6a7a" px={look * 3} id={`boy${seed}-el`} open={open} />
+      <Almond x={238} y={254} w={32} h={12} droop={1} f={1} iris="#5a6a7a" px={look * 3} id={`boy${seed}-er`} open={open} />
+      <Nose skin={SKIN} y1={292} w={13} />
+      <Blush y={300} dx={56} o={0.5} />
+      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={330} w={14} /> : <Mouth m={0} y={330} w={15} mood={mood} />}
+    </Box>
+  );
+};
+
+// a Russian soldier today: green "Ratnik" camo, helmet with cover, vest, rifle; the Z on the sleeve ----------------
+const CamoSpots: React.FC<{ seed: number; c: string[] }> = ({ seed, c }) => (
+  <g opacity={0.9}>{Array.from({ length: 18 }, (_, i) => {
+    const x = 96 + ((i * 53 + seed * 31) % 210), y = 410 + ((i * 71 + seed * 17) % 250);
+    return <ellipse key={i} cx={x} cy={y} rx={16 + (i % 3) * 6} ry={9 + (i % 2) * 5} fill={c[i % c.length]} transform={`rotate(${(i * 37) % 180} ${x} ${y})`} />;
+  })}</g>
+);
+const AKr: React.FC = () => (
+  <g>
+    <path d="M -110 0 L 70 0 L 70 16 L -110 16 Z" fill="#2a2a2a" stroke={INK} strokeWidth={3} />
+    <path d="M -40 16 Q -34 54 -50 70 L -30 74 Q -14 52 -20 16 Z" fill="#3a3a3a" stroke={INK} strokeWidth={3} />
+    <path d="M 10 16 L 14 52 L 34 50 L 28 16 Z" fill="#5a3a22" stroke={INK} strokeWidth={3} />
+    <path d="M 70 4 L 140 0 L 140 22 L 70 16 Z" fill="#5a3a22" stroke={INK} strokeWidth={3} />
+    <path d="M -110 4 L -170 6" stroke="#2a2a2a" strokeWidth={6} />
+  </g>
+);
+export const RuSoldier: React.FC<Base & { seed?: number; mood?: Mood; rifle?: boolean; z?: boolean }> = ({ seed = 0, mood = "stern", rifle = true, z = true, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const SKIN = ["#eec4a2", "#e4b892", "#f2ccae"][seed % 3];
+  const G = "#6a7048";
+  const open = 1 - cl(blink);
+  return (
+    <Box height={height}>
+      <Legs color="#5e6440" shoe="#1a1a16" />
+      <defs>
+        <clipPath id={`rut${seed}`}><path d={torsoPath()} /></clipPath>
+        <clipPath id={`ruh${seed}`}><path d="M 100 222 C 92 140 140 96 200 96 C 260 96 308 140 300 222 L 280 222 C 270 200 240 190 200 190 C 160 190 130 200 120 222 Z" /></clipPath>
+      </defs>
+      <path d={torsoPath()} fill={G} stroke={INK} strokeWidth={LINE} />
+      <g clipPath={`url(#rut${seed})`}><CamoSpots seed={seed} c={["#4a5236", "#8a8a5a", "#3a3a2a"]} /></g>
+      <path d={torsoPath()} fill="none" stroke={INK} strokeWidth={LINE} />
+      {/* the plate carrier with pouches */}
+      <path d="M 130 420 L 270 420 L 276 600 L 124 600 Z" fill="#4e5434" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      {[140, 182, 224].map((x) => <rect key={x} x={x} y={520} width={36} height={52} rx={4} fill="#5e6440" stroke={INK} strokeWidth={3} />)}
+      <Arms color={G} skin={SKIN} wave={wave} />
+      {z && <g><rect x={72} y={450} width={40} height={40} rx={4} fill="#f4f4f0" stroke={INK} strokeWidth={2.5} /><path d="M 80 458 H 104 L 80 482 H 104" stroke={INK} strokeWidth={4.5} fill="none" /></g>}
+      {rifle && <g transform="translate(200 560) rotate(-18)"><AKr /></g>}
+      <path d="M 172 360 L 172 404 L 228 404 L 228 360 Z" fill="#c8a080" stroke={INK} strokeWidth={4} />
+      <Ears skin={SKIN} y={244} x0={118} x1={282} />
+      <path d="M 200 140 C 258 140 284 176 284 232 C 284 296 262 360 200 386 C 138 360 116 296 116 232 C 116 176 142 140 200 140 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      {/* helmet with its cover and the chin strap */}
+      <path d="M 100 222 C 92 140 140 96 200 96 C 260 96 308 140 300 222 L 280 222 C 270 200 240 190 200 190 C 160 190 130 200 120 222 Z" fill="#5a6040" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <g clipPath={`url(#ruh${seed})`}><g transform="translate(0 -300)"><CamoSpots seed={seed + 3} c={["#3e442c", "#7a7a4e"]} /></g></g>
+      <path d="M 100 222 C 92 140 140 96 200 96 C 260 96 308 140 300 222" fill="none" stroke={INK} strokeWidth={5} />
+      <path d="M 122 226 C 130 300 160 340 182 350 M 278 226 C 270 300 240 340 218 350" stroke="#2a2a20" strokeWidth={4} fill="none" />
+      <g stroke="#6a5038" strokeWidth={6} strokeLinecap="round" fill="none"><path d={`M 142 ${238 + (mood === "stern" ? 4 : 0)} L 182 ${242 + (mood === "stern" ? 6 : 0)}`} /><path d={`M 258 ${238 + (mood === "stern" ? 4 : 0)} L 218 ${242 + (mood === "stern" ? 6 : 0)}`} /></g>
+      <Almond x={162} y={262} w={28} h={9} droop={2} f={-1} iris="#5a6a7a" px={look * 3} lid={0.2} id={`rus${seed}-el`} open={open} />
+      <Almond x={238} y={262} w={28} h={9} droop={2} f={1} iris="#5a6a7a" px={look * 3} lid={0.2} id={`rus${seed}-er`} open={open} />
+      <Nose skin={SKIN} y1={304} w={15} />
+      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={340} w={14} /> : <path d="M 184 342 Q 200 340 216 342" stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />}
+    </Box>
+  );
+};
+
+// a North Korean soldier: olive-brown uniform, the tall peaked cap with the red star, rifle ----------------------
+export const NKSoldier: React.FC<Base & { seed?: number; mood?: Mood; rifle?: boolean }> = ({ seed = 0, mood = "stern", rifle = true, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const SKIN = ["#eec7a0", "#e6bc94", "#f0cca8"][seed % 3];
+  const U = "#6e6a44";
+  const open = 1 - cl(blink);
+  return (
+    <Box height={height}>
+      <Legs color="#5e5a3a" shoe="#1a1a16" />
+      <path d={torsoPath(true)} fill={U} stroke={INK} strokeWidth={LINE} />
+      <path d="M 200 404 V 660" stroke="#4a4630" strokeWidth={3} />
+      {[450, 500, 550, 600].map((y) => <circle key={y} cx={200} cy={y} r={5} fill="#c8a83a" stroke={INK} strokeWidth={1.5} />)}
+      {[[132, 460], [224, 460]].map(([x, y], i) => <rect key={i} x={x} y={y} width={44} height={38} rx={4} fill="#625e3c" stroke={INK} strokeWidth={3} />)}
+      <path d="M 104 588 H 296" stroke="#3a3426" strokeWidth={12} />
+      <Arms color={U} skin={SKIN} wave={wave} slim />
+      {rifle && <g transform="translate(200 560) rotate(-18)"><AKr /></g>}
+      <path d="M 172 360 L 172 404 L 228 404 L 228 360 Z" fill="#c8a080" stroke={INK} strokeWidth={4} />
+      <path d="M 160 392 L 166 414 L 234 414 L 240 392 Q 200 404 160 392 Z" fill={U} stroke={INK} strokeWidth={4} />
+      <path d="M 162 396 L 182 408 M 238 396 L 218 408" stroke="#c4161c" strokeWidth={6} />
+      <Ears skin={SKIN} y={244} x0={116} x1={284} />
+      <path d="M 200 140 C 260 140 286 180 286 236 C 286 300 262 360 200 384 C 138 360 114 300 114 236 C 114 180 140 140 200 140 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      {/* the high-crowned peaked cap, the red band and the star */}
+      <path d="M 104 196 C 90 110 150 74 210 76 C 280 78 324 120 296 196 Z" fill={U} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <rect x={112} y={170} width={176} height={26} fill="#c4161c" stroke={INK} strokeWidth={4} />
+      <path d="M 106 196 C 140 232 260 232 294 196 C 260 212 140 212 106 196 Z" fill="#1a1a16" stroke={INK} strokeWidth={4} />
+      <path d="M 200 120 l 8 18 l 19 1 l -15 12 l 5 19 l -17 -11 l -17 11 l 5 -19 l -15 -12 l 19 -1 Z" fill="#e8c23a" stroke={INK} strokeWidth={2} />
+      <g stroke="#2a2220" strokeWidth={6} strokeLinecap="round" fill="none"><path d={`M 142 ${238 + (mood === "stern" ? 4 : 0)} L 182 ${242 + (mood === "stern" ? 6 : 0)}`} /><path d={`M 258 ${238 + (mood === "stern" ? 4 : 0)} L 218 ${242 + (mood === "stern" ? 6 : 0)}`} /></g>
+      <Almond x={162} y={262} w={28} h={7} droop={-1} f={-1} iris="#3a2a20" px={look * 3} id={`nks${seed}-el`} open={open} />
+      <Almond x={238} y={262} w={28} h={7} droop={-1} f={1} iris="#3a2a20" px={look * 3} id={`nks${seed}-er`} open={open} />
+      <Nose skin={SKIN} y1={302} w={15} />
+      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={338} w={14} /> : <path d="M 184 340 Q 200 338 216 340" stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />}
     </Box>
   );
 };
