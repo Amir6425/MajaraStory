@@ -55,10 +55,11 @@ const Grad: React.FC<{ id: string; skin: string; shade: string }> = ({ id, skin,
     <radialGradient id={id} cx="0.5" cy="0.45" r="0.62"><stop offset="0.5" stopColor={skin} /><stop offset="1" stopColor={shade} /></radialGradient>
   </defs>
 );
-const Nose: React.FC<{ skin: string; y0?: number; y1?: number; w?: number }> = ({ skin, y0 = 250, y1 = 304, w = 16 }) => (
-  <g>
-    <path d={`M 195 ${y0} C 194 ${y0 + 24} ${200 - w + 5} ${y1 - 12} ${200 - w} ${y1} C ${200 - w + 4} ${y1 + 14} ${200 + w - 4} ${y1 + 14} ${200 + w} ${y1} C ${200 + w - 5} ${y1 - 12} 206 ${y0 + 24} 205 ${y0}`} fill={skin} stroke={INK} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
-    <path d={`M ${200 - w + 1} ${y1 + 4} q 6 5 11 0 M ${200 + w - 12} ${y1 + 4} q 6 5 11 0`} stroke={INK} strokeWidth={2.6} fill="none" strokeLinecap="round" />
+const Nose: React.FC<{ skin: string; y0?: number; y1?: number; w?: number }> = ({ y0 = 250, y1 = 304, w = 16 }) => (
+  <g fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
+    {/* one soft bridge line, the tip and the nostril wings, no hard V */}
+    <path d={`M 192 ${y0 + 4} C 190 ${y0 + 22} 186 ${y1 - 16} ${200 - w * 0.55} ${y1 - 4}`} strokeWidth={3.2} opacity={0.55} />
+    <path d={`M ${200 - w} ${y1 - 2} C ${200 - w - 4} ${y1 + 8} ${200 - w * 0.5} ${y1 + 12} ${200 - w * 0.3} ${y1 + 7} C ${200 - w * 0.1} ${y1 + 12} ${200 + w * 0.1} ${y1 + 12} ${200 + w * 0.3} ${y1 + 7} C ${200 + w * 0.5} ${y1 + 12} ${200 + w + 4} ${y1 + 8} ${200 + w} ${y1 - 2}`} strokeWidth={3.6} />
   </g>
 );
 const ROUND = "M 200 122 C 268 122 300 170 300 238 C 300 318 262 394 200 398 C 138 394 100 318 100 238 C 100 170 132 122 200 122 Z";
@@ -349,8 +350,8 @@ export const Kim: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral", blink 
       <path d="M 200 128 C 270 128 304 176 304 244 C 304 316 280 372 236 392 C 220 398 180 398 164 392 C 120 372 96 316 96 244 C 96 176 130 128 200 128 Z" fill="url(#kim-f)" stroke={INK} strokeWidth={LINE} />
       <path d="M 158 380 Q 200 404 242 380" stroke={SHADE} strokeWidth={3} fill="none" />
       {/* shaved sides; the block of black hair on top swept back */}
-      <path d="M 98 236 C 96 200 100 178 110 164 L 132 164 L 132 236 Z M 302 236 C 304 200 300 178 290 164 L 268 164 L 268 236 Z" fill="#6a6058" opacity={0.55} />
-      <path d="M 106 176 C 100 120 140 86 200 84 C 262 82 302 118 294 176 C 280 168 260 166 240 168 C 220 170 180 170 160 168 C 140 166 120 168 106 176 Z" fill="#111114" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 98 238 C 94 204 100 180 112 166 L 132 170 C 120 190 116 212 118 238 Z M 302 238 C 306 204 300 180 288 166 L 268 170 C 280 190 284 212 282 238 Z" fill="#5a524a" opacity={0.45} />
+      <path d="M 112 172 C 106 118 144 82 200 80 C 258 78 298 116 288 172 C 270 160 250 158 230 162 C 210 158 186 158 168 162 C 150 158 128 160 112 172 Z" fill="#111114" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
       <path d="M 130 150 Q 170 104 240 100 M 150 162 Q 190 120 270 124 M 200 166 Q 240 140 288 150" stroke="#3a3a44" strokeWidth={3} fill="none" />
       <g stroke="#2a2420" strokeWidth={7} strokeLinecap="round" fill="none"><path d={`M 134 230 Q 158 224 184 ${230 + (mood === "stern" ? 5 : 0)}`} /><path d={`M 266 230 Q 242 224 216 ${230 + (mood === "stern" ? 5 : 0)}`} /></g>
       <Almond x={162} y={254} w={28} h={6.5} droop={-1} f={-1} iris="#3a2a20" px={look * 3} lid={0.2} id="kim-el" open={open} />
@@ -430,9 +431,11 @@ export const Queen: React.FC<Base & { mood?: Mood; coat?: string }> = ({ mood = 
       <rect x={292} y={600} width={44} height={34} rx={6} fill="#151518" stroke={INK} strokeWidth={3} />
       <Neck skin={SHADE} y0={362} />
       <Grad id="queen-f" skin={SKIN} shade={SHADE} />
+      {/* short curled white hair, set close to the head */}
+      <path d="M 106 282 C 92 240 96 196 118 170 L 282 170 C 304 196 308 240 294 282 Z" fill="#eeebe4" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
       <path d="M 200 128 C 262 128 292 170 292 230 C 292 300 266 368 200 392 C 134 368 108 300 108 230 C 108 170 138 128 200 128 Z" fill="url(#queen-f)" stroke={INK} strokeWidth={LINE} />
-      {/* short curled white hair */}
-      {[[116, 214], [114, 244], [120, 274], [284, 214], [286, 244], [280, 274], [134, 186], [266, 186]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={20} fill="#f4f2ee" stroke={INK} strokeWidth={3} />)}
+      <path d="M 116 196 C 140 186 158 200 174 192 C 190 202 210 202 226 192 C 242 200 260 186 284 196 L 282 172 L 118 172 Z" fill="#eeebe4" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+      {[[112, 200], [104, 224], [102, 250], [108, 276], [288, 200], [296, 224], [298, 250], [292, 276]].map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r={14} fill="#f2efe8" stroke={INK} strokeWidth={3} /><path d={`M ${x - 6} ${y + 2} a 6 6 0 1 1 10 -4`} fill="none" stroke="#bdb6aa" strokeWidth={2.2} /></g>)}
       {/* the matching hat with flowers */}
       <path d="M 104 176 C 104 108 296 108 296 176 Z" fill={coat} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
       <path d="M 86 180 Q 200 206 314 180 L 310 192 Q 200 218 90 192 Z" fill={dark} stroke={INK} strokeWidth={4} />
