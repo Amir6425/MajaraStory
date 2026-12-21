@@ -354,3 +354,53 @@ export const SyrSoldier: React.FC<Base & { seed?: number; mood?: Mood; rifle?: b
     </Box>
   );
 };
+
+// a guest in a suit (Buenos Aires friends, party guests): look 0 = bald, 1 = glasses and grey hair, 2 = dark hair
+export const Guest: React.FC<Base & { seed?: number; mood?: Mood }> = ({ seed = 0, mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const k = seed % 3;
+  const SKIN = ["#d6a27a", "#ecc4a0", "#e2b48c"][k], SHADE = ["#b8845e", "#cfa080", "#c4946a"][k];
+  const jacket = ["#5a4a3a", "#4a5058", "#2e3446"][k];
+  const open = 1 - cl(blink);
+  return (
+    <Box height={height}>
+      <Legs color={["#4a3e32", "#3e444c", "#24283a"][k]} />
+      <Suit jacket={jacket} lapel={jacket} tie={["#2a3a6a", "#6a2a2a", "#1a1a1a"][k]} />
+      <Arms color={jacket} skin={SKIN} wave={wave} cuff="#f4f4f0" />
+      <Neck skin={SHADE} />
+      <ShirtCollar />
+      <Ears skin={SKIN} y={236} />
+      <path d="M 200 128 C 262 128 290 170 290 232 C 290 300 264 366 200 390 C 136 366 110 300 110 232 C 110 170 138 128 200 128 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      {k === 0 && <path d="M 112 232 C 110 200 116 184 124 174 M 288 232 C 290 200 284 184 276 174" stroke="#3a2a20" strokeWidth={12} strokeLinecap="round" fill="none" />}
+      {k === 1 && <path d="M 112 220 C 104 150 146 112 200 112 C 254 112 296 150 288 220 C 280 190 266 170 246 162 C 214 156 186 156 154 162 C 134 170 120 190 112 220 Z" fill="#a8a8a4" stroke={INK} strokeWidth={4} />}
+      {k === 2 && <path d="M 110 224 C 100 146 140 106 200 106 C 260 106 300 146 290 224 C 284 190 272 170 256 160 C 220 152 180 152 144 160 C 128 170 116 190 110 224 Z" fill="#2a2018" stroke={INK} strokeWidth={4} />}
+      <Brows color={k === 1 ? "#7a7672" : "#2a2018"} y={228} mood={mood} w={7} />
+      <Almond x={162} y={252} w={28} h={9} droop={2} f={-1} iris="#3a2618" px={look * 3} lid={0.2} id={`gst${seed}-el`} open={open} />
+      <Almond x={238} y={252} w={28} h={9} droop={2} f={1} iris="#3a2618" px={look * 3} lid={0.2} id={`gst${seed}-er`} open={open} />
+      {k === 1 && <g fill="none" stroke="#2a2a2a" strokeWidth={4}><circle cx={162} cy={252} r={24} /><circle cx={238} cy={252} r={24} /><path d="M 186 250 H 214" /></g>}
+      <Nose y0={250} y1={304} w={14} />
+      {k === 2 && <Moustache y={322} w={26} />}
+      {cl(talk) > 0.05 ? <Mouth m={cl(talk)} y={340} w={15} /> : mood === "smile" ? <Mouth m={0} y={340} w={16} mood="smile" /> : <path d="M 186 342 Q 200 346 214 342" stroke="#8a4a3a" strokeWidth={3.5} fill="none" strokeLinecap="round" />}
+    </Box>
+  );
+};
+
+// a small child in a white shirt
+export const Kid: React.FC<Base & { seed?: number }> = ({ seed = 0, blink = 0, look = 0, height = 800 }) => {
+  const SKIN = ["#f0caa8", "#e6bc96", "#f2d0b0"][seed % 3];
+  const open = 1 - cl(blink);
+  return (
+    <Box height={height}>
+      <g stroke="#7a7a78" strokeWidth={26} strokeLinecap="round"><path d="M 176 640 L 174 756 M 224 640 L 226 756" /></g>
+      <g fill="#2a2420" stroke={INK} strokeWidth={2}><ellipse cx={168} cy={764} rx={24} ry={10} /><ellipse cx={232} cy={764} rx={24} ry={10} /></g>
+      <path d="M 200 380 C 280 380 300 470 296 560 C 292 630 260 660 200 660 C 140 660 108 630 104 560 C 100 470 120 380 200 380 Z" fill="#f6f4ee" stroke={INK} strokeWidth={LINE} />
+      <path d="M 200 400 V 650" stroke={INK} strokeWidth={2} opacity={0.3} />
+      <Arms color="#f6f4ee" skin={SKIN} wave={0} slim />
+      <circle cx={200} cy={250} r={120} fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      <path d="M 82 240 C 80 160 130 120 200 120 C 270 120 320 160 318 240 C 300 200 260 180 200 184 C 150 180 110 200 82 240 Z" fill={["#3a2a1e", "#2a1e16", "#5a3a22"][seed % 3]} stroke={INK} strokeWidth={4} />
+      <Almond x={160} y={262} w={22} h={10} droop={0} f={-1} iris="#3a2618" px={look * 3} id={`kid${seed}-el`} open={open} />
+      <Almond x={240} y={262} w={22} h={10} droop={0} f={1} iris="#3a2618" px={look * 3} id={`kid${seed}-er`} open={open} />
+      <Blush y={300} dx={66} o={0.4} />
+      <path d="M 184 318 Q 200 330 216 318" stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />
+    </Box>
+  );
+};
