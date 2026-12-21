@@ -591,16 +591,17 @@ const Golan: React.FC<{ t: number }> = ({ t }) => (
 const S15: React.FC = () => {
   const t = useT();
   const close = t > 55.0;
-  const jx = lin(t, 53.8, 55.0, 1150, 480), jy = 1300 + (1150 - jx) * 0.36;
+  // the jeep climbs the road up toward the heights: from bottom-left to upper-right, wheels on the road
+  const jx = lin(t, 53.7, 55.0, 120, 820), jy = 1300 + (1180 - jx) * 0.359 + 8, bob = Math.abs(Math.sin(t * 14)) * -5;
   return (
     <Stage>
       <Push t={t} a={52.13} b={57.33}>
         <Golan t={t} />
-        {!close && t > 53.7 && <g>
-          <At x={jx - 60} y={jy - 40} h={200}><SyrOfficer seed={0} /></At>
-          <At x={jx} y={jy - 40} h={210}><Eli variant="golan" /></At>
-          <At x={jx + 60} y={jy - 40} h={200}><SyrOfficer seed={1} /></At>
-          <Jeep x={jx} y={jy} s={0.75} t={-t} rot={-20} />
+        {!close && t > 53.7 && <g transform={`translate(${jx} ${jy + bob}) rotate(-19.7)`}>
+          <At x={-95} y={-95} h={300}><SyrOfficer seed={0} /></At>
+          <At x={0} y={-98} h={315}><Eli variant="golan" /></At>
+          <At x={95} y={-95} h={300}><SyrOfficer seed={1} /></At>
+          <Jeep x={0} y={0} s={1.3} t={t} />
         </g>}
         {close && <g>
           <Bunker x={300} y={1300} s={1.1} /><Bunker x={720} y={1290} s={1.2} />
