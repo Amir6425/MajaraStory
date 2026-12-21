@@ -121,7 +121,7 @@ const HookTitle: React.FC = () => {
   const t = useT();
   const lines = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]];
   return (
-    <AbsoluteFill style={{ alignItems: "flex-end", paddingTop: 150, paddingRight: 70 }}>
+    <AbsoluteFill style={{ alignItems: "flex-end", paddingTop: 245, paddingRight: 70 }}>
       <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: 66, lineHeight: 1.22, textAlign: "right", WebkitTextStroke: "10px #000", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(0,0,0,0.35)" }}>
         {lines.map((ln, li) => (
           <div key={li} style={{ textAlign: li === 2 ? "center" : "right" }}>
