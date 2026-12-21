@@ -47,6 +47,7 @@ import { CHE_SHEET, CheSheet } from "./characters/CheSheet";
 import { V23Cover } from "./v23/Cover";
 import { V23, V23_FRAMES } from "./v23/Video";
 import { V24, V24_FRAMES } from "./v24/Video";
+import { V24Cover } from "./v24/Cover";
 import "./index.css";
 import "./fonts";
 import { Composition } from "remotion";
@@ -179,6 +180,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V23-Cohen" component={V23} width={1080} height={1920} fps={30} durationInFrames={V23_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V23-Cover" component={V23Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V24-Che" component={V24} width={1080} height={1920} fps={30} durationInFrames={V24_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V24-Cover" component={V24Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V22-Cover-Kremlin" component={V22Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Bahrain-Sheet" component={BahrainSheet} width={BAHRAIN_SHEET.w} height={BAHRAIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V18-Saddam-EN" component={V18} width={1080} height={1920} fps={30} durationInFrames={V18_FRAMES} defaultProps={{ withAudio: true }} />
