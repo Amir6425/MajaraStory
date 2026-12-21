@@ -42,6 +42,8 @@ import { CHBanner, CHLogo, CHWatermark } from "./brand/ClippedHistory";
 import { HashashinSheet, HASHASHIN_SHEET } from "./characters/HashashinSheet";
 import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import { PUTIN_SHEET, PutinSheet } from "./characters/PutinSheet";
+import { COHEN_SHEET, CohenSheet } from "./characters/CohenSheet";
+import { V23Cover } from "./v23/Cover";
 import "./index.css";
 import "./fonts";
 import { Composition } from "remotion";
@@ -109,6 +111,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Raze-WM-Wide" component={RazeWM} width={1200} height={300} fps={30} durationInFrames={1} defaultProps={{ layout: "wide" as const }} />
     <Composition id="Syria-Sheet" component={SyriaSheet} width={SYRIA_SHEET.w} height={SYRIA_SHEET.h} fps={30} durationInFrames={60} />
     <Composition id="Putin-Sheet" component={PutinSheet} width={PUTIN_SHEET.w} height={PUTIN_SHEET.h} fps={30} durationInFrames={60} />
+    <Composition id="Cohen-Sheet" component={CohenSheet} width={COHEN_SHEET.w} height={COHEN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V03-Cover" component={V03Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V02-Cover" component={V02Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Romania-Sheet" component={RomaniaSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
@@ -169,6 +172,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V21-Cover" component={V21Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V22-Putin" component={V22} width={1080} height={1920} fps={30} durationInFrames={V22_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V22-Cover" component={V22SplitCover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V23-Cover" component={V23Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V22-Cover-Kremlin" component={V22Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Bahrain-Sheet" component={BahrainSheet} width={BAHRAIN_SHEET.w} height={BAHRAIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V18-Saddam-EN" component={V18} width={1080} height={1920} fps={30} durationInFrames={V18_FRAMES} defaultProps={{ withAudio: true }} />
