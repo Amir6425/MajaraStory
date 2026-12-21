@@ -23,10 +23,10 @@ const m4 = (m: Mood): "neutral" | "smile" | "stern" | "scared" => (m === "sad" ?
 const Box: React.FC<{ height: number; children: React.ReactNode }> = ({ height, children }) => (
   <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>{children}</svg>
 );
-const Neck: React.FC<{ skin: string; y0?: number }> = ({ skin, y0 = 352 }) => (
+export const Neck: React.FC<{ skin: string; y0?: number }> = ({ skin, y0 = 352 }) => (
   <path d={`M 172 ${y0} L 172 406 L 228 406 L 228 ${y0} Z`} fill={skin} stroke={INK} strokeWidth={4} />
 );
-const Ears: React.FC<{ skin: string; y?: number; x0?: number; x1?: number }> = ({ skin, y = 228, x0 = 112, x1 = 288 }) => (
+export const Ears: React.FC<{ skin: string; y?: number; x0?: number; x1?: number }> = ({ skin, y = 228, x0 = 112, x1 = 288 }) => (
   <g>
     {[x0, x1].map((x, i) => {
       const f = i ? 1 : -1;
@@ -40,17 +40,17 @@ const Ears: React.FC<{ skin: string; y?: number; x0?: number; x1?: number }> = (
   </g>
 );
 // the long narrow nose of the reference: two side lines and a rounded tip
-const Nose: React.FC<{ y0?: number; y1?: number; w?: number }> = ({ y0 = 240, y1 = 300, w = 15 }) => (
+export const Nose: React.FC<{ y0?: number; y1?: number; w?: number }> = ({ y0 = 240, y1 = 300, w = 15 }) => (
   <g fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
     <path d={`M 194 ${y0} C 192 ${y0 + 24} ${200 - w} ${y1 - 18} ${200 - w - 2} ${y1 - 2} C ${200 - w - 4} ${y1 + 8} ${200 - w * 0.4} ${y1 + 10} 200 ${y1 + 6} C ${200 + w * 0.4} ${y1 + 10} ${200 + w + 4} ${y1 + 8} ${200 + w + 2} ${y1 - 2} C ${200 + w} ${y1 - 18} 208 ${y0 + 24} 206 ${y0}`} strokeWidth={3.8} />
   </g>
 );
-const Moustache: React.FC<{ y: number; w?: number; color?: string; thin?: boolean }> = ({ y, w = 40, color = "#161210", thin }) => thin ? (
+export const Moustache: React.FC<{ y: number; w?: number; color?: string; thin?: boolean }> = ({ y, w = 40, color = "#161210", thin }) => thin ? (
   <path d={`M ${200 - w * 0.6} ${y + 4} C ${200 - w * 0.4} ${y - 6} ${200 - 6} ${y - 6} 200 ${y - 2} C ${206} ${y - 6} ${200 + w * 0.4} ${y - 6} ${200 + w * 0.6} ${y + 4} C ${200 + w * 0.3} ${y + 2} 200 ${y + 2} 200 ${y + 2} C 200 ${y + 2} ${200 - w * 0.3} ${y + 2} ${200 - w * 0.6} ${y + 4} Z`} fill={color} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
 ) : (
   <path d={`M ${200 - w} ${y + 10} C ${200 - w + 4} ${y - 8} ${200 - 14} ${y - 12} 200 ${y - 6} C ${214} ${y - 12} ${200 + w - 4} ${y - 8} ${200 + w} ${y + 10} C ${200 + w * 0.5} ${y + 4} ${200 + 10} ${y + 6} 200 ${y + 8} C ${200 - 10} ${y + 6} ${200 - w * 0.5} ${y + 4} ${200 - w} ${y + 10} Z`} fill={color} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
 );
-const Brows: React.FC<{ color: string; y: number; mood: Mood; w?: number; dx?: number }> = ({ color, y, mood, w = 9, dx = 40 }) => {
+export const Brows: React.FC<{ color: string; y: number; mood: Mood; w?: number; dx?: number }> = ({ color, y, mood, w = 9, dx = 40 }) => {
   const inner = mood === "stern" ? 6 : mood === "sad" || mood === "scared" ? -8 : 0; // inner end of the brow
   return (
     <g stroke={color} strokeWidth={w} strokeLinecap="round" fill="none">
@@ -59,7 +59,7 @@ const Brows: React.FC<{ color: string; y: number; mood: Mood; w?: number; dx?: n
     </g>
   );
 };
-const ShirtCollar: React.FC = () => (
+export const ShirtCollar: React.FC = () => (
   <path d="M 164 392 L 200 414 L 236 392 L 238 406 L 200 424 L 162 406 Z" fill="#f4f4f0" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
 );
 
