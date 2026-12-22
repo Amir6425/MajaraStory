@@ -17,7 +17,10 @@ export const V25Cover: React.FC = () => (
       <g clipPath="url(#cv25L)">
         <Minaret x={90} y={1300} h={620} lit={0.6} />
         <Minaret x={540} y={1300} h={560} lit={0.6} />
-        <Kaaba x={330} y={1240} s={0.9} id="cv25kb" />
+        <rect x={0} y={930} width={700} height={370} fill="#d8d2c6" />
+        {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M 0 ${960 + i * 60} H 700`} stroke="#b8b0a2" strokeWidth={3} />)}
+        <ellipse cx={300} cy={985} rx={330} ry={60} fill="#c8c0b2" />
+        <Kaaba x={300} y={960} s={1.25} id="cv25kb" />
       </g>
       <g clipPath="url(#cv25R)">
         <Minaret x={980} y={1300} h={600} lit={0.2} />
