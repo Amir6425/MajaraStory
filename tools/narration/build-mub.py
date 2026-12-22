@@ -5,6 +5,17 @@ def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'
 def db(x):
     hop=441;n=len(x)//hop;return 20*np.log10(np.sqrt(np.mean(x[:n*hop].reshape(n,hop)**2,1))+1e-12)
 A=load('out/mub/raw2.mp3'); WS=json.load(open('out/mub/words2.json'))
+# user cut: drop «هیچ‌وقت ثابت نشد.» (line 12 now ends at «بود.»)
+def _q(x,t0,t1):
+    a,b=int(t0*SR),int(t1*SR); w=221
+    return min(range(a,b-w,w//2),key=lambda i:np.sqrt(np.mean(x[i:i+w]**2)))+w//2
+_i=[k for k,w in enumerate(WS) if w['text']=='هیچ‌وقت' and w['start']>60][0]
+_c0=_q(A,WS[_i]['start']-0.36,WS[_i]['start']-0.14); _c1=_q(A,WS[_i+2]['end']+0.02,WS[_i+4]['start']+0.02)
+_f=int(0.006*SR); A[_c0-_f:_c0]*=np.linspace(1,0,_f); A[_c1:_c1+_f]*=np.linspace(0,1,_f)
+A=np.concatenate([A[:_c0],A[_c1:]]); _d=(_c1-_c0)/SR
+WS[_i-1]['text']='بود.'
+WS=WS[:_i]+[dict(w,start=w['start']-_d,end=w['end']-_d) for w in WS[_i+3:]]
+print('cut',_c0/SR,_c1/SR,_d)
 def quiet(x,t0,t1):
     a,b=int(t0*SR),int(t1*SR); w=221
     return min(range(a,b-w,w//2),key=lambda i:np.sqrt(np.mean(x[i:i+w]**2)))+w//2
