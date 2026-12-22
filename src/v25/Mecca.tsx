@@ -238,7 +238,7 @@ export const CrowdRing: React.FC<{ cx: number; cy: number; rx0: number; rx1: num
 };
 
 // the hills of Mecca with houses climbing them; lights at dawn
-const Hills: React.FC<{ y: number; lit?: boolean; seed?: number }> = ({ y, lit = true, seed = 0 }) => (
+export const Hills: React.FC<{ y: number; lit?: boolean; seed?: number }> = ({ y, lit = true, seed = 0 }) => (
   <g>
     <path d={`M -20 ${y} L -20 ${y - 160} C 80 ${y - 260} 160 ${y - 300} 260 ${y - 220} C 340 ${y - 160} 420 ${y - 200} 520 ${y - 150} C 640 ${y - 90} 720 ${y - 260} 840 ${y - 280} C 940 ${y - 290} 1020 ${y - 210} 1100 ${y - 180} L 1100 ${y} Z`} fill="#4a3a44" />
     {Array.from({ length: 140 }, (_, i) => {
@@ -256,7 +256,7 @@ const Sky: React.FC<{ id: string; stops: [number, string][]; h?: number }> = ({ 
     <rect width={1080} height={h} fill={`url(#${id})`} />
   </g>
 );
-const Glow: React.FC<{ x: number; y: number; r: number; c?: string; o?: number; id: string }> = ({ x, y, r, c = "#ffe2a0", o = 0.7, id }) => (
+export const Glow: React.FC<{ x: number; y: number; r: number; c?: string; o?: number; id: string }> = ({ x, y, r, c = "#ffe2a0", o = 0.7, id }) => (
   <g><defs><radialGradient id={id}><stop offset="0" stopColor={c} stopOpacity={o} /><stop offset="1" stopColor={c} stopOpacity={0} /></radialGradient></defs><circle cx={x} cy={y} r={r} fill={`url(#${id})`} /></g>
 );
 

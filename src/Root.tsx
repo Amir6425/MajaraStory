@@ -48,6 +48,7 @@ import { MECCA_PLACES, MECCA_SHEET, MeccaPlaces, MeccaSheet } from "./characters
 import { V23Cover } from "./v23/Cover";
 import { V23, V23_FRAMES } from "./v23/Video";
 import { V24, V24_FRAMES } from "./v24/Video";
+import { V25, V25_FRAMES } from "./v25/Video";
 import { V24Cover } from "./v24/Cover";
 import "./index.css";
 import "./fonts";
@@ -184,6 +185,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V23-Cover" component={V23Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V24-Che" component={V24} width={1080} height={1920} fps={30} durationInFrames={V24_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V24-Cover" component={V24Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V25-Mosque" component={V25} width={1080} height={1920} fps={30} durationInFrames={V25_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V22-Cover-Kremlin" component={V22Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Bahrain-Sheet" component={BahrainSheet} width={BAHRAIN_SHEET.w} height={BAHRAIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V18-Saddam-EN" component={V18} width={1080} height={1920} fps={30} durationInFrames={V18_FRAMES} defaultProps={{ withAudio: true }} />
