@@ -3,11 +3,11 @@
 import json,subprocess,numpy as np
 SR=44100
 def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,dtype=np.float32).copy()
-SRC={'R':(load('out/gm/raw.mp3'),json.load(open('out/gm/words.json'))),'F':(load('out/gm/fix1.mp3'),json.load(open('out/gm/words-fix1.json')))}
+SRC={'R':(load('out/gm/raw.mp3'),json.load(open('out/gm/words.json'))),'F':(load('out/gm/fix1.mp3'),json.load(open('out/gm/words-fix1.json'))),'H':(load('out/gm/hook3.mp3'),json.load(open('out/gm/words-hook3.json')))}
 def quiet(x,t0,t1):
     a,b=int(t0*SR),int(t1*SR); w=221
     return min(range(a,b-w,w//2),key=lambda i:np.sqrt(np.mean(x[i:i+w]**2)))+w//2
-PIECES=[('F',(0.0,0.06),(5.6,5.95)),     # hook (calm question)
+PIECES=[('H',(4.68,4.8),(10.2,10.45)),  # hook option 2 ([intrigued])
         ('R',(5.2,5.55),(68.45,68.66)),  # 20 Nov ... the French commandos
         ('F',(5.85,6.12),(14.45,14.64)), # the non-Muslims line
         ('R',(73.7,73.86),(78.40,78.55)),# gas and explosions
