@@ -44,6 +44,7 @@ import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import { PUTIN_SHEET, PutinSheet } from "./characters/PutinSheet";
 import { COHEN_SHEET, CohenSheet } from "./characters/CohenSheet";
 import { CHE_SHEET, CheSheet } from "./characters/CheSheet";
+import { MECCA_PLACES, MECCA_SHEET, MeccaPlaces, MeccaSheet } from "./characters/MeccaSheet";
 import { V23Cover } from "./v23/Cover";
 import { V23, V23_FRAMES } from "./v23/Video";
 import { V24, V24_FRAMES } from "./v24/Video";
@@ -115,6 +116,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Raze-WM-Wide" component={RazeWM} width={1200} height={300} fps={30} durationInFrames={1} defaultProps={{ layout: "wide" as const }} />
     <Composition id="Syria-Sheet" component={SyriaSheet} width={SYRIA_SHEET.w} height={SYRIA_SHEET.h} fps={30} durationInFrames={60} />
     <Composition id="Putin-Sheet" component={PutinSheet} width={PUTIN_SHEET.w} height={PUTIN_SHEET.h} fps={30} durationInFrames={60} />
+    <Composition id="Mecca-Sheet" component={MeccaSheet} width={MECCA_SHEET.w} height={MECCA_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="Mecca-Places" component={MeccaPlaces} width={MECCA_PLACES.w} height={MECCA_PLACES.h} fps={30} durationInFrames={1} />
     <Composition id="Che-Sheet" component={CheSheet} width={CHE_SHEET.w} height={CHE_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Cohen-Sheet" component={CohenSheet} width={COHEN_SHEET.w} height={COHEN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V03-Cover" component={V03Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
