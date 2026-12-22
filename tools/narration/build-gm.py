@@ -4,7 +4,7 @@ SR=44100;T=1.12
 def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,dtype=np.float32).copy()
 def db(x):
     hop=441;n=len(x)//hop;return 20*np.log10(np.sqrt(np.mean(x[:n*hop].reshape(n,hop)**2,1))+1e-12)
-A=load('out/gm/raw.mp3'); WS=json.load(open('out/gm/words.json'))
+A=load('out/gm/raw2.mp3'); WS=json.load(open('out/gm/words2.json'))
 def quiet(x,t0,t1):
     a,b=int(t0*SR),int(t1*SR); w=221
     return min(range(a,b-w,w//2),key=lambda i:np.sqrt(np.mean(x[i:i+w]**2)))+w//2
