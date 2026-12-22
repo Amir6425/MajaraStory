@@ -195,7 +195,7 @@ export const Paper: React.FC<{ x: number; y: number; s?: number; rot?: number; h
     <text x={0} y={-250} textAnchor="middle" fontFamily="IRANSansX, sans-serif" fontWeight={900} fontSize={44} fill="#f2eee2">الدستور</text>
     <text x={0} y={-160} textAnchor="middle" direction="rtl" fontFamily="IRANSansX, sans-serif" fontWeight={900} fontSize={40} fill="#c4161c">{head}</text>
     <rect x={-220} y={-120} width={240} height={200} fill="#c8c0b0" stroke={INK} strokeWidth={3} />
-    {photo && <g transform="translate(-100 -20)">{photo}</g>}
+    {photo && <g transform="translate(-220 -120)">{photo}</g>}
     {Array.from({ length: 9 }, (_, i) => <rect key={i} x={40} y={-110 + i * 24} width={180} height={10} fill="#8a8478" />)}
     {Array.from({ length: 7 }, (_, i) => <rect key={i} x={-220} y={110 + i * 26} width={440} height={10} fill="#8a8478" />)}
   </g>

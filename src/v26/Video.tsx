@@ -8,7 +8,7 @@ import { Official } from "../characters/RomaniaCast";
 import { Fighter as Gunman } from "../characters/BinLadenCast";
 import { IranFlag } from "../characters/SyriaCast";
 import { MajaraLogo } from "../v02/Video";
-import { At, Bubble, Cam, Counter, Flash, NameCard, Stage, Stamp, Txt, Vignette } from "../v17/Video";
+import { At, Bubble, Cam, Crop, Counter, Flash, NameCard, Stage, Stamp, Txt, Vignette } from "../v17/Video";
 import { Clouds, MapPin2, NamePlate, PhotoFrame, Walker, YearCard } from "../v16/Video";
 import { Azadi, Boeing707, Cairo, CellBars, Chair, GunTruck, Milad, Palm, ParadeJet, Podium, Pyramids, Stand, StreetSign } from "../v16/props";
 import { Crowd, Flames } from "../v07/props";
@@ -296,7 +296,7 @@ const S2: React.FC = () => {
         <g transform={`translate(0 ${lerp(t, cmd, cmd + 0.4, 900, 0)})`}>
           <PhotoFrame x={760} y={1060} w={380} h={460} k={1} rot={4} label="فرمانده‌ی نیروی هوایی">
             <rect width={380} height={460} fill="#9ab4c8" />
-            <g transform="translate(-10 -30)"><At x={200} y={1000} h={1000}><Mubarak variant="commander" mood="stern" /></At></g>
+            <Crop x={0} y={0} w={380} h={460} vy={60} vh={560}><Mubarak variant="commander" mood="stern" /></Crop>
           </PhotoFrame>
         </g>
       )}
@@ -546,7 +546,7 @@ const S8: React.FC = () => {
         </Cam>
         <MapPin2 x={180} y={760} k={pop(t, wn(99) - 0.1)} label="تهران" />
         <PhotoFrame x={800} y={620} w={220} h={260} k={pop(t, wn(102) - 0.05)} rot={6} label="اسلامبولی">
-          <rect width={220} height={260} fill="#b8b0a0" /><g transform="translate(0 0)"><At x={110} y={560} h={600}><Islambouli rifle={false} /></At></g>
+          <rect width={220} height={260} fill="#b8b0a0" /><Crop x={0} y={0} w={220} h={260} vy={70} vh={560}><Islambouli rifle={false} /></Crop>
         </PhotoFrame>
         <StreetSign x={440} y={420} k={pop(t, wn(104) - 0.1)} s={0.95} name="خالد اسلامبولی" />
         <Vignette o={0.45} />
@@ -658,7 +658,7 @@ const S10: React.FC = () => {
         <rect x={200} y={1220} width={160} height={90} rx={6} fill="#3a3a3a" stroke={INK} strokeWidth={4} />
         {t > bars && <CellBars x0={-100} x1={1180} y0={300} y1={1500} drop={lerp(t, bars, bars + 0.4, 0, 1)} n={9} />}
       </Cam>
-      {t > pg && t < gv + 0.4 && <Paper x={lerp(t, pg, pg + 0.35, 1400, 560)} y={900} s={0.8} rot={lerp(t, pg, pg + 0.35, 30, -6)} head="رئیس‌جمهور بیمار است؟" photo={<At x={100} y={360} h={400}><Mubarak variant="old" /></At>} />}
+      {t > pg && t < gv + 0.4 && <Paper x={lerp(t, pg, pg + 0.35, 1400, 560)} y={900} s={0.8} rot={lerp(t, pg, pg + 0.35, 30, -6)} head="رئیس‌جمهور بیمار است؟" photo={<g><rect width={240} height={200} fill="#b8b0a0" /><Crop x={0} y={0} w={240} h={200} vy={70} vh={520}><Mubarak variant="old" /></Crop></g>} />}
       {t > gv - 0.2 && <Gavel x={780} y={500} s={1.1} hit={lin(t, gv - 0.2, gv, 0, 1) - lin(t, gv + 0.2, gv + 0.5, 0, 0.6)} />}
       <Flash t={t} at={gv} d={0.18} />
       <DateTag x={300} y={360} k={pop(t, wn(129) - 0.1)} text="ابراهیم عیسی، ۲۰۰۸" />
@@ -937,7 +937,7 @@ const S16: React.FC = () => {
       {Array.from({ length: 6 }, (_, i) => { const at = a + 0.3 + i * 0.55; return t > at && t < at + 0.12 ? <circle key={i} cx={150 + rnd(i) * 800} cy={1300 + rnd(i + 3) * 200} r={90} fill="#fff" opacity={0.8} /> : null; })}
       <Label x={330} y={420} k={pop(t, wn(209) - 0.1)} text="عینکِ آفتابی" s={48} />
       <PhotoFrame x={820} y={1250} w={200} h={240} k={pop(t, wn(215) - 0.1)} rot={-6} label="طرفدارها">
-        <rect width={200} height={240} fill="#d8ccb4" /><At x={100} y={520} h={560}><Mubarak variant="president" mood="smile" /></At>
+        <rect width={200} height={240} fill="#d8ccb4" /><Crop x={0} y={0} w={200} h={240} vy={70} vh={560}><Mubarak variant="president" mood="smile" /></Crop>
       </PhotoFrame>
       <Vignette o={0.55} />
     </Stage>
