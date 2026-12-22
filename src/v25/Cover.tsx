@@ -1,0 +1,32 @@
+import React from "react";
+import { SplitCover } from "../brand/SplitCover";
+import { Juhayman, Qahtani } from "../characters/MeccaCast";
+import { Kaaba, Minaret } from "./Mecca";
+
+// Cover for the Grand Mosque 1979 video: left, Qahtani, the man proclaimed the Mahdi, in the holy mosque at dawn;
+// right, Juhayman with his rifle in the red smoke of the siege, target rings behind him.
+// Title: «مهدیِ دروغین» / «که مکه رو گرفت».
+export const V25Cover: React.FC = () => (
+  <SplitCover
+    left={["#1a2a5a", "#6a7aa8", "#e8c89a"]} right={["#140808", "#5a1810", "#c0501a"]}
+    target="right"
+    title={[<span style={{ color: "#ffcc33", fontSize: 150 }}>مهدیِ دروغین</span>, <span style={{ color: "#fff" }}>گروگان‌گیری در مکه</span>]}
+    sizes={[150, 96]} label="مکه، ۱۹۷۹"
+    back={<g>
+      <defs><clipPath id="cv25L"><path d="M 0 0 L 640 0 L 505 1300 L 0 1300 Z" /></clipPath><clipPath id="cv25R"><path d="M 640 0 L 1080 0 L 1080 1300 L 505 1300 Z" /></clipPath></defs>
+      <g clipPath="url(#cv25L)">
+        <Minaret x={90} y={1300} h={620} lit={0.6} />
+        <Minaret x={540} y={1300} h={560} lit={0.6} />
+        <Kaaba x={330} y={1240} s={0.9} id="cv25kb" />
+      </g>
+      <g clipPath="url(#cv25R)">
+        <Minaret x={980} y={1300} h={600} lit={0.2} />
+        {Array.from({ length: 7 }, (_, i) => <circle key={i} cx={700 + (i * 97) % 380} cy={500 + (i * 151) % 600} r={120 + (i % 3) * 40} fill="#2a1410" opacity={0.35} />)}
+      </g>
+      <rect x={0} y={1300} width={1080} height={620} fill="#1e140e" />
+      <path d="M 0 1300 H 1080" stroke="#100a06" strokeWidth={8} />
+    </g>}
+    charLeft={<div style={{ position: "absolute", left: 0, top: 880 }}><Qahtani mood="neutral" look={0.3} height={1060} /></div>}
+    charRight={<div style={{ position: "absolute", left: 520, top: 880 }}><Juhayman variant="leader" rifle mood="stern" look={-0.3} height={1060} /></div>}
+  />
+);

@@ -51,6 +51,8 @@ import { V23, V23_FRAMES } from "./v23/Video";
 import { V24, V24_FRAMES } from "./v24/Video";
 import { V25, V25_FRAMES } from "./v25/Video";
 import { V26, V26_FRAMES } from "./v26/Video";
+import { V25Cover } from "./v25/Cover";
+import { V26Cover } from "./v26/Cover";
 import { V24Cover } from "./v24/Cover";
 import "./index.css";
 import "./fonts";
@@ -186,6 +188,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V23-Cohen" component={V23} width={1080} height={1920} fps={30} durationInFrames={V23_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V23-Cover" component={V23Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V24-Che" component={V24} width={1080} height={1920} fps={30} durationInFrames={V24_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V25-Cover" component={V25Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V26-Cover" component={V26Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V24-Cover" component={V24Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V25-Mosque" component={V25} width={1080} height={1920} fps={30} durationInFrames={V25_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V26-Mubarak" component={V26} width={1080} height={1920} fps={30} durationInFrames={V26_FRAMES} defaultProps={{ withAudio: true }} />
