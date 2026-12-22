@@ -15,7 +15,9 @@ y=A[:cut].copy();f=int(0.012*SR);y[-f:]*=np.linspace(1,0,f)
 W=[];LINES=[]
 for w in WS:
     if w['start']>=cut/SR: break
-    if w['text'].startswith('['): LINES.append(len(W)); continue
+    if w['text'].startswith('['):
+        if not LINES or LINES[-1]!=len(W): LINES.append(len(W))
+        continue
     W.append((w['start'],w['end'],w['text']))
 parts=[y,np.zeros(int(0.3*SR),np.float32)]
 raw=np.concatenate(parts)
