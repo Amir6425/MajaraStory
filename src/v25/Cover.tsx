@@ -10,8 +10,8 @@ export const V25Cover: React.FC = () => (
   <SplitCover
     left={["#1a2a5a", "#6a7aa8", "#e8c89a"]} right={["#140808", "#5a1810", "#c0501a"]}
     target="right"
-    title={[<span style={{ color: "#ffcc33", fontSize: 150 }}>مهدیِ دروغین</span>, <span style={{ color: "#fff" }}>گروگان‌گیری در مکه</span>]}
-    sizes={[150, 96]} label="مکه، ۱۹۷۹"
+    title={[<span style={{ color: "#ffcc33", fontSize: 124 }}>امام مهدیِ دروغین</span>, <span style={{ color: "#fff", display: "inline-block", marginTop: 24 }}>کعبه رو گروگان گرفت</span>]}
+    sizes={[124, 92]} label="مکه، ۱۹۷۹"
     back={<g>
       <defs><clipPath id="cv25L"><path d="M 0 0 L 640 0 L 505 1300 L 0 1300 Z" /></clipPath><clipPath id="cv25R"><path d="M 640 0 L 1080 0 L 1080 1300 L 505 1300 Z" /></clipPath></defs>
       <g clipPath="url(#cv25L)">
