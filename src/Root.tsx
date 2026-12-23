@@ -51,6 +51,7 @@ import { V23, V23_FRAMES } from "./v23/Video";
 import { V24, V24_FRAMES } from "./v24/Video";
 import { V25, V25_FRAMES } from "./v25/Video";
 import { V26, V26_FRAMES } from "./v26/Video";
+import { CarpetSheet, CARPET_SHEET } from "./characters/CarpetSheet";
 import { V25Cover } from "./v25/Cover";
 import { V26Cover } from "./v26/Cover";
 import { V24Cover } from "./v24/Cover";
@@ -199,6 +200,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V18-YT" component={V18YT} width={1080} height={1920} fps={30} durationInFrames={V18YT_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V16-Sadat-YT" component={V16} width={1080} height={1920} fps={30} durationInFrames={V16_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="Mojahedin-Sheet" component={MojahedinSheet} width={MOJAHEDIN_SHEET.w} height={MOJAHEDIN_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="Carpet-Sheet" component={CarpetSheet} width={CARPET_SHEET.w} height={CARPET_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Mubarak-Sheet" component={MubarakSheet} width={MUBARAK_SHEET.w} height={MUBARAK_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Sadat-Sheet" component={SadatSheet} width={SADAT_SHEET.w} height={SADAT_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Taliban-Sheet" component={TalibanSheet} width={TALIBAN_SHEET.w} height={TALIBAN_SHEET.h} fps={30} durationInFrames={1} />

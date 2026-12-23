@@ -149,7 +149,7 @@ export const Shah: React.FC<Base & { variant?: "flight" | "exile" | "uniform" | 
 };
 
 // Farah Pahlavi, 1979 ---------------------------------------------------------------------------------------------------
-export const Farah: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+export const Farah: React.FC<Base & { mood?: Mood; coat?: string; tears?: boolean }> = ({ mood = "neutral", coat = "#2a2630", tears = false, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const SKIN = "#e4c4a8", SHADE = "#c4a084";
   const open = 11 * (1 - cl(blink));
   return (
@@ -157,10 +157,10 @@ export const Farah: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral", blin
       <path d="M 176 690 L 172 760 M 224 690 L 228 760" stroke="#e4c4a8" strokeWidth={18} strokeLinecap="round" />
       <g fill="#111" stroke={INK} strokeWidth={2}><ellipse cx={168} cy={764} rx={18} ry={8} /><ellipse cx={232} cy={764} rx={18} ry={8} /></g>
       {/* dark belted coat, knee length */}
-      <path d="M 200 398 C 284 398 300 480 296 560 L 312 700 L 88 700 L 104 560 C 100 480 116 398 200 398 Z" fill="#2a2630" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
-      <path d="M 104 580 H 296" stroke="#1a1820" strokeWidth={14} />
+      <path d="M 200 398 C 284 398 300 480 296 560 L 312 700 L 88 700 L 104 560 C 100 480 116 398 200 398 Z" fill={coat} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+      <path d="M 104 580 H 296" stroke="#000" strokeOpacity={0.35} strokeWidth={14} />
       <path d="M 170 402 L 200 450 L 230 402" fill="#e4c4a8" stroke={INK} strokeWidth={3} />
-      <Arms color="#2a2630" skin={SKIN} wave={wave} slim />
+      <Arms color={coat} skin={SKIN} wave={wave} slim />
       <path d="M 180 356 L 180 404 L 220 404 L 220 356 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
       {/* the bouffant: full and dark, volume on top, framing the face */}
       <path d="M 100 300 C 76 190 118 92 200 88 C 282 92 324 190 300 300 C 296 330 286 352 270 360 L 262 250 C 240 214 160 214 138 250 L 130 360 C 114 352 104 330 100 300 Z" fill="#1e1612" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
@@ -171,6 +171,7 @@ export const Farah: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral", blin
       <Eyes open={open} px={look * 4} iris="#3a2414" y={260} dx={38} rx={14} mood={mood} />
       <path d="M 150 252 l -8 -6 M 250 252 l 8 -6" stroke={INK} strokeWidth={3} />
       <LongNose skin={SKIN} y={258} len={58} w={0.7} />
+      {tears && <Tears y={260} dx={38} />}
       <Mouth m={cl(talk)} y={354} w={15} mood={mood} lip="#b0545a" />
       {talk <= 0.05 && <path d="M 182 354 Q 200 360 218 354" stroke="#a04a50" strokeWidth={6} fill="none" strokeLinecap="round" />}
       {/* pearl earrings */}
