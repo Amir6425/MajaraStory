@@ -279,3 +279,38 @@ export const Weaver: React.FC<Base & { seed?: number; mood?: Mood; master?: bool
     </Box>
   );
 };
+
+// Imperial Iranian Army aide-de-camp (1977): olive service dress, peaked cap with the gold crown badge, gold aiguillette
+// on the right shoulder, white gloves. noArms: the arms are left to the caller (holding the gift in front of him).
+export const Aide: React.FC<Base & { mood?: Mood; noArms?: boolean }> = ({ mood = "stern", noArms, blink = 0, look = 0, wave = 0, height = 800 }) => {
+  const SKIN = "#d2a886", SHADE = "#b08664", OLIVE = "#5a6040", OD = "#454a30";
+  const open = 10 * (1 - cl(blink));
+  return (
+    <Box height={height}>
+      <Legs color={OD} shoe="#101010" slim />
+      <path d={torsoPath(true)} fill={OLIVE} stroke={INK} strokeWidth={LINE} />
+      <path d="M 200 420 L 170 470 L 200 600 L 230 470 Z" fill="#e8e2cc" stroke={INK} strokeWidth={3} />
+      <path d="M 200 430 L 192 452 L 200 560 L 208 452 Z" fill="#3a3e2a" />
+      <path d="M 200 420 L 150 430 L 196 600 Z M 200 420 L 250 430 L 204 600 Z" fill={OD} stroke={INK} strokeWidth={3} />
+      {[500, 540, 580].map((y) => <circle key={y} cx={200} cy={y} r={5} fill="#d4af37" stroke={INK} strokeWidth={1.5} />)}
+      <path d="M 254 430 C 270 470 262 500 236 512 M 258 436 C 280 486 266 520 240 530" stroke="#e0b830" strokeWidth={5} fill="none" />
+      <rect x={128} y={478} width={44} height={12} fill="#c4161c" /><rect x={128} y={490} width={44} height={10} fill="#1f7a4a" />
+      {!noArms && <Arms color={OLIVE} skin="#f4f4f0" wave={wave} slim />}
+      <Neck shade={SHADE} />
+      <Ears skin={SKIN} dx={92} y={272} />
+      <path d="M 200 130 C 256 130 284 172 284 236 C 284 300 276 344 258 374 C 242 400 222 412 200 412 C 178 412 158 400 142 374 C 124 344 116 300 116 236 C 116 172 144 130 200 130 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      <path d="M 132 330 C 150 380 180 404 200 406 C 220 404 250 380 268 330" stroke="#2a2420" strokeWidth={2} fill="none" opacity={0.25} />
+      <Brow color="#1e1a18" y={242} dx={40} w={10} tilt={mood === "stern" ? 5 : 0} len={24} />
+      <Eyes open={open} px={look * 4} iris="#3a2a1a" y={266} dx={40} rx={13} mood={mood} />
+      <path d="M 196 264 C 196 294 186 310 180 324 C 186 336 214 336 220 324 C 214 310 204 294 204 264" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 166 344 C 180 336 220 336 234 344 C 222 350 178 350 166 344 Z" fill="#2a2420" />
+      <Mouth m={0} y={364} w={16} mood={mood} />
+      {/* peaked cap */}
+      <path d="M 112 200 C 110 130 150 96 200 94 C 250 96 290 130 288 200 Z" fill={OLIVE} stroke={INK} strokeWidth={5} />
+      <rect x={112} y={190} width={176} height={24} fill="#2a2e1e" stroke={INK} strokeWidth={4} />
+      <path d="M 116 212 C 150 236 250 236 284 212 L 288 226 C 250 252 150 252 112 226 Z" fill="#141410" stroke={INK} strokeWidth={4} />
+      <path d="M 186 146 L 192 132 L 200 140 L 208 132 L 214 146 Z" fill="#e0b830" stroke={INK} strokeWidth={2} />
+      <circle cx={200} cy={164} r={12} fill="#e0b830" stroke={INK} strokeWidth={2} />
+    </Box>
+  );
+};
