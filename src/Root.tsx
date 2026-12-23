@@ -40,6 +40,7 @@ import { V22SplitCover } from "./v22/Cover";
 import { V18Cover } from "./v18/Cover";
 import { CHBanner, CHLogo, CHWatermark } from "./brand/ClippedHistory";
 import { HashashinSheet, HASHASHIN_SHEET } from "./characters/HashashinSheet";
+import { HashashinTargetsSheet, HASHASHIN_TARGETS_SHEET } from "./characters/HashashinTargetsSheet";
 import { SYRIA_SHEET, SyriaSheet } from "./characters/SyriaSheet";
 import { PUTIN_SHEET, PutinSheet } from "./characters/PutinSheet";
 import "./index.css";
@@ -178,6 +179,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Sadat-Sheet" component={SadatSheet} width={SADAT_SHEET.w} height={SADAT_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Taliban-Sheet" component={TalibanSheet} width={TALIBAN_SHEET.w} height={TALIBAN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Hashashin-Sheet" component={HashashinSheet} width={HASHASHIN_SHEET.w} height={HASHASHIN_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="HashashinTargets-Sheet" component={HashashinTargetsSheet} width={HASHASHIN_TARGETS_SHEET.w} height={HASHASHIN_TARGETS_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Zarqawi-Sheet" component={ZarqawiSheet} width={ZARQAWI_SHEET.w} height={ZARQAWI_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Bagram-Sheet" component={BagramSheet} width={BAGRAM_SHEET.w} height={BAGRAM_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Maduro-Sheet" component={MaduroSheet} width={MADURO_SHEET.w} height={MADURO_SHEET.h} fps={30} durationInFrames={1} />

@@ -20,13 +20,13 @@ import { Arms, Brow, Eyes, Mouth } from "./SyriaCast";
 //   Guard   — Seljuk guard: conical helmet with a nose bar, mail, a long coat, spear.
 //   Mongol  — Mongol soldier: fur-trimmed hat with ear flaps, lamellar coat, bow.
 
-const INK = "#1d1512";
-const LINE = 6;
-type Base = { blink?: number; talk?: number; look?: number; wave?: number; height?: number };
-type Mood = "neutral" | "smile" | "stern" | "scared";
-const cl = (v: number) => Math.min(1, Math.max(0, v));
-const GOLD = "#d8b048";
-const Box: React.FC<{ height: number; children: React.ReactNode }> = ({ height, children }) => (
+export const INK = "#1d1512";
+export const LINE = 6;
+export type Base = { blink?: number; talk?: number; look?: number; wave?: number; height?: number };
+export type Mood = "neutral" | "smile" | "stern" | "scared";
+export const cl = (v: number) => Math.min(1, Math.max(0, v));
+export const GOLD = "#d8b048";
+export const Box: React.FC<{ height: number; children: React.ReactNode }> = ({ height, children }) => (
   <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>{children}</svg>
 );
 const Neck: React.FC<{ shade: string; w?: number }> = ({ shade, w = 26 }) => <path d={`M ${200 - w} 356 L ${200 - w} 404 L ${200 + w} 404 L ${200 + w} 356 Z`} fill={shade} stroke={INK} strokeWidth={4} />;
@@ -58,7 +58,7 @@ type HeadP = {
   browC: string; browW?: number; browTilt?: number; iris?: string; open: number; look: number; talk: number; mood: Mood; eyeY?: number; eyeRx?: number;
   lid?: number; bags?: boolean; nose?: { long?: number; w?: number; hook?: number }; hollow?: boolean; wrinkles?: number; tuft?: boolean; earDx?: number; hair?: React.ReactNode;
 };
-const Head: React.FC<HeadP> = (p) => {
+export const Head: React.FC<HeadP> = (p) => {
   const ey = p.eyeY ?? 270;
   return (
     <g>
@@ -84,7 +84,7 @@ const Head: React.FC<HeadP> = (p) => {
 };
 
 // headgear -----------------------------------------------------------------------------------------------------------
-const Turban: React.FC<{ c?: string; fold?: string; s?: number; y?: number; tall?: number; cap?: string; tail?: string }> = ({ c = "#f2eee4", fold = "#cfc8b8", s = 1, y = 0, tall = 0, cap, tail }) => (
+export const Turban: React.FC<{ c?: string; fold?: string; s?: number; y?: number; tall?: number; cap?: string; tail?: string }> = ({ c = "#f2eee4", fold = "#cfc8b8", s = 1, y = 0, tall = 0, cap, tail }) => (
   <g transform={`translate(200 ${200 + y}) scale(${s}) translate(-200 -200)`}>
     {tail && <path d="M 280 196 C 300 240 304 300 296 360 L 276 356 C 282 300 278 246 262 204 Z" fill={tail} stroke={INK} strokeWidth={4} strokeLinejoin="round" />}
     {cap && <path d={`M 160 ${110 - tall} C 166 ${70 - tall} 234 ${70 - tall} 240 ${110 - tall} L 240 140 L 160 140 Z`} fill={cap} stroke={INK} strokeWidth={4} />}
@@ -127,7 +127,7 @@ const MongolHat: React.FC<{ soldier?: boolean }> = ({ soldier }) => soldier ? (
     <path d="M 204 92 C 230 60 262 46 300 46 C 270 60 240 78 210 100 Z" fill="#2a2a2a" stroke={INK} strokeWidth={2.5} />
   </g>
 );
-const Helmet: React.FC = () => (
+export const Helmet: React.FC = () => (
   <g>
     {/* mail aventail around the face */}
     <path d="M 104 200 C 96 270 104 330 128 370 L 150 360 C 134 320 130 270 134 210 Z M 296 200 C 304 270 296 330 272 370 L 250 360 C 266 320 270 270 266 210 Z" fill="#8a8c90" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
@@ -148,11 +148,11 @@ const FeltHat: React.FC = () => (
 );
 
 // clothes --------------------------------------------------------------------------------------------------------------
-const ROBE = "M 200 398 C 292 398 312 482 308 566 L 320 734 C 250 748 150 748 80 734 L 92 566 C 88 482 108 398 200 398 Z";
-const Feet: React.FC<{ c?: string }> = ({ c = "#3a2a1c" }) => (
+export const ROBE = "M 200 398 C 292 398 312 482 308 566 L 320 734 C 250 748 150 748 80 734 L 92 566 C 88 482 108 398 200 398 Z";
+export const Feet: React.FC<{ c?: string }> = ({ c = "#3a2a1c" }) => (
   <g fill={c} stroke={INK} strokeWidth={2.5}><path d="M 132 766 C 132 748 176 744 180 760 C 180 772 140 774 132 766 Z" /><path d="M 268 766 C 268 748 224 744 220 760 C 220 772 260 774 268 766 Z" /></g>
 );
-const Robe: React.FC<{ c: string; d: string; trim?: string; sash?: string; open?: string; patch?: boolean; tiraz?: boolean }> = ({ c, d, trim, sash, open, patch, tiraz }) => (
+export const Robe: React.FC<{ c: string; d: string; trim?: string; sash?: string; open?: string; patch?: boolean; tiraz?: boolean }> = ({ c, d, trim, sash, open, patch, tiraz }) => (
   <g>
     <path d={ROBE} fill={c} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
     {/* front crossing from the left of the neck down to the right hem (closes on the right) */}
@@ -168,7 +168,7 @@ const Robe: React.FC<{ c: string; d: string; trim?: string; sash?: string; open?
     {tiraz && <g fill={GOLD} stroke={INK} strokeWidth={2}><path d="M 300 500 L 326 498 L 328 520 L 302 522 Z" /><path d="M 100 500 L 74 498 L 72 520 L 98 522 Z" /></g>}
   </g>
 );
-const Dagger: React.FC<{ x: number; y: number; r?: number; s?: number }> = ({ x, y, r = 0, s = 1 }) => (
+export const Dagger: React.FC<{ x: number; y: number; r?: number; s?: number }> = ({ x, y, r = 0, s = 1 }) => (
   <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
     <path d="M -5 -6 C -14 -40 -10 -74 6 -100 C 4 -70 10 -40 6 -6 Z" fill="#dfe3e8" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
     <path d="M -2 -12 C -6 -40 -2 -66 4 -86" stroke="#fff" strokeWidth={2} fill="none" opacity={0.8} />
