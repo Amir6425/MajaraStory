@@ -317,3 +317,95 @@ export const Letter2013: React.FC<{ w: number }> = ({ w }) => (
 export const Caption: React.FC<{ x: number; y: number; text: string; s?: number }> = ({ x, y, text, s = 30 }) => (
   <text x={x} y={y} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={s} fill="#2a1f18">{text}</text>
 );
+
+// ── more set pieces ─────────────────────────────────────────────────────────────────────────────────────────────
+// the prison launch (the «Warden Johnston»): a white cabin boat with a dark hull
+export const Launch: React.FC<{ x: number; y: number; s?: number; t?: number; flip?: boolean }> = ({ x, y, s = 1, t = 0, flip }) => (
+  <g transform={`translate(${x} ${y + Math.sin(t * 2.2) * 4}) scale(${flip ? -s : s} ${s}) rotate(${Math.sin(t * 1.7) * 1.2})`}>
+    <path d="M -260 -30 H 250 L 220 40 H -230 Z" fill="#1e2a3a" stroke={INK} strokeWidth={5} />
+    <path d="M -262 -30 H 252" stroke="#e8e4dc" strokeWidth={8} />
+    <rect x={-150} y={-120} width={220} height={90} fill="#f4f2ec" stroke={INK} strokeWidth={5} />
+    {[-130, -80, -30, 20].map((wx) => <rect key={wx} x={wx} y={-104} width={36} height={30} fill="#7a96aa" stroke={INK} strokeWidth={2} />)}
+    <rect x={-120} y={-150} width={130} height={30} fill="#e8e4dc" stroke={INK} strokeWidth={4} />
+    <path d="M -40 -150 V -210" stroke={INK} strokeWidth={4} /><path d="M -40 -210 l 40 10 l -40 10 Z" fill="#c0362c" />
+    <text x={150} y={10} textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight={700} fontSize={22} fill="#e8e4dc">WARDEN JOHNSTON</text>
+  </g>
+);
+export const Gull: React.FC<{ x: number; y: number; t: number; s?: number; seed?: number }> = ({ x, y, t, s = 1, seed = 0 }) => {
+  const f = Math.sin(t * 9 + seed * 2) * 14;
+  return <path transform={`translate(${x} ${y}) scale(${s})`} d={`M -30 ${-f} Q -14 ${-6 - f * 0.4} 0 0 Q 14 ${-6 - f * 0.4} 30 ${-f}`} stroke="#2a2a2a" strokeWidth={4} fill="none" strokeLinecap="round" />;
+};
+// the accordion, the bellows breathing in and out (open 0..1)
+export const Accordion: React.FC<{ x: number; y: number; s?: number; open?: number }> = ({ x, y, s = 1, open = 0.5 }) => {
+  const w = 60 + open * 70;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <rect x={-w / 2 - 40} y={-60} width={40} height={120} rx={6} fill="#7a1a2a" stroke={INK} strokeWidth={4} />
+      {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M ${-w / 2 - 34 + (i % 2) * 14} ${-48 + Math.floor(i / 2) * 15} h 6`} stroke="#f4f0e4" strokeWidth={6} strokeLinecap="round" />)}
+      <rect x={w / 2} y={-60} width={40} height={120} rx={6} fill="#7a1a2a" stroke={INK} strokeWidth={4} />
+      <path d={`M ${-w / 2} -56 ${Array.from({ length: 9 }, (_, i) => `L ${-w / 2 + (w * (i + 0.5)) / 9} ${i % 2 ? -56 : -48} L ${-w / 2 + (w * (i + 1)) / 9} -56`).join(" ")} V 56 ${Array.from({ length: 9 }, (_, i) => `L ${w / 2 - (w * (i + 0.5)) / 9} ${i % 2 ? 56 : 48} L ${w / 2 - (w * (i + 1)) / 9} 56`).join(" ")} Z`} fill="#e8d8c0" stroke={INK} strokeWidth={3} />
+      {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M ${-w / 2 + (w * (i + 1)) / 9} -56 V 56`} stroke="#a89070" strokeWidth={3} />)}
+    </g>
+  );
+};
+// a water thermometer (value in °C)
+export const Thermo: React.FC<{ x: number; y: number; v: number; s?: number }> = ({ x, y, v, s = 1 }) => {
+  const h = 300 * Math.max(0, Math.min(1, v / 30));
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <rect x={-34} y={-360} width={68} height={380} rx={34} fill="#f4f6f8" stroke={INK} strokeWidth={5} />
+      <rect x={-14} y={-330 + (300 - h)} width={28} height={h + 20} fill="#2a7ac8" />
+      <circle cx={0} cy={30} r={46} fill="#2a7ac8" stroke={INK} strokeWidth={5} />
+      {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M 18 ${-330 + i * 50} h 14`} stroke={INK} strokeWidth={3} />)}
+    </g>
+  );
+};
+// a coast-guard search boat with a searchlight
+export const SearchBoat: React.FC<{ x: number; y: number; s?: number; t: number; beam?: number; flip?: boolean }> = ({ x, y, s = 1, t, beam = 0, flip }) => (
+  <g transform={`translate(${x} ${y + Math.sin(t * 3) * 5}) scale(${flip ? -s : s} ${s})`}>
+    {beam > 0 && <path d={`M 40 -110 L 600 ${-40 + Math.sin(t * 1.3) * 60} L 600 ${80 + Math.sin(t * 1.3) * 60} Z`} fill="#fff6c0" opacity={0.18 * beam} />}
+    <path d="M -180 -20 H 190 L 160 36 H -160 Z" fill="#f4f2ec" stroke={INK} strokeWidth={5} />
+    <path d="M -30 -20 L 30 36" stroke="#c0362c" strokeWidth={16} /><path d="M -2 -20 L 46 36" stroke="#2a4a8a" strokeWidth={6} />
+    <rect x={-100} y={-90} width={120} height={70} fill="#f4f2ec" stroke={INK} strokeWidth={4} />
+    {[-90, -50, -10].map((wx) => <rect key={wx} x={wx} y={-78} width={26} height={22} fill="#4a6a7a" />)}
+    <circle cx={34} cy={-104} r={12} fill="#fff2a0" stroke={INK} strokeWidth={3} />
+  </g>
+);
+// a small plane (search aircraft) seen from below/side
+export const Plane: React.FC<{ x: number; y: number; s?: number; t: number }> = ({ x, y, s = 1, t }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M -120 0 Q -100 -16 60 -12 Q 110 -8 120 0 Q 110 8 60 12 Q -100 16 -120 0 Z" fill="#c8ccd0" stroke={INK} strokeWidth={4} />
+    <path d="M -10 -10 L -50 -90 H -20 L 30 -10 Z M -10 10 L -40 60 H -16 L 30 10 Z" fill="#b8bcc0" stroke={INK} strokeWidth={4} />
+    <path d="M -110 -4 L -130 -40 H -112 L -96 -6 Z" fill="#b8bcc0" stroke={INK} strokeWidth={3} />
+    <g transform="translate(122 0)"><ellipse rx={4} ry={30 * Math.abs(Math.sin(t * 40))} fill="#5a5a5a" opacity={0.6} /></g>
+  </g>
+);
+// an envelope (closed or opening)
+export const Envelope: React.FC<{ x: number; y: number; w: number; open?: number; rot?: number }> = ({ x, y, w, open = 0, rot = 0 }) => {
+  const h = w * 0.62;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#e8dcc0" stroke={INK} strokeWidth={5} />
+      <path d={`M ${-w / 2} ${-h / 2} L 0 ${-h / 2 + h * 0.55 * (1 - 2 * open)} L ${w / 2} ${-h / 2}`} fill="#d8ccb0" stroke={INK} strokeWidth={5} />
+      <path d={`M ${-w / 2} ${h / 2} L 0 ${h * 0.05} L ${w / 2} ${h / 2}`} fill="none" stroke={INK} strokeWidth={3} opacity={0.5} />
+      <rect x={w * 0.28} y={-h * 0.4} width={w * 0.14} height={w * 0.16} fill="#c4161c" stroke={INK} strokeWidth={2} />
+      {Array.from({ length: 3 }, (_, k) => <rect key={k} x={-w * 0.3} y={h * 0.05 + k * h * 0.12} width={w * (0.4 - k * 0.06)} height={h * 0.05} fill="#5a5a5a" opacity={0.6} />)}
+    </g>
+  );
+};
+// a heap of raincoats (n visible)
+export const Raincoat: React.FC<{ x: number; y: number; s?: number; rot?: number; c?: string }> = ({ x, y, s = 1, rot = 0, c = "#4a4a3a" }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <path d="M -60 -80 L -20 -96 L 0 -80 L 20 -96 L 60 -80 L 96 20 L 70 30 L 56 -10 L 60 90 H -60 L -56 -10 L -70 30 L -96 20 Z" fill={c} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <path d="M 0 -80 V 90" stroke={INK} strokeWidth={3} />{[-40, -6, 28, 62].map((by) => <circle key={by} cx={8} cy={by} r={4} fill="#1a1a1a" />)}
+  </g>
+);
+// a rotating red alarm light (on 0..1)
+export const Siren: React.FC<{ x: number; y: number; t: number; s?: number }> = ({ x, y, t, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d={`M 0 0 L ${Math.cos(t * 8) * 900} ${-120} L ${Math.cos(t * 8) * 900} 120 Z`} fill="#ff2a1a" opacity={0.18 * Math.abs(Math.sin(t * 8))} />
+    <rect x={-30} y={-10} width={60} height={24} fill="#3a3a3a" stroke={INK} strokeWidth={3} />
+    <path d="M -24 -10 Q -24 -56 0 -56 Q 24 -56 24 -10 Z" fill="#e8201a" stroke={INK} strokeWidth={3} />
+    <ellipse cx={-6 + Math.sin(t * 8) * 10} cy={-32} rx={6} ry={14} fill="#ffd0c0" opacity={0.8} />
+  </g>
+);
