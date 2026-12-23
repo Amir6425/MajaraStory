@@ -53,6 +53,7 @@ import { V25, V25_FRAMES } from "./v25/Video";
 import { V26, V26_FRAMES } from "./v26/Video";
 import { V27, V27_FRAMES } from "./v27/Video";
 import { V28, V28_FRAMES } from "./v28/Video";
+import { V28Cover } from "./v28/Cover";
 import { CarpetSheet, CARPET_SHEET } from "./characters/CarpetSheet";
 import { NKSheet, NK_SHEET } from "./characters/NKSheet";
 import { V25Cover } from "./v25/Cover";
@@ -197,6 +198,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V24-Cover" component={V24Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V25-Mosque" component={V25} width={1080} height={1920} fps={30} durationInFrames={V25_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V26-Mubarak" component={V26} width={1080} height={1920} fps={30} durationInFrames={V26_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V28-Cover" component={V28Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V28-NorthKorea" component={V28} width={1080} height={1920} fps={30} durationInFrames={V28_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V27-Carpet" component={V27} width={1080} height={1920} fps={30} durationInFrames={V27_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V22-Cover-Kremlin" component={V22Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
