@@ -24,8 +24,12 @@ const W = 1080, H = 1920;
 const FPS = 30;
 export const V23_FRAMES = Math.round((AUDIO_LEN + 0.3) * FPS);
 const fr = (t: number) => Math.min(V23_FRAMES, Math.round(t * FPS));
-const wn = (i: number) => WORDS[i][0];
-const we = (i: number) => WORDS[i][1];
+// scene code was written against the first take; two lines were re-made longer (+4 words in the Nizam line, +6 in the
+// Nile line), so old word numbers are shifted here. wx() takes a word number of the current take directly.
+const ix = (i: number) => (i <= 42 ? i : i <= 94 ? i + 4 : i + 10);
+const wn = (i: number) => WORDS[ix(i)][0];
+const we = (i: number) => WORDS[ix(i)][1];
+const wx = (i: number) => WORDS[i][0];
 const cutN = (n: number) => (n === 0 ? 0 : Math.max(WORDS[n - 1][1] + 0.05, WORDS[n][0] - 0.03));
 const cl = (k: number) => (k >= LINES.length ? V23_FRAMES / FPS : cutN(LINES[k]));
 const SceneStart = React.createContext(0);
@@ -95,7 +99,7 @@ const YearScene = (o: { k: number; idx: number; yearW: number; nameW: number; ci
         </g>
         <rect x={-100} y={-100} width={W + 200} height={H + 200} fill="#1a1208" opacity={0.28} />
         {o.extra && o.extra(t)}
-        <YearCard x={540} y={300} k={pop(t, wn(o.yearW) - 0.15) * (1 - fade(t, fly0, fly0 + 0.3))} text={WORDS[o.yearW][2].replace(/[،.]/g, "")} s={0.95} />
+        <YearCard x={540} y={300} k={pop(t, wn(o.yearW) - 0.15) * (1 - fade(t, fly0, fly0 + 0.3))} text={WORDS[ix(o.yearW)][2].replace(/[،.]/g, "")} s={0.95} />
         <g opacity={1 - fade(t, fly0 - 0.1, fly0 + 0.2)}>
           <Badge x={540} y={1260} k={pop(t, wn(o.chipW))} text={o.chip} bg="#1a1410" fg="#ffcc33" s={50} />
         </g>
@@ -176,7 +180,11 @@ const S1: React.FC = () => {
     <Stage>
       {t < mapAt + 0.3 && (
         <Cam z={lerp(t, cl(1), mapAt, 1.0, 1.1)} cy={1000}>
-          <StoneWall />
+          <StoneWall y1={1560} />
+          {/* the floor and a carpet */}
+          <rect x={-200} y={1540} width={W + 400} height={800} fill="#3a2618" />
+          <path d="M -40 1600 H 1120 L 1200 1900 H -120 Z" fill="#7a1a1c" stroke={INK} strokeWidth={5} />
+          <path d="M 10 1630 H 1070 L 1130 1870 H -50 Z" fill="none" stroke="#d8b048" strokeWidth={6} />
           {/* the window onto the Alborz at night */}
           <g>
             <path d="M 700 330 V 820 H 960 V 330 Q 830 190 700 330 Z" fill="#0c1430" stroke="#2a2018" strokeWidth={18} />
@@ -186,11 +194,14 @@ const S1: React.FC = () => {
           {/* shelves of books */}
           <rect x={-20} y={300} width={330} height={760} fill="#3a2418" stroke={INK} strokeWidth={5} />
           {Array.from({ length: 6 }, (_, r) => <g key={r}>{Array.from({ length: 11 }, (_, i) => <rect key={i} x={0 + i * 26} y={322 + r * 122 + ((i * 7 + r * 3) % 14)} width={22} height={100 - ((i * 7 + r * 3) % 14)} fill={["#8a2a1e", "#2a4a6a", "#6a5a2a", "#3a5a3a", "#7a4a2a"][(i + r) % 5]} stroke={INK} strokeWidth={1.5} />)}<rect x={-20} y={422 + r * 122} width={330} height={12} fill="#5a3a24" /></g>)}
-          <At x={470} y={1700} h={1180}><Hassan mood="stern" blink={blinkAt(t, 2)} look={t < give - 0.5 ? 0.4 : -0.6} talk={0} wave={t > give - 0.4 && t < give + 0.6 ? 0.3 : 0} /></At>
+          <defs><clipPath id="hs23"><rect x={-200} y={-200} width={1500} height={1760} /></clipPath></defs>
+          <g clipPath="url(#hs23)"><At x={470} y={1700} h={1180}><Hassan mood="stern" blink={blinkAt(t, 2)} look={t < give - 0.5 ? 0.4 : -0.6} talk={0} wave={t > give - 0.4 && t < give + 0.6 ? 0.3 : 0} /></At></g>
           {/* the writing desk */}
+          <ellipse cx={540} cy={1600} rx={470} ry={34} fill="#000" opacity={0.35} />
           <path d="M 150 1180 H 930 L 960 1260 H 120 Z" fill="#6a3e1e" stroke={INK} strokeWidth={6} />
           <rect x={150} y={1260} width={780} height={300} fill="#4a2a14" stroke={INK} strokeWidth={6} />
           <path d="M 200 1300 H 880 M 200 1420 H 880" stroke="#2a1a0c" strokeWidth={4} />
+          {[170, 870].map((x) => <rect key={x} x={x} y={1556} width={40} height={44} rx={6} fill="#3a200e" stroke={INK} strokeWidth={5} />)}
           <Candle x={830} y={1190} t={t} s={1.2} />
           {/* the note: written, folded, taken */}
           {t < give + 0.15 && <g transform="translate(560 1205) rotate(-4)">
@@ -238,45 +249,51 @@ const S1: React.FC = () => {
 // ── S2 «سالِ ۴۷۱، نظام‌الملک، قدرتمندترین وزیرِ سلجوقی.» (Nahavand on the map)
 const S2 = YearScene({ k: 2, idx: 0, yearW: 28, nameW: 29, city: "nahavand", chip: "۳۰ سال وزیرِ اعظم", chipW: 30 });
 
-// ── S3 «یه فدایی در لباسِ درویش، شبِ رمضان، کنارِ کجاوه‌ش اومد، و خنجر زد.» — a Ramadan night in the camp near Nahavand:
-// lanterns, a crescent; the vizier's litter is carried in on its poles by two bearers; a dervish in a patched cloak comes
-// up beside it as if to ask for alms, then the dagger.
+// ── S3 «یه فدایی در لباسِ درویش، شبِ رمضان، کنارِ کجاوه‌ش اومد، یه خنجر زد به قلبش و کُشتش.» — a Ramadan night in the
+// camp near Nahavand: lanterns, a crescent; the vizier's litter is carried in on its poles by two bearers; a dervish in a
+// patched cloak comes up beside it as if to ask for alms, then the dagger to the heart; the vizier slumps.
 const S3: React.FC = () => {
   const t = useT();
-  const a = cl(3), strike = wn(45) - 0.05;
-  const lx = lerp(t, a, wn(40), 260, 600);
-  const walking = t < wn(40) ? 1 : 0;
+  const a = cl(3), strike = wx(45) - 0.08, kill = wx(49);
+  const lx = lerp(t, a, wx(40), 260, 600);
+  const walking = t < wx(40) ? 1 : 0;
   const bearerY = FLOOR;
   const poleY = bearerY - 560 * 0.46;
-  const dx = lerp(t, wn(37) - 0.3, wn(42), -260, lx - 300) + (t > strike - 0.25 && t < strike + 0.4 ? lerp(t, strike - 0.25, strike, 0, 40) : 0);
-  const after = fade(t, strike + 0.1, strike + 0.4);
+  const dx = lerp(t, wx(37) - 0.3, wx(42), -260, lx - 300) + (t > strike - 0.25 && t < strike + 0.5 ? lerp(t, strike - 0.25, strike, 0, 40) : 0);
+  const after = fade(t, strike + 0.1, kill + 0.3);
+  const slump = lerp(t, kill - 0.1, kill + 0.5, 0, 1);
   return (
     <Stage>
-      <g transform={`translate(${shake(t, strike, 0.45, 14)} 0)`}>
-        <Sky top="#070a1c" bot="#28264a" id="s23c" />
-        <NightSkyB id="s23c2" top="#070a1c" bot="#28264a" />
-        <Crescent x={830} y={300} r={60} bg="#0a0d22" />
-        <Mountains y={1050} far="#262844" mid="#1c1c30" />
-        <rect x={-100} y={1040} width={W + 200} height={1000} fill="#3a3028" />
-        <Tent x={140} y={1130} s={0.8} c="#c8bca0" lit={1} /><Tent x={950} y={1110} s={1.0} c="#bcb094" lit={1} /><Tent x={620} y={1080} s={0.55} c="#a89c84" lit={1} />
-        {[[200, 760], [480, 700], [760, 740], [1000, 690]].map(([x, y], i) => <g key={i}><path d={`M ${x - 140} ${y - 60} Q ${x} ${y} ${x + 140} ${y - 60}`} stroke="#3a2a1a" strokeWidth={2} fill="none" /><Lantern x={x} y={y} t={t} s={0.8} /></g>)}
-        {/* the litter and its bearers */}
-        <g transform={`translate(0 ${walking ? Math.abs(Math.sin(t * 7)) * -6 : 0})`}>
-          <At x={lx - 300} y={bearerY} h={560} rot={walking ? Math.sin(t * 7) * 2 : 0}><Guard seed={1} spear={false} blink={blinkAt(t, 1)} look={t > strike ? 1 : 0.3} mood={t > strike ? "scared" : "stern"} /></At>
-          <Litter x={lx} y={poleY + 40} s={1.0} open={0.9}>
-            <At x={0} y={10} h={380} rot={t > strike ? lerp(t, strike, strike + 0.6, 0, 14) : 0}><Nizam mood={t > strike - 0.2 ? "scared" : "neutral"} blink={t > strike ? 0 : blinkAt(t)} look={t > wn(40) ? -0.8 : 0} /></At>
-          </Litter>
-          <At x={lx + 300} y={bearerY} h={560} rot={walking ? Math.sin(t * 7 + 1) * 2 : 0}><Guard seed={2} spear={false} blink={blinkAt(t, 2)} look={t > strike ? -1 : -0.3} mood={t > strike ? "scared" : "stern"} /></At>
-        </g>
-        {/* the dervish */}
-        <At x={dx} y={FLOOR + 10} h={620} flip rot={t > strike - 0.25 && t < strike + 0.4 ? 8 : t < wn(42) ? Math.sin(t * 7) * 2 : 0}><Fidai disguise mood="stern" wave={stab(t, strike)} blink={blinkAt(t, 3)} /></At>
+      <g transform={`translate(${shake(t, strike, 0.45, 14) + shake(t, kill, 0.3, 8)} 0)`}>
+        <Cam z={lerp(t, wx(42), kill, 1.0, 1.12)} cx={lx - 120} cy={1100}>
+          <Sky top="#070a1c" bot="#28264a" id="s23c" />
+          <NightSkyB id="s23c2" top="#070a1c" bot="#28264a" />
+          <Crescent x={830} y={300} r={60} bg="#0a0d22" />
+          <Mountains y={1050} far="#262844" mid="#1c1c30" />
+          <rect x={-200} y={1040} width={W + 400} height={1000} fill="#3a3028" />
+          <Tent x={140} y={1130} s={0.8} c="#c8bca0" lit={1} /><Tent x={950} y={1110} s={1.0} c="#bcb094" lit={1} /><Tent x={620} y={1080} s={0.55} c="#a89c84" lit={1} />
+          {[[200, 760], [480, 700], [760, 740], [1000, 690]].map(([x, y], i) => <g key={i}><path d={`M ${x - 140} ${y - 60} Q ${x} ${y} ${x + 140} ${y - 60}`} stroke="#3a2a1a" strokeWidth={2} fill="none" /><Lantern x={x} y={y} t={t} s={0.8} /></g>)}
+          {/* the litter and its bearers */}
+          <g transform={`translate(0 ${walking ? Math.abs(Math.sin(t * 7)) * -6 : 0})`}>
+            <At x={lx - 300} y={bearerY} h={560} rot={walking ? Math.sin(t * 7) * 2 : 0}><Guard seed={1} spear={false} blink={blinkAt(t, 1)} look={t > strike ? 1 : 0.3} mood={t > strike ? "scared" : "stern"} /></At>
+            <Litter x={lx} y={poleY + 40} s={1.0} open={0.9}>
+              <At x={0} y={10 + slump * 40} h={380} rot={t > strike ? lerp(t, strike, strike + 0.4, 0, 8) + slump * 18 : 0}><Nizam mood={t > strike - 0.2 ? "scared" : "neutral"} blink={slump > 0.6 ? 1 : t > strike ? 0 : blinkAt(t)} look={t > wx(40) ? -0.8 : 0} /></At>
+            </Litter>
+            <At x={lx + 300} y={bearerY} h={560} rot={walking ? Math.sin(t * 7 + 1) * 2 : 0}><Guard seed={2} spear={false} blink={blinkAt(t, 2)} look={t > strike ? -1 : -0.3} mood={t > strike ? "scared" : "stern"} /></At>
+          </g>
+          {/* the dervish */}
+          <At x={dx} y={FLOOR + 10} h={620} flip rot={t > strike - 0.25 && t < strike + 0.5 ? 8 : t < wx(42) ? Math.sin(t * 7) * 2 : 0}><Fidai disguise mood="stern" wave={stab(t, strike, 0.6)} blink={blinkAt(t, 3)} /></At>
+          {/* the wound over the heart */}
+          {t > strike + 0.05 && <circle cx={lx + 16} cy={poleY + 40 - 150} r={lerp(t, strike, kill, 4, 16)} fill="#a8121a" opacity={0.9} />}
+        </Cam>
         <rect width={W} height={H} fill="#4a0000" opacity={after * 0.45} />
         <Flash t={t} at={strike} d={0.3} color="#e2231a" />
       </g>
-      <Badge x={540} y={200} k={pop(t, wn(38)) * (1 - fade(t, wn(43), wn(43) + 0.2))} text="شبِ رمضان" bg="#1a2a5a" fg="#fff" s={54} />
-      <DateTag x={540} y={300} k={pop(t, wn(39)) * (1 - fade(t, wn(43), wn(43) + 0.2))} text="۱۰ رمضان، نزدیکِ نهاوند" />
-      <Badge x={330} y={760} k={pop(t, wn(36)) * (1 - fade(t, wn(38) + 0.3, wn(38) + 0.5))} text="درویش" bg="#6a5038" s={46} rot={-4} />
-      <MiniCard t={t} idx={0} k={pop(t, a + 0.1)} markAt={strike + 0.35} />
+      <Badge x={540} y={200} k={pop(t, wx(38)) * (1 - fade(t, wx(43), wx(43) + 0.2))} text="شبِ رمضان" bg="#1a2a5a" fg="#fff" s={54} />
+      <DateTag x={540} y={330} k={pop(t, wx(39)) * (1 - fade(t, wx(43), wx(43) + 0.2))} text="۱۰ رمضان، نزدیکِ نهاوند" />
+      <Badge x={330} y={760} k={pop(t, wx(36)) * (1 - fade(t, wx(38) + 0.3, wx(38) + 0.5))} text="درویش" bg="#6a5038" s={46} rot={-4} />
+      <Badge x={540} y={230} k={pop(t, wx(47))} text="خنجر به قلب" bg="#c4161c" s={56} rot={-3} />
+      <MiniCard t={t} idx={0} k={pop(t, a + 0.1)} markAt={kill + 0.25} />
       <Vignette o={0.5} />
     </Stage>
   );
@@ -330,52 +347,83 @@ const S5: React.FC = () => {
 // ── S6 «سالِ ۵۰۹، خلیفه‌ی فاطمیِ مصر، توی قاهره.»
 const S6 = YearScene({ k: 6, idx: 2, yearW: 75, nameW: 76, city: "cairo", chip: "۲۹ سال خلافت", chipW: 79, zoom: 2.0 });
 
-// ── S7 «سرِ راهش به یه جزیره روی نیل، چند تا فدایی از کمین بیرون پریدن.» — the Nile at Cairo in the sun: palms, a felucca,
-// domes on the far bank. The caliph rides in, under his parasol, toward the bridge to the island; behind the reeds the
-// fida'is wait, and leap out.
+// ── S7 «سرِ راهش به یه جزیره روی نیل، چند تا فدایی از کمین بیرون پریدن، و بهش حمله کردن و کشتنش.» — the Nile at Cairo:
+// palms, feluccas, domes on the far bank. The caliph rides in on a white horse under his parasol, sitting astride in the
+// saddle; the fida'is leap from the reeds; the horse rears, the daggers fall, the caliph drops from the saddle.
 const S7: React.FC = () => {
   const t = useT();
-  const a = cl(7), jump = wn(93) - 0.1, strike = wn(94) + 0.15;
-  const hx = lerp(t, a, jump, -260, 470);
-  const gait = t < jump - 0.2 ? 1 : lerp(t, jump - 0.2, jump + 0.2, 1, 0);
-  const hit = t > strike;
+  const a = cl(7), jump = wx(97) - 0.1, attack = wx(101), kill = wx(104);
+  const hx = lerp(t, a, jump + 0.2, -300, 430);
+  const gait = t < jump ? 1 : lerp(t, jump, jump + 0.45, 1, 0);
+  const rear = t < attack - 0.2 ? 0 : t < kill ? lerp(t, attack - 0.2, attack + 0.2, 0, -14) : lerp(t, kill, kill + 0.4, -14, 0);
+  const fallen = t > kill + 0.05;
+  const fallK = lerp(t, kill + 0.05, kill + 0.55, 0, 1);
+  const scared = t > jump + 0.2;
+  const HS = 1.15;
+  // a rider sitting astride: torso above the saddle, the near leg down the horse's flank to the stirrup
+  const rider = (
+    <g>
+      <defs><clipPath id="rid23"><rect x={-500} y={-1000} width={1000} height={790} /></clipPath></defs>
+      <g clipPath="url(#rid23)"><At x={-20} y={-100} h={450}><Amir parasol mood={scared ? "scared" : "neutral"} blink={blinkAt(t, 5)} look={scared ? 0.9 : 0.2} /></At></g>
+      <path d="M 2 -224 C 34 -200 46 -168 36 -132 C 30 -112 24 -96 22 -82" stroke={INK} strokeWidth={42} fill="none" strokeLinecap="round" />
+      <path d="M 2 -224 C 34 -200 46 -168 36 -132 C 30 -112 24 -96 22 -82" stroke="#f4f1ea" strokeWidth={34} fill="none" strokeLinecap="round" />
+      <path d="M 8 -74 h 34 a 8 8 0 0 0 0 -16 h -26 Z" fill="#d8b048" stroke={INK} strokeWidth={3} />
+      <path d="M -10 -232 L 30 -76" stroke="#5a3a1a" strokeWidth={3} />
+      {/* reins from his hands to the bit */}
+      <path d={`M 40 -300 Q 140 ${-250 + Math.sin(t * 9) * 4} 250 -262`} stroke="#5a2a14" strokeWidth={4} fill="none" />
+    </g>
+  );
   return (
     <Stage>
-      <g transform={`translate(${shake(t, strike, 0.45, 12)} 0)`}>
-        <Sky top="#5aa0d8" bot="#f4e2b8" id="s23g" />
-        <Sun x={880} y={260} r={80} />
-        <DomeCity y={900} c="#d8b890" dome="#c8a060" s={0.6} x0={-60} />
-        <Water y0={900} y1={1180} t={t} c="#3a7aa8" />
-        <Felucca x={lerp(t, a, cl(8), 160, 320)} y={1040} t={t} s={0.7} />
-        <Felucca x={lerp(t, a, cl(8), 860, 780)} y={980} t={t + 1} s={0.45} />
-        {/* the island across the water */}
-        <ellipse cx={900} cy={1170} rx={340} ry={70} fill="#b8a070" stroke={INK} strokeWidth={4} />
-        <Palm x={880} y={1160} s={0.7} t={t} /><Palm x={1010} y={1170} s={0.85} t={t} />
-        <rect x={-100} y={1180} width={W + 200} height={800} fill="#d8b884" />
-        <Palm x={90} y={1300} s={1.05} t={t} />
-        {/* the caliph on his horse, under the parasol */}
-        <Horse x={hx} y={FLOOR} s={1.15} t={t} gait={gait} c="#f0ece4" mane="#c8c0b0" saddle="#2a7a3a">
-          <defs><clipPath id="rid23"><rect x={-400} y={-900} width={800} height={720} /></clipPath></defs>
-          <g clipPath="url(#rid23)"><At x={-20} y={-30} h={430}><Amir parasol mood={hit || t > jump ? "scared" : "neutral"} blink={blinkAt(t, 5)} look={t > jump ? 0.9 : 0} /></At></g>
-          <path d="M -10 -200 C 0 -160 10 -120 6 -84" stroke="#f4f1ea" strokeWidth={26} strokeLinecap="round" fill="none" />
-          <ellipse cx={10} cy={-80} rx={20} ry={9} fill="#d8b048" stroke={INK} strokeWidth={2} />
-        </Horse>
-        {/* the reeds of the ambush */}
-        {Array.from({ length: 16 }, (_, i) => <path key={i} d={`M ${640 + i * 30} ${FLOOR + 20} Q ${648 + i * 30 + Math.sin(t * 2 + i) * 8} ${FLOOR - 160} ${636 + i * 30 + Math.sin(t * 2 + i) * 14} ${FLOOR - 260 - (i % 3) * 40}`} stroke={i % 2 ? "#5a7a3a" : "#7a9a4a"} strokeWidth={12} fill="none" strokeLinecap="round" />)}
-        {/* the fida'is leap */}
-        {[0, 1, 2].map((i) => {
-          const j = lin(t, jump + i * 0.08, jump + 0.45 + i * 0.08, 0, 1);
-          const x = 740 + i * 120 - j * (180 + i * 60);
-          const y = FLOOR + 380 * (1 - j) - Math.sin(j * Math.PI) * 140;
-          return <At key={i} x={x} y={y} h={600} rot={-8 * Math.sin(j * Math.PI)}><Fidai seed={i} mood="stern" wave={t > jump ? stab(t, strike + i * 0.1) : 0.2} blink={blinkAt(t, i)} look={-0.8} /></At>;
-        })}
-        {Array.from({ length: 16 }, (_, i) => <path key={`f${i}`} d={`M ${650 + i * 30} ${FLOOR + 40} Q ${660 + i * 30} ${FLOOR - 60} ${650 + i * 30 + Math.sin(t * 2 + i) * 10} ${FLOOR - 140 - (i % 4) * 20}`} stroke="#4a6a2e" strokeWidth={14} fill="none" strokeLinecap="round" />)}
-        <rect width={W} height={H} fill="#4a0000" opacity={fade(t, strike + 0.1, strike + 0.4) * 0.4} />
-        <Flash t={t} at={strike} d={0.3} color="#e2231a" />
+      <g transform={`translate(${shake(t, attack, 0.4, 10) + shake(t, kill, 0.45, 14)} 0)`}>
+        <Cam z={lerp(t, jump, kill, 1.0, 1.12)} cx={hx + 60} cy={1150}>
+          <Sky top="#5aa0d8" bot="#f4e2b8" id="s23g" />
+          <Sun x={880} y={260} r={80} />
+          <DomeCity y={900} c="#d8b890" dome="#c8a060" s={0.6} x0={-60} />
+          <Water y0={900} y1={1180} t={t} c="#3a7aa8" />
+          <Felucca x={lerp(t, a, cl(8), 160, 320)} y={1040} t={t} s={0.7} />
+          <Felucca x={lerp(t, a, cl(8), 860, 780)} y={980} t={t + 1} s={0.45} />
+          {/* the island across the water, and the plank bridge to it */}
+          <ellipse cx={900} cy={1170} rx={340} ry={70} fill="#b8a070" stroke={INK} strokeWidth={4} />
+          <Palm x={880} y={1160} s={0.7} t={t} /><Palm x={1010} y={1170} s={0.85} t={t} />
+          <rect x={-200} y={1180} width={W + 400} height={800} fill="#d8b884" />
+          {Array.from({ length: 10 }, (_, i) => <ellipse key={i} cx={-40 + i * 130} cy={1260 + (i % 3) * 70} rx={40} ry={8} fill="#c4a070" />)}
+          <Palm x={60} y={1300} s={1.05} t={t} />
+          {/* the reeds of the ambush (back row) */}
+          {Array.from({ length: 16 }, (_, i) => <path key={i} d={`M ${780 + i * 24} ${FLOOR + 20} Q ${788 + i * 24 + Math.sin(t * 2 + i) * 8} ${FLOOR - 160} ${776 + i * 24 + Math.sin(t * 2 + i) * 14} ${FLOOR - 260 - (i % 3) * 40}`} stroke={i % 2 ? "#5a7a3a" : "#7a9a4a"} strokeWidth={12} fill="none" strokeLinecap="round" />)}
+          <defs><clipPath id="amb23"><rect x={-400} y={-400} width={2000} height={FLOOR + 400} /></clipPath></defs>
+          <g clipPath="url(#amb23)">
+          {/* the fida'is: three leap from the reeds, one runs in from behind */}
+          {[0, 1, 2].map((i) => {
+            const j = lin(t, jump + i * 0.1, jump + 0.5 + i * 0.1, 0, 1);
+            const lunge = t > attack - 0.1 ? Math.abs(Math.sin((t - attack) * 7 + i)) * 30 : 0;
+            const tx = [hx - 170, hx + 110, hx + 330][i];
+            const x = 860 + i * 90 + (tx - 860 - i * 90) * j - lunge * (i === 0 ? -1 : 1);
+            const y = FLOOR - 40 + 380 * (1 - j) - Math.sin(j * Math.PI) * 150;
+            return <At key={i} flip={i === 0} x={x} y={y} h={600} rot={-8 * Math.sin(j * Math.PI) - (lunge > 10 ? 6 : 0)}><Fidai seed={i} mood="stern" wave={t > attack - 0.4 ? 0.35 + 0.6 * Math.abs(Math.sin((t - attack) * 7 + i)) : j > 0 ? 0.55 : 0.2} blink={blinkAt(t, i)} look={-0.8} /></At>;
+          })}
+          </g>
+          <ellipse cx={hx + 10} cy={FLOOR + 6} rx={260} ry={20} fill="#000" opacity={0.18} />
+          {/* the horse rears about its hind hooves */}
+          <g transform={`rotate(${rear} ${hx - 90 * HS} ${FLOOR})`}>
+            <Horse x={hx} y={FLOOR} s={HS} t={t} gait={gait} c="#f0ece4" mane="#c8c0b0" saddle="#2a7a3a">
+              {!fallen ? rider : <g />}
+            </Horse>
+          </g>
+          {/* the caliph falls from the saddle */}
+          {fallen && <At x={hx - 20 * HS - fallK * 60} y={FLOOR - 120 * HS * (1 - fallK)} h={450 * HS} rot={-fallK * 82}><Amir mood="scared" blink={fallK > 0.8 ? 1 : 0} look={0.9} /></At>}
+          {t > jump && <At x={lerp(t, jump, attack, -260, hx - 330)} y={FLOOR} h={600} flip rot={t < attack ? Math.sin(t * 9) * 4 : 6}><Fidai seed={1} mood="stern" wave={t > attack - 0.4 ? 0.35 + 0.6 * Math.abs(Math.sin((t - attack) * 7 + 2)) : 0.5} blink={blinkAt(t, 4)} look={0.8} /></At>}
+          {/* the reeds (front row) */}
+          {Array.from({ length: 16 }, (_, i) => <path key={`f${i}`} d={`M ${790 + i * 24} ${FLOOR + 40} Q ${800 + i * 24} ${FLOOR - 60} ${790 + i * 24 + Math.sin(t * 2 + i) * 10} ${FLOOR - 140 - (i % 4) * 20}`} stroke="#4a6a2e" strokeWidth={14} fill="none" strokeLinecap="round" />)}
+        </Cam>
+        <rect width={W} height={H} fill="#4a0000" opacity={fade(t, attack, kill + 0.3) * 0.42} />
+        <Flash t={t} at={attack} d={0.2} color="#e2231a" />
+        <Flash t={t} at={kill} d={0.3} color="#e2231a" />
       </g>
-      <Badge x={540} y={220} k={pop(t, wn(85)) * (1 - fade(t, wn(90), wn(90) + 0.2))} text="جزیره‌ی روضه، رودِ نیل" bg="#1a4a7a" fg="#fff" s={50} />
-      <Stamp x={560} y={340} k={pop(t, wn(92))} text="کمین!" s={80} rot={-8} />
-      <MiniCard t={t} idx={2} k={pop(t, a + 0.1)} markAt={strike + 0.3} />
+      <Badge x={540} y={220} k={pop(t, wx(89)) * (1 - fade(t, wx(94), wx(94) + 0.2))} text="جزیره‌ی روضه، رودِ نیل" bg="#1a4a7a" fg="#fff" s={50} />
+      <Stamp x={520} y={330} k={pop(t, wx(96)) * (1 - fade(t, wx(101), wx(101) + 0.2))} text="کمین!" s={80} rot={-8} />
+      <Badge x={520} y={230} k={pop(t, wx(101))} text="حمله با خنجر" bg="#c4161c" s={56} rot={-3} />
+      <MiniCard t={t} idx={2} k={pop(t, a + 0.1)} markAt={kill + 0.3} />
       <Vignette o={0.35} />
     </Stage>
   );
@@ -548,12 +596,16 @@ const S14: React.FC = () => {
 const S15 = YearScene({ k: 15, idx: 6, yearW: 176, nameW: 178, city: "acre", chip: "بعدها پادشاهِ انگلیس", chipW: 179, zoom: 2.4 });
 
 // ── S16 «قاتل با یه خنجرِ زهرآلود به دستش زد؛ شاهزاده خودش قاتل رو کشت، و به زور زنده موند.» — Edward's chamber in Acre:
-// a messenger kneels with letters, draws a green-dripping dagger and strikes the prince's arm; Edward throws him down;
-// then, pale and bandaged, he lives.
+// a messenger kneels with letters, draws a green-dripping dagger and strikes the prince's arm; Edward pulls his own knife
+// from his belt and kills him; then, pale and bandaged, he lives.
 const S16: React.FC = () => {
   const t = useT();
   const a = cl(16), draw = wn(185), strike = wn(189) - 0.05, kill = wn(194) - 0.05, live = wn(197);
   const pale = fade(t, live - 0.2, live + 0.4);
+  // Edward: the hand goes to the belt at «شاهزاده», draws the knife at «خودش», raises it and drives it down at «کشت»
+  const grab = wn(191) - 0.05;
+  const ew = t < grab ? lerp(t, wn(190), grab, 0, 0.06) : t < kill - 0.15 ? lerp(t, grab + 0.05, kill - 0.2, 0.06, 0.9) : t < kill + 0.6 ? lerp(t, kill - 0.15, kill + 0.05, 0.9, 0.4) : lerp(t, kill + 0.6, kill + 1.0, 0.4, 0.05);
+  const erot = t > strike && t < strike + 0.4 ? -5 : t > live ? -3 : 0;
   return (
     <Stage>
       <g transform={`translate(${shake(t, strike, 0.4, 12) + shake(t, kill, 0.4, 14)} 0)`}>
@@ -565,16 +617,20 @@ const S16: React.FC = () => {
           <Banner x={140} y={1100} t={t} c="#c4161c" c2="#d8b048" h={460} />
           <rect x={-100} y={FLOOR} width={W + 200} height={600} fill="#7a6248" />
           <path d={`M 200 ${FLOOR + 30} H 880 L 960 ${FLOOR + 200} H 120 Z`} fill="#8a1a20" opacity={0.8} />
-          <At x={660} y={FLOOR} h={760} rot={t > strike && t < strike + 0.4 ? -5 : t > live ? -3 : 0}>
-            <Edward mood={t > strike - 0.2 && t < kill ? "scared" : "stern"} wounded={t > strike} sword blink={blinkAt(t, 2)} look={t < kill + 0.5 ? -0.8 : 0} wave={t > kill - 0.45 && t < kill + 0.3 ? lerp(t, kill - 0.45, kill, 0, 0.9) : 0} />
+          <At x={660} y={FLOOR} h={760} rot={erot}>
+            <Edward mood={t > strike - 0.2 && t < kill ? "scared" : "stern"} wounded={t > strike} sword blink={blinkAt(t, 2)} look={t < kill + 0.5 ? -0.8 : 0} wave={ew} />
           </At>
+          {/* his own knife: in its sheath at the belt, drawn into the hand, raised and driven down */}
+          <g transform={`rotate(${erot} 660 ${FLOOR})`}>
+            {t < grab && <g transform="translate(600 1262) rotate(200) scale(0.42)"><Khanjar x={0} y={0} /></g>}
+            {t >= grab && <g transform={`rotate(${ew * 150} 576 1163) translate(561 1300) rotate(${t < kill ? 180 : 200}) scale(0.5)`}><Khanjar x={0} y={0} glint={fade(t, grab, grab + 0.15) * (1 - fade(t, grab + 0.3, grab + 0.5))} /></g>}
+            <rect x={586} y={1238} width={30} height={64} rx={8} fill="#4a2a14" stroke={INK} strokeWidth={3} transform="rotate(20 600 1262)" />
+          </g>
           {/* the assassin */}
           <At x={400} y={FLOOR + (t < draw ? 90 : lerp(t, draw, draw + 0.3, 90, 0))} h={700} flip rot={t > kill ? fallRot(t, kill, -1) : t > strike - 0.2 && t < strike + 0.4 ? 10 : 0}>
             <FidaiX kind="petitioner" dagger={t > draw - 0.1} mood={t > kill ? "scared" : "stern"} blink={t > kill + 0.3 ? 1 : blinkAt(t, 3)} look={0.6} wave={t > draw - 0.2 ? stab(t, strike, 0.5) : 0.1} />
           </At>
           {t > draw && t < kill + 0.2 && <Poison x={t < strike ? 300 + 400 * 0 + 120 : 560} y={t < strike ? 860 : 980} t={t} k={1 - fade(t, kill, kill + 0.2)} />}
-          {/* the swing that kills him */}
-          {t > kill - 0.1 && t < kill + 0.35 && <path d="M 760 760 A 300 300 0 0 0 360 1160" stroke="#fff" strokeWidth={22} fill="none" strokeLinecap="round" opacity={1 - fade(t, kill + 0.1, kill + 0.35)} />}
         </Cam>
         <rect width={W} height={H} fill="#0a3a0a" opacity={fade(t, strike, strike + 0.3) * 0.25 * (1 - pale)} />
         <rect width={W} height={H} fill="#ffffff" opacity={pale * 0.12} />
