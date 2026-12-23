@@ -37,6 +37,7 @@ import { V20, V20_FRAMES, V20Cover } from "./v20/Video";
 import { V21, V21_FRAMES, V21Cover } from "./v21/Video";
 import { V22, V22_FRAMES, V22Cover } from "./v22/Video";
 import { V22SplitCover } from "./v22/Cover";
+import { V23, V23_FRAMES } from "./v23/Video";
 import { V18Cover } from "./v18/Cover";
 import { CHBanner, CHLogo, CHWatermark } from "./brand/ClippedHistory";
 import { HashashinSheet, HASHASHIN_SHEET } from "./characters/HashashinSheet";
@@ -170,6 +171,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V21-Cover" component={V21Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V22-Putin" component={V22} width={1080} height={1920} fps={30} durationInFrames={V22_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V22-Cover" component={V22SplitCover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V23-Hashashin" component={V23} width={1080} height={1920} fps={30} durationInFrames={V23_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V22-Cover-Kremlin" component={V22Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Bahrain-Sheet" component={BahrainSheet} width={BAHRAIN_SHEET.w} height={BAHRAIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V18-Saddam-EN" component={V18} width={1080} height={1920} fps={30} durationInFrames={V18_FRAMES} defaultProps={{ withAudio: true }} />
