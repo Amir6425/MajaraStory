@@ -1,5 +1,5 @@
-# Nader Shah / Koh-i-Noor narration (V30): one take (out/nader/raw.mp3); the house rhythm (atempo 1.12, short pauses),
-# the sacrificial last line cut after «لَندَن.». Inputs out/nader/raw.mp3, out/nader/words-raw.json.
+# Nader Shah / Koh-i-Noor narration (V30): one take with lines 3-4 re-done in context, spliced (out/nader/spliced.mp3); the house rhythm (atempo 1.12, short pauses),
+# the sacrificial last line cut after «لَندَن.». Inputs out/nader/spliced.mp3, out/nader/words-raw.json.
 # Writes public/vo-nader/narration.mp3 and src/v30/words.ts.
 import json,re,subprocess,numpy as np
 SR=44100;T=1.12
@@ -10,7 +10,7 @@ def mincut(x,t0,t1,w=0.005):
 def enc(x,path,tempo=1.0):
     af=['-af','atempo=%g,aresample=44100'%tempo] if tempo!=1 else []
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-']+af+['-ac','2','-b:a','192k',path],input=x.astype(np.float32).tobytes(),check=True)
-out=load('out/nader/raw.mp3');W=[tuple(w) for w in json.load(open('out/nader/words-raw.json'))['raw']]
+out=load('out/nader/spliced.mp3');W=[tuple(w) for w in json.load(open('out/nader/words-raw.json'))['raw']]
 # ── rhythm (as build-mub.py) ──
 WS=W
 END=[w for w in WS if w[2]=='لَندَن.'][-1]
