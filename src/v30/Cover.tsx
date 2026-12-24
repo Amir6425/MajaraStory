@@ -12,7 +12,7 @@ const DX = NX + (hx * NH) / 800, DY = NY + (hy * NH) / 800;
 export const V30Cover: React.FC = () => (
   <SplitCover
     left={["#3a060a", "#7a1418", "#3a0a0c"]} right={["#3a2a0a", "#8a6a24", "#4a3410"]}
-    title={[<span style={{ color: "#ffcc33", fontSize: 150 }}>کوهِ نور</span>, <span style={{ color: "#fff" }}>الماسی که توی عمامه بود</span>]} sizes={[150, 88]} label="نادرشاه، دهلی ۱۱۱۸"
+    title={[<span style={{ color: "#ffcc33", fontSize: 140 }}>نادرشاهِ فاتح</span>, <span style={{ color: "#fff" }}>الماسِ کوهِ نور</span>]} sizes={[140, 96]} label="نادرشاه، دهلی ۱۱۱۸"
     back={<g>
       <defs><clipPath id="cv30L"><path d="M 0 0 L 640 0 L 505 1300 L 0 1300 Z" /></clipPath><clipPath id="cv30R"><path d="M 640 0 L 1080 0 L 1080 1300 L 505 1300 Z" /></clipPath></defs>
       <g clipPath="url(#cv30L)">
