@@ -2,10 +2,10 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { FONT_NUM } from "../fonts";
 import { handRig, rp } from "../characters/AlcatrazCast";
-import { Box, Durrani, Harem, Jazayerchi, MShah, MughalSoldier, MughalTurban, Musician, Nader, NaderiCap, Ranjit, Victoria } from "../characters/NaderCast";
+import { Box, Durrani, Harem, HatAt, Jazayerchi, LiftArms, liftHandY, MShah, MughalSoldier, MughalTurban, Musician, Nader, NaderiCap, Ranjit, Victoria } from "../characters/NaderCast";
 import { At, Cam, Counter, Crop, Flash, Shadow, Stage, Stamp, Txt, Vignette } from "../v17/Video";
 import { PhotoFrame } from "../v16/Video";
-import { Chest, Court, FireCamel, Horse, Karnal, Khorasan, KohINoor, PeacockThrone, QueenCrown, RedFort, Sheep, TajMahal, Tent, TowerLondon, WarElephant } from "./props";
+import { Chest, Court, FireCamel, Horse, Khorasan, KohINoor, PeacockThrone, QueenCrown, RedFort, Sheep, TajMahal, Tent, TowerLondon, WarElephant } from "./props";
 import { AUDIO_LEN, LINES, NAR_END, WORDS } from "./words";
 
 // Video 30 — «نادرشاه و الماسِ کوهِ نور» (1739). An Iranian subject: Shamsi years on screen and in the narration.
@@ -120,19 +120,27 @@ const Rider: React.FC<{ id: string; x: number; y: number; s: number; step?: numb
     </g>
   );
 };
-// a small soldier for the armies (feet at 0, about 100 tall at s = 1)
-const Mini: React.FC<{ x: number; y: number; s: number; side: "ir" | "in"; ph?: number; fall?: number; seed?: number; run?: number }> = ({ x, y, s, side, ph = 0, fall = 0, seed = 0, run = 0 }) => {
+// a small soldier for the armies (feet at 0, about 100 tall at s = 1). Iran: Nader's men in war gear — a spiked steel
+// helmet with a mail aventail, a mail shirt over the coat, a round steel shield and spear or the long jazayer musket.
+// India: a Mughal soldier — a turban, a quilted coat, a dhal shield, a talwar or a spear.
+const Mini: React.FC<{ x: number; y: number; s: number; side: "ir" | "in"; ph?: number; fall?: number; seed?: number; run?: number; fire?: number }> = ({ x, y, s, side, ph = 0, fall = 0, seed = 0, run = 0, fire = 0 }) => {
   const sw = Math.sin(ph) * (run ? 26 : 10);
-  const coat = side === "ir" ? ["#2a3e6a", "#5a2a2a", "#3a4a2a"][seed % 3] : ["#c8a46a", "#8a6a8a", "#6a8a6a", "#e8d8b0"][seed % 4];
+  const coat = side === "ir" ? ["#2a3e6a", "#8a1c22", "#3a4a2a"][seed % 3] : ["#c8a46a", "#8a6a8a", "#6a8a6a", "#e8d8b0"][seed % 4];
   const skin = side === "ir" ? "#cf9e78" : "#b88460";
+  const gun = side === "ir" && seed % 3 === 1;
   return (
     <g transform={`translate(${x} ${y}) scale(${s}) rotate(${fall * (seed % 2 ? 85 : -85)} 0 0)`}>
       <path d={`M -6 -40 L ${-8 + sw * 0.5} 0 M 6 -40 L ${8 - sw * 0.5} 0`} stroke={side === "ir" ? "#1a1410" : "#e8e0d0"} strokeWidth={8} strokeLinecap="round" />
       <path d="M -16 -76 C -18 -60 -16 -48 -18 -36 L 18 -36 C 16 -48 18 -60 16 -76 Z" fill={coat} stroke={INK} strokeWidth={2.5} />
+      {side === "ir" && <g><path d="M -16 -74 C -17 -62 -16 -54 -17 -46 L 17 -46 C 16 -54 17 -62 16 -74 Z" fill="#8a9098" stroke={INK} strokeWidth={2} /><rect x={-17} y={-50} width={34} height={5} fill="#b01c22" /></g>}
+      {side === "ir" && <path d="M -12 -94 C -14 -80 -12 -76 -10 -74 L 10 -74 C 12 -76 14 -80 12 -94 Z" fill="#7a8088" stroke={INK} strokeWidth={1.5} />}
       <circle cx={0} cy={-88} r={11} fill={skin} stroke={INK} strokeWidth={2.5} />
-      {side === "ir" ? <g><path d="M -11 -94 C -10 -116 10 -116 11 -94 Z" fill="#b01c22" stroke={INK} strokeWidth={2} /><rect x={-13} y={-98} width={26} height={7} fill="#1e1a18" /></g>
+      {side === "ir" ? <g><path d="M -12 -92 C -12 -110 12 -110 12 -92 Z" fill="#b0b6be" stroke={INK} strokeWidth={2} /><path d="M -1.5 -106 L 0 -120 L 1.5 -106 Z" fill="#c8ccd4" stroke={INK} strokeWidth={1} /><path d="M 4 -104 C 8 -114 14 -120 20 -124" stroke="#141414" strokeWidth={3} fill="none" /><path d="M -1 -92 v 9" stroke="#8a9098" strokeWidth={2} /></g>
         : <path d="M -14 -92 C -16 -110 16 -110 14 -92 C 8 -88 -8 -88 -14 -92 Z" fill={["#f0ece2", "#e8a040", "#c84a3a"][seed % 3]} stroke={INK} strokeWidth={2} />}
-      {side === "ir" ? <path d={`M 14 -70 L ${18 + run * 10} -150`} stroke="#4a2e1a" strokeWidth={4} /> : <path d={`M 14 -66 L 30 -140`} stroke="#5a5e64" strokeWidth={3} />}
+      {side === "ir" ? (gun
+        ? <g><path d={`M 6 -62 L ${46 + run * 4} -84`} stroke="#4a2e1a" strokeWidth={5} strokeLinecap="round" /><path d={`M 30 -76 L ${58 + run * 4} -90`} stroke="#3a3a3e" strokeWidth={3} />{fire > 0 && <g opacity={fire}><circle cx={64} cy={-93} r={7} fill="#ffd060" /><circle cx={80} cy={-100} r={14 + (1 - fire) * 16} fill="#e8e4dc" opacity={0.7} /></g>}</g>
+        : <g><path d={`M 14 -70 L ${18 + run * 10} -150`} stroke="#4a2e1a" strokeWidth={4} /><path d={`M ${16 + run * 10} -150 l 2 -12 l 3 12 Z`} fill="#c8ccd4" /><circle cx={-16} cy={-60} r={13} fill="#a8aeb6" stroke={INK} strokeWidth={2} /><circle cx={-16} cy={-60} r={4} fill={GOLD} /></g>)
+        : <path d={`M 14 -66 L 30 -140`} stroke="#5a5e64" strokeWidth={3} />}
       {side === "in" && seed % 2 === 0 && <circle cx={-18} cy={-62} r={11} fill="#3a2a1a" stroke={GOLD} strokeWidth={2} />}
     </g>
   );
@@ -204,7 +212,7 @@ const S0: React.FC = () => {
         <Tent inside night={0.7} t={t} />
         <Glow x={gx} y={gy} r={lin(t, out, lift + 0.3, 0, 360)} c="#e8f6ff" o={0.55} />
         <Rays x={gx} y={gy} k={lin(t, lift, lift + 0.4, 0, 1)} t={t} />
-        <At x={NX} y={NY} h={NH}><Nader mood={raise > 0.5 ? "smile" : "stern"} hold={raise === 0} aR={raise > 0 ? 30 + raise * 120 : undefined} look={raise > 0 ? 0.8 : 0.3} blink={blinkAt(t)} /></At>
+        <At x={NX} y={NY} h={NH}><Nader capOff mood={raise > 0.5 ? "smile" : "stern"} hold={raise === 0} aR={raise > 0 ? 30 + raise * 120 : undefined} look={raise > 0 ? 0.8 : 0.3} blink={blinkAt(t)} /></At>
         {raise === 0 && (
           <g>
             {/* the gold turban in his hands, its cloth unrolling to the carpet */}
@@ -356,7 +364,7 @@ const S4: React.FC = () => {
       <g transform={`translate(${430 - 64} ${1205 - Math.abs(Math.sin(st * 0.8)) * 4}) scale(0.45)`}><Chest x={0} y={0} s={1} open={0} /></g>
       {Array.from({ length: 3 }, (_, i) => <Mini key={i} x={520 + i * 64} y={1380 + (i % 2) * 14} s={1.35} side="ir" seed={i + 3} ph={st + i * 1.3} />)}
       <Banner x={700} y={1390} s={1.0} t={t + 1} c="#b01c22" />
-      <Rider id="s4r" x={830} y={1440} s={0.9} step={st} coat="#b8262a"><Nader mood="stern" look={0.8} blink={blinkAt(t)} /></Rider>
+      <Rider id="s4r" x={830} y={1440} s={0.9} step={st} coat="#8a9098" color="#2a1a12"><Nader armor mood="stern" look={0.8} blink={blinkAt(t)} /></Rider>
       <DateTag x={540} y={330} k={pop(t, a + 0.05)} text="زمستونِ ۱۱۱۷" />
       <Info x={540} y={520} k={pop(t, wn(59) - 0.1)} head="گردنه‌ی خیبر" body="از کابل و پیشاور گذشتن و وارد هند شدن" />
       <Label x={800} y={1020} k={pop(t, hind)} text="به‌سوی هند" s={46} />
@@ -365,36 +373,134 @@ const S4: React.FC = () => {
   );
 };
 
-// the two armies on the plain of Karnal (one figure ≈ a thousand men): Iran ≈ 50 on the left, India ≈ 300 on the right
-const IR_POS = Array.from({ length: 50 }, (_, i) => ({ x: 70 + (i % 10) * 34 + ((i / 10) | 0) * 6, y: 1120 + ((i / 10) | 0) * 46, i }));
-const IN_POS = Array.from({ length: 300 }, (_, i) => ({ x: 556 + (i % 30) * 17.4 + ((i / 30) | 0) * 1.5, y: 1060 + ((i / 30) | 0) * 26, i }));
-const sc = (y: number) => 0.32 + (y - 1000) * 0.0028;
-// ── S5 «توی دشت کرنال، سپاه کوچیک نادر، با لشکر عظیم هند روبه‌رو شد؛ با صدها فیل جنگی.» — the plain at noon: the camera
-// starts on Nader's small army and pulls back to reveal the endless Mughal host; on «صدها فیل» the war elephants
-// lumber forward to the front of their line. Counters: Iran ۵۰٬۰۰۰ against India ۳۰۰٬۰۰۰.
+// ── the plain of Karnal seen from high ground: a hazy morning sky, the low hills and the trees along the canal on the
+// horizon (y 620), the dusty plain coming toward us. pf(y) = the perspective scale of a figure standing at y.
+const HZ = 620;
+const pf = (y: number) => 0.1 + (y - HZ) * 0.00098;
+const BattlePlain: React.FC<{ t: number; dust?: number; smoke?: number }> = ({ t, dust = 0, smoke = 0 }) => (
+  <g>
+    <BG id="bpsky" stops={[[0, "#9cb4c4"], [0.25, "#d8d0b8"], [0.33, "#ead8b0"], [1, "#b08c54"]]} />
+    <circle cx={820} cy={300} r={70} fill="#fff4d8" opacity={0.85} />
+    <circle cx={820} cy={300} r={160} fill="#fff4d8" opacity={0.18} />
+    <path d="M -200 600 C 0 560 140 580 300 556 C 460 534 600 572 760 548 C 900 530 1040 560 1280 540 L 1280 640 L -200 640 Z" fill="#a8a48c" opacity={0.75} />
+    <path d={`M -200 ${HZ} C 200 610 600 612 1280 606 L 1280 1920 L -200 1920 Z`} fill="#d0b07a" />
+    <defs><linearGradient id="bpgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d8bc88" /><stop offset="1" stopColor="#a88448" /></linearGradient></defs>
+    <rect x={-200} y={HZ + 6} width={1480} height={1920 - HZ} fill="url(#bpgr)" />
+    {/* the trees along the canal on the horizon */}
+    {Array.from({ length: 26 }, (_, i) => <g key={i} transform={`translate(${-100 + i * 52 + (i % 3) * 9} ${HZ + 4})`}><path d="M 0 0 v -14" stroke="#4a3a24" strokeWidth={3} /><ellipse cx={0} cy={-20} rx={14 + (i % 3) * 4} ry={11} fill={i % 2 ? "#6a7a4a" : "#5a6a3e"} /></g>)}
+    {/* the plain: furrows and tufts that grow toward us */}
+    {Array.from({ length: 70 }, (_, i) => { const y = HZ + 30 + Math.pow(rnd(i + 11), 1.6) * 1250; const k = pf(y); return <path key={i} d={`M ${rnd(i) * 1280 - 100} ${y} q ${10 * k} ${-24 * k} ${20 * k} 0 q ${8 * k} ${-18 * k} ${16 * k} 0`} stroke="#8a6a34" strokeWidth={Math.max(1.5, 4 * k)} fill="none" opacity={0.7} />; })}
+    {dust > 0 && <g opacity={dust} filter="url(#v30soft)">{Array.from({ length: 10 }, (_, i) => <ellipse key={i} cx={(i * 150 + t * 40) % 1400 - 160} cy={HZ + 260 + (i % 3) * 90} rx={200} ry={60} fill="#f0dcb0" opacity={0.5} />)}</g>}
+    {smoke > 0 && <g opacity={smoke}>{[120, 400, 700, 960].map((x, i) => <Smoke key={x} t={t + i} x={x} y={HZ + 300} s={1.3} o={0.5} c="#6a625a" />)}</g>}
+  </g>
+);
+// a far soldier: just a turban or helmet, a body and the glint of a spear (for the host on the horizon)
+const Speck: React.FC<{ x: number; y: number; k: number; c: string; hat: string; spear?: boolean; bob?: number }> = ({ x, y, k, c, hat, spear, bob = 0 }) => (
+  <g transform={`translate(${x} ${y - bob}) scale(${k})`}>
+    <rect x={-14} y={-74} width={28} height={74} rx={8} fill={c} />
+    <circle cx={0} cy={-86} r={13} fill={hat} />
+    {spear && <path d="M 14 -60 L 20 -150" stroke="#4a4a50" strokeWidth={4} />}
+  </g>
+);
+// a war elephant coming straight at us: the great head and ears, a painted forehead cloth, tusks with steel tips, the
+// trunk swinging, and the howdah with its archer on the back
+const FrontElephant: React.FC<{ x: number; y: number; s: number; t: number; step?: number; trump?: number }> = ({ x, y, s, t, step = 0, trump = 0 }) => {
+  const sw = Math.sin(t * 2.2 + x) * 10;
+  const lf = Math.sin(step) * 8, rf = -lf;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={0} cy={4} rx={150} ry={22} fill="#000" opacity={0.2} />
+      <path d={`M -120 -190 C -130 -110 -110 -40 -108 ${0 + lf} L -48 ${0 + lf} L -40 -150 Z`} fill="#8a8a92" stroke={INK} strokeWidth={5} />
+      <path d={`M 120 -190 C 130 -110 110 -40 108 ${0 + rf} L 48 ${0 + rf} L 40 -150 Z`} fill="#8a8a92" stroke={INK} strokeWidth={5} />
+      {[-78, 78].map((dx) => <path key={dx} d={`M ${dx - 26} -36 h 52`} stroke={GOLD} strokeWidth={8} />)}
+      <path d="M -150 -260 C -150 -330 150 -330 150 -260 L 140 -150 C 80 -120 -80 -120 -140 -150 Z" fill="#9a9aa2" stroke={INK} strokeWidth={5} />
+      {/* the howdah: a gilded box with a red canopy and an archer */}
+      <rect x={-90} y={-400} width={180} height={90} rx={10} fill={GOLD} stroke={INK} strokeWidth={5} />
+      <path d="M -90 -380 h 180 M -90 -345 h 180" stroke="#8a6a1a" strokeWidth={4} />
+      <circle cx={0} cy={-430} r={22} fill="#b88460" stroke={INK} strokeWidth={3} />
+      <path d="M -22 -440 C -24 -470 24 -470 22 -440 Z" fill="#f0ece2" stroke={INK} strokeWidth={3} />
+      <path d="M 26 -470 C 52 -440 52 -400 26 -372" stroke="#5a3a1a" strokeWidth={5} fill="none" /><path d="M 26 -470 L 26 -372" stroke="#ddd" strokeWidth={1.5} />
+      <path d="M -110 -400 C -100 -520 100 -520 110 -400" fill="#b01c22" stroke={INK} strokeWidth={5} />
+      <path d="M -110 -400 L -110 -470 M 110 -400 L 110 -470" stroke={GOLD} strokeWidth={6} />
+      {/* ears, head, forehead cloth */}
+      <path d={`M -70 -250 C -190 -290 -230 -160 -170 -90 C -130 -60 -90 -100 -70 -140 Z`} fill="#8a8a92" stroke={INK} strokeWidth={5} transform={`rotate(${Math.sin(t * 3) * 4} -70 -200)`} />
+      <path d={`M 70 -250 C 190 -290 230 -160 170 -90 C 130 -60 90 -100 70 -140 Z`} fill="#8a8a92" stroke={INK} strokeWidth={5} transform={`rotate(${-Math.sin(t * 3) * 4} 70 -200)`} />
+      <path d="M -80 -260 C -80 -320 80 -320 80 -260 C 84 -190 60 -130 30 -110 L -30 -110 C -60 -130 -84 -190 -80 -260 Z" fill="#a2a2aa" stroke={INK} strokeWidth={5} />
+      <path d="M -66 -276 C -60 -310 60 -310 66 -276 L 40 -190 L 0 -170 L -40 -190 Z" fill="#b01c22" stroke={INK} strokeWidth={4} />
+      <path d="M -50 -270 L 0 -190 L 50 -270" stroke={GOLD} strokeWidth={5} fill="none" />
+      <circle cx={0} cy={-250} r={12} fill={GOLD} stroke={INK} strokeWidth={2} />
+      {[-1, 1].map((d) => <g key={d}><circle cx={d * 46} cy={-180} r={7} fill="#1a1410" /><path d={`M ${d * 30} -120 C ${d * 50} -90 ${d * 60} -60 ${d * 50} -36`} stroke="#f4efe2" strokeWidth={14} strokeLinecap="round" fill="none" /><path d={`M ${d * 54} -50 l ${d * -4} 16`} stroke="#c8ccd4" strokeWidth={10} strokeLinecap="round" /></g>)}
+      {/* the trunk: hanging and swinging, or raised to trumpet */}
+      <path d={trump > 0 ? `M -24 -120 C -30 -170 ${-60 - trump * 20} -260 ${-30 - trump * 30} ${-330 - trump * 40}` : `M -24 -120 C -28 -70 ${-20 + sw} -30 ${-6 + sw * 1.6} 6`} stroke="#9a9aa2" strokeWidth={44} strokeLinecap="round" fill="none" />
+      <path d={trump > 0 ? `M -24 -120 C -30 -170 ${-60 - trump * 20} -260 ${-30 - trump * 30} ${-330 - trump * 40}` : `M -24 -120 C -28 -70 ${-20 + sw} -30 ${-6 + sw * 1.6} 6`} stroke={INK} strokeWidth={4} strokeDasharray="2 14" fill="none" opacity={0.6} />
+    </g>
+  );
+};
+// a zamburak: Nader's swivel gun mounted on a kneeling camel, the gunner behind it
+const Zamburak: React.FC<{ x: number; y: number; s: number; t: number; fire?: number }> = ({ x, y, s, t, fire = 0 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M -110 0 C -120 -60 -60 -110 0 -110 C 70 -110 110 -60 100 0 Z" fill="#c89a5a" stroke={INK} strokeWidth={5} />
+    <path d="M -40 -110 C -30 -160 30 -160 40 -110" fill="#b48444" stroke={INK} strokeWidth={5} />
+    <path d="M 90 -60 C 130 -80 150 -130 140 -170 C 160 -180 186 -170 186 -150 C 170 -146 160 -110 120 -40 Z" fill="#c89a5a" stroke={INK} strokeWidth={5} />
+    <rect x={-50} y={-150} width={100} height={28} rx={6} fill="#b01c22" stroke={INK} strokeWidth={4} />
+    <path d="M 0 -150 L 40 -190" stroke="#4a3a2a" strokeWidth={8} />
+    <path d="M -10 -186 L 120 -216" stroke="#3a3a3e" strokeWidth={14} strokeLinecap="round" />
+    {fire > 0 && <g opacity={fire}><circle cx={136} cy={-220} r={16} fill="#ffd060" /><circle cx={170} cy={-232} r={30 + (1 - fire) * 40} fill="#ece6dc" opacity={0.75} /></g>}
+    <Mini x={-70} y={-70} s={1.1} side="ir" seed={0} ph={t} />
+  </g>
+);
+// the host of Hindustan: rows of specks to the horizon, ~300 «thousand» in spirit — far rows thin to a crowd of glints
+const HOST = (() => {
+  const out: { x: number; y: number; k: number; c: string; hat: string; spear: boolean; i: number }[] = [];
+  let n = 0;
+  for (let r = 0; r < 16; r++) {
+    const y = HZ + 24 + Math.pow(r / 15, 1.35) * 330;
+    const k = pf(y) * 0.9, gap = Math.max(9, 40 * k);
+    for (let x = -60 + (r % 2) * gap / 2; x < 1140; x += gap) {
+      out.push({ x: x + (rnd(n) - 0.5) * gap * 0.4, y: y + (rnd(n + 3) - 0.5) * 6, k, c: ["#c8a46a", "#8a6a8a", "#6a8a6a", "#e8d8b0", "#b85a3a"][n % 5], hat: ["#f0ece2", "#e8a040", "#c84a3a"][n % 3], spear: n % 3 === 0, i: n });
+      n++;
+    }
+  }
+  return out;
+})();
+const HostRows: React.FC<{ t: number; adv?: number }> = ({ t, adv = 0 }) => (
+  <g>{HOST.map((h) => <Speck key={h.i} x={h.x} y={h.y + adv * pf(h.y) * 60} k={h.k} c={h.c} hat={h.hat} spear={h.spear} bob={Math.abs(Math.sin(t * 3 + h.i)) * 3 * h.k * (adv > 0 ? 1 : 0.3)} />)}</g>
+);
+// Nader's army in the foreground: blocks of armoured men (≈ 50 «thousand» against the ≈ 300 above)
+const IR_ARMY = Array.from({ length: 64 }, (_, i) => { const row = (i / 16) | 0, col = i % 16; const y = 1220 + row * 58; return { x: 70 + col * 60 + (row % 2) * 30 + (col >= 8 ? 40 : 0), y, i, k: pf(y) * 1.05 }; });
+
+// ── S5 «توی دشت کرنال، سپاه کوچیک نادر، با لشکر عظیم هند روبه‌رو شد؛ با صدها فیل جنگی.» — from the high ground: first
+// close on Nader's small armoured army with its banners and swivel-gun camels, Nader on his horse in front; then the
+// camera pulls back and up: across the plain the host of Hindustan fills the land to the horizon; on «صدها فیل جنگی»
+// the war elephants in the front line come on toward us, trunks raised.
 const S5: React.FC = () => {
   const t = useT();
-  const a = cl(5), reveal = wn(73) - 0.2, ele = wn(79) - 0.1;
-  const z = lerp(t, a, reveal + 0.6, 1.9, 1.0);
+  const a = cl(5), reveal = wn(73) - 0.25, ele = wn(79) - 0.1;
+  const z = lerp(t, a, reveal + 0.7, 1.75, 1.0);
+  const cy = lerp(t, a, reveal + 0.7, 1330, 960);
+  const eAdv = lerp(t, ele, ele + 1.6, 0, 1);
+  const EY = 980;
   return (
     <Stage>
       <Defs />
-      <Cam z={z} cx={250} cy={1200} dx={lerp(t, a, reveal + 0.6, 200, 0)}>
-        <Karnal t={t} dust={0.3} />
-        {IR_POS.map((p) => <Mini key={p.i} x={p.x} y={p.y} s={sc(p.y)} side="ir" seed={p.i} ph={t * 3 + p.i} />)}
-        <Banner x={250} y={1110} s={0.55} t={t} c="#c89a2a" lion />
-        <Rider id="s5r" x={300} y={1400} s={0.5} step={undefined} coat="#b8262a"><Nader mood="stern" look={0.9} blink={blinkAt(t)} /></Rider>
-        {IN_POS.map((p) => <Mini key={p.i} x={p.x} y={p.y} s={sc(p.y) * 0.85} side="in" seed={p.i} ph={t * 3 + p.i} />)}
-        {[600, 760, 920].map((x, i) => <Banner key={x} x={x} y={1050} s={0.5} t={t + i} c={i % 2 ? "#2a7a3a" : "#e8a040"} />)}
-        {/* the war elephants coming forward to the front of the line */}
-        {Array.from({ length: 6 }, (_, i) => { const ex = 600 + i * 85, ey = lerp(t, ele, ele + 1.4, 1280, 1400 + (i % 2) * 20); return <g key={i} transform={`translate(${ex} ${ey}) scale(-1 1) translate(${-ex} ${-ey})`}><WarElephant x={ex} y={ey} s={0.22} step={(t - ele) * 4 + i} rider /></g>; })}
+      <Cam z={z} cx={540} cy={cy} dy={lerp(t, a, reveal + 0.7, -370, 0)}>
+        <BattlePlain t={t} dust={0.35} />
+        <HostRows t={t} adv={eAdv * 0.3} />
+        {[80, 260, 460, 640, 840, 1010].map((x, i) => <Banner key={x} x={x} y={HZ + 80} s={0.3} t={t + i} c={i % 2 ? "#2a7a3a" : "#e8a040"} />)}
+        {/* the front line of war elephants */}
+        {Array.from({ length: 9 }, (_, i) => { const y = EY + eAdv * 50 + (i % 2) * 14; return <FrontElephant key={i} x={50 + i * 122} y={y} s={pf(y) * 0.72} t={t + i} step={eAdv > 0 && eAdv < 1 ? (t - ele) * 7 + i : 0} trump={i % 3 === 1 ? lin(t, ele + 0.3 + i * 0.05, ele + 0.7, 0, 1) : 0} />; })}
+        {/* no-man's land, then Nader's army */}
+        {IR_ARMY.map((p) => <Mini key={p.i} x={p.x} y={p.y} s={p.k} side="ir" seed={p.i} ph={t * 2 + p.i} />)}
+        {[150, 520, 900].map((x, i) => <Banner key={x} x={x} y={1218} s={0.75} t={t + i} c={i === 1 ? "#c89a2a" : "#b01c22"} lion={i === 1} />)}
+        <Zamburak x={40} y={1360} s={0.5} t={t} /><Zamburak x={1020} y={1360} s={0.5} t={t + 1} />
+        <Rider id="s5r" x={540} y={1470} s={0.72} coat="#8a9098" color="#2a1a12"><Nader armor mood="stern" look={0.6} blink={blinkAt(t)} /></Rider>
       </Cam>
       <g opacity={lin(t, reveal, reveal + 0.3, 0, 1)}>
-        <Counter x={290} y={420} k={pop(t, reveal)} value="۵۰٬۰۰۰" label="ایران" s={0.62} fg="#ffcc33" />
-        <Counter x={790} y={420} k={pop(t, reveal + 0.25)} value="۳۰۰٬۰۰۰" label="هند" s={0.62} fg="#7ad07a" />
+        <Counter x={290} y={300} k={pop(t, reveal + 0.25)} value="۳۰۰٬۰۰۰" label="لشکرِ هند" s={0.6} fg="#7ad07a" />
+        <Counter x={790} y={300} k={pop(t, reveal)} value="۵۰٬۰۰۰" label="سپاهِ نادر" s={0.6} fg="#ffcc33" />
       </g>
-      <DateTag x={540} y={250} k={pop(t, a + 0.05) * (1 - lin(t, reveal - 0.1, reveal, 0, 1))} text="دشتِ کرنال" />
-      <Label x={540} y={700} k={pop(t, ele)} text="صدها فیلِ جنگی" s={46} />
+      <DateTag x={540} y={300} k={pop(t, a + 0.05) * (1 - lin(t, reveal - 0.1, reveal, 0, 1))} text="دشتِ کرنال، ۱۱۱۷" />
+      <Label x={540} y={520} k={pop(t, ele)} text="صدها فیلِ جنگی" s={46} />
       <Vignette o={0.4} />
     </Stage>
   );
@@ -420,7 +526,10 @@ const S6: React.FC = () => {
       <Defs />
       <g transform={`translate(${shake} ${shake * 0.6})`}>
         <Cam z={1.22} cx={540} cy={1150} dx={lerp(t, go, b, 70, -110)}>
-          <Karnal t={t} dust={lin(t, go, crush, 0.2, 0.9)} />
+          <BattlePlain t={t} dust={lin(t, go, crush, 0.2, 0.9)} smoke={lin(t, go, b, 0, 0.6)} />
+          <HostRows t={t} />
+          {/* Nader's musketeers on the left, firing volleys behind the camels */}
+          {Array.from({ length: 9 }, (_, i) => { const y0 = 1150 + (i % 3) * 26; const fk = (t * 0.9 + i * 0.37) % 1; return <Mini key={i} x={30 + i * 34} y={y0} s={pf(y0) * 1.2} side="ir" seed={1 + 3 * i} ph={0} fire={t > go ? Math.max(0, 1 - fk * 4) : 0} />; })}
           {/* the Mughal ranks behind the elephants: they scatter and fall when their own elephants come back through them */}
           {Array.from({ length: 56 }, (_, i) => {
             const row = (i / 14) | 0, x0 = 580 + (i % 14) * 36 + row * 12, y0 = 1090 + row * 36;
@@ -428,7 +537,7 @@ const S6: React.FC = () => {
             const hitAt = fear + 0.55 + ((x0 - 560) / 560) * (b - fear - 0.55);
             const hit = t > hitAt;
             const fall = hit && i % 3 === 0 ? lin(t, hitAt, hitAt + 0.3, 0, 1) : 0;
-            return <Mini key={i} x={x0 + (hit && fall === 0 ? (t - hitAt) * 160 : 0)} y={y0 + fall * 8} s={sc(y0) * 1.25} side="in" seed={i} ph={t * (hit ? 16 : 2) + i} fall={fall} run={hit && reach > x0 ? 1 : 0} />;
+            return <Mini key={i} x={x0 + (hit && fall === 0 ? (t - hitAt) * 160 : 0)} y={y0 + fall * 8} s={pf(y0) * 1.2} side="in" seed={i} ph={t * (hit ? 16 : 2) + i} fall={fall} run={hit && reach > x0 ? 1 : 0} />;
           })}
           {[620, 820, 1000].map((x, i) => <Banner key={x} x={x + (t > fear + 0.8 + i * 0.3 ? 0 : 0)} y={1030} s={0.5} t={t + i} c={i % 2 ? "#2a7a3a" : "#e8a040"} />)}
           {EL.map(([, ey], i) => {
@@ -463,7 +572,7 @@ const S7: React.FC = () => {
     <Stage>
       <Defs />
       <Cam z={lin(t, a, b, 1.08, 1.0)} cx={540} cy={1200}>
-        <Karnal t={t} dust={0.5} />
+        <BattlePlain t={t} dust={0.5} smoke={0.7} />
         <rect width={W} height={H} fill="#7a3a1a" opacity={0.3} />
         {[150, 420, 780, 960].map((x, i) => <Smoke key={x} t={t + i} x={x} y={1100} o={0.5} s={1.2} c="#3a3230" />)}
         <g transform="translate(260 1420) rotate(-70)"><Banner x={0} y={0} s={0.9} t={0} c="#2a7a3a" /></g>
@@ -494,7 +603,7 @@ const S8: React.FC = () => {
         {[120, 300, 820, 980].map((x, i) => <Mini key={x} x={x} y={1440} s={1.3} side="ir" seed={i} ph={t * 2} />)}
         {kneel < 0.5 ? <At x={780} y={1470} h={640}><MShah mood="scared" blink={blinkAt(t)} hold /></At>
           : <Seated id="s8k" x={780} y={1470} h={640} c="#f4f0e6" bow={-14 * kneel}><MShah mood="scared" blink={blinkAt(t)} hold /></Seated>}
-        <Rider id="s8r" x={rx} y={1500} s={0.95} step={t > ride - 0.3 ? (t - ride) * 8 : undefined} coat="#b8262a"><Nader mood="stern" look={0.7} blink={blinkAt(t, 1)} /></Rider>
+        <Rider id="s8r" x={rx} y={1500} s={0.95} step={t > ride - 0.3 ? (t - ride) * 8 : undefined} coat="#8a9098" color="#2a1a12"><Nader armor mood="stern" look={0.7} blink={blinkAt(t, 1)} /></Rider>
       </Cam>
       <Label x={780} y={760} k={pop(t, sur + 0.1)} text="تسلیم" s={50} />
       <Info x={540} y={330} k={pop(t, wn(112) - 0.1)} head="ورود به دهلی" body="نوروزِ ۱۱۱۸، قلعه‌ی سرخ" />
@@ -756,10 +865,16 @@ const S15: React.FC = () => {
 // and blazes.
 const S16: React.FC = () => {
   const t = useT();
-  const a = cl(16), inside = wn(196) - 0.08, open = wn(198) - 0.1, drop = wn(204) - 0.15;
-  const w1 = walk(t, a, inside - 0.15, 120, 520, 8);
+  const a = cl(16), inside = wn(196) - 0.12, lift = wn(196) - 0.02, off = wn(197) + 0.05, open = wn(198) + 0.4, drop = wn(204) - 0.15;
+  const w1 = walk(t, a, inside - 0.15, 140, 560, 8);
+  // k: 0 hanging, 1 hands at the brim, 2 holding it at the chest
+  const k = t < lift ? 0 : t < off ? lerp(t, lift, off, 0, 1) : lerp(t, off, open, 1, 2);
+  const NX = 440, NY = 1470, NH = 860;
+  const dyR = t < off ? 0 : liftHandY(k) - liftHandY(1);
   const unwind = lin(t, open, drop + 0.2, 0, 1);
-  const gy = t < drop ? 1080 : lerp(t, drop, drop + 0.35, 1080, 1520) - (t > drop + 0.35 ? Math.abs(Math.sin((t - drop - 0.35) * 9)) * 40 * Math.max(0, 1 - (t - drop - 0.35) * 2) : 0);
+  const [tx, ty] = rp(NX, NY, NH, 200, 172 + dyR);
+  const gy = t < drop ? ty : lerp(t, drop, drop + 0.35, ty, 1520) - (t > drop + 0.35 ? Math.abs(Math.sin((t - drop - 0.35) * 9)) * 40 * Math.max(0, 1 - (t - drop - 0.35) * 2) : 0);
+  const gx = tx + 160;
   return (
     <Stage>
       <Defs />
@@ -767,16 +882,19 @@ const S16: React.FC = () => {
         <g>
           <Tent night={1} t={t} />
           <Stars t={t} h={700} />
-          {[[200, 1500], [900, 1500]].map(([x, y], i) => <Mini key={i} x={x} y={y} s={1.7} side="ir" seed={i} />)}
-          <g opacity={1 - lin(t, inside - 0.4, inside - 0.1, 0, 1)}><At x={w1.x} y={1310 - w1.bob * 5} h={520}><Nader step={w1.step} look={0.6} mood="smile" blink={blinkAt(t)} /></At></g>
+          {[[200, 1500], [900, 1500]].map(([x, y], i) => <Mini key={i} x={x} y={y} s={1.7} side="ir" seed={i * 3} />)}
+          {/* Nader walks to his tent wearing Muhammad Shah's gold turban */}
+          <g opacity={1 - lin(t, inside - 0.35, inside - 0.08, 0, 1)}><At x={w1.x} y={1310 - w1.bob * 5} h={520}><Nader turban step={w1.step} look={0.6} mood="smile" blink={blinkAt(t)} /></At></g>
         </g>
       ) : (
         <g>
           <Tent inside night={0.8} t={t} />
-          <At x={440} y={1470} h={860}><Nader hold mood={t > drop + 0.2 ? "smile" : "stern"} look={t > drop ? 0.7 : 0.2} blink={blinkAt(t, 1)} /></At>
-          <g transform="translate(440 1222) scale(0.34) translate(-200 -160)"><MughalTurban /></g>
-          <path d={`M 480 1240 C 540 ${1260 + 60 * unwind} 470 ${1300 + 100 * unwind} ${560 + Math.sin(t * 3) * 10} ${1260 + 200 * unwind}`} stroke="#e8c86a" strokeWidth={30} fill="none" strokeLinecap="round" opacity={unwind > 0.02 ? 1 : 0} />
-          {t > drop - 0.1 && <g><Glow x={640} y={gy} r={lin(t, drop + 0.3, drop + 0.8, 60, 300)} c="#e8f6ff" o={0.6} /><Rays x={640} y={gy} k={lin(t, drop + 0.4, drop + 0.8, 0, 0.8)} t={t} r={500} /><KohINoor x={640} y={gy} s={0.4} glow={lin(t, drop + 0.3, drop + 0.8, 0, 1)} rot={Math.sin(t * 3) * 8} /></g>}
+          <At x={NX} y={NY} h={NH}><Nader capOff noArms mood={t > drop + 0.2 ? "smile" : "stern"} look={t > drop ? 0.7 : 0.2} blink={blinkAt(t, 1)} /></At>
+          {/* the turban: on his head, lifted off with both hands, held at the chest while he unwinds it */}
+          <At x={NX} y={NY} h={NH}><HatAt kind="mughal" dy={dyR} s={1 - lin(t, off, open, 0, 0.12)} /></At>
+          <At x={NX} y={NY} h={NH}><LiftArms k={k} /></At>
+          <path d={`M ${tx + 40} ${ty + 10} C ${tx + 100} ${ty + 30 + 60 * unwind} ${tx + 30} ${ty + 70 + 100 * unwind} ${tx + 120 + Math.sin(t * 3) * 10} ${ty + 30 + 200 * unwind}`} stroke="#e8c86a" strokeWidth={30} fill="none" strokeLinecap="round" opacity={unwind > 0.02 ? 1 : 0} />
+          {t > drop - 0.1 && <g><Glow x={gx} y={gy} r={lin(t, drop + 0.3, drop + 0.8, 60, 300)} c="#e8f6ff" o={0.6} /><Rays x={gx} y={gy} k={lin(t, drop + 0.4, drop + 0.8, 0, 0.8)} t={t} r={500} /><KohINoor x={gx} y={gy} s={0.4} glow={lin(t, drop + 0.3, drop + 0.8, 0, 1)} rot={Math.sin(t * 3) * 8} /></g>}
         </g>
       )}
       <Vignette o={0.55} />
@@ -796,7 +914,7 @@ const S17: React.FC = () => {
       <Tent inside night={0.6} t={t} />
       <Glow x={hx} y={hy - 30} r={420} c="#e8f6ff" o={0.6} />
       <Rays x={hx} y={hy - 30} k={lin(t, a, name, 0.4, 1)} t={t} r={900} />
-      <At x={540} y={1470} h={860}><Nader aR={aR} mood="smile" talk={t > a && t < we(207) ? talkAt(t) : t > name && t < we(209) ? 1 : 0} look={0.8} blink={0} /></At>
+      <At x={540} y={1470} h={860}><Nader capOff aR={aR} mood="smile" talk={t > a && t < we(207) ? talkAt(t) : t > name && t < we(209) ? 1 : 0} look={0.8} blink={0} /></At>
       <KohINoor x={hx} y={hy - 40} s={0.7} glow={1} rot={Math.sin(t * 3) * 6} />
       <g transform={`translate(540 640) scale(${pop(t, name, 0.4)})`}>
         <Txt x={0} y={0} s={150} fill="#ffcc33" stroke="#000" sw={14}>کوهِ نور!</Txt>
@@ -929,7 +1047,7 @@ const S20: React.FC = () => {
 // Tower by the Thames.
 const S21: React.FC = () => {
   const t = useT();
-  const a = cl(21), tower = wn(252) - 0.2;
+  const a = cl(21), tower = wn(254) - 0.2;
   const ok = lerp(t, tower, tower + 0.5, 0, 1);
   return (
     <Stage>
@@ -944,7 +1062,7 @@ const S21: React.FC = () => {
       </g>
       {ok > 0 && <g opacity={ok}><Cam z={lerp(t, tower, tower + 0.8, 1.3, 1.0)} cx={540} cy={900}><TowerLondon t={t} /></Cam></g>}
       <Info x={540} y={330} k={pop(t, a + 0.1)} head="امروز" body="جزوِ جواهراتِ سلطنتیِ بریتانیا" />
-      <Label x={540} y={700} k={pop(t, wn(249) - 0.1) * (1 - ok)} text="تاجِ ملکه" s={48} />
+      <Label x={540} y={700} k={pop(t, wn(250) - 0.1) * (1 - ok)} text="تاجِ ملکه" s={48} />
       <Label x={540} y={1060} k={pop(t, tower + 0.2)} text="برجِ لندن" s={56} />
       <Info x={540} y={1300} k={pop(t, tower + 0.6)} head="ادعای مالکیت" body="ایران، هند، پاکستان و افغانستان" />
       <Vignette o={0.5} />

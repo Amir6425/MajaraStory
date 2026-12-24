@@ -227,7 +227,32 @@ const LambCap: React.FC<{ red?: boolean }> = ({ red }) => (
 );
 
 // Nader Shah -----------------------------------------------------------------------------------------------------------
-export const Nader: React.FC<Base & { mood?: Mood; young?: boolean; sword?: "sheath" | "drawn" | "none"; capOff?: boolean; holdTurban?: boolean }> = ({ mood = "stern", young, sword = "sheath", capOff, blink = 0, talk = 0, look = 0, wave = 0, height = 800, step, aL, aR, hold }) => {
+// Nader's war helmet (khula-khud): a steel bowl with a tall spike, plume tubes and a nasal bar, the mail aventail hanging
+// round the face to the shoulders (drawn in two parts: `back` behind the head, the bowl in front)
+export const KhulaKhud: React.FC<{ back?: boolean; plume?: string }> = ({ back, plume = "#141414" }) => back ? (
+  <g>
+    <path d="M 104 200 C 96 260 100 330 118 380 C 150 404 250 404 282 380 C 300 330 304 260 296 200 Z" fill="#8a9098" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    {Array.from({ length: 48 }, (_, i) => <circle key={i} cx={112 + (i % 8) * 25 + (Math.floor(i / 8) % 2) * 12} cy={226 + Math.floor(i / 8) * 28} r={7} fill="none" stroke="#5e646c" strokeWidth={2.5} />)}
+  </g>
+) : (
+  <g>
+    <path d="M 106 214 C 96 132 140 88 200 84 C 260 88 304 132 294 214 C 250 228 150 228 106 214 Z" fill="#a8aeb6" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M 130 196 C 126 140 156 108 196 100" stroke="#e8ecf0" strokeWidth={9} fill="none" strokeLinecap="round" opacity={0.7} />
+    <path d="M 104 206 C 150 222 250 222 296 206 L 296 222 C 250 238 150 238 104 222 Z" fill={GOLD} stroke={INK} strokeWidth={4} />
+    {[130, 165, 200, 235, 270].map((x) => <circle key={x} cx={x} cy={222 + Math.abs(x - 200) * -0.05} r={4} fill="#b01c22" />)}
+    <path d="M 190 86 L 200 18 L 210 86 Z" fill="#c8ccd4" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    <circle cx={200} cy={88} r={12} fill={GOLD} stroke={INK} strokeWidth={3} />
+    {/* plume tubes with black heron plumes, the nasal bar down over the nose */}
+    {[-1, 1].map((d) => <g key={d}><rect x={200 + d * 34 - 6} y={96} width={12} height={46} rx={4} fill={GOLD} stroke={INK} strokeWidth={3} /><path d={`M ${200 + d * 34} 98 C ${200 + d * 44} 60 ${200 + d * 70} 30 ${200 + d * 96} 10 C ${200 + d * 70} 46 ${200 + d * 50} 72 ${200 + d * 40} 98 Z`} fill={plume} stroke={INK} strokeWidth={2} /></g>)}
+    <rect x={193} y={212} width={14} height={92} rx={6} fill="#a8aeb6" stroke={INK} strokeWidth={4} />
+    <path d="M 186 300 h 28 l -4 12 h -20 Z" fill={GOLD} stroke={INK} strokeWidth={3} />
+  </g>
+);
+// the turban (or helmet) as a separate prop placed in rig units: dx, dy move it from the head, r turns it
+export const HatAt: React.FC<{ kind: "mughal" | "naderi"; dx?: number; dy?: number; r?: number; s?: number; height?: number }> = ({ kind, dx = 0, dy = 0, r = 0, s = 1, height = 800 }) => (
+  <Box height={height}><g transform={`translate(${dx} ${dy}) rotate(${r} 200 170) translate(200 170) scale(${s}) translate(-200 -170)`}>{kind === "mughal" ? <MughalTurban y={2} /> : <NaderiCap y={-4} />}</g></Box>
+);
+export const Nader: React.FC<Base & { mood?: Mood; young?: boolean; sword?: "sheath" | "drawn" | "none"; capOff?: boolean; holdTurban?: boolean; armor?: boolean; turban?: boolean; noArms?: boolean }> = ({ mood = "stern", young, sword = "sheath", capOff, armor, turban, noArms, blink = 0, talk = 0, look = 0, wave = 0, height = 800, step, aL, aR, hold }) => {
   const SKIN = young ? "#d8aa84" : "#d0a07a", SHADE = "#a87a58";
   const open = 10 * (1 - cl(blink));
   if (young) return (
@@ -256,17 +281,33 @@ export const Nader: React.FC<Base & { mood?: Mood; young?: boolean; sword?: "she
       <path d="M 108 562 C 160 576 240 576 292 562" stroke="#2a6a3a" strokeWidth={4} fill="none" />
       {/* a jewelled dagger in the sash */}
       <g transform="translate(232 548) rotate(18)"><rect x={-5} y={-30} width={11} height={32} rx={4} fill={GOLD} stroke={INK} strokeWidth={2} /><circle cx={0} cy={-34} r={7} fill="#2a8a4a" stroke={INK} strokeWidth={2} /></g>
-      {sword === "sheath" && <Shamshir x={110} y={600} r={8} />}
+      {!armor && sword === "sheath" && <Shamshir x={110} y={600} r={8} />}
+      {armor && <g>
+        {/* the mail hauberk over the qaba, to the knee, and the four-mirror cuirass (chahar-aineh) */}
+        <path d="M 200 398 C 126 398 98 462 98 540 L 94 700 C 150 716 250 716 306 700 L 302 540 C 302 462 274 398 200 398 Z" fill="#8a9098" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+        {Array.from({ length: 70 }, (_, i) => <path key={i} d={`M ${108 + (i % 10) * 20 + (Math.floor(i / 10) % 2) * 10} ${590 + Math.floor(i / 10) * 16} a 8 6 0 0 0 16 0`} fill="none" stroke="#5e646c" strokeWidth={2.5} />)}
+        <path d="M 132 420 H 268 L 262 552 H 138 Z" fill="#b8bec6" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+        <path d="M 142 430 H 258 L 253 542 H 147 Z" fill="none" stroke={GOLD} strokeWidth={5} />
+        <circle cx={200} cy={486} r={30} fill="#d0d6de" stroke={GOLD} strokeWidth={5} />
+        <circle cx={200} cy={486} r={12} fill={GOLD} stroke={INK} strokeWidth={2} />
+        <path d="M 156 444 L 176 444 M 224 444 L 244 444 M 156 528 L 176 528 M 224 528 L 244 528" stroke="#f0f2f4" strokeWidth={4} strokeLinecap="round" opacity={0.7} />
+        <path d="M 104 470 L 128 430 L 128 560 L 102 560 Z M 296 470 L 272 430 L 272 560 L 298 560 Z" fill="#a8aeb6" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        <Sash c="#b01c22" y={566} tail={false} />
+        {sword === "sheath" && <Shamshir x={110} y={600} r={8} />}
+      </g>}
       {/* the fur-collared green over-robe, open in front, short sleeves */}
+      {!armor && <g>
       <path d="M 200 400 C 128 400 98 462 96 548 L 88 736 C 112 744 138 746 152 742 L 160 480 C 164 446 176 414 200 400 Z M 200 400 C 272 400 302 462 304 548 L 312 736 C 288 744 262 746 248 742 L 240 480 C 236 446 224 414 200 400 Z" fill="#2a5a3a" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
       <path d="M 158 404 C 140 420 156 470 160 500 L 160 742 M 242 404 C 260 420 244 470 240 500 L 240 742" stroke="#6a4a2e" strokeWidth={14} fill="none" strokeLinecap="round" />
       <path d="M 158 404 C 140 420 156 470 160 500 L 160 742 M 242 404 C 260 420 244 470 240 500 L 240 742" stroke="#8a6a46" strokeWidth={6} fill="none" strokeDasharray="4 6" strokeLinecap="round" />
       <path d="M 150 398 C 170 420 230 420 250 398 C 240 384 160 384 150 398 Z" fill="#6a4a2e" stroke={INK} strokeWidth={3} />
-      <Arms color="#b8262a" skin={SKIN} wave={wave} step={step} aL={aL} aR={aR} hold={hold} cuff={GOLD} />
-      {!hold && <g transform={`rotate(${wave * 150 + (aL ?? 0) + (step === undefined ? 0 : Math.sin(step) * 16)} 104 470)`}><Armband x={96} y={520} /></g>}
-      {!hold && <g transform={`rotate(${-(aR ?? 0) + (step === undefined ? 0 : Math.sin(step) * 16)} 296 470)`}><Armband x={304} y={520} />{sword === "drawn" && <Shamshir out x={312} y={622} r={10} />}</g>}
+      </g>}
+      {!noArms && <Arms color={armor ? "#8a9098" : "#b8262a"} skin={SKIN} wave={wave} step={step} aL={aL} aR={aR} hold={hold} cuff={armor ? "#c8ccd4" : GOLD} />}
+      {!hold && !noArms && <g transform={`rotate(${wave * 150 + (aL ?? 0) + (step === undefined ? 0 : Math.sin(step) * 16)} 104 470)`}><Armband x={96} y={520} /></g>}
+      {!hold && !noArms && <g transform={`rotate(${-(aR ?? 0) + (step === undefined ? 0 : Math.sin(step) * 16)} 296 470)`}><Armband x={304} y={520} />{sword === "drawn" && <Shamshir out x={312} y={622} r={10} />}</g>}
+      {armor && <KhulaKhud back />}
       <Head skin={SKIN} shade={SHADE} face="strong" beard="round" beardC="#141010" tash="thick" browC="#120e0c" browW={11} iris="#1a100a" open={open * 0.95} look={look} talk={talk} mood={mood} lid={0.45} bags wrinkles={0.35} nose={{ long: 8, w: 1.15, hook: 1.8 }} earDx={92} eyeRx={14} />
-      {capOff ? <path d="M 112 222 C 100 150 146 110 200 108 C 254 110 300 150 288 222 C 272 190 250 180 200 180 C 150 180 128 190 112 222 Z" fill="#1a1412" stroke={INK} strokeWidth={5} /> : <NaderiCap y={-4} />}
+      {armor ? <KhulaKhud /> : turban ? <MughalTurban y={2} /> : capOff ? <path d="M 112 222 C 100 150 146 110 200 108 C 254 110 300 150 288 222 C 272 190 250 180 200 180 C 150 180 128 190 112 222 Z" fill="#1a1412" stroke={INK} strokeWidth={5} /> : <NaderiCap y={-4} />}
     </Box>
   );
 };
@@ -461,6 +502,31 @@ export const Victoria: React.FC<Base & { mood?: Mood }> = ({ mood = "neutral", b
       {[114, 286].map((x) => <ellipse key={x} cx={x} cy={270} rx={18} ry={30} fill="#5a3a22" stroke={INK} strokeWidth={4} />)}
       {/* a small diamond circlet */}
       <path d="M 150 166 C 170 150 230 150 250 166 L 244 140 L 226 156 L 200 128 L 174 156 L 156 140 Z" fill="#e8ecf0" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+    </Box>
+  );
+};
+
+// Nader's arms for lifting the turban off his head (the rig arms are too short to reach it): k = 0 hanging, 1 hands at
+// the turban's brim, 2 hands together at the chest (holding it). Returns the hands' mid-point via liftHands().
+const LK: [number, number, number, number][] = [[88, 545, 88, 618], [34, 372, 138, 236], [88, 560, 160, 576]];
+const lk = (k: number) => { const i = Math.min(1, Math.floor(k)), f = Math.min(1, k - i); const A = LK[i], B = LK[i + 1]; return A.map((v, j) => v + (B[j] - v) * f) as [number, number, number, number]; };
+export const liftHandY = (k: number) => lk(k)[3];
+export const LiftArms: React.FC<{ k: number; height?: number; color?: string; skin?: string; cuff?: string }> = ({ k, height = 800, color = "#b8262a", skin = "#d0a07a", cuff = GOLD }) => {
+  const [ex, ey, hx, hy] = lk(k);
+  return (
+    <Box height={height}>
+      {[1, -1].map((d) => {
+        const sx = d > 0 ? 104 : 296, X = (x: number) => (d > 0 ? x : 400 - x);
+        const path = `M ${sx} 470 L ${X(ex)} ${ey} L ${X(hx)} ${hy}`;
+        return (
+          <g key={d}>
+            <path d={path} stroke={color} strokeWidth={26} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={path} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.45} />
+            <circle cx={X(hx)} cy={hy} r={13} fill={skin} stroke={INK} strokeWidth={4} />
+            <path d={`M ${X(ex) + (X(hx) - X(ex)) * 0.86 - 9} ${ey + (hy - ey) * 0.86} h 18`} stroke={cuff} strokeWidth={6} />
+          </g>
+        );
+      })}
     </Box>
   );
 };
