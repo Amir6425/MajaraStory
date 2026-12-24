@@ -57,6 +57,7 @@ import { V28Cover } from "./v28/Cover";
 import { V29, V29_FRAMES } from "./v29/Video";
 import { CarpetSheet, CARPET_SHEET } from "./characters/CarpetSheet";
 import { NKSheet, NK_SHEET } from "./characters/NKSheet";
+import { NaderSheet, NaderPropsSheet, NaderSetsSheet, NADER_SHEET, NADER_SETS } from "./characters/NaderSheet";
 import { AlcatrazSheet, AlcatrazIslandSheet, AlcatrazNightSheet, ALC_SHEET } from "./characters/AlcatrazSheet";
 import { V25Cover } from "./v25/Cover";
 import { V26Cover } from "./v26/Cover";
@@ -210,6 +211,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V18-YT" component={V18YT} width={1080} height={1920} fps={30} durationInFrames={V18YT_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V16-Sadat-YT" component={V16} width={1080} height={1920} fps={30} durationInFrames={V16_FRAMES_YT} defaultProps={{ withAudio: true, version: "youtube" as const }} />
     <Composition id="Mojahedin-Sheet" component={MojahedinSheet} width={MOJAHEDIN_SHEET.w} height={MOJAHEDIN_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="Nader-Sheet" component={NaderSheet} width={NADER_SHEET.w} height={NADER_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="Nader-Props" component={NaderPropsSheet} width={NADER_SHEET.w} height={NADER_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="Nader-Sets" component={NaderSetsSheet} width={NADER_SETS.w} height={NADER_SETS.h} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Sheet" component={AlcatrazSheet} width={ALC_SHEET.w} height={ALC_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Island" component={AlcatrazIslandSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Night" component={AlcatrazNightSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
