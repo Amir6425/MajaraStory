@@ -6,18 +6,18 @@ import { FONT_EN } from "../fonts";
 // Tilt up the whole frame, cut the post open to show the groove, zoom on the release latch, pull the lever,
 // slow-motion drop with a timer, and the blade landing on the shock absorbers. No victim, no gore.
 
-const INK = "#1b130e";
-const ease = Easing.bezier(0.45, 0, 0.25, 1);
-const k = (t: number, a: number, b: number, v0: number, v1: number, e = ease) =>
+export const INK = "#1b130e";
+export const ease = Easing.bezier(0.45, 0, 0.25, 1);
+export const k = (t: number, a: number, b: number, v0: number, v1: number, e = ease) =>
   interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: e });
-const fade = (t: number, a: number, b: number) => k(t, a, b, 0, 1);
+export const fade = (t: number, a: number, b: number) => k(t, a, b, 0, 1);
 
 // geometry (world coordinates, 1080x1920 at camera scale 1)
-const PL = 400, PR = 680, PW = 50; // outer x of the left / right post, post width
-const GL = PL + PW, GR = PR - PW; // the gap the blade runs in (450..630)
-const TOP = 300, DECK = 1500; // crossbeam underside, scaffold deck
-const M_TOP_UP = 380, M_TOP_DOWN = 950, M_H = 110, B_H = 150; // weight top raised / at rest, weight height, blade height
-const LUN = 1150; // centre of the neck hole
+export const PL = 400, PR = 680, PW = 50; // outer x of the left / right post, post width
+export const GL = PL + PW, GR = PR - PW; // the gap the blade runs in (450..630)
+export const TOP = 300, DECK = 1500; // crossbeam underside, scaffold deck
+export const M_TOP_UP = 380, M_TOP_DOWN = 950, M_H = 110, B_H = 150; // weight top raised / at rest, weight height, blade height
+export const LUN = 1150; // centre of the neck hole
 
 // camera keyframes: [time, scale, focus x, focus y]
 const CAM: [number, number, number, number][] = [
@@ -31,7 +31,7 @@ const cam = (t: number) => {
   return { s: k(t, t0, t1, s0, s1), x: k(t, t0, t1, x0, x1), y: k(t, t0, t1, y0, y1) };
 };
 
-const Wood: React.FC<{ x: number; y: number; w: number; h: number; id: string; vertical?: boolean; dark?: boolean; o?: number }> = ({ x, y, w, h, id, vertical, dark, o = 1 }) => (
+export const Wood: React.FC<{ x: number; y: number; w: number; h: number; id: string; vertical?: boolean; dark?: boolean; o?: number }> = ({ x, y, w, h, id, vertical, dark, o = 1 }) => (
   <g opacity={o}>
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2={vertical ? 1 : 0} y2={vertical ? 0 : 1}>
@@ -48,12 +48,12 @@ const Wood: React.FC<{ x: number; y: number; w: number; h: number; id: string; v
   </g>
 );
 
-const Bolt: React.FC<{ x: number; y: number; r?: number }> = ({ x, y, r = 6 }) => (
+export const Bolt: React.FC<{ x: number; y: number; r?: number }> = ({ x, y, r = 6 }) => (
   <g><circle cx={x} cy={y} r={r} fill="#8a8f96" stroke={INK} strokeWidth={2} /><circle cx={x - r * 0.3} cy={y - r * 0.3} r={r * 0.35} fill="#e6eaee" /></g>
 );
 
 // background: a grey Paris square, 1793
-const Paris: React.FC<{ t: number }> = ({ t }) => (
+export const Paris: React.FC<{ t: number }> = ({ t }) => (
   <g>
     <defs>
       <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5d6a7a" /><stop offset="0.6" stopColor="#a9a9a2" /><stop offset="1" stopColor="#d4c8ae" /></linearGradient>
@@ -91,7 +91,7 @@ const Paris: React.FC<{ t: number }> = ({ t }) => (
   </g>
 );
 
-const Scaffold: React.FC = () => (
+export const Scaffold: React.FC = () => (
   <g>
     {/* deck */}
     <Wood x={120} y={DECK} w={840} h={46} id="gDeck" />
@@ -110,7 +110,7 @@ const Scaffold: React.FC = () => (
 );
 
 // the falling part: weight block (mouton) with the angled blade bolted underneath
-const BladeUnit: React.FC<{ y: number; glint: number }> = ({ y, glint }) => (
+export const BladeUnit: React.FC<{ y: number; glint: number }> = ({ y, glint }) => (
   <g transform={`translate(0 ${y})`}>
     <defs>
       <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d9dee3" /><stop offset="0.5" stopColor="#9aa3ab" /><stop offset="1" stopColor="#c8ced4" /></linearGradient>
@@ -138,7 +138,7 @@ const BladeUnit: React.FC<{ y: number; glint: number }> = ({ y, glint }) => (
 );
 
 // screen-space callout
-const Callout: React.FC<{ sx: number; sy: number; lx: number; ly: number; text: string; sub?: string; a: number; accent?: string }> = ({ sx, sy, lx, ly, text, sub, a, accent = "#ffcc33" }) => {
+export const Callout: React.FC<{ sx: number; sy: number; lx: number; ly: number; text: string; sub?: string; a: number; accent?: string }> = ({ sx, sy, lx, ly, text, sub, a, accent = "#ffcc33" }) => {
   if (a <= 0) return null;
   let right = lx > sx;
   const w = Math.max(text.length * 27, (sub?.length ?? 0) * 17) + 44;
