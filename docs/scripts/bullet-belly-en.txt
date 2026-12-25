@@ -1,0 +1,31 @@
+[intrigued] What happens if a bullet hits your stomach?
+[storytelling] A handgun bullet leaves the barrel at about twelve hundred kilometers per hour.
+[storytelling] Millisecond zero. It hits your skin, which stretches like rubber before it tears.
+[storytelling] Then it rips through fat and muscle, crushing a tunnel. That's the permanent wound channel.
+[storytelling] Its energy also shoves nearby tissue outward like a balloon. That's the temporary cavity.
+[storytelling] It lasts only a few milliseconds, then snaps back.
+[storytelling] Stretchy organs, like your intestines, can bend and survive it.
+[storytelling] Solid organs, like your liver, can't stretch. They split apart.
+[storytelling] Within a thousandth of a second, it's over.
+[dramatically] But the real danger isn't the hole. It's the bleeding.
+[storytelling] Your belly is packed with big blood vessels, and your liver holds about a tenth of your blood.
+[storytelling] Lose around a third of your blood, and your blood pressure crashes. That's shock.
+[storytelling] Your heart races, your skin turns pale, and your brain starts to fade.
+[storytelling] Meanwhile, torn intestines leak bacteria into your belly, causing a dangerous infection within hours.
+[storytelling] And no, you don't fly backwards like in movies. The bullet pushes you less than a fast baseball.
+[storytelling] The good news? With fast surgery, most people survive.
+[storytelling] So press hard on the wound, and call for help right away.
+[storytelling] This was only the beginning.
+
+# ── FACTS (check before voice) ─────────────────────────────────────────
+# 9mm handgun muzzle velocity ~330–400 m/s (≈1,200–1,400 km/h). Wikipedia 9×19mm; Beretta 92S 335 m/s. [high]
+# Skin is elastic; perforation threshold ~40–100 m/s depending on projectile (.38 lead: 58 m/s). PubMed 7175470. [high]
+# Permanent cavity = crushed tissue channel; temporary cavity = radial stretch, lasts ~5–10 ms. WikEM "Wound ballistics" (secondary). [medium]
+# Elastic tissue (bowel, muscle, lung) tolerates stretch; liver, spleen, brain do not. AJR 1990 / review literature. [high]
+# Crossing ~25 cm at ~300 m/s ≈ 0.8 ms → "within a thousandth of a second". [calc]
+# Liver holds ~10–13% of blood volume (reservoir). [medium]
+# ATLS class III hemorrhage: 30–40% loss (1.5–2 L of ~5 L) → BP falls, pulse >120. NCBI NBK470382. [high]
+# Abdominal GSW: 88% survival in 300-patient series; 97% without vascular injury; deaths mostly shock (bleeding), rest sepsis. PubMed 3421760. [high]
+# Bowel injury → contamination, peritonitis/sepsis develops over hours. [high]
+# Momentum: 7.5 g × 350 m/s ≈ 2.6 kg·m/s; fastball 0.145 kg × 40 m/s ≈ 5.8 kg·m/s. [calc]
+# Visuals: clinical cross-section only, no gore. No weapon handling/how-to content.
