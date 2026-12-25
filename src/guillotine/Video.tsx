@@ -1,9 +1,11 @@
 import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { FONT_NUM } from "../fonts";
+import { FONT_EN, FONT_NUM } from "../fonts";
 import { Citizen, Condemned, Executioner } from "../characters/GuillotineCast";
 import { B_H, BladeUnit, Bolt, DECK, GL, GR, INK, LUN, M_H, M_TOP_DOWN, M_TOP_UP, PL, PR, PW, Paris, Scaffold, TOP, Wood, fade, k } from "./Mechanism";
-import { AUDIO_LEN, WORDS } from "./words";
+import { AUDIO_LEN as FA_LEN, WORDS as FA_WORDS } from "./words";
+import { AUDIO_LEN as EN_LEN, WORDS as EN_WORDS, EN_MAP } from "./words-en";
+import { EN_TEXT } from "./text-en";
 
 // «اگه با گیوتین اعدامت می‌کردن، چه اتفاق‌هایی برات می‌افتاد؟» — raw Persian version (no watermark, no ending).
 // Everything is driven by the narration's word timings. Front view of the machine (camera moves, cutaways, close-ups),
@@ -11,9 +13,15 @@ import { AUDIO_LEN, WORDS } from "./words";
 // moment of the drop: it cuts to black before the blade reaches the collar.
 
 const FPS = 30;
-const wn = (i: number) => WORDS[i][0];
-const we = (i: number) => WORDS[i][1];
-export const GUILLOTINE_FRAMES = Math.round((AUDIO_LEN + 0.4) * FPS);
+export const GUILLOTINE_FRAMES = Math.round((FA_LEN + 0.4) * FPS);
+export const GUILLOTINE_EN_FRAMES = Math.round((EN_LEN + 0.4) * FPS);
+const build = (WORDS: [number, number, string][], AUDIO_LEN: number, en: boolean, audio: string, MAP: (i: number) => number) => {
+const wn = (i: number) => WORDS[MAP(i)][0];
+const we = (i: number) => WORDS[MAP(i)][1];
+const tx = (x: string) => (en ? EN_TEXT[x] ?? x : x);
+const FF = en ? FONT_EN : FONT_NUM;
+const DIR = en ? "ltr" : "rtl";
+const DIG = (d: string) => (en ? d : "۰۱۲۳۴۵۶۷۸۹"[+d]);
 
 // scene boundaries (sentence starts)
 const S = { hook: 0, steps: wn(9), groove: wn(24), blade: wn(39), angle: wn(56), compare: wn(65), rope: wn(75), latch: wn(89), strap: wn(104), tilt: wn(111), collar: wn(119), lever: wn(134), fall: wn(143), time: wn(155), end: wn(164) };
@@ -59,8 +67,8 @@ const Tag: React.FC<{ sx: number; sy: number; lx: number; ly: number; text: stri
       <circle cx={sx} cy={sy} r={12} fill={accent} stroke={INK} strokeWidth={4} />
       <g transform={`translate(${bx + w / 2} ${ly}) scale(${s}) translate(${-w / 2} 0)`}>
         <rect x={0} y={-46} width={w} height={sub ? 122 : 86} rx={16} fill="#15110e" stroke={accent} strokeWidth={4} />
-        <text x={w / 2} y={12} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={48} fill="#fff">{text}</text>
-        {sub && <text x={w / 2} y={60} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={32} fill={accent}>{sub}</text>}
+        <text x={w / 2} y={12} textAnchor="middle" direction={DIR} fontFamily={FF} fontSize={48} fill="#fff">{text}</text>
+        {sub && <text x={w / 2} y={60} textAnchor="middle" direction={DIR} fontFamily={FF} fontSize={32} fill={accent}>{sub}</text>}
       </g>
     </g>
   );
@@ -72,7 +80,7 @@ const Badge: React.FC<{ x: number; y: number; text: string; a: number; bg?: stri
   return (
     <g transform={`translate(${x} ${y}) scale(${s}) rotate(-3)`} opacity={Math.min(1, a * 2)}>
       <rect x={-w / 2} y={-size * 0.85} width={w} height={size * 1.55} rx={18} fill={bg} stroke={INK} strokeWidth={6} />
-      <text x={0} y={size * 0.28} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={size} fill="#fff">{text}</text>
+      <text x={0} y={size * 0.28} textAnchor="middle" direction={DIR} fontFamily={FF} fontSize={size} fill="#fff">{text}</text>
     </g>
   );
 };
@@ -83,7 +91,7 @@ const Burst: React.FC<{ x: number; y: number; t: number; t0: number; text: strin
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
       {Array.from({ length: 10 }, (_, i) => { const r = (i / 10) * Math.PI * 2; return <path key={i} d={`M ${Math.cos(r) * 70} ${Math.sin(r) * 70} L ${Math.cos(r) * 120} ${Math.sin(r) * 120}`} stroke="#ffcc33" strokeWidth={10} strokeLinecap="round" />; })}
-      <text x={0} y={22} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={70} fill="#fff" stroke={INK} strokeWidth={10} paintOrder="stroke">{text}</text>
+      <text x={0} y={22} textAnchor="middle" direction={DIR} fontFamily={FF} fontSize={70} fill="#fff" stroke={INK} strokeWidth={10} paintOrder="stroke">{text}</text>
     </g>
   );
 };
@@ -226,8 +234,8 @@ const GrooveLens: React.FC<{ t: number; a: number }> = ({ t, a }) => a <= 0 ? nu
         <circle key={i} cx={52 + ((t * 0.8 + ph) % 1) * 4} cy={s * (36 + ((t * 0.8 + ph) % 1) * 6)} r={7} fill="#e8c84a" stroke={INK} strokeWidth={2} />
       ))}
     </g>
-    <text x={0} y={-150} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={40} fill="#fff" stroke={INK} strokeWidth={8} paintOrder="stroke">نمای بالا</text>
-    <text x={-60} y={170} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={34} fill="#7fd3ff" stroke={INK} strokeWidth={7} paintOrder="stroke">شیارِ فلزی + چربی</text>
+    <text x={0} y={-150} textAnchor="middle" direction={DIR} fontFamily={FF} fontSize={40} fill="#fff" stroke={INK} strokeWidth={8} paintOrder="stroke">{tx("نمای بالا")}</text>
+    <text x={-60} y={170} textAnchor="middle" direction={DIR} fontFamily={FF} fontSize={34} fill="#7fd3ff" stroke={INK} strokeWidth={7} paintOrder="stroke">{tx("شیارِ فلزی + چربی")}</text>
   </g>
 );
 
@@ -239,7 +247,7 @@ const Compare: React.FC<{ t: number }> = ({ t }) => {
   const panel = (y: number, title: string, good: boolean, children: React.ReactNode, mark: number) => (
     <g transform={`translate(0 ${y})`}>
       <rect x={60} y={0} width={960} height={560} rx={30} fill="#231b15" stroke={good ? "#5ad07a" : "#e2372b"} strokeWidth={6} />
-      <text x={540} y={70} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={52} fill="#fff">{title}</text>
+      <text x={540} y={70} textAnchor="middle" direction={DIR} fontFamily={FF} fontSize={52} fill="#fff">{title}</text>
       {children}
       {mark > 0 && <g transform={`translate(900 120) scale(${interpolate(mark, [0, 0.6, 1], [0.3, 1.2, 1])})`}>
         <circle r={56} fill={good ? "#2e9e52" : "#c8302a"} stroke={INK} strokeWidth={6} />
@@ -252,7 +260,7 @@ const Compare: React.FC<{ t: number }> = ({ t }) => {
   return (
     <g>
       <rect width={1080} height={1920} fill="#120d0a" />
-      {panel(260, "لبه‌ی صاف: ضربه می‌زنه", false, (
+      {panel(260, tx("لبه‌ی صاف: ضربه می‌زنه"), false, (
         <g>
           <ellipse cx={540} cy={460} rx={230} ry={56} fill="#8a6a3a" stroke={INK} strokeWidth={5} />
           <rect x={310} y={400} width={460} height={60} fill="#9a7444" stroke={INK} strokeWidth={5} />
@@ -262,10 +270,10 @@ const Compare: React.FC<{ t: number }> = ({ t }) => {
             <rect x={380} y={170} width={320} height={110} rx={6} fill="#4a4e54" stroke={INK} strokeWidth={5} />
             <path d="M 380 280 H 700 V 344 H 380 Z" fill="#c8ced4" stroke={INK} strokeWidth={5} />
           </g>
-          {t > hitA && t < hitA + 0.5 && <text x={540} y={250} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={64} fill="#ffcc33" stroke={INK} strokeWidth={10} paintOrder="stroke" opacity={1 - (t - hitA) * 2}>بوم!</text>}
+          {t > hitA && t < hitA + 0.5 && <text x={540} y={250} textAnchor="middle" direction={DIR} fontFamily={FF} fontSize={64} fill="#ffcc33" stroke={INK} strokeWidth={10} paintOrder="stroke" opacity={1 - (t - hitA) * 2}>{tx("بوم!")}</text>}
         </g>
       ), fade(t, wn(68), wn(68) + 0.3))}
-      {panel(900, "لبه‌ی مورب: مثلِ قیچی می‌بُره", true, (
+      {panel(900, tx("لبه‌ی مورب: مثلِ قیچی می‌بُره"), true, (
         <g>
           {/* a thick rope bundle, cut cleanly by the sliding edge */}
           <defs><clipPath id="cut1"><path d={`M 0 0 H 1080 V 600 H 0 Z`} /></clipPath></defs>
@@ -360,8 +368,8 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
   const pop2 = interpolate(t - c.a, [0, 0.12], [0.86, 1], { extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 300 }}>
-      <div style={{ direction: "rtl", fontFamily: FONT_NUM, fontSize: 58, lineHeight: 1.25, textAlign: "center", padding: "0 120px", whiteSpace: "nowrap", transform: `scale(${pop2})`,
-        WebkitTextStroke: "9px #000", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(0,0,0,0.4)" }}>
+      <div style={{ direction: DIR, fontFamily: FF, fontSize: en ? 76 : 58, lineHeight: 1.25, textAlign: "center", padding: "0 120px", whiteSpace: "nowrap", transform: `scale(${pop2})`, textTransform: en ? "uppercase" : undefined,
+        WebkitTextStroke: en ? "11px #000" : "9px #000", paintOrder: "stroke fill", textShadow: "0 5px 0 rgba(0,0,0,0.4)" }}>
         {c.words.map((w, i) => <span key={i} style={{ color: i === c.key ? "#ffcc33" : "#ffffff" }}>{w}{i < c.words.length - 1 ? " " : ""}</span>)}
       </div>
     </AbsoluteFill>
@@ -371,7 +379,7 @@ type Chunk = { a: number; b: number; words: string[]; key: number };
 const CHUNKS: Chunk[] = (() => {
   const out: Chunk[] = [];
   let cur: [number, number, string][] = [];
-  const clean = (w: string) => w.replace(/[«»،.:؟!؛]/g, "");
+  const clean = (w: string) => w.replace(/[«»،.:؟!؛,?]/g, "");
   const flush = () => {
     if (!cur.length) return;
     const words = cur.map((w) => w[2]);
@@ -381,13 +389,13 @@ const CHUNKS: Chunk[] = (() => {
   };
   for (const w of WORDS) {
     cur.push(w);
-    if (/[،.:؟!؛]$/.test(w[2]) || cur.length >= 3 || w[1] - cur[0][0] > 1.1) flush();
+    if (/[،.:؟!؛,?]$/.test(w[2]) || cur.length >= 3 || w[1] - cur[0][0] > 1.1) flush();
   }
   flush();
   return out.map((c, i) => ({ ...c, a: Math.max(0, c.a - 0.05), b: i + 1 < out.length ? Math.min(out[i + 1].a - 0.05, c.b + 1.2) : c.b + 0.6 }));
 })();
 
-export const GuillotineVideo: React.FC<{ withAudio: boolean }> = ({ withAudio }) => {
+const GuillotineVideo: React.FC<{ withAudio: boolean }> = ({ withAudio }) => {
   const t = useCurrentFrame() / FPS;
   const side = t >= S.strap && t < S.collar;
   const compare = t >= S.compare && t < S.rope;
@@ -454,7 +462,7 @@ export const GuillotineVideo: React.FC<{ withAudio: boolean }> = ({ withAudio })
               <g opacity={o}>
                 <path d={`M ${bx} ${by} H ${bx + 200}`} stroke="#fff" strokeWidth={4} strokeDasharray="10 8" />
                 <path d={`M ${bx + 120} ${by} A 120 120 0 0 0 ${bx + 120 * Math.cos(ang * o)} ${by + 120 * Math.sin(ang * o)}`} stroke="#ffcc33" strokeWidth={7} fill="none" />
-                <text x={bx + 150} y={by - 22} fontFamily={FONT_NUM} fontSize={40} fill="#ffcc33" stroke={INK} strokeWidth={7} paintOrder="stroke">۴۵°</text>
+                <text x={bx + 150} y={by - 22} fontFamily={FF} fontSize={40} fill="#ffcc33" stroke={INK} strokeWidth={7} paintOrder="stroke">{tx("۴۵°")}</text>
               </g>) : null; })()}
             {/* rope: «+۲ متر» between collar and blade */}
             {t >= S.rope && t < S.latch && (() => { const o = a(wn(84) - 0.1, S.latch); const y1 = my + M_H + B_H; return o > 0 ? (
@@ -484,38 +492,38 @@ export const GuillotineVideo: React.FC<{ withAudio: boolean }> = ({ withAudio })
             out.push(<Tag key={key} sx={sx} sy={sy} lx={sx + dx} ly={sy + dy} text={text} sub={sub} a={o} accent={accent} />);
           };
           if (t >= S.steps && t < S.groove) {
-            push("h", PL - 90, (DECK + TOP) / 2, 120, -60, "۴ متر", "ستونِ چوبیِ بلوط", a(wn(20), S.groove));
+            push("h", PL - 90, (DECK + TOP) / 2, 120, -60, tx("۴ متر"), tx("ستونِ چوبیِ بلوط"), a(wn(20), S.groove));
           }
-          if (t >= S.groove && t < S.blade) push("g", GR + 8, 640, 180, 260, "شیار", "تیغه داخلش سُر می‌خوره", a(wn(28), wn(33)), "#7fd3ff");
+          if (t >= S.groove && t < S.blade) push("g", GR + 8, 640, 180, 260, tx("شیار"), tx("تیغه داخلش سُر می‌خوره"), a(wn(28), wn(33)), "#7fd3ff");
           if (t >= S.blade && t < S.angle) {
-            push("b", GR - 30, my + M_H + 70, 0, 300, "تیغه‌ی فولادی", undefined, a(wn(42), wn(46)), "#7fd3ff");
-            push("w", 540, my + 40, 0, -300, "وزنه‌ی آهنی", "سنگین", a(wn(46), wn(49)));
-            push("p", GL + 30, my + M_H + 6, -40, 280, "پیچ‌ها", undefined, a(wn(49), wn(53)), "#c8ced4");
+            push("b", GR - 30, my + M_H + 70, 0, 300, tx("تیغه‌ی فولادی"), undefined, a(wn(42), wn(46)), "#7fd3ff");
+            push("w", 540, my + 40, 0, -300, tx("وزنه‌ی آهنی"), tx("سنگین"), a(wn(46), wn(49)));
+            push("p", GL + 30, my + M_H + 6, -40, 280, tx("پیچ‌ها"), undefined, a(wn(49), wn(53)), "#c8ced4");
           }
-          if (t >= S.angle && t < S.compare) push("e", 540, my + M_H + 105, 0, 300, "لبه‌ی مورب", undefined, a(wn(62), S.compare), "#ff6a5a");
+          if (t >= S.angle && t < S.compare) push("e", 540, my + M_H + 105, 0, 300, tx("لبه‌ی مورب"), undefined, a(wn(62), S.compare), "#ff6a5a");
           if (t >= S.rope && t < S.latch) {
-            push("pu", 540, TOP - 130, 250, 140, "قرقره", undefined, a(wn(78), wn(84)));
-            push("r", PL - 26, 700, -60, 220, "طناب", undefined, a(wn(76), wn(84)), "#c9a46a");
-            push("d", GR + 60, (LUN - 50 + my + M_H + B_H) / 2, 150, 0, "+۲ متر", "بالای گردن", a(wn(84), S.latch));
+            push("pu", 540, TOP - 130, 250, 140, tx("قرقره"), undefined, a(wn(78), wn(84)));
+            push("r", PL - 26, 700, -60, 220, tx("طناب"), undefined, a(wn(76), wn(84)), "#c9a46a");
+            push("d", GR + 60, (LUN - 50 + my + M_H + B_H) / 2, 150, 0, tx("+۲ متر"), tx("بالای گردن"), a(wn(84), S.latch));
           }
           if (t >= S.latch && t < S.strap) {
-            push("l", 540, TOP + 30, 0, -420, "گیره‌ی آهنی", undefined, a(wn(92), wn(97)), "#7fd3ff");
-            push("j", 510, TOP + 70, -60, 380, "دو تا فک", undefined, a(wn(97), S.strap), "#ff6a5a");
-            push("ri", 540, M_TOP_UP - 14, 120, 300, "حلقه‌ی وزنه", undefined, a(wn(98), S.strap));
+            push("l", 540, TOP + 30, 0, -420, tx("گیره‌ی آهنی"), undefined, a(wn(92), wn(97)), "#7fd3ff");
+            push("j", 510, TOP + 70, -60, 380, tx("دو تا فک"), undefined, a(wn(97), S.strap), "#ff6a5a");
+            push("ri", 540, M_TOP_UP - 14, 120, 300, tx("حلقه‌ی وزنه"), undefined, a(wn(98), S.strap));
           }
-          if (t >= S.collar && t < S.lever) push("c", 540, LUN - 25, 0, -420, "قابِ گردن", "دوتیکه: بالایی پایین میاد", a(wn(123), S.lever));
-          if (t >= S.lever && t < S.fall) push("lv", PR + 50, 720, -260, 360, "اهرم", undefined, a(S.lever + 0.2, wn(138)), "#ff6a5a");
-          if (t >= S.end) push("ab", GR - 20, M_TOP_DOWN + M_H + 18, 0, 320, "ضربه‌گیرها", undefined, a(wn(165), AUDIO_LEN + 1));
+          if (t >= S.collar && t < S.lever) push("c", 540, LUN - 25, 0, -420, tx("قابِ گردن"), tx("دوتیکه: بالایی پایین میاد"), a(wn(123), S.lever));
+          if (t >= S.lever && t < S.fall) push("lv", PR + 50, 720, -260, 360, tx("اهرم"), undefined, a(S.lever + 0.2, wn(138)), "#ff6a5a");
+          if (t >= S.end) push("ab", GR - 20, M_TOP_DOWN + M_H + 18, 0, 320, tx("ضربه‌گیرها"), undefined, a(wn(165), AUDIO_LEN + 1));
           return out;
         })()}
 
         {/* bursts */}
-        {t >= S.latch && t < S.strap && (() => { const [x, y] = SC(540, M_TOP_UP); return <Burst x={x} y={y - 80} t={t} t0={jawClose} text="تق!" />; })()}
-        {t >= S.collar && t < S.lever && (() => { const [x, y] = SC(540, LUN); return <Burst x={x} y={y - 160} t={t} t0={wn(132)} text="قفل!" />; })()}
-        {t >= S.lever && t < S.fall && (() => { const [x, y] = SC(540, TOP + 60); return <Burst x={x} y={y + 160} t={t} t0={jawOpen} text="رها!" />; })()}
+        {t >= S.latch && t < S.strap && (() => { const [x, y] = SC(540, M_TOP_UP); return <Burst x={x} y={y - 80} t={t} t0={jawClose} text={tx(tx("تق!"))} />; })()}
+        {t >= S.collar && t < S.lever && (() => { const [x, y] = SC(540, LUN); return <Burst x={x} y={y - 160} t={t} t0={wn(132)} text={tx(tx("قفل!"))} />; })()}
+        {t >= S.lever && t < S.fall && (() => { const [x, y] = SC(540, TOP + 60); return <Burst x={x} y={y + 160} t={t} t0={jawOpen} text={tx(tx("رها!"))} />; })()}
 
         {/* «۴۰ کیلو» badge */}
-        {t >= S.blade && t < S.angle && <Badge x={540} y={420} text="حدودِ ۴۰ کیلو" a={k(t, wn(54) - 0.1, wn(54) + 0.3, 0, 1) * (1 - fade(t, S.angle - 0.2, S.angle))} />}
+        {t >= S.blade && t < S.angle && <Badge x={540} y={420} text={tx(tx("حدودِ ۴۰ کیلو"))} a={k(t, wn(54) - 0.1, wn(54) + 0.3, 0, 1) * (1 - fade(t, S.angle - 0.2, S.angle))} />}
 
         {/* groove lens */}
         {t >= S.groove && t < S.blade && <GrooveLens t={t} a={a(wn(29) - 0.1, S.blade)} />}
@@ -525,8 +533,8 @@ export const GuillotineVideo: React.FC<{ withAudio: boolean }> = ({ withAudio })
           <g>
             <g opacity={fade(t, DROP0 - 0.3, DROP0)} transform="translate(540 330)">
               <rect x={-230} y={-66} width={460} height={132} rx={22} fill="#15110e" stroke="#ffcc33" strokeWidth={5} />
-              <text x={0} y={26} textAnchor="middle" fontFamily={FONT_NUM} fontSize={80} fill="#fff" direction="rtl">{(p * 0.68).toFixed(2).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d])} ثانیه</text>
-              <text x={0} y={110} textAnchor="middle" fontFamily={FONT_NUM} fontSize={36} fill="#ffcc33" direction="rtl">حرکتِ آهسته</text>
+              <text x={0} y={26} textAnchor="middle" fontFamily={FF} fontSize={80} fill="#fff" direction={DIR}>{(p * 0.68).toFixed(2).replace(/\d/g, DIG)}{tx(" ثانیه")}</text>
+              <text x={0} y={110} textAnchor="middle" fontFamily={FF} fontSize={36} fill="#ffcc33" direction={DIR}>{tx("حرکتِ آهسته")}</text>
             </g>
             {t >= wn(146) - 0.2 && (() => { const o = fade(t, wn(146) - 0.2, wn(146) + 0.1); const v = k(t, wn(147), we(149), 0, 24); const ang = -210 + (v / 30) * 240; return (
               <g opacity={o} transform="translate(250 620)">
@@ -534,16 +542,16 @@ export const GuillotineVideo: React.FC<{ withAudio: boolean }> = ({ withAudio })
                 {Array.from({ length: 7 }, (_, i) => { const r = ((-210 + i * 40) * Math.PI) / 180; return <path key={i} d={`M ${Math.cos(r) * 112} ${Math.sin(r) * 112} L ${Math.cos(r) * 134} ${Math.sin(r) * 134}`} stroke="#fff" strokeWidth={6} />; })}
                 <path d={`M 0 0 L ${Math.cos((ang * Math.PI) / 180) * 110} ${Math.sin((ang * Math.PI) / 180) * 110}`} stroke="#ff4a3a" strokeWidth={10} strokeLinecap="round" />
                 <circle r={14} fill="#ffcc33" stroke={INK} strokeWidth={4} />
-                <text x={0} y={80} textAnchor="middle" fontFamily={FONT_NUM} fontSize={52} fill="#fff" direction="rtl">{Math.round(v).toString().replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d])}</text>
-                <text x={0} y={122} textAnchor="middle" fontFamily={FONT_NUM} fontSize={26} fill="#ffcc33" direction="rtl">کیلومتر بر ساعت</text>
+                <text x={0} y={80} textAnchor="middle" fontFamily={FF} fontSize={52} fill="#fff" direction={DIR}>{Math.round(v).toString().replace(/\d/g, DIG)}</text>
+                <text x={0} y={122} textAnchor="middle" fontFamily={FF} fontSize={26} fill="#ffcc33" direction={DIR}>{tx("کیلومتر بر ساعت")}</text>
               </g>); })()}
           </g>
         )}
         {/* big timer on black */}
         {black && (
           <g opacity={fade(t, CONTACT + 0.1, CONTACT + 0.35)} transform="translate(540 900)">
-            <text x={0} y={30} textAnchor="middle" fontFamily={FONT_NUM} fontSize={170} fill="#fff" direction="rtl">{(Math.min(1, pOf(t)) * 0.68).toFixed(2).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d])}</text>
-            <text x={0} y={130} textAnchor="middle" fontFamily={FONT_NUM} fontSize={64} fill="#ffcc33" direction="rtl">ثانیه</text>
+            <text x={0} y={30} textAnchor="middle" fontFamily={FF} fontSize={170} fill="#fff" direction={DIR}>{(Math.min(1, pOf(t)) * 0.68).toFixed(2).replace(/\d/g, DIG)}</text>
+            <text x={0} y={130} textAnchor="middle" fontFamily={FF} fontSize={64} fill="#ffcc33" direction={DIR}>{tx("ثانیه")}</text>
           </g>
         )}
         {/* POV climbing: big foreground steps sliding down */}
@@ -553,9 +561,13 @@ export const GuillotineVideo: React.FC<{ withAudio: boolean }> = ({ withAudio })
         })}
       </svg>
       <Captions t={t} />
-      {withAudio && <Audio src={staticFile("vo-guillotine/narration.mp3")} />}
+      {withAudio && <Audio src={staticFile(audio)} />}
     </AbsoluteFill>
   );
 };
-// eslint-disable-next-line
-export const _u = { BLACK0 };
+  // eslint-disable-next-line
+  void BLACK0;
+  return GuillotineVideo;
+};
+export const GuillotineVideo = build(FA_WORDS, FA_LEN, false, "vo-guillotine/narration.mp3", (i) => i);
+export const GuillotineVideoEN = build(EN_WORDS, EN_LEN, true, "vo-guillotine/narration-en.mp3", (i) => { const j = EN_MAP[i]; if (j === undefined) throw new Error("EN_MAP missing " + i); return j; });
