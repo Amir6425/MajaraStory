@@ -43,6 +43,7 @@ import { GuillotineMechanism, GUILLOTINE_TEST_FRAMES } from "./guillotine/Mechan
 import { MineVideo, MINE_FRAMES } from "./mine/Video";
 import { SpaceVideo, SPACE_FRAMES } from "./space/Video";
 import { BeeVideo, BEE_FRAMES } from "./bee/Video";
+import { KitDemo, KIT_DEMO_FRAMES } from "./explainer/KitDemo";
 import { GuillotineVideo, GuillotineVideoEN, GUILLOTINE_EN_FRAMES, GUILLOTINE_FRAMES } from "./guillotine/Video";
 import { V18Cover } from "./v18/Cover";
 import { CHBanner, CHLogo, CHWatermark } from "./brand/ClippedHistory";
@@ -181,6 +182,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Guillotine-FA" component={GuillotineVideo} width={1080} height={1920} fps={30} durationInFrames={GUILLOTINE_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Space-EN" component={SpaceVideo} width={1080} height={1920} fps={30} durationInFrames={SPACE_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Bee-EN" component={BeeVideo} width={1080} height={1920} fps={30} durationInFrames={BEE_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="Explainer-Kit-Demo" component={KitDemo} width={1080} height={1920} fps={30} durationInFrames={KIT_DEMO_FRAMES} />
     <Composition id="Mine-EN" component={MineVideo} width={1080} height={1920} fps={30} durationInFrames={MINE_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Guillotine-EN" component={GuillotineVideoEN} width={1080} height={1920} fps={30} durationInFrames={GUILLOTINE_EN_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Guillotine-Mechanism-Test" component={GuillotineMechanism} width={1080} height={1920} fps={30} durationInFrames={GUILLOTINE_TEST_FRAMES} />
