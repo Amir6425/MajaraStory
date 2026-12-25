@@ -39,8 +39,8 @@ export const SplitCover: React.FC<{
       <div style={{ fontSize: sizes[0], color: "#fff" }}>{title[0]}</div>
       <div style={{ fontSize: sizes[1], color: "#ffcc33" }}>{title[1]}</div>
     </div>
-    <div style={{ position: "absolute", bottom: 330, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+    {label && <div style={{ position: "absolute", bottom: 330, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
       <div style={{ fontFamily: en ? FONT_EN : FONT_NUM, fontSize: 56, color: "#fff", background: "#e2372b", padding: "6px 36px", borderRadius: 18, border: "5px solid #000", direction: en ? "ltr" : "rtl", letterSpacing: en ? 2 : 0 }}>{label}</div>
-    </div>
+    </div>}
   </AbsoluteFill>
 );

@@ -9,7 +9,7 @@ import { HamaCity } from "./props";
 export const V31Cover: React.FC = () => (
   <SplitCover
     left={["#3a060a", "#7a1418", "#3a0a0c"]} right={["#2a2e3a", "#5a5a62", "#2a2a30"]} target="left"
-    title={[<span style={{ color: "#ffcc33", fontSize: 140 }}>کشتارِ حماه</span>, <span style={{ color: "#fff" }}>پدرِ بشار چیکار کرد؟</span>]} sizes={[140, 92]} label="حماه، ۱۹۸۲"
+    title={[<span style={{ color: "#ffcc33", fontSize: 150 }}>حافظ اسد</span>, <span style={{ color: "#fff" }}>کی بود؟</span>]} sizes={[150, 110]} label=""
     back={<g>
       <defs><clipPath id="cv31L"><path d="M 0 0 L 640 0 L 505 1300 L 0 1300 Z" /></clipPath><clipPath id="cv31R"><path d="M 640 0 L 1080 0 L 1080 1300 L 505 1300 Z" /></clipPath></defs>
       <g clipPath="url(#cv31L)" opacity={0.55}>
