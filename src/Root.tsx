@@ -45,7 +45,7 @@ import { SpaceVideo, SPACE_FRAMES } from "./space/Video";
 import { BeeVideo, BEE_FRAMES } from "./bee/Video";
 import { KitDemo, KIT_DEMO_FRAMES } from "./explainer/KitDemo";
 import { BulletVideo, BULLET_FRAMES } from "./bullet/Video";
-import { ZTDBanner, ZTDConcepts, ZTDLogo, ZTDWatermark } from "./brand/ZeroToDone";
+import { ZTDBanner, ZTDConcepts, ZTDLogo, ZTDMinimal, ZTDWatermark } from "./brand/ZeroToDone";
 import { GuillotineVideo, GuillotineVideoEN, GUILLOTINE_EN_FRAMES, GUILLOTINE_FRAMES } from "./guillotine/Video";
 import { V18Cover } from "./v18/Cover";
 import { CHBanner, CHLogo, CHWatermark } from "./brand/ClippedHistory";
@@ -170,6 +170,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ZTD-Concepts" component={ZTDConcepts} width={1920} height={1080} fps={30} durationInFrames={1} />
     <Composition id="ZTD-Banner" component={ZTDBanner} width={2560} height={1440} fps={30} durationInFrames={1} />
     <Composition id="ZTD-Watermark" component={ZTDWatermark} width={300} height={300} fps={30} durationInFrames={1} />
+    <Composition id="ZTD-Minimal" component={ZTDMinimal} width={1920} height={1080} fps={30} durationInFrames={1} />
     <Composition id="Outro-Insta" component={OutroInsta} width={1080} height={1920} fps={30} durationInFrames={OUTRO_INSTA_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Outro-YT-FA" component={OutroYTFa} width={1080} height={1920} fps={30} durationInFrames={OUTRO_YT_FA_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Outro-YT-EN" component={OutroYTEn} width={1080} height={1920} fps={30} durationInFrames={OUTRO_YT_EN_FRAMES} defaultProps={{ withAudio: true }} />

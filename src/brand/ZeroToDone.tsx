@@ -142,3 +142,57 @@ export const ZTDBanner: React.FC = () => (
 export const ZTDWatermark: React.FC = () => (
   <AbsoluteFill><svg width={300} height={300} viewBox="0 0 300 300"><g transform="translate(150 162)"><Dial r={118} cutaway={false} /></g></svg></AbsoluteFill>
 );
+
+// ── minimal concepts (user asked for simple, minimal creativity) ─────────────────
+/** M1: one stroke — a "0" that runs clockwise from the top and closes as a check */
+export const MinRing: React.FC<{ s?: number; c?: string }> = ({ s = 1, c = ZTD.yellow }) => (
+  <g transform={`scale(${s})`} fill="none" stroke={c} strokeWidth={34} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M 84 -96 A 110 150 0 1 1 -63 -123 L -12 -70 L 96 -196" />
+  </g>
+);
+/** M2: stopwatch outline, a single check inside */
+export const MinWatch: React.FC<{ s?: number; c?: string }> = ({ s = 1, c = ZTD.yellow }) => (
+  <g transform={`scale(${s})`} fill="none" stroke={c} strokeWidth={30} strokeLinecap="round" strokeLinejoin="round">
+    <circle r={140} />
+    <path d="M -26 -196 H 26 M 0 -196 V -142" />
+    <path d="M -60 4 L -14 50 L 66 -40" />
+  </g>
+);
+/** M3: "0" and "✓" sharing one line, like a timeline start and end */
+export const MinLine: React.FC<{ s?: number; c?: string }> = ({ s = 1, c = ZTD.yellow }) => (
+  <g transform={`scale(${s})`} fill="none" strokeWidth={30} strokeLinecap="round" strokeLinejoin="round">
+    <ellipse cx={-120} cy={0} rx={62} ry={90} stroke={ZTD.white} />
+    <path d="M -58 0 H 40 L 80 44 L 170 -60" stroke={c} />
+  </g>
+);
+/** M4: a "0" with one tick at the top: the starting second */
+export const MinTick: React.FC<{ s?: number; c?: string }> = ({ s = 1, c = ZTD.yellow }) => (
+  <g transform={`scale(${s})`} fill="none" strokeLinecap="round">
+    <ellipse rx={105} ry={145} stroke={ZTD.white} strokeWidth={34} />
+    <path d="M 0 -200 V -165" stroke={c} strokeWidth={30} />
+    <path d="M 0 0 L 0 -80" stroke={c} strokeWidth={22} />
+    <circle r={16} fill={c} />
+  </g>
+);
+/** minimal wordmark: one weight, the O of DONE replaced by the check-ring */
+export const MinWord: React.FC<{ s?: number }> = ({ s = 1 }) => (
+  <g transform={`scale(${s})`}>
+    <text x={0} y={0} textAnchor="middle" fontFamily={FONT_EN} fontSize={120} fill={ZTD.white} letterSpacing={18}>ZERO TO DONE</text>
+  </g>
+);
+export const ZTDMinimal: React.FC = () => {
+  const items: [React.ReactNode, string][] = [[<MinRing s={0.9} />, "1"], [<MinWatch s={0.85} />, "2"], [<MinLine s={1} />, "3"], [<MinTick s={0.9} />, "4"]];
+  return (
+    <AbsoluteFill><svg width={1920} height={1080} viewBox="0 0 1920 1080">
+      <rect width={1920} height={1080} fill={ZTD.bg} />
+      {items.map(([el, n], i) => (
+        <g key={n} transform={`translate(${240 + i * 480} 400)`}>
+          <circle r={200} fill="#131c2c" />
+          {el}
+          <text y={300} textAnchor="middle" fontFamily={FONT_EN} fontSize={56} fill={ZTD.grey}>{n}</text>
+        </g>
+      ))}
+      <g transform="translate(960 900)"><MinWord s={0.8} /></g>
+    </svg></AbsoluteFill>
+  );
+};
