@@ -56,6 +56,7 @@ import { V28, V28_FRAMES } from "./v28/Video";
 import { V28Cover } from "./v28/Cover";
 import { V29Cover } from "./v29/Cover";
 import { V30Cover } from "./v30/Cover";
+import { V31Cover } from "./v31/Cover";
 import { V29, V29_FRAMES } from "./v29/Video";
 import { CarpetSheet, CARPET_SHEET } from "./characters/CarpetSheet";
 import { NKSheet, NK_SHEET } from "./characters/NKSheet";
@@ -208,6 +209,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V28-Cover" component={V28Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V29-Cover" component={V29Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V30-Cover" component={V30Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V31-Cover" component={V31Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V29-Alcatraz" component={V29} width={1080} height={1920} fps={30} durationInFrames={V29_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V30-Nader" component={V30} width={1080} height={1920} fps={30} durationInFrames={V30_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V31-Hafez" component={V31} width={1080} height={1920} fps={30} durationInFrames={V31_FRAMES} defaultProps={{ withAudio: true }} />
