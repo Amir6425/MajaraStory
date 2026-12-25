@@ -7,12 +7,15 @@ export const FONT_NUM = "IRANSansX Black";
 // English videos: Oswald Bold (captions, titles) and Special Elite (typewriter dossier labels), both Google Fonts (OFL/Apache).
 export const FONT_EN = "Oswald";
 export const FONT_TYPE = "Special Elite";
+// Brand wordmarks (Zero To Done): Poppins Black Italic, Google Fonts (OFL).
+export const FONT_BRAND = "Poppins Black Italic";
 
 const fonts: [string, string][] = [
   [FONT_TEXT, "fonts/IRANSansXFaNum-DemiBold.ttf"],
   [FONT_NUM, "fonts/IRANSansXFaNum-Black.ttf"],
   [FONT_EN, "fonts/Oswald-Bold.ttf"],
   [FONT_TYPE, "fonts/SpecialElite-Regular.ttf"],
+  [FONT_BRAND, "fonts/Poppins-BlackItalic.ttf"],
 ];
 
 const handle = delayRender("Loading fonts");

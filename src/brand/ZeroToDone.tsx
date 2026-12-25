@@ -4,7 +4,7 @@
 // Concepts: A = stopwatch + cutaway (main), B = 0→✓ timeline monogram, C = magnifier lens "0".
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { FONT_EN } from "../fonts";
+import { FONT_BRAND, FONT_EN } from "../fonts";
 
 export const ZTD = { bg: "#0d1420", bg2: "#18233a", ink: "#070b12", yellow: "#ffcc33", red: "#e8443a", white: "#ffffff", grey: "#7a88a0", skin: "#f2c8a8", fat: "#f6dc8a", muscle: "#c8505a", deep: "#8a2a3a" };
 
@@ -196,3 +196,56 @@ export const ZTDMinimal: React.FC = () => {
     </svg></AbsoluteFill>
   );
 };
+
+// ── v2: the user's own sketch (stopwatch + italic "Zero To Done" + play-O), simplified ──
+const Y = "#ffc400";
+/** text block, centred on 0,0. `ink` draws the shapes; used both for display and as the ring's knockout mask */
+const ZtdType: React.FC<{ ink?: string; accent?: string; knock?: boolean }> = ({ ink = "#fff", accent = Y, knock }) => {
+  const sw = knock ? 44 : 0, st = knock ? "#000" : undefined;
+  return (
+    <g>
+      <text x={88} y={-20} textAnchor="end" fontFamily={FONT_BRAND} fontSize={200} fill={knock ? "#000" : ink} stroke={st} strokeWidth={sw} strokeLinejoin="round">Zer</text>
+      <g transform="translate(182 -88)">
+        <circle r={70} fill={knock ? "#000" : "none"} stroke={knock ? "#000" : ink} strokeWidth={knock ? 34 + sw : 34} />
+        {!knock && <path d="M -18 -32 L 34 0 L -18 32 Z" fill={accent} stroke={accent} strokeWidth={10} strokeLinejoin="round" />}
+      </g>
+      <text x={0} y={58} textAnchor="middle" fontFamily={FONT_BRAND} fontSize={96} fill={knock ? "#000" : accent} stroke={st} strokeWidth={sw * 0.6} strokeLinejoin="round">to</text>
+      <text x={0} y={232} textAnchor="middle" fontFamily={FONT_BRAND} fontSize={200} fill={knock ? "#000" : ink} stroke={st} strokeWidth={sw} strokeLinejoin="round">Done</text>
+    </g>
+  );
+};
+/** full mark: stopwatch ring broken where the words cross it, two speed lines */
+export const ZtdMark: React.FC<{ ink?: string; accent?: string; id?: string }> = ({ ink = "#fff", accent = Y, id = "z" }) => (
+  <g>
+    <mask id={`ring-${id}`} maskUnits="userSpaceOnUse" x={-600} y={-600} width={1200} height={1200}>
+      <rect x={-600} y={-600} width={1200} height={1200} fill="#fff" />
+      <g transform="translate(0 -28)"><ZtdType knock /></g>
+    </mask>
+    <g mask={`url(#ring-${id})`} fill="none" stroke={ink} strokeLinecap="round">
+      <circle r={330} strokeWidth={24} />
+      <path d="M 0 -330 V -380 M -56 -392 H 56" strokeWidth={30} />
+      <path d="M 0 -290 V -258" strokeWidth={20} />
+    </g>
+    <g stroke={accent} strokeWidth={22} strokeLinecap="round">
+      <path d="M -400 -150 H -290" />
+      <path d="M -440 -100 H -300" />
+    </g>
+    <g transform="translate(0 -28)"><ZtdType ink={ink} accent={accent} /></g>
+  </g>
+);
+export const ZTDv2Sheet: React.FC = () => (
+  <AbsoluteFill><svg width={2160} height={1080} viewBox="0 0 2160 1080">
+    <rect width={1080} height={1080} fill={ZTD.bg} />
+    <rect x={1080} width={1080} height={1080} fill="#ffffff" />
+    <g transform="translate(540 560) scale(1.05)"><ZtdMark id="a" /></g>
+    <g transform="translate(1620 560) scale(1.05)"><ZtdMark ink="#111827" id="b" /></g>
+  </svg></AbsoluteFill>
+);
+/** transparent PNG, white + yellow (as the user's original) */
+export const ZTDv2Transparent: React.FC = () => (
+  <AbsoluteFill><svg width={1080} height={1080} viewBox="0 0 1080 1080"><g transform="translate(540 560) scale(1.05)"><ZtdMark id="t" /></g></svg></AbsoluteFill>
+);
+/** profile picture: mark on navy, sized for a circle crop */
+export const ZTDv2Profile: React.FC = () => (
+  <AbsoluteFill><svg width={1080} height={1080} viewBox="0 0 1080 1080"><rect width={1080} height={1080} fill={ZTD.bg} /><g transform="translate(560 575) scale(1.08)"><ZtdMark id="p" /></g></svg></AbsoluteFill>
+);
