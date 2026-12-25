@@ -48,6 +48,7 @@ import { BulletVideo, BULLET_FRAMES } from "./bullet/Video";
 import { ZTDBanner, ZTDConcepts, ZTDLogo, ZTDMinimal, ZTDv2Profile, ZTDv2Sheet, ZTDv2Transparent, ZTDWatermark } from "./brand/ZeroToDone";
 import { DZConcepts } from "./brand/DeepZoom";
 import { MINE3D_FRAMES, MineTest3D } from "./three/MineTest3D";
+import { MINE3D_REF_FRAMES, Mine3DRef } from "./mine3d/Mine3D";
 import { GuillotineVideo, GuillotineVideoEN, GUILLOTINE_EN_FRAMES, GUILLOTINE_FRAMES } from "./guillotine/Video";
 import { V18Cover } from "./v18/Cover";
 import { CHBanner, CHLogo, CHWatermark } from "./brand/ClippedHistory";
@@ -178,6 +179,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ZTD2-Profile" component={ZTDv2Profile} width={1080} height={1080} fps={30} durationInFrames={1} />
     <Composition id="DZ-Concepts" component={DZConcepts} width={1920} height={1080} fps={30} durationInFrames={1} />
     <Composition id="Mine-3D-Test" component={MineTest3D} width={1080} height={1920} fps={30} durationInFrames={MINE3D_FRAMES} />
+    <Composition id="Mine-3D-Ref" component={Mine3DRef} width={1080} height={1920} fps={30} durationInFrames={MINE3D_REF_FRAMES} />
     <Composition id="Outro-Insta" component={OutroInsta} width={1080} height={1920} fps={30} durationInFrames={OUTRO_INSTA_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Outro-YT-FA" component={OutroYTFa} width={1080} height={1920} fps={30} durationInFrames={OUTRO_YT_FA_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Outro-YT-EN" component={OutroYTEn} width={1080} height={1920} fps={30} durationInFrames={OUTRO_YT_EN_FRAMES} defaultProps={{ withAudio: true }} />
