@@ -53,6 +53,7 @@ import { HYBRID_FRAMES, HybridStillCut, HybridStillField, MineHybrid } from "./m
 import { HYBRID2_FRAMES, Hybrid2StillCut, Hybrid2StillField, MineHybrid2 } from "./mine3d/HybridV2";
 import { Ww1Sheet } from "./characters/Ww1Cast";
 import { GuillotineVideo, GuillotineVideoEN, GUILLOTINE_EN_FRAMES, GUILLOTINE_FRAMES } from "./guillotine/Video";
+import { NoSleepVideo, NOSLEEP_FRAMES } from "./nosleep/Video";
 import { V18Cover } from "./v18/Cover";
 import { CHBanner, CHLogo, CHWatermark } from "./brand/ClippedHistory";
 import { HashashinSheet, HASHASHIN_SHEET } from "./characters/HashashinSheet";
@@ -206,6 +207,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V22-Cover" component={V22SplitCover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V23-Hashashin" component={V23} width={1080} height={1920} fps={30} durationInFrames={V23_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Guillotine-FA" component={GuillotineVideo} width={1080} height={1920} fps={30} durationInFrames={GUILLOTINE_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="NoSleep-FA" component={NoSleepVideo} width={1080} height={1920} fps={30} durationInFrames={NOSLEEP_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Space-EN" component={SpaceVideo} width={1080} height={1920} fps={30} durationInFrames={SPACE_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Bee-EN" component={BeeVideo} width={1080} height={1920} fps={30} durationInFrames={BEE_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Bullet-EN" component={BulletVideo} width={1080} height={1920} fps={30} durationInFrames={BULLET_FRAMES} defaultProps={{ withAudio: true }} />
