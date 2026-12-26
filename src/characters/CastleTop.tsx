@@ -13,7 +13,7 @@ export const X0 = 170, X1 = 910, Z0 = 60, Z1 = 860, GATE_X = 540;
 const cl = (v: number) => Math.min(1, Math.max(0, v));
 export const M = 37; // world units per metre
 const rndS = (i: number) => { const x = Math.sin(i * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
-export type TopStage = Partial<Record<"palisade" | "burnt" | "palOut" | "wall" | "moat" | "bridge" | "portcullis" | "crenel" | "towers" | "well" | "store" | "watch" | "night", number>>;
+export type TopStage = Partial<Record<"palisade" | "burnt" | "palOut" | "wall" | "dig" | "moat" | "bridge" | "bridgeUp" | "door" | "doorCrack" | "cracks" | "portcullis" | "crenel" | "towers" | "well" | "store" | "watch" | "night", number>>;
 
 const STONE = "#b4b0a6", STONE_TOP = "#cfcbc0", STONE_D = "#8e8a80";
 const Box: React.FC<{ x: number; z: number; w: number; d: number; h: number; e?: number; face?: string; top?: string; rows?: boolean }> = ({ x, z, w, d, h, e = 0, face = STONE, top = STONE_TOP, rows }) => {
@@ -77,7 +77,8 @@ export const perimeter = (step: number, inset = 0) => {
 const STAKES = perimeter(22);
 
 /** The scene. `back` draws everything behind z (so characters can be slotted in between); call with layer. */
-export const SiteTop: React.FC<{ s?: TopStage; t?: number; layer: "back" | "front"; split?: number }> = ({ s = {}, t = 0, layer, split = 99999 }) => {
+export type Extra = { z: number; el: React.ReactNode };
+export const SiteTop: React.FC<{ s?: TopStage; t?: number; layer: "back" | "front"; split?: number; extra?: Extra[] }> = ({ s = {}, t = 0, layer, split = 99999, extra = [] }) => {
   const v = (k: keyof TopStage) => cl(s[k] ?? 0);
   const night = v("night");
   const items: { z: number; el: React.ReactNode }[] = [];
@@ -103,10 +104,22 @@ export const SiteTop: React.FC<{ s?: TopStage; t?: number; layer: "back" | "fron
       <g key="gate">
         <Box x={GATE_X - 60} z={Z1} w={120} d={T} h={wh} rows />
         {(() => { const [gx, gy] = at(GATE_X, Z1 + T); return <path d={`M ${gx - 46} ${gy} V ${gy - Math.min(wh, 130) * HF + 20} Q ${gx} ${gy - Math.min(wh, 130) * HF - 6} ${gx + 46} ${gy - Math.min(wh, 130) * HF + 20} V ${gy} Z`} fill="#2a2018" stroke={INK} strokeWidth={3} />; })()}
+        {v("door") > 0 && (() => { const [gx, gy] = at(GATE_X, Z1 + T); const ah = Math.min(wh, 130) * HF; const sh = Math.sin(t * 40) * 2 * v("doorCrack") * (v("doorCrack") < 1 ? 1 : 0);
+          return <g opacity={v("door")} transform={`translate(${sh} 0)`}>
+            <path d={`M ${gx - 44} ${gy} V ${gy - ah + 20} Q ${gx} ${gy - ah - 5} ${gx + 44} ${gy - ah + 20} V ${gy} Z`} fill="#7a4a26" stroke={INK} strokeWidth={3} />
+            {[-22, 0, 22].map((d) => <path key={d} d={`M ${gx + d} ${gy} V ${gy - ah + 8}`} stroke="#4a2a14" strokeWidth={3} />)}
+            <path d={`M ${gx - 44} ${gy - ah * 0.35} H ${gx + 44} M ${gx - 44} ${gy - ah * 0.75} H ${gx + 44}`} stroke="#3a3e44" strokeWidth={5} />
+            {v("doorCrack") > 0 && <path d={`M ${gx - 6} ${gy - ah + 14} L ${gx + 8} ${gy - ah * 0.6} L ${gx - 10} ${gy - ah * 0.4} L ${gx + 6} ${gy - 6}`} stroke="#140c06" strokeWidth={4} fill="none" strokeDasharray={`${v("doorCrack") * 200} 200`} />}
+          </g>; })()}
         {v("portcullis") > 0 && (() => { const [gx, gy] = at(GATE_X, Z1 + T); const drop = 126 * v("portcullis") * HF;
           return <g>{[-32, -16, 0, 16, 32].map((d) => <path key={d} d={`M ${gx + d} ${gy - 130 * HF} V ${gy - 130 * HF + drop}`} stroke="#3a3e44" strokeWidth={6} />)}{[15, 32, 50, 66].filter((y) => y < drop).map((y) => <path key={y} d={`M ${gx - 42} ${gy - 130 * HF + y} H ${gx + 42}`} stroke="#3a3e44" strokeWidth={6} />)}</g>; })()}
       </g>
     ));
+    if (v("cracks") > 0) [X0 - T + 20, X1 + T - 70].forEach((cx, i) => {
+      const [sx, sy] = at(cx, Z1 + T); const H = wh * HF;
+      push(Z1 + 4, <g key={`ck${i}`}><path d={`M ${sx + 20} ${sy - H} L ${sx + 34} ${sy - H * 0.75} L ${sx + 14} ${sy - H * 0.55} L ${sx + 40} ${sy - H * 0.3} L ${sx + 22} ${sy - 4}`} stroke="#1a120c" strokeWidth={5} fill="none" strokeLinejoin="round" strokeDasharray={`${v("cracks") * 300} 300`} />
+        <path d={`M ${sx + 14} ${sy - H * 0.55} L ${sx - 4} ${sy - H * 0.45} M ${sx + 34} ${sy - H * 0.75} L ${sx + 52} ${sy - H * 0.82}`} stroke="#1a120c" strokeWidth={3.5} opacity={cl(v("cracks") * 2 - 1)} /></g>);
+    });
     // crenellations along the tops
     if (v("crenel") > 0) {
       const ch = 37 * v("crenel");
@@ -128,6 +141,19 @@ export const SiteTop: React.FC<{ s?: TopStage; t?: number; layer: "back" | "fron
         </g>
       ));
     });
+  }
+  // drawbridge, hinged at the gate; bridgeUp 0 = lying across the moat, 1 = raised against the gate
+  if (v("bridge") > 0) {
+    const L = 280 * v("bridge"), ang = v("bridgeUp") * Math.PI / 2 * 0.92, dz = L * Math.cos(ang), dh = L * Math.sin(ang);
+    const p1 = at(GATE_X - 56, Z1 + T), p2 = at(GATE_X + 56, Z1 + T), p3 = at(GATE_X + 56, Z1 + T + dz, dh), p4 = at(GATE_X - 56, Z1 + T + dz, dh);
+    const c1 = at(GATE_X - 56, Z1 + T, 150), c2 = at(GATE_X + 56, Z1 + T, 150);
+    push(Z1 + T + 6, (
+      <g key="bridge">
+        <path d={`M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]} L ${p4[0]} ${p4[1]} Z`} fill="#8a5a32" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+        {[0.2, 0.4, 0.6, 0.8].map((q) => <path key={q} d={`M ${p1[0] + (p4[0] - p1[0]) * q} ${p1[1] + (p4[1] - p1[1]) * q} L ${p2[0] + (p3[0] - p2[0]) * q} ${p2[1] + (p3[1] - p2[1]) * q}`} stroke="#5a3a1e" strokeWidth={2.5} />)}
+        {v("wall") > 0.5 && <path d={`M ${c1[0]} ${c1[1]} L ${p4[0]} ${p4[1]} M ${c2[0]} ${c2[1]} L ${p3[0]} ${p3[1]}`} stroke="#3a3e44" strokeWidth={4} strokeDasharray="7 4" />}
+      </g>
+    ));
   }
   // courtyard content
   push(260, <HutTop key="h1" x={330} z={240} s={0.9} smoke={1} t={t} />);
@@ -162,6 +188,7 @@ export const SiteTop: React.FC<{ s?: TopStage; t?: number; layer: "back" | "fron
       </g>
     ));
   }
+  items.push(...extra);
   items.sort((a, b) => a.z - b.z);
   const part = items.filter((it) => (layer === "back" ? it.z <= split : it.z > split));
 
@@ -184,21 +211,23 @@ export const SiteTop: React.FC<{ s?: TopStage; t?: number; layer: "back" | "fron
         return <path d={`M -400 ${p(1460)} C 200 ${p(1400)} 600 ${p(1540)} 1480 ${p(1470)} L 1480 ${p(1700)} C 600 ${p(1770)} 200 ${p(1630)} -400 ${p(1690)} Z`} fill="#4a8ac8" stroke={INK} strokeWidth={3} />; })()}
       {Array.from({ length: 7 }, (_, i) => { const q = (t * 0.06 + i / 7) % 1; const [sx, sy] = at(q * 1300 - 110, 1580 + Math.sin(q * 6) * 20); return <path key={i} d={`M ${sx} ${sy} q 14 -6 28 0`} stroke="#bfe4ff" strokeWidth={3} fill="none" />; })}
       {/* moat ring + channel to the river */}
-      {v("moat") > 0 && (() => {
-        const m = 74, w2 = 185, o = v("moat");
+      {(v("moat") > 0 || v("dig") > 0) && (() => {
+        const m = 74, w2 = 185 * Math.max(v("dig"), v("moat") > 0 ? 1 : 0), o = 1;
         const ring = (d: number) => { const [ax, ay] = at(X0 - d, Z0 - d), [bx, by] = at(X1 + d, Z1 + d); return [ax, ay, bx, by]; };
         const [a1, b1, c1, d1] = ring(m + w2), [a2, b2, c2, d2] = ring(m);
         const [cx1, cy1] = at(X1 + m + 20, Z1 + m + w2), [cx2, cy2] = at(X1 + m + 90, 1460);
         return (
           <g opacity={o}>
-            <path d={`M ${a1} ${b1} H ${c1} V ${d1} H ${a1} Z M ${a2} ${b2} V ${d2} H ${c2} V ${b2} Z`} fill="#3a7ab8" fillRule="evenodd" stroke={INK} strokeWidth={3} />
-            <path d={`M ${cx1} ${cy1 - 4} L ${cx2} ${cy2} L ${cx2 + 110} ${cy2} L ${cx1 + 110} ${cy1 - 4} Z`} fill="#3a7ab8" stroke={INK} strokeWidth={3} />
+            <path d={`M ${a1} ${b1} H ${c1} V ${d1} H ${a1} Z M ${a2} ${b2} V ${d2} H ${c2} V ${b2} Z`} fill="#7a5a3a" fillRule="evenodd" stroke={INK} strokeWidth={3} />
+            <path d={`M ${cx1} ${cy1 - 4} L ${cx2} ${cy2} L ${cx2 + 110} ${cy2} L ${cx1 + 110} ${cy1 - 4} Z`} fill="#7a5a3a" stroke={INK} strokeWidth={3} opacity={v("dig") > 0.95 || v("moat") > 0 ? 1 : 0} />
+            {v("moat") > 0 && <g opacity={v("moat")}>
+              <path d={`M ${a1 + 5} ${b1 + 5} H ${c1 - 5} V ${d1 - 5} H ${a1 + 5} Z M ${a2 - 5} ${b2 - 5} V ${d2 + 5} H ${c2 + 5} V ${b2 - 5} Z`} fill="#3a7ab8" fillRule="evenodd" />
+              <path d={`M ${cx1 + 5} ${cy1 - 4} L ${cx2 + 5} ${cy2} L ${cx2 + 105} ${cy2} L ${cx1 + 105} ${cy1 - 4} Z`} fill="#3a7ab8" />
+              {Array.from({ length: 10 }, (_, i) => { const q = (t * 0.1 + i / 10) % 1; const x = a1 + 30 + (c1 - a1 - 60) * q; return <path key={i} d={`M ${x} ${d2 + 40 + (i % 3) * 30} q 12 -5 24 0`} stroke="#bfe4ff" strokeWidth={3} fill="none" />; })}
+            </g>}
           </g>
         );
       })()}
-      {/* drawbridge over the moat in front of the gate */}
-      {v("bridge") > 0 && (() => { const [ax, ay] = at(GATE_X - 56, Z1 + T), [, by] = at(GATE_X, Z1 + T + 280 * v("bridge"));
-        return <g><rect x={ax} y={ay} width={112} height={by - ay} fill="#8a5a32" stroke={INK} strokeWidth={3} />{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${ax} ${ay + (by - ay) * (i / 5)} h 112`} stroke="#5a3a1e" strokeWidth={2} />)}</g>; })()}
       {/* courtyard floor: packed earth inside the ring */}
       {(() => { const [ax, ay] = at(X0, Z0), [bx, by] = at(X1, Z1); return <rect x={ax} y={ay} width={bx - ax} height={by - ay} fill="#c8b48a" opacity={0.45} />; })()}
       {part.map((it) => it.el)}
