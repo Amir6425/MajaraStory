@@ -4,64 +4,34 @@ import { Txt } from "../v17/Video";
 import { FONT_NUM } from "../fonts";
 
 // Kourosh Rug end card (sponsored ending, joined after the carpet video). Narration public/kourosh/address.mp3 (Peyman,
-// lines 3–4 re-recorded and spliced): 0.08 «تابلو فرش کوروش.»  2.16 «بازارِ مُبلِ دِلاوَران.»
-//   4.40 «بِینِ چَهارراهِ آزادِگان و تَکاوَران.»  7.51 «پِلاکِ سیصَد و سه، و سیصَد و یِک.» (ends 10.48)
+// lines 3–4 re-recorded and spliced, sentence gaps trimmed to 0.16 s like the main video): 0.08 «تابلو فرش کوروش.»
+//   1.90 «بازارِ مُبلِ دِلاوَران.»  3.93 «بِینِ چَهارراهِ آزادِگان و تَکاوَران.»  6.84 «پِلاکِ سیصَد و سه، و سیصَد و یِک.» (ends 9.63)
 // Beats: a rug gallery with the gold logo → a map card (not full screen) slides in over the gallery, showing the real
 // district → it zooms to the two crossroads and the block between them lights up → the pin drops, the shop card pops.
 // Map geometry is from OpenStreetMap (© OpenStreetMap contributors), in metres from the Azadegan crossroad
 // (51.5070 E, 35.7461 N): Delavaran / Shahid Shadmani Blvd runs E–W with a slight tilt, Takavaran Blvd N–S (NNE),
 // Iran University of Science and Technology just south-west, Resalat expressway to the south, Bagheri highway east.
 const FPS = 30;
-export const KOUROSH_END_FRAMES = Math.round(11.8 * FPS);
+export const KOUROSH_END_FRAMES = Math.round((9.63 + 0.5) * FPS);
 const INK = "#1d1512";
 const GOLD = "#e8c460";
 const ease = Easing.bezier(0.45, 0, 0.25, 1);
 const lerp = (t: number, a: number, b: number, v0: number, v1: number) => interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
 const pop = (t: number, a: number, d = 0.4) => interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.back(1.7)) });
 const fade = (t: number, a: number, d = 0.3) => interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-const L1 = 2.1, L2 = 4.34, L3 = 7.45;
+const L1 = 1.84, L2 = 3.87, L3 = 6.78;
 const rr = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-// ---------- the gallery behind everything ----------
-const Tableau: React.FC<{ x: number; y: number; w: number; h: number; c: string; c2: string; i: number }> = ({ x, y, w, h, c, c2, i }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <rect x={-w / 2 - 22} y={-h / 2 - 22} width={w + 44} height={h + 44} fill="#6a4a1e" stroke="#c9a24a" strokeWidth={6} />
-    <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={c} />
-    <rect x={-w / 2 + 16} y={-h / 2 + 16} width={w - 32} height={h - 32} fill="none" stroke={c2} strokeWidth={10} />
-    <rect x={-w / 2 + 34} y={-h / 2 + 34} width={w - 68} height={h - 68} fill="none" stroke={GOLD} strokeWidth={3} />
-    <path d={`M 0 ${-h * 0.32} L ${w * 0.26} 0 L 0 ${h * 0.32} L ${-w * 0.26} 0 Z`} fill={c2} stroke={GOLD} strokeWidth={4} />
-    <circle r={w * 0.08} fill={GOLD} opacity={0.85} />
-    {[-1, 1].map((sx) => [-1, 1].map((sy) => <path key={`${sx}${sy}`} d={`M ${sx * (w / 2 - 34)} ${sy * (h / 2 - 34)} l ${-sx * w * 0.16} 0 l ${sx * w * 0.16} ${-sy * w * 0.16} Z`} fill={c2} opacity={0.9} />))}
-    {i % 2 === 0 && <path d={`M ${-w * 0.3} ${h * 0.4} q ${w * 0.3} -30 ${w * 0.6} 0`} stroke={GOLD} strokeWidth={3} fill="none" opacity={0.7} />}
-  </g>
-);
-
+// ---------- the plain background ----------
 const Gallery: React.FC<{ t: number }> = ({ t }) => (
   <g>
     <defs>
-      <linearGradient id="kgwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a1a14" /><stop offset="1" stopColor="#5a2a1c" /></linearGradient>
-      <linearGradient id="kgfloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a2e1a" /><stop offset="1" stopColor="#24140a" /></linearGradient>
-      <radialGradient id="kgspot" cx="0.5" cy="0" r="1"><stop offset="0" stopColor="#ffe2a8" stopOpacity={0.55} /><stop offset="1" stopColor="#ffe2a8" stopOpacity={0} /></radialGradient>
+      <radialGradient id="kgbg" cx="0.5" cy="0.45" r="0.75"><stop offset="0" stopColor="#6a1420" /><stop offset="1" stopColor="#1e0608" /></radialGradient>
     </defs>
-    <rect width={1080} height={1920} fill="url(#kgwall)" />
-    {/* damask-like wall pattern */}
-    {Array.from({ length: 12 }, (_, r) => Array.from({ length: 7 }, (_, i) => <path key={`${r}-${i}`} d="M 0 -26 C 14 -10 14 10 0 26 C -14 10 -14 -10 0 -26 Z" transform={`translate(${i * 170 + (r % 2) * 85} ${r * 130 + 40})`} fill="#6a3424" opacity={0.35} />))}
-    {/* wainscot and floor */}
-    <rect x={0} y={1500} width={1080} height={60} fill="#2a140c" />
-    <rect x={0} y={1560} width={1080} height={360} fill="url(#kgfloor)" />
-    {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${i * 135 - 300} 1920 L ${540 + (i - 4) * 40} 1560`} stroke="#1a0c06" strokeWidth={3} opacity={0.5} />)}
-    {/* a rug on the floor */}
-    <path d="M 160 1880 L 920 1880 L 820 1640 L 260 1640 Z" fill="#7a1420" stroke={GOLD} strokeWidth={5} />
-    <path d="M 220 1850 L 860 1850 L 790 1670 L 290 1670 Z" fill="none" stroke="#1e2350" strokeWidth={14} />
-    <path d="M 540 1690 L 640 1760 L 540 1830 L 440 1760 Z" fill="#1e2350" stroke={GOLD} strokeWidth={4} />
-    {/* tableaux on the wall, each under a spotlight */}
-    {[[190, 1080, 250, 330, "#8a1626", "#1e2350"], [540, 1060, 300, 380, "#1e2a5a", "#9a1c2c"], [890, 1080, 250, 330, "#7a5a2a", "#3a1a40"]].map(([x, y, w, h, c, c2], i) => (
-      <g key={i}>
-        <ellipse cx={x as number} cy={(y as number) - (h as number) / 2} rx={(w as number) * 0.9} ry={(h as number) * 1.1} fill="url(#kgspot)" opacity={0.7 + 0.1 * Math.sin(t * 2 + i)} />
-        <Tableau x={x as number} y={y as number} w={w as number} h={h as number} c={c as string} c2={c2 as string} i={i} />
-        <path d={`M ${(x as number) - 30} ${(y as number) - (h as number) / 2 - 60} h 60 l -10 14 h -40 Z`} fill="#2a1a10" stroke="#c9a24a" strokeWidth={2} />
-      </g>
-    ))}
+    <rect width={1080} height={1920} fill="url(#kgbg)" />
+    <rect x={50} y={50} width={980} height={1820} fill="none" stroke={GOLD} strokeWidth={4} opacity={0.75} />
+    <rect x={68} y={68} width={944} height={1784} fill="none" stroke={GOLD} strokeWidth={1.5} opacity={0.45} />
+    <circle cx={540} cy={960} r={420 + 10 * Math.sin(t * 1.5)} fill="#ffd27a" opacity={0.07} />
   </g>
 );
 
@@ -173,7 +143,7 @@ const Chip: React.FC<{ x: number; y: number; k: number; text: string; s?: number
 
 export const KouroshEnd: React.FC<{ withAudio?: boolean }> = ({ withAudio = true }) => {
   const t = useCurrentFrame() / FPS;
-  const galZ = 1 + 0.06 * (t / 11.8);
+  const galZ = 1 + 0.04 * (t / 10);
   const dim = 0.55 * fade(t, L1 - 0.1, 0.4);
   const card = lerp(t, L1 - 0.05, L1 + 0.5, 0, 1);
   // camera: wide district view → zoom to the two crossroads
@@ -202,14 +172,14 @@ export const KouroshEnd: React.FC<{ withAudio?: boolean }> = ({ withAudio = true
         </g>}
       </svg>
       {/* beat 1: the gold logo on the gallery wall */}
-      {t < L1 + 0.4 && <AbsoluteFill style={{ alignItems: "center", paddingTop: 250, opacity: 1 - fade(t, L1 - 0.05, 0.35) }}>
-        <div style={{ width: 640, height: 452, position: "relative", transform: `scale(${0.75 + 0.25 * pop(t, 0.05, 0.7)})`, opacity: fade(t, 0.05, 0.4) }}>
+      {t < L1 + 0.4 && <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: 1 - fade(t, L1 - 0.05, 0.35) }}>
+        <div style={{ width: 700, height: 494, position: "relative", transform: `scale(${0.75 + 0.25 * pop(t, 0.05, 0.7)})`, opacity: fade(t, 0.05, 0.4) }}>
           <div style={{ position: "absolute", inset: -90, background: "radial-gradient(circle, rgba(255,214,130,0.4) 0%, rgba(0,0,0,0) 65%)" }} />
-          <Img src={staticFile("kourosh/logo-gold.png")} style={{ width: 640, height: 452, position: "absolute", inset: 0 }} />
+          <Img src={staticFile("kourosh/logo-gold.png")} style={{ width: 700, height: 494, position: "absolute", inset: 0 }} />
         </div>
       </AbsoluteFill>}
       {/* the address card, held to the end */}
-      <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 250 }}>
+      <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 200 }}>
         <div style={{ opacity: fade(t, L2 + 0.2, 0.4), transform: `translateY(${(1 - fade(t, L2 + 0.2, 0.4)) * 40}px)`, background: "rgba(17,17,17,0.93)", border: `5px solid ${GOLD}`, borderRadius: 26, padding: "22px 40px", direction: "rtl", textAlign: "center", width: 880, fontFamily: FONT_NUM }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 24 }}>
             <Img src={staticFile("kourosh/logo-white.png")} style={{ width: 170, height: 120 }} />
@@ -217,6 +187,7 @@ export const KouroshEnd: React.FC<{ withAudio?: boolean }> = ({ withAudio = true
               <div style={{ color: "#ffcc33" }}>بازار مبل دلاوران</div>
               <div>بین چهارراه آزادگان و تکاوران</div>
               <div>پلاک ۳۰۱ و ۳۰۳</div>
+              <div style={{ direction: "rtl" }}>تلفن: <span style={{ color: "#ffcc33", direction: "ltr", unicodeBidi: "embed" }}>۰۹۱۲ ۵۱۴ ۸۰۴۱</span></div>
             </div>
           </div>
         </div>
