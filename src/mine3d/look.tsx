@@ -227,3 +227,21 @@ export const Clouds: React.FC<{ dist?: number; y?: number; n?: number }> = ({ di
     </>
   );
 };
+
+/** wound puttee strips (diagonal bands), near-white so the material colour tints it */
+export const usePuttee = () =>
+  useMemo(() => canvasTex(512, (g, w) => {
+    g.fillStyle = "#d6d6d6";
+    g.fillRect(0, 0, w, w);
+    for (let i = -8; i < 24; i++) {
+      const y = i * (w / 14);
+      g.fillStyle = "#9c9c9c";
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(w, y - w * 0.18);
+      g.lineTo(w, y - w * 0.18 + 5);
+      g.lineTo(0, y + 5);
+      g.fill();
+    }
+    specks(g, w, 5000, ["#bcbcbc", "#e8e8e8"], 1, 2.5, "pt", [0.3, 0.7]);
+  }, 1), []);

@@ -3,7 +3,7 @@ import React, { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { random } from "remotion";
 import { noise2D } from "@remotion/noise";
-import { useCloth, useGravel, useLeather, useWood } from "./look";
+import { useCloth, useGravel, useLeather, usePuttee, useWood } from "./look";
 
 const sstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -105,12 +105,14 @@ const footShape = (k = 1) => {
   s.splineThru([...right.slice(1), ...left, right[0]]);
   return s;
 };
-const BOOT_COL = "#66727a";
+const BOOT_COL = "#4a2f1c"; // WW1 brown ammunition boot (matches the 2D soldier)
+const PUTTEE = "#7c6d48", BREECH = "#8d7d52";
 
 /** boot + gaiter (+ trouser leg when `leg`), toe facing -z, sole at y=0 */
 export const Boot: React.FC<{ leg?: number }> = ({ leg = 0.9 }) => {
   const leather = useLeather();
   const cloth = useCloth();
+  const puttee = usePuttee();
   const g = useMemo(() => {
     const sole = new THREE.ExtrudeGeometry(footShape(1.0), { depth: 0.026, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 3, curveSegments: 60 });
     sole.rotateX(-Math.PI / 2);
@@ -140,23 +142,20 @@ export const Boot: React.FC<{ leg?: number }> = ({ leg = 0.9 }) => {
           <meshStandardMaterial color="#2a2a26" roughness={0.8} />
         </mesh>
       ))}
-      {/* gaiter / ankle shaft */}
-      <mesh position={[0, 0.16, 0.075]} scale={[1, 1, 1.12]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.056, 0.062, 0.17, 48]} />
+      {/* boot collar + wound puttees up the shin */}
+      <mesh position={[0, 0.115, 0.075]} scale={[1, 1, 1.12]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.058, 0.062, 0.07, 48]} />
         {leatherMat}
       </mesh>
-      {[0.12, 0.19].map((h) => (
-        <group key={h}>
-          <mesh position={[0, h, 0.075]} scale={[1, 1, 1.12]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.06, 0.006, 8, 48]} /><meshStandardMaterial color="#2c3033" roughness={0.45} /></mesh>
-          <mesh position={[0.058, h, 0.06]} rotation={[0, 0.4, 0]} castShadow><boxGeometry args={[0.008, 0.016, 0.022]} /><meshStandardMaterial color="#a8adb1" metalness={1} roughness={0.25} /></mesh>
-        </group>
-      ))}
+      <mesh position={[0, 0.25, 0.075]} scale={[1, 1, 1.1]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.06, 0.054, 0.22, 48]} />
+        <meshStandardMaterial color={PUTTEE} map={puttee} bumpMap={puttee} bumpScale={2} roughness={0.95} />
+      </mesh>
       {leg > 0 && (
         <>
-          <mesh position={[0, 0.25, 0.075]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 1.15, 1]}><torusGeometry args={[0.068, 0.009, 12, 48]} /><meshStandardMaterial color="#5b5545" map={cloth} roughness={0.95} /></mesh>
-          <mesh position={[0, 0.25 + leg / 2, 0.075]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.085, 0.07, leg, 40]} />
-            <meshStandardMaterial color="#5b5545" map={cloth} bumpMap={cloth} bumpScale={0.6} roughness={0.95} />
+          <mesh position={[0, 0.36 + (leg - 0.1) / 2, 0.075]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.1, 0.062, leg - 0.1, 40]} />
+            <meshStandardMaterial color={BREECH} map={cloth} bumpMap={cloth} bumpScale={0.6} roughness={0.95} />
           </mesh>
         </>
       )}
@@ -178,7 +177,7 @@ export const Legs: React.FC<{ dist: number }> = ({ dist }) => {
   };
   const a = legPose(0), b = legPose(Math.PI);
   const hipY = Math.max(a.reach, b.reach);
-  const pants = <meshStandardMaterial color="#5b5545" map={cloth} bumpMap={cloth} bumpScale={0.6} roughness={0.95} />;
+  const pants = <meshStandardMaterial color={BREECH} map={cloth} bumpMap={cloth} bumpScale={0.6} roughness={0.95} />;
   const leg = (p: ReturnType<typeof legPose>, x: number) => (
     <group position={[x, hipY, 0]} rotation={[-p.thigh, 0, 0]}>
       <mesh position={[0, -L1 / 2, 0]} castShadow><capsuleGeometry args={[0.082, L1 - 0.1, 8, 24]} />{pants}</mesh>
