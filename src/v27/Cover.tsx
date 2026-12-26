@@ -2,11 +2,13 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { FONT_NUM } from "../fonts";
 import { WashingtonRug } from "./carpets";
-import { WhiteHouse } from "./props";
+import { IranFlag77, UsFlag, WhiteHouse } from "./props";
+import { Shah } from "../characters/SadatCast";
+import { Carter } from "../characters/CarpetCast";
 
 // Instagram cover for V27 (the Shah's carpet gift to the White House): the woven Washington portrait rug in a gilt frame,
 // under a spotlight, the White House at dusk behind it; title on top.
-const RW = 520, RH = RW * 1.5, RX = 540 - RW / 2, RY = 760;
+const RW = 370, RH = RW * 1.5, RX = 540 - RW / 2, RY = 690;
 export const V27Cover: React.FC = () => (
   <AbsoluteFill style={{ background: "#0e0a14", overflow: "hidden" }}>
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -20,6 +22,11 @@ export const V27Cover: React.FC = () => (
       <g opacity={0.9}><WhiteHouse x={540} y={1760} s={1.6} dusk={1} /></g>
       <rect x={0} y={1700} width={1080} height={220} fill="#1a2a1a" />
       <rect width={1080} height={1920} fill="url(#c27spot)" />
+      {/* flags on poles, behind the frame: Iran (1977) left, the US right */}
+      {[[30, "ir"], [1050, "us"]].map(([x, k]) => <g key={k as string}>
+        <path d={`M ${x} 560 V 1720`} stroke="#c9a24a" strokeWidth={12} /><circle cx={x as number} cy={552} r={14} fill="#e8c460" />
+        <g transform={k === "ir" ? `translate(${(x as number) + 6} 575)` : `translate(${(x as number) - 6} 575) scale(-1 1)`}>{k === "ir" ? <IranFlag77 w={230} t={0.6} /> : <UsFlag w={230} t={0.6} />}</g>
+      </g>)}
       {/* gilt frame */}
       <g>
         <rect x={RX - 70} y={RY - 70} width={RW + 140} height={RH + 140} rx={10} fill="url(#c27gilt)" stroke="#5a3a0a" strokeWidth={6} />
@@ -34,6 +41,8 @@ export const V27Cover: React.FC = () => (
       {/* glass sheen */}
       <path d={`M ${RX} ${RY} L ${RX + RW * 0.45} ${RY} L ${RX} ${RY + RH * 0.4} Z`} fill="#fff" opacity={0.08} />
     </svg>
+    <div style={{ position: "absolute", left: -40, top: 1150 }}><Shah variant="suit" mood="smile" look={0.4} height={780} /></div>
+    <div style={{ position: "absolute", left: 690, top: 1150 }}><Carter mood="smile" look={-0.4} height={780} /></div>
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.5) 100%)" }} />
     <div style={{ position: "absolute", top: 300, left: 0, right: 0, textAlign: "center", direction: "rtl", fontFamily: FONT_NUM,
       WebkitTextStroke: "14px #000", paintOrder: "stroke fill", lineHeight: 1.12, textShadow: "0 10px 0 rgba(0,0,0,0.45)" }}>
