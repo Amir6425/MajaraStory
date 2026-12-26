@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { FONT_NUM } from "../fonts";
 import { Farah, Shah } from "../characters/SadatCast";
-import { Aide, Carter, Police, Rosalynn, Student, Supporter, Weaver, WeaverBack } from "../characters/CarpetCast";
-import { At, Bubble, Cam, Crop, Flash, NameCard, Stage, Stamp, Txt, Vignette } from "../v17/Video";
+import { Aide, Carter, Hostage, Police, Revo, Rosalynn, Student, Supporter, Weaver, WeaverBack } from "../characters/CarpetCast";
+import { At, Bubble, Cam, Counter, Crop, Flash, NameCard, Stage, Stamp, Txt, Vignette } from "../v17/Video";
 import { Clouds, MapPin2, PhotoFrame, Walker, YearCard } from "../v16/Video";
 import { Fireworks } from "../v22/props";
 import { Loom, PresSeal, WashingtonBust, WashingtonRug } from "./carpets";
-import { Cannon, Canister, Capitol, CarterLibrary2, Easel, FrontPage, GlassCase, IranFlag77, PlaneDoorSet, STAIR, IronFence, Monument, Plant, PoemTableau, Sofa, UsFlag, WhiteHouse } from "./props";
-import { AUDIO_LEN, LINES, NAR_END, WORDS } from "./words";
+import { Alborz, Chancery, EmbassyGate, Lectern, PlaneTree, ResultsBoard, Cannon, Canister, Capitol, CarterLibrary2, Easel, FrontPage, GlassCase, IranFlag77, PlaneDoorSet, STAIR, IronFence, Monument, Plant, PoemTableau, Sofa, UsFlag, WhiteHouse } from "./props";
+import { AUDIO_LEN, EMB, EMB_SPLIT, LINES, NAR_END, WORDS } from "./words-emb";
 
 // Video 27 — the Shah's gift to the White House (the George Washington carpet, 24 Aban 1356 / 15 Nov 1977).
 // Iranian subject: Shamsi years everywhere. Raw Instagram cut for a tableau-carpet shop: no follow line, no end card,
@@ -331,7 +331,7 @@ const S4: React.FC = () => {
         <At x={880} y={1460} h={720}><Weaver master talk={t > a + 0.3 && t < b - 0.3 ? talkAt(t) * 0.7 : 0} blink={blinkAt(t, 5)} look={-0.5} /></At>
       </Cam>
       <KnotInset t={t} k={pop(t, knot, 0.45)} x={250} y={540} />
-      <Label x={540} y={330} k={pop(t, a + 0.15)} text="اصفهان" s={50} />
+      <Label x={540} y={330} k={pop(t, a + 0.15)} text="تبریز" s={50} />
       <Label x={640} y={810} k={pop(t, kn2)} text="۱۲۰ تا ۱۶۰ گره در هر سانت" s={38} bg="#7a1c22" fg="#fff" />
       <Vignette o={0.45} />
     </Stage>
@@ -887,8 +887,155 @@ const S19: React.FC = () => {
   );
 };
 
+// ── the embassy insert (13 Aban 1358): two lines spoken after «ایران رو ترک کرد.» ─────────────────────────────────
+const ew = (i: number) => EMB[i][0];
+const midCut = (e: number, s: number) => Math.max(e + 0.04, s - 0.03);
+const EA = midCut(WORDS[184][1], EMB[0][0]);
+const EB = midCut(EMB[EMB_SPLIT - 1][1], EMB[EMB_SPLIT][0]);
+
+// SE1 «چند ماه بعد، ۱۳ آبانِ ۱۳۵۸، دانشجوها ریختن توی سفارتِ آمریکا در تهران؛ و ۵۲ نفر آمریکایی رو، ۴۴۴ روز،
+// گروگان نگه داشتن.» — Taleghani Avenue on an autumn morning, the Alborz behind: the long red-brick wall, the seal,
+// the iron gate between its piers, the Chancery and the flag inside. The students gather and chant; on «دانشجوها» the
+// first ones climb the gate and drop over; on «ریختن» the gate swings open and the crowd pours in. Cut on «و ۵۲»:
+// inside, in front of the Chancery, the blindfolded hostages are led across the yard, hands tied, one student each;
+// the counter shows ۵۲, then runs the days 1→444; «آزادی: ۳۰ دیِ ۱۳۵۹».
+const SE1: React.FC = () => {
+  const t = useT();
+  const cut = (EMB[12][1] + EMB[13][0]) / 2;
+  if (t < cut) {
+    const open = lerp(t, ew(7) - 0.15, ew(7) + 0.7, 0, 1);
+    const pour = lerp(t, ew(7) + 0.2, cut + 0.4, 0, 1);
+    const crowd = Array.from({ length: 14 }, (_, i) => {
+      const row = i % 2, side = i % 4 < 2 ? -1 : 1;
+      const x0 = 540 + side * (120 + (i >> 1) * 70) + (row ? 35 : 0);
+      const arrive = lerp(t, EA - 0.4 + (i % 5) * 0.12, EA + 1.4 + (i % 5) * 0.12, 1, 0);
+      const k = Math.max(0, pour * 1.6 - (Math.abs(x0 - 540) / 600));
+      const x = x0 + side * arrive * 420 + (540 - x0) * Math.min(1, k);
+      const y = 1330 + row * 100 - Math.min(1, k) * (row ? 230 : 140);
+      const h = (row ? 430 : 380) * (1 - Math.min(1, k) * 0.35);
+      return { i, x, y, h, o: 1 - lin(k, 0.85, 1, 0, 1), walk: arrive > 0.02 || (k > 0 && k < 1), row };
+    }).filter((c) => c.o > 0).sort((p, q) => p.y - q.y);
+    const climbers = [
+      { x: 488, t0: ew(5) - 0.3, seed: 1 }, { x: 592, t0: ew(6) - 0.4, seed: 3 }, { x: 330, t0: ew(6) - 0.1, seed: 4 }, { x: 750, t0: ew(6) + 0.25, seed: 2 },
+    ];
+    return (
+      <Stage>
+        <Defs />
+        <BG id="se1sky" stops={[[0, "#8fa6c2"], [0.6, "#d8d4c8"], [1, "#e8e0d0"]]} />
+        <Cam z={lin(t, EA, cut, 1.0, 1.08)} cx={540} cy={1050}>
+          <Alborz y={820} />
+          {[-60, 160, 960, 1140].map((x, i) => <PlaneTree key={i} x={x} y={1000} s={0.9} c={i % 2 ? "#c89a3a" : "#d4aa48"} />)}
+          <Chancery x={60} y={1000} w={960} />
+          <path d="M 905 1000 V 420" stroke="#d8d8d0" strokeWidth={10} /><circle cx={905} cy={414} r={10} fill="#d8b040" />
+          <g transform="translate(910 428)"><UsFlag w={210} t={t} /></g>
+          {/* those already inside, small, running for the Chancery (seen through the open gate) */}
+          {pour > 0.05 && Array.from({ length: 6 }, (_, i) => {
+            const k = lin(t, ew(8) + i * 0.3, ew(8) + i * 0.3 + 2.2, 0, 1);
+            return k > 0 && k < 1 ? <At key={i} x={480 + (i % 3) * 40 + k * (i % 2 ? 140 : -140)} y={1170 - k * 150 - Math.abs(Math.sin(t * 9 + i)) * 6} h={260 - k * 90}><Revo seed={i + 2} wave={i % 2} /></At> : null;
+          })}
+          <EmbassyGate y={1180} gate={open} part="back" />
+          <EmbassyGate y={1180} gate={open} />
+          {climbers.map((c, i) => {
+            const up = lerp(t, c.t0, c.t0 + 1.3, 0, 1), over = lerp(t, c.t0 + 1.3, c.t0 + 1.8, 0, 1);
+            if (up <= 0 || over >= 1) return null;
+            return <g key={i} opacity={1 - over}><At x={c.x + Math.sin(t * 10 + i) * 3} y={1200 - up * 300 - over * 60} h={360}><Revo seed={c.seed} climb={over < 0.5} wave={1} /></At></g>;
+          })}
+          <rect x={-200} y={1180} width={1480} height={60} fill="#b8b0a0" stroke={INK} strokeWidth={4} />
+          <rect x={-200} y={1240} width={1480} height={800} fill="#5a5a5e" />
+          <path d="M -200 1600 H 1280" stroke="#e8e4d8" strokeWidth={10} strokeDasharray="70 50" />
+          {crowd.map((c) => (
+            <g key={c.i} opacity={c.o}>
+              <At x={c.x} y={c.y - (c.walk ? Math.abs(Math.sin(t * 9 + c.i)) * 9 : 0)} h={c.h} rot={c.walk ? Math.sin(t * 9 + c.i) * 2 : 0}>
+                <Revo seed={c.i} wave={c.walk ? 0.2 : 0.5 + 0.5 * Math.max(0, Math.sin(t * 6 + c.i))} talk={c.walk ? 0 : talkAt(t + c.i) * 0.8} blink={blinkAt(t, c.i)} look={(540 - c.x) / 900} />
+              </At>
+            </g>
+          ))}
+        </Cam>
+        <DateTag x={540} y={330} k={pop(t, ew(3) - 0.1)} text="۱۳ آبانِ ۱۳۵۸" />
+        <Label x={540} y={470} k={pop(t, ew(9) - 0.1)} text="سفارتِ آمریکا، تهران" s={46} />
+        <Vignette o={0.45} />
+      </Stage>
+    );
+  }
+  const days = lin(t, ew(18) - 0.05, ew(19), 1, 444);
+  return (
+    <Stage>
+      <Defs />
+      <BG id="se1sky2" stops={[[0, "#9aaec6"], [1, "#e4ddd0"]]} />
+      <Cam z={lin(t, cut, EB, 1.04, 1.0)} cx={540} cy={1100}>
+        <PlaneTree x={-40} y={1150} s={1.1} /><PlaneTree x={1120} y={1150} s={1.1} c="#c89a3a" />
+        <Chancery x={-60} y={1150} w={1200} banner />
+        <rect x={-200} y={1150} width={1480} height={900} fill="#c8bca8" />
+        {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${-200 + i * 130} 1150 L ${-400 + i * 170} 2000`} stroke="#000" strokeWidth={2} opacity={0.1} />)}
+        {[1230, 1330].map((y) => <path key={y} d={`M -200 ${y} H 1280`} stroke="#000" strokeWidth={2} opacity={0.1} />)}
+        {Array.from({ length: 4 }, (_, i) => {
+          const x = -180 + i * 330 + (t - cut) * 85, bob = (s: number) => Math.abs(Math.sin(t * 7 + s)) * 7;
+          return (
+            <g key={i}>
+              <At x={x - 120} y={1405 - bob(i + 1.5)} h={470} rot={Math.sin(t * 7 + i + 1.5) * 1.5}><Revo seed={i + 1} look={0.6} blink={blinkAt(t, i)} /></At>
+              <At x={x} y={1440 - bob(i)} h={450} rot={Math.sin(t * 7 + i) * 1.5}><Hostage seed={i} /></At>
+            </g>
+          );
+        })}
+      </Cam>
+      <Counter x={540} y={420} k={pop(t, ew(14) - 0.05)} value={t < ew(18) - 0.05 ? "۵۲" : fa(Math.round(days))} label={t < ew(18) - 0.05 ? "گروگانِ آمریکایی" : "روز"} />
+      <Label x={540} y={720} k={pop(t, ew(21) - 0.05)} text="آزادی: ۳۰ دیِ ۱۳۵۹" bg="#1f6a3a" fg="#fff" s={42} />
+      <Vignette o={0.45} />
+    </Stage>
+  );
+};
+
+// SE2 «همون کارتری که کنارِ شاه اشک ریخته بود، سرِ همین گروگان‌ها، انتخاباتِ بعدی رو باخت.» — the tear-gas front
+// page again, a circle on Carter with his handkerchief; cut on «سرِ»: election night, 13 Aban 1359 — a year to the
+// day after the takeover: Carter at the lectern conceding, flashes going off; behind him the board runs Reagan 489,
+// Carter 49, and «باخت» is stamped on his bar.
+const SE2: React.FC = () => {
+  const t = useT();
+  const b = cl(16), cut = (EMB[EMB_SPLIT + 7][1] + EMB[EMB_SPLIT + 8][0]) / 2;
+  if (t < cut) {
+    const k = lerp(t, EB, EB + 0.5, 0, 1);
+    return (
+      <Stage>
+        <Defs />
+        <BG id="se2bg" stops={[[0, "#2a2420"], [1, "#4a3a2e"]]} />
+        <Cam z={lin(t, EB, cut, 1.0, 1.06)} cx={600} cy={900}>
+          <FrontPage x={540} y={900} s={1.1 * (0.5 + 0.5 * k)} rot={(1 - k) * -30} mast="THE DAILY TRIBUNE" head="SHAH'S VISIT IN TEARS" sub="Washington, Nov. 15, 1977"
+            photo={<g><rect width={540} height={330} fill="#bdb8ae" /><Crop x={0} y={0} w={180} h={330} vy={60} vh={600}><Farah coat="#d8c8a8" tears /></Crop><Crop x={180} y={0} w={180} h={330} vy={60} vh={600}><Shah variant="suit" mood="stern" tears /></Crop><Crop x={360} y={0} w={180} h={330} vy={60} vh={600}><Carter mood="neutral" tears hanky /></Crop><rect width={540} height={330} fill="#7a6a50" opacity={0.25} /></g>} />
+          {t > ew(EMB_SPLIT + 1) - 0.1 && <circle cx={540 + 180 * 1.1} cy={900 + 5} r={130} fill="none" stroke="#ffcc33" strokeWidth={10} strokeDasharray={`${lin(t, ew(EMB_SPLIT + 1) - 0.1, ew(EMB_SPLIT + 1) + 0.4, 0, 820)} 900`} transform={`rotate(-90 ${540 + 198} 905)`} />}
+        </Cam>
+        <Label x={540} y={330} k={pop(t, ew(EMB_SPLIT + 1) - 0.05)} text="کارتر" s={52} />
+        <Vignette o={0.5} />
+      </Stage>
+    );
+  }
+  const k = lerp(t, cut + 0.15, ew(EMB.length - 1), 0, 1);
+  const flash = (i: number) => ((t * 2.3 + rnd(i) * 7) % 1.6 < 0.07 ? 1 : 0);
+  return (
+    <Stage>
+      <Defs />
+      <BG id="se2bg2" stops={[[0, "#0e1428"], [1, "#22283e"]]} />
+      <Cam z={lin(t, cut, b, 1.0, 1.04)} cx={540} cy={1000}>
+        <ResultsBoard x={540} y={650} k={k} />
+        <g transform="translate(-20 820)"><path d="M 120 0 V 560" stroke="#8a8680" strokeWidth={8} /><g transform="translate(124 6)"><UsFlag w={230} t={t} /></g></g>
+        <g transform="translate(700 820)"><path d="M 300 0 V 560" stroke="#8a8680" strokeWidth={8} /><g transform="translate(66 6)"><UsFlag w={230} t={t + 1} /></g></g>
+        <rect x={-200} y={1380} width={1480} height={700} fill="#2a1e1a" />
+        <At x={540} y={1440} h={720}><Carter mood="neutral" blink={blinkAt(t, 4)} look={0.2} talk={t > cut + 0.3 ? talkAt(t) * 0.45 : 0} /></At>
+        <Lectern x={540} y={1450} s={0.74} />
+        {Array.from({ length: 5 }, (_, i) => flash(i) ? <circle key={i} cx={80 + i * 230} cy={1380 + (i % 2) * 40} r={70} fill="#fff" opacity={0.85} filter="url(#v27soft)" /> : null)}
+      </Cam>
+      <DateTag x={540} y={330} k={pop(t, cut + 0.05)} text="۱۳ آبانِ ۱۳۵۹" />
+      <Stamp x={790} y={740} k={pop(t, ew(EMB.length - 1) - 0.05)} text="باخت" s={70} rot={-12} />
+      <Vignette o={0.45} />
+    </Stage>
+  );
+};
+
 const SCENE_LIST: React.FC[] = [S0, S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19];
-const SCENES: [number, number, React.FC][] = SCENE_LIST.map((C, k): [number, number, React.FC] => [cl(k), k + 1 < SCENE_LIST.length ? cl(k + 1) : T0, C]);
+const SCENES: [number, number, React.FC][] = SCENE_LIST.flatMap((C, k): [number, number, React.FC][] => {
+  const end = k + 1 < SCENE_LIST.length ? cl(k + 1) : T0;
+  // the embassy lines sit between the «ترک کرد» scene (S15) and S16
+  return k === 15 ? [[cl(15), EA, C], [EA, EB, SE1], [EB, end, SE2]] : [[cl(k), end, C]];
+});
 
 // ── captions (house look): 1–3 words, the longest in gold; spoken numbers shown as digits ───────────────────────────
 type Chunk = { a: number; b: number; words: string[]; key: number };
@@ -919,7 +1066,7 @@ const mkChunks = (WS: [number, number, string][]): Chunk[] => {
   flush();
   return out.map((c, i) => ({ ...c, a: Math.max(0, c.a - 0.05), b: i + 1 < out.length ? Math.min(out[i + 1].a - 0.05, c.b + 1.2) : c.b + 0.6 }));
 };
-const CHUNKS = mkChunks(merge(WORDS.slice(0, NAR_END).map((w, i) => [w[0], w[1], i === 37 ? "فرش" : w[2]] as [number, number, string])).filter((w) => w[0] >= WORDS[LINES[1]][0] - 0.01));
+const CHUNKS = mkChunks(merge(WORDS.slice(0, NAR_END).map((w, i) => [w[0], w[1], i === 37 ? "فرش" : w[2]] as [number, number, string])).filter((w) => w[0] >= WORDS[LINES[1]][0] - 0.01).concat(EMB).sort((p, q) => p[0] - q[0]));
 const show = (w: string) => w.replace(/[«»]/g, "").replace(/[ً-ْ]/g, "");
 const Captions: React.FC = () => {
   const t = useCurrentFrame() / FPS;
@@ -940,7 +1087,7 @@ export const V27: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
     <Captions />
-    {withAudio && <Audio src={staticFile("vo-carpet/narration.mp3")} />}
+    {withAudio && <Audio src={staticFile("vo-carpet/narration-emb.mp3")} />}
   </AbsoluteFill>
 );
 export const _v27 = { PresSeal, NAR_END, Walker, Supporter };

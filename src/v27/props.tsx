@@ -470,3 +470,116 @@ export const CarterLibrary2: React.FC<{ x: number; y: number; s?: number; t?: nu
     </g>
   );
 };
+
+// ── the US Embassy compound in Tehran (Taleghani Ave), 1979 ─────────────────────────────────────────────────────────
+// Back to front: the Alborz with snow, plane trees, the Chancery (a long two-storey red-brick block, rows of tall
+// windows, flat roof), the flagpole, the tall brick perimeter wall with the round seal plaque, the main gate between
+// two brick piers with lamps (gate = 0 closed … 1 wide open; the two iron leaves swing inward).
+const brick = (x: number, y: number, w: number, h: number, c: string, key: string) => (
+  <g key={key}>
+    <rect x={x} y={y} width={w} height={h} fill={c} stroke={INK} strokeWidth={5} />
+    {Array.from({ length: Math.floor(h / 22) }, (_, r) => <path key={r} d={`M ${x} ${y + 22 * (r + 1)} H ${x + w}`} stroke="#000" strokeWidth={1.5} opacity={0.18} />)}
+    {Array.from({ length: Math.floor(h / 22) }, (_, r) => Array.from({ length: Math.floor(w / 50) }, (_, k) => <path key={`${r}-${k}`} d={`M ${x + k * 50 + (r % 2) * 25} ${y + 22 * r} v 22`} stroke="#000" strokeWidth={1.5} opacity={0.14} />))}
+  </g>
+);
+export const Alborz: React.FC<{ y: number; c?: string }> = ({ y, c = "#7a8296" }) => (
+  <g>
+    <path d={`M -200 ${y} L 0 ${y - 200} L 160 ${y - 120} L 360 ${y - 320} L 560 ${y - 160} L 760 ${y - 300} L 1000 ${y - 140} L 1280 ${y - 240} V ${y + 120} H -200 Z`} fill={c} />
+    <path d={`M 290 ${y - 250} L 360 ${y - 320} L 430 ${y - 252} L 400 ${y - 236} L 370 ${y - 262} L 340 ${y - 230} Z M 700 ${y - 242} L 760 ${y - 300} L 830 ${y - 248} L 790 ${y - 236} L 760 ${y - 258} L 730 ${y - 232} Z M 1210 ${y - 214} L 1280 ${y - 240} V ${y - 200} Z M -40 ${y - 160} L 0 ${y - 200} L 50 ${y - 172} L 20 ${y - 160} Z`} fill="#f4f6fa" />
+  </g>
+);
+export const PlaneTree: React.FC<{ x: number; y: number; s?: number; c?: string }> = ({ x, y, s = 1, c = "#c8a040" }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M -14 0 L -10 -220 L 10 -220 L 14 0 Z" fill="#8a7a64" stroke={INK} strokeWidth={4} />
+    {[[-70, -260, 90], [60, -270, 100], [0, -340, 110], [-40, -400, 80], [50, -390, 80]].map(([dx, dy, r], i) => <circle key={i} cx={dx} cy={dy} r={r} fill={i % 2 ? c : "#b88a34"} stroke={INK} strokeWidth={4} />)}
+  </g>
+);
+export const Chancery: React.FC<{ x: number; y: number; w: number; floors?: number; banner?: boolean }> = ({ x, y, w, floors = 2, banner }) => {
+  const fh = 150, h = floors * fh + 40;
+  return (
+    <g>
+      {brick(x, y - h, w, h, "#a8543a", "ch")}
+      <rect x={x - 10} y={y - h - 22} width={w + 20} height={26} fill="#e8dcc4" stroke={INK} strokeWidth={4} />
+      {Array.from({ length: floors }, (_, f) => Array.from({ length: Math.floor((w - 40) / 90) }, (_, k) => (
+        <g key={`${f}-${k}`}>
+          <rect x={x + 30 + k * 90} y={y - h + 40 + f * fh} width={56} height={100} fill="#3a4a5a" stroke="#e8dcc4" strokeWidth={7} />
+          <path d={`M ${x + 58 + k * 90} ${y - h + 40 + f * fh} v 100`} stroke="#e8dcc4" strokeWidth={4} />
+          <rect x={x + 26 + k * 90} y={y - h + 142 + f * fh} width={64} height={8} fill="#e8dcc4" stroke={INK} strokeWidth={2} />
+        </g>
+      )))}
+      <rect x={x + w / 2 - 70} y={y - 150} width={140} height={150} fill="#2a2420" stroke="#e8dcc4" strokeWidth={9} />
+      <rect x={x + w / 2 - 110} y={y - 176} width={220} height={26} fill="#e8dcc4" stroke={INK} strokeWidth={4} />
+      {banner && <g><rect x={x + 40} y={y - h + 150} width={w - 80} height={70} fill="#f4f0e4" stroke={INK} strokeWidth={4} /><path d={`M ${x + 70} ${y - h + 185} H ${x + w - 70}`} stroke="#1f6a3a" strokeWidth={14} strokeDasharray="60 22" /></g>}
+    </g>
+  );
+};
+const Seal: React.FC<{ x: number; y: number; r: number }> = ({ x, y, r }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <circle r={r} fill="#1f3a6a" stroke="#d8b040" strokeWidth={r * 0.12} />
+    <circle r={r * 0.62} fill="#f4ecd4" stroke={INK} strokeWidth={2} />
+    <path d={`M ${-r * 0.42} ${-r * 0.05} Q 0 ${-r * 0.4} ${r * 0.42} ${-r * 0.05} Q 0 ${r * 0.08} ${-r * 0.42} ${-r * 0.05} Z`} fill="#6a4a2a" />
+    <path d={`M ${-r * 0.14} ${-r * 0.1} h ${r * 0.28} v ${r * 0.34} l ${-r * 0.14} ${r * 0.12} l ${-r * 0.14} ${-r * 0.12} Z`} fill="#c4161c" stroke="#fff" strokeWidth={2} />
+  </g>
+);
+export const EmbassyGate: React.FC<{ y: number; gate?: number; x0?: number; x1?: number; gx?: number; part?: "back" | "front" }> = ({ y, gate = 0, x0 = -200, x1 = 1280, gx = 540, part = "front" }) => {
+  const wallH = 300, gw = 260, top = y - wallH;
+  const leaf = (side: -1 | 1) => {
+    const hinge = gx + side * gw / 2, sx = Math.cos(gate * Math.PI * 0.45);
+    return (
+      <g transform={`translate(${hinge} 0) scale(${sx} 1) translate(${-hinge} 0)`}>
+        <rect x={side < 0 ? hinge : hinge - gw / 2} y={top + 6} width={gw / 2} height={wallH - 8} fill="none" stroke="#1a1a1a" strokeWidth={8} />
+        {Array.from({ length: 7 }, (_, i) => { const xx = (side < 0 ? hinge : hinge - gw / 2) + 9 + i * 18.5; return <g key={i}><path d={`M ${xx} ${top - 20} V ${y}`} stroke="#1a1a1a" strokeWidth={6} /><path d={`M ${xx - 7} ${top - 14} L ${xx} ${top - 34} L ${xx + 7} ${top - 14} Z`} fill="#1a1a1a" /></g>; })}
+        <path d={`M ${side < 0 ? hinge : hinge - gw / 2} ${top + 90} h ${gw / 2} M ${side < 0 ? hinge : hinge - gw / 2} ${y - 60} h ${gw / 2}`} stroke="#1a1a1a" strokeWidth={8} />
+      </g>
+    );
+  };
+  if (part === "back") return <g>{leaf(-1)}{leaf(1)}</g>;
+  return (
+    <g>
+      {brick(x0, top, gx - gw / 2 - 50 - x0, wallH, "#9a4a32", "wl")}
+      {brick(gx + gw / 2 + 50, top, x1 - gx - gw / 2 - 50, wallH, "#9a4a32", "wr")}
+      <rect x={x0} y={top - 14} width={x1 - x0} height={16} fill="#d8ccb4" stroke={INK} strokeWidth={4} />
+      {[gx - gw / 2 - 50, gx + gw / 2].map((px, i) => (
+        <g key={i}>
+          {brick(px, top - 60, 50, wallH + 60, "#8a4028", `p${i}`)}
+          <rect x={px - 8} y={top - 76} width={66} height={18} fill="#d8ccb4" stroke={INK} strokeWidth={4} />
+          <rect x={px + 10} y={top - 120} width={30} height={44} rx={6} fill="#f4e8b0" stroke={INK} strokeWidth={4} />
+        </g>
+      ))}
+      <Seal x={gx - gw / 2 - 210} y={top + 120} r={62} />
+      <rect x={gx + gw / 2 + 110} y={top + 90} width={250} height={70} fill="#f2ecdc" stroke={INK} strokeWidth={4} />
+      <text x={gx + gw / 2 + 235} y={top + 122} textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight={700} fontSize={22} fill={INK}>EMBASSY OF THE</text>
+      <text x={gx + gw / 2 + 235} y={top + 148} textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight={700} fontSize={22} fill={INK}>UNITED STATES</text>
+    </g>
+  );
+};
+
+// ── 1980 election night: the lectern with the seal and microphones; the results board (bars grow with k) ────────────
+export const Lectern: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M -150 -300 L 150 -300 L 120 0 L -120 0 Z" fill="#6a4426" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+    <rect x={-170} y={-330} width={340} height={34} rx={6} fill="#7a5030" stroke={INK} strokeWidth={6} />
+    <Seal x={0} y={-160} r={70} />
+    {[-50, 0, 50].map((dx, i) => <g key={i}><path d={`M ${dx * 0.4} -330 Q ${dx} -380 ${dx * 1.2} -420`} stroke="#222" strokeWidth={6} fill="none" /><rect x={dx * 1.2 - 12} y={-450} width={24} height={36} rx={10} fill="#333" stroke={INK} strokeWidth={3} /></g>)}
+  </g>
+);
+export const ResultsBoard: React.FC<{ x: number; y: number; k: number; w?: number }> = ({ x, y, k, w = 860 }) => {
+  const R = Math.round(489 * k), C = Math.round(49 * k), bw = w - 300;
+  const row = (yy: number, name: string, v: number, max: number, c: string) => (
+    <g>
+      <text x={-w / 2 + 30} y={yy + 40} fontFamily="Oswald, sans-serif" fontWeight={700} fontSize={48} fill="#fff">{name}</text>
+      <rect x={-w / 2 + 250} y={yy} width={bw} height={56} fill="#22263a" />
+      <rect x={-w / 2 + 250} y={yy} width={bw * (v / 538) * (max ? 1 : 1)} height={56} fill={c} />
+      <text x={-w / 2 + 260 + Math.max(bw * (v / 538), 0) + 10} y={yy + 44} fontFamily="Oswald, sans-serif" fontWeight={700} fontSize={44} fill="#fff">{v}</text>
+    </g>
+  );
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x={-w / 2} y={-150} width={w} height={340} rx={18} fill="#10121e" stroke="#c9a040" strokeWidth={6} />
+      <text x={0} y={-92} textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight={700} fontSize={40} fill="#ffcc33">ELECTION 1980 · ELECTORAL VOTES</text>
+      {row(-50, "REAGAN", R, 489, "#c4161c")}
+      {row(60, "CARTER", C, 49, "#2a5aa8")}
+      <path d={`M ${-w / 2 + 250 + bw * (270 / 538)} -66 V 132`} stroke="#ffcc33" strokeWidth={3} strokeDasharray="10 8" />
+    </g>
+  );
+};

@@ -347,3 +347,64 @@ export const Aide: React.FC<Base & { mood?: Mood; noArms?: boolean }> = ({ mood 
     </Box>
   );
 };
+
+// Tehran, 13 Aban 1358 — a student of the embassy takeover (no mask): dark hair, beard or moustache, army jacket or
+// sweater. wave raises the right fist; talk opens the mouth (chanting). climb = both arms up, gripping bars.
+export const Revo: React.FC<Base & { seed?: number; mood?: Mood; climb?: boolean }> = ({ seed = 0, mood = "stern", climb, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+  const JK = ["#5a5e3a", "#3a3a44", "#6a5038", "#4a4a3a", "#2e3a4a"][seed % 5];
+  const SKIN = ["#c8946e", "#d2a07a", "#b8845e"][seed % 3], SHADE = "#9a6a48";
+  const beard = seed % 3 !== 1;
+  const open = 10 * (1 - cl(blink));
+  return (
+    <Box height={height}>
+      <Legs color={seed % 2 ? "#2a2a30" : "#4a4238"} shoe="#2a1a12" slim />
+      <path d={torsoPath(true)} fill={JK} stroke={INK} strokeWidth={LINE} />
+      <path d="M 200 402 L 200 670" stroke={INK} strokeWidth={3} opacity={0.4} />
+      {seed % 5 === 0 || seed % 5 === 3 ? [118, 282].map((x) => <rect key={x} x={x - 18} y={470} width={36} height={34} rx={4} fill="none" stroke={INK} strokeWidth={2.5} opacity={0.45} />) : <path d="M 150 410 L 200 450 L 250 410" fill="none" stroke="#e8e4d8" strokeWidth={6} />}
+      {climb ? (
+        <g>
+          {[112, 288].map((x, i) => <g key={x}><path d={`M ${x} 470 Q ${x + (i ? 30 : -30)} 380 ${x + (i ? 10 : -10)} 250`} stroke={JK} strokeWidth={23} fill="none" strokeLinecap="round" /><circle cx={x + (i ? 10 : -10)} cy={240} r={14} fill={SKIN} stroke={INK} strokeWidth={4} /></g>)}
+        </g>
+      ) : <Arms color={JK} skin={SKIN} wave={wave} slim />}
+      <Neck shade={SHADE} />
+      <Ears skin={SKIN} dx={90} y={270} />
+      <path d="M 200 128 C 256 128 284 170 284 234 C 284 298 276 342 258 372 C 242 398 222 410 200 410 C 178 410 158 398 142 372 C 124 342 116 298 116 234 C 116 170 144 128 200 128 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      {/* thick dark hair */}
+      <path d="M 112 244 C 96 160 134 96 202 94 C 270 96 306 160 288 244 C 284 214 276 196 262 184 C 230 172 170 172 138 184 C 124 196 116 214 112 244 Z" fill="#161010" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      {beard ? <path d="M 118 290 C 122 360 160 412 200 414 C 240 412 278 360 282 290 C 270 330 254 352 236 358 C 220 346 180 346 164 358 C 146 352 130 330 118 290 Z" fill="#1e1612" stroke={INK} strokeWidth={4} /> : null}
+      <path d="M 164 344 C 178 334 222 334 236 344 C 224 352 176 352 164 344 Z" fill="#1e1612" />
+      <Brow color="#141010" y={236} dx={40} w={10} tilt={mood === "stern" ? 6 : 0} len={24} />
+      <Eyes open={open} px={look * 4} iris="#2a1a10" y={262} dx={40} rx={13} mood={mood} />
+      <path d="M 196 260 C 196 290 186 308 180 322 C 186 334 214 334 220 322 C 214 308 204 290 204 260" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <Mouth m={cl(talk)} y={366} w={18} mood={mood} />
+    </Box>
+  );
+};
+
+// an American hostage (embassy staff, 1979): suit, blindfold, the hands tied in front. seed changes suit / hair.
+export const Hostage: React.FC<Base & { seed?: number }> = ({ seed = 0, height = 800 }) => {
+  const JK = ["#5a5a5e", "#3a4a6a", "#6a5a44", "#2a2e3a"][seed % 4];
+  const HAIR = ["#8a6a44", "#c8a86a", "#5a4430", "#a8a8a4"][seed % 4];
+  const SKIN = "#ecc4a0", SHADE = "#cc9c78";
+  return (
+    <Box height={height}>
+      <Legs color={seed % 2 ? "#2a2a30" : "#3a3a3e"} slim />
+      <Suit jacket={JK} lapel={JK} tie={["#7a2a2e", "#2a4a7a", "#4a3a2a", "#6a6a2a"][seed % 4]} slim tieless={seed % 3 === 2} />
+      {/* arms forward, wrists tied together */}
+      <path d="M 112 470 Q 104 560 184 604" stroke={JK} strokeWidth={23} fill="none" strokeLinecap="round" />
+      <path d="M 288 470 Q 296 560 216 604" stroke={JK} strokeWidth={23} fill="none" strokeLinecap="round" />
+      <circle cx={186} cy={612} r={13} fill={SKIN} stroke={INK} strokeWidth={4} /><circle cx={214} cy={612} r={13} fill={SKIN} stroke={INK} strokeWidth={4} />
+      <path d="M 172 604 C 186 596 214 596 228 604 M 172 616 C 186 608 214 608 228 616 M 214 620 Q 230 650 220 680" stroke="#d8c8a0" strokeWidth={5} fill="none" strokeLinecap="round" />
+      <Neck shade={SHADE} />
+      <Ears skin={SKIN} dx={90} y={270} />
+      <path d="M 200 128 C 256 128 284 170 284 234 C 284 298 276 342 258 372 C 242 398 222 410 200 410 C 178 410 158 398 142 372 C 124 342 116 298 116 234 C 116 170 144 128 200 128 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      <path d="M 112 248 C 98 166 134 98 202 96 C 268 98 304 166 288 248 C 282 216 272 196 256 184 C 226 176 176 176 146 184 C 128 196 118 216 112 248 Z" fill={HAIR} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      {/* the blindfold, knotted at the side */}
+      <path d="M 110 234 C 160 222 240 222 290 234 L 290 286 C 240 276 160 276 110 286 Z" fill="#f2efe6" stroke={INK} strokeWidth={4} />
+      <path d="M 120 252 C 170 244 230 244 280 252" stroke="#cfc8b8" strokeWidth={3} fill="none" />
+      <path d="M 290 250 L 318 238 L 312 262 Z M 290 266 L 314 290 L 296 294 Z" fill="#f2efe6" stroke={INK} strokeWidth={3} />
+      <path d="M 196 284 C 196 300 188 312 182 324 C 186 336 214 336 218 324 C 212 312 204 300 204 284" fill={SKIN} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 176 364 Q 200 356 224 364" stroke={INK} strokeWidth={4} fill="none" />
+    </Box>
+  );
+};
