@@ -65,6 +65,7 @@ import { NKSheet, NK_SHEET } from "./characters/NKSheet";
 import { NaderSheet, NaderPropsSheet, NaderSetsSheet, NADER_SHEET, NADER_SETS } from "./characters/NaderSheet";
 import { V30, V30_FRAMES } from "./v30/Video";
 import { V31, V31_FRAMES } from "./v31/Video";
+import { V32, V32_FRAMES } from "./v32/Video";
 import { AlcatrazSheet, AlcatrazIslandSheet, AlcatrazNightSheet, ALC_SHEET } from "./characters/AlcatrazSheet";
 import { SaydnayaSheet, SaydnayaSets, SAY_SHEET, SAY_SETS } from "./characters/SaydnayaSheet";
 import { V25Cover } from "./v25/Cover";
@@ -216,6 +217,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V29-Alcatraz" component={V29} width={1080} height={1920} fps={30} durationInFrames={V29_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V30-Nader" component={V30} width={1080} height={1920} fps={30} durationInFrames={V30_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V31-Hafez" component={V31} width={1080} height={1920} fps={30} durationInFrames={V31_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V32-Saydnaya" component={V32} width={1080} height={1920} fps={30} durationInFrames={V32_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V28-NorthKorea" component={V28} width={1080} height={1920} fps={30} durationInFrames={V28_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V27-Carpet" component={V27} width={1080} height={1920} fps={30} durationInFrames={V27_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V27-Cover" component={V27Cover} width={1080} height={1920} fps={30} durationInFrames={1} />

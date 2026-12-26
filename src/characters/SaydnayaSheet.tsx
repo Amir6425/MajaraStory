@@ -5,7 +5,7 @@ import { Child, Guard, Mother, Prisoner, Rescuer } from "./SaydnayaCast";
 import { Bashar, Fighter, SyriaFlag } from "./SyriaCast";
 import { HafezX } from "./HamaCast";
 import { Saddam } from "./Saddam";
-import { CellInterior, Corridor, CourtDesk, FilePile, IronPress, NightTruck, PhotoSmall, PrisonAerial, PrisonGate, PrisonHill, Report, SaltRoom } from "../v32/props";
+import { CellInterior, Corridor, CourtDesk, FilePile, IronPress, NightTruck, PhotoSmall, PrisonIso, PrisonGate, PrisonHill, Report, SaltRoom } from "../v32/props";
 
 // Preview sheets for V32 (Saydnaya): the cast, and the sets.
 export const SAY_SHEET = { w: 2880, h: 1700 };
@@ -55,7 +55,7 @@ const Tile: React.FC<{ i: number; label: string; children: React.ReactNode }> = 
 };
 export const SaydnayaSets: React.FC = () => (
   <AbsoluteFill style={{ background: "#d8d0c0" }}>
-    <Tile i={0} label="زندان روی تپه، از بالا"><rect width={1080} height={1920} fill="#9a8e70" /><PrisonAerial x={540} y={960} s={0.95} /></Tile>
+    <Tile i={0} label="زندان روی تپه، از بالا"><rect width={1080} height={1920} fill="#9a8e70" /><PrisonIso x={540} y={900} s={1.0} /></Tile>
     <Tile i={1} label="تپه‌ی صیدنایا در شب"><PrisonHill y={1250} night={0.8} beam={0.3} /><rect y={1290} width={1080} height={630} fill="#2a261e" /></Tile>
     <Tile i={2} label="راهروی ساختمانِ قرمز"><Corridor food open={1} /></Tile>
     <Tile i={3} label="سلولِ شلوغ"><CellInterior /></Tile>

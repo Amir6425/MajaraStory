@@ -291,3 +291,155 @@ export const PhotoSmall: React.FC<{ skin?: string; hair?: string; shirt?: string
     <rect width={144} height={176} fill="#d8c0a0" opacity={0.18} />
   </g>
 );
+
+// ── the compound in an oblique 3D view (used for the establishing shots) ────────────────────────────────────────────
+// Plan coordinates in metres-ish units (x east, y south), z up; projected as (x, y*K - z). The Red Building: a hub
+// with three wings at 120° (each wing three storeys); the White Building: an L; a double perimeter wall with a patrol
+// strip between, watchtowers at the corners and midpoints, the gate on the south side and the road coming up from it.
+const K = 0.56;
+const pj = (x: number, y: number, z = 0): [number, number] => [x, y * K - z];
+const poly = (pts: [number, number][]) => pts.map((p, i) => `${i ? "L" : "M"} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ") + " Z";
+type V2 = [number, number];
+// a vertical prism over a plan polygon (CCW in screen coords): draws the faces that look south, then the roof
+export const Prism: React.FC<{ pts: V2[]; h: number; z0?: number; top: string; side: string; side2?: string; win?: string; floors?: number; stroke?: number }> = ({ pts, h, z0 = 0, top, side, side2, win, floors = 0, stroke = 3 }) => {
+  const n = pts.length;
+  const faces: React.ReactNode[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const ny = b[0] - a[0]; // outward normal y for a clockwise-in-plan polygon: (dy, -dx) -> we use dx sign
+    if (ny <= 0) continue;
+    const shade = Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]) ? side2 ?? side : side;
+    faces.push(<path key={`f${i}`} d={poly([pj(a[0], a[1], z0), pj(b[0], b[1], z0), pj(b[0], b[1], z0 + h), pj(a[0], a[1], z0 + h)])} fill={shade} stroke="#1d1512" strokeWidth={stroke} strokeLinejoin="round" />);
+    if (win && floors > 0) {
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (let f = 0; f < floors; f++) {
+        const zz = z0 + (h / floors) * (f + 0.45);
+        const [x1, y1] = pj(a[0], a[1], zz), [x2, y2] = pj(b[0], b[1], zz);
+        faces.push(<path key={`w${i}${f}`} d={`M ${x1} ${y1} L ${x2} ${y2}`} stroke={win} strokeWidth={Math.max(2, h / floors * 0.22)} strokeDasharray={`${Math.max(3, len / 40)} ${Math.max(4, len / 28)}`} />);
+      }
+    }
+  }
+  return <g>{faces}<path d={poly(pts.map((p) => pj(p[0], p[1], z0 + h)))} fill={top} stroke="#1d1512" strokeWidth={stroke} strokeLinejoin="round" /></g>;
+};
+const rot = (p: V2, a: number, c: V2 = [0, 0]): V2 => { const r = (a * Math.PI) / 180; return [c[0] + p[0] * Math.cos(r) - p[1] * Math.sin(r), c[1] + p[0] * Math.sin(r) + p[1] * Math.cos(r)]; };
+const box = (x0: number, y0: number, x1: number, y1: number): V2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+// clockwise in plan (x right, y down) so that south faces have b.x > a.x
+const cw = (p: V2[]) => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += (b[0] - a[0]) * (b[1] + a[1]); } return s > 0 ? p : [...p].reverse(); };
+
+export const Tower3D: React.FC<{ x: number; y: number; h?: number; lit?: number; beam?: number; guard?: boolean }> = ({ x, y, h = 70, lit = 0, beam, guard }) => {
+  const [bx, by] = pj(x, y, h + 18);
+  return (
+    <g>
+      <Prism pts={cw(box(x - 7, y - 7, x + 7, y + 7))} h={h} top="#8a8274" side="#b8ae9a" side2="#a29884" />
+      <Prism pts={cw(box(x - 13, y - 13, x + 13, y + 13))} z0={h} h={16} top="#4a4436" side="#6a6252" side2="#5a5446" win={lit > 0.3 ? "#ffd27a" : "#2a2620"} floors={1} />
+      <Prism pts={cw(box(x - 15, y - 15, x + 15, y + 15))} z0={h + 16} h={4} top="#3a342a" side="#4a4436" />
+      {guard && <g transform={`translate(${bx} ${by + 8})`}><circle r={4} fill="#c89a72" /><path d="M -5 -2 C -5 -9 5 -9 5 -2 Z" fill="#b8222a" /></g>}
+      {beam !== undefined && <path d={`M ${bx} ${by} L ${bx + Math.cos(beam) * 520 - 70} ${by + 300 + Math.sin(beam) * 90} L ${bx + Math.cos(beam) * 520 + 70} ${by + 300 + Math.sin(beam) * 90 + 40} Z`} fill="#fff6c8" opacity={0.14} />}
+      {lit > 0 && <circle cx={bx} cy={by} r={5} fill="#fff4c0" opacity={lit} />}
+    </g>
+  );
+};
+
+export const WALL_OUT: V2[] = [[-430, -250], [330, -300], [470, 150], [60, 330], [-470, 200]];
+export const WALL_IN: V2[] = WALL_OUT.map(([x, y]) => [x * 0.88, y * 0.86]);
+export const TOWERS: V2[] = [...WALL_OUT, ...WALL_OUT.map((p, i) => { const q = WALL_OUT[(i + 1) % WALL_OUT.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] as V2; })];
+export const RED_HUB: V2 = [-90, 10];
+const wing = (a: number, len = 230, w = 44): V2[] => cw([[30, -w / 2], [len, -w / 2], [len, w / 2], [30, w / 2]].map((p) => rot(p as V2, a, RED_HUB)));
+// highlight: "white" | "red" | undefined; build 0..1 raises the buildings out of the ground (construction)
+export const PrisonIso: React.FC<{ x: number; y: number; s?: number; t?: number; night?: number; highlight?: "white" | "red"; build?: number; beams?: boolean; gate?: number; flag?: "baath" | "revolution" }> = ({ x, y, s = 1, t = 0, night = 0, highlight, build = 1, beams, gate = 0, flag = "baath" }) => {
+  const lit = night;
+  const hz = (h: number) => Math.max(0.5, h * build);
+  const redTop = highlight === "white" ? "#7a4a40" : "#c45a46", redSide = highlight === "white" ? "#5a342c" : "#9a3a2c";
+  const whTop = highlight === "red" ? "#9a968c" : "#f2eee4", whSide = highlight === "red" ? "#7a766c" : "#d2ccbe";
+  const wings = [90, 210, 330].map((a) => ({ a, pts: wing(a) })).sort((p, q) => Math.max(...p.pts.map((v) => v[1])) - Math.max(...q.pts.map((v) => v[1])));
+  const win = lit > 0.3 ? "#ffd27a" : "#3a2018";
+  const glow = (k: number) => 0.5 + 0.5 * Math.sin(t * 5 + k);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {/* the hilltop and its slopes */}
+      <ellipse cx={0} cy={pj(0, 60)[1] + 60} rx={760} ry={330} fill="#8a7a5c" />
+      <ellipse cx={0} cy={pj(0, 30)[1]} rx={640} ry={250} fill="#a8966e" />
+      {Array.from({ length: 70 }, (_, i) => { const a = rnd(i) * Math.PI * 2, r = 0.55 + rnd(i + 7) * 0.45; return <circle key={i} cx={Math.cos(a) * 640 * r} cy={pj(0, 30)[1] + Math.sin(a) * 250 * r} r={3 + rnd(i + 2) * 5} fill="#6a6a40" opacity={0.55} />; })}
+      {/* the road from the gate down the hill */}
+      <path d={`M ${pj(60, 330)[0]} ${pj(60, 330)[1]} C ${pj(120, 470)[0]} ${pj(120, 470)[1]} ${pj(-200, 520)[0]} ${pj(-200, 520)[1]} ${pj(-520, 620)[0]} ${pj(-520, 620)[1]}`} stroke="#5a5448" strokeWidth={30} fill="none" />
+      <path d={`M ${pj(60, 330)[0]} ${pj(60, 330)[1]} C ${pj(120, 470)[0]} ${pj(120, 470)[1]} ${pj(-200, 520)[0]} ${pj(-200, 520)[1]} ${pj(-520, 620)[0]} ${pj(-520, 620)[1]}`} stroke="#c8c0a8" strokeWidth={2} strokeDasharray="12 14" fill="none" />
+      {/* the yard between the walls: patrol strip of raked sand */}
+      <path d={poly(WALL_OUT.map((p) => pj(p[0], p[1])))} fill="#c8b890" stroke="#6a5e48" strokeWidth={3} />
+      <path d={poly(WALL_IN.map((p) => pj(p[0], p[1])))} fill="#b8ac8c" stroke="#6a5e48" strokeWidth={3} />
+      {/* inner courtyard paving and paths */}
+      <path d={poly(WALL_IN.map((p) => pj(p[0] * 0.92, p[1] * 0.9)))} fill="#a89e84" />
+      <path d={`M ${pj(60, 290)[0]} ${pj(60, 290)[1]} L ${pj(-40, 120)[0]} ${pj(-40, 120)[1]} M ${pj(60, 290)[0]} ${pj(60, 290)[1]} L ${pj(230, 120)[0]} ${pj(230, 120)[1]}`} stroke="#d8d0b8" strokeWidth={14} />
+      {/* back walls (north edges) first */}
+      {[WALL_IN, WALL_OUT].map((W, wi) => W.map((a, i) => { const b = W[(i + 1) % W.length]; if (b[0] - a[0] > 0) return null; const th = wi ? 6 : 5; return <Prism key={`bw${wi}${i}`} pts={cw([[a[0], a[1]], [b[0], b[1]], [b[0], b[1] + th], [a[0], a[1] + th]])} h={wi ? 26 : 20} top="#d8d0bc" side="#a89e88" side2="#988e78" stroke={2} />; }))}
+      {/* the white building: an L, four storeys */}
+      <Prism pts={cw([[150, -40], [330, -80], [345, -20], [215, 10], [240, 140], [180, 152]])} h={hz(46)} top={whTop} side={whSide} side2="#c0baac" win={win} floors={4} />
+      {/* the red building: three wings round the hub */}
+      {wings.map(({ a, pts }) => <Prism key={a} pts={pts} h={hz(40)} top={redTop} side={redSide} side2="#8a3226" win={win} floors={3} />)}
+      <Prism pts={cw(Array.from({ length: 8 }, (_, i) => rot([52, 0], i * 45 + 22.5, RED_HUB)))} h={hz(48)} top="#b04a38" side="#8a3226" side2="#7a2a20" win={win} floors={3} />
+      <Prism pts={cw(Array.from({ length: 8 }, (_, i) => rot([20, 0], i * 45 + 22.5, RED_HUB)))} z0={hz(48)} h={hz(42)} top="#7a2a20" side="#a8402e" side2="#8a3226" win={win} floors={2} />
+      {highlight && (() => {
+        const c = highlight === "red" ? pj(RED_HUB[0], RED_HUB[1], 60) : pj(240, 30, 60);
+        return <circle cx={c[0]} cy={c[1]} r={highlight === "red" ? 200 : 140} fill="none" stroke="#ffcc33" strokeWidth={6} strokeDasharray="20 14" strokeDashoffset={-t * 60} opacity={0.9} />;
+      })()}
+      {/* the flag on the hub */}
+      {build > 0.95 && (() => { const [fx, fy] = pj(RED_HUB[0], RED_HUB[1], 90 + 40); return <g><path d={`M ${fx} ${fy + 40} V ${fy - 20}`} stroke="#2a2420" strokeWidth={3} /><g transform={`translate(${fx} ${fy - 20})`}>{flag === "baath" ? <g><rect width={44} height={10} fill="#ce1126" /><rect y={10} width={44} height={10} fill="#fff" /><rect y={20} width={44} height={10} fill="#111" /></g> : <g><rect width={44} height={10} fill="#007a3d" /><rect y={10} width={44} height={10} fill="#fff" /><rect y={20} width={44} height={10} fill="#111" /></g>}</g></g>; })()}
+      {/* front walls (south edges) */}
+      {[WALL_IN, WALL_OUT].map((W, wi) => W.map((a, i) => { const b = W[(i + 1) % W.length]; if (b[0] - a[0] <= 0) return null; const th = wi ? 6 : 5; return <Prism key={`fw${wi}${i}`} pts={cw([[a[0], a[1] - th], [b[0], b[1] - th], [b[0], b[1]], [a[0], a[1]]])} h={wi ? 26 : 20} top="#d8d0bc" side="#b8ae98" side2="#a89e88" stroke={2} />; }))}
+      {/* coiled wire on the outer wall */}
+      {WALL_OUT.map((a, i) => { const b = WALL_OUT[(i + 1) % WALL_OUT.length]; return Array.from({ length: 14 }, (_, k) => { const f = (k + 0.5) / 14; const [cx, cy] = pj(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 30); return <circle key={`c${i}${k}`} cx={cx} cy={cy} r={5} fill="none" stroke="#5a5a5a" strokeWidth={1.5} />; }); })}
+      {/* the gate */}
+      {(() => { const [gx, gy] = pj(60, 330, 0); return <g><rect x={gx - 26} y={gy - 36} width={52} height={36} fill="#14100c" /><rect x={gx - 26} y={gy - 36} width={26 * (1 - gate)} height={36} fill="#3a5a4a" stroke="#1d1512" strokeWidth={2} /><rect x={gx + 26 * gate} y={gy - 36} width={26 * (1 - gate)} height={36} fill="#3a5a4a" stroke="#1d1512" strokeWidth={2} /><rect x={gx - 34} y={gy - 46} width={68} height={10} fill="#5a5446" stroke="#1d1512" strokeWidth={2} /></g>; })()}
+      {/* watchtowers, back to front */}
+      {[...TOWERS].sort((p, q) => p[1] - q[1]).map(([tx, ty], i) => <Tower3D key={i} x={tx} y={ty} lit={lit} beam={beams ? t * 0.8 + i * 1.7 : undefined} guard={!beams && night < 0.3} />)}
+      {/* lamps along the walls at night */}
+      {lit > 0.3 && WALL_IN.map(([lx, ly], i) => { const [px, py] = pj(lx, ly, 34); return <circle key={`l${i}`} cx={px} cy={py} r={14} fill="#ffe8a0" opacity={0.25 * glow(i)} />; })}
+      {night > 0 && <rect x={-900} y={-600} width={1800} height={1400} fill="#0a0e22" opacity={night * 0.45} style={{ mixBlendMode: "multiply" } as React.CSSProperties} />}
+    </g>
+  );
+};
+
+// Damascus at dusk: Mount Qasioun behind, domes, minarets, blocks with lit windows
+export const Damascus: React.FC<{ y: number; w?: number; x0?: number; lit?: number; s?: number }> = ({ y, w = 1080, x0 = 0, lit = 0.6, s = 1 }) => (
+  <g transform={`translate(${x0} ${y}) scale(${s})`}>
+    <path d={`M -60 0 C 120 -200 300 -260 520 -240 C 720 -230 900 -170 ${w + 60} -60 V 0 Z`} fill="#5a4a5a" />
+    {Array.from({ length: 22 }, (_, i) => { const bx = i * (w / 22), bh = 60 + rnd(i) * 120, bw = w / 22 + 6; return <g key={i}><rect x={bx} y={-bh} width={bw} height={bh} fill={["#c8b8a0", "#b8a890", "#d4c4aa"][i % 3]} stroke="#3a2e28" strokeWidth={2} />{Array.from({ length: 6 }, (_, k) => <rect key={k} x={bx + 6 + (k % 2) * (bw / 2 - 4)} y={-bh + 14 + Math.floor(k / 2) * 28} width={8} height={10} fill={rnd(i * 7 + k) < lit ? "#ffd27a" : "#4a3e36"} />)}</g>; })}
+    {/* the Umayyad mosque: dome and three minarets */}
+    <g transform={`translate(${w * 0.46} 0)`}>
+      <rect x={-120} y={-110} width={240} height={110} fill="#d8ccb0" stroke="#3a2e28" strokeWidth={3} />
+      <path d="M -50 -110 C -50 -190 50 -190 50 -110 Z" fill="#6a8a7a" stroke="#3a2e28" strokeWidth={3} />
+      {[-110, 0, 110].map((mx, i) => <g key={i} transform={`translate(${mx} 0)`}><rect x={-9} y={-230 + (i === 1 ? 0 : 30)} width={18} height={230 - (i === 1 ? 0 : 30)} fill="#e2d6bc" stroke="#3a2e28" strokeWidth={2} /><path d={`M -12 ${-230 + (i === 1 ? 0 : 30)} L 0 ${-262 + (i === 1 ? 0 : 30)} L 12 ${-230 + (i === 1 ? 0 : 30)} Z`} fill="#6a8a7a" stroke="#3a2e28" strokeWidth={2} /></g>)}
+    </g>
+  </g>
+);
+
+// a newspaper (front page) with a headline and a photo box; w is its width
+export const Paper: React.FC<{ w: number; head: string; year: string; photo?: React.ReactNode }> = ({ w, head, year, photo }) => {
+  const h = w * 1.3;
+  return (
+    <g>
+      <rect x={-w / 2 + 6} y={-h / 2 + 8} width={w} height={h} fill="#000" opacity={0.3} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#efe9d8" stroke="#1d1512" strokeWidth={3} />
+      <text x={0} y={-h / 2 + w * 0.12} textAnchor="middle" fontFamily="'IRANSansX', sans-serif" fontWeight={900} fontSize={w * 0.09} fill="#1a1410">{year}</text>
+      <path d={`M ${-w / 2 + 10} ${-h / 2 + w * 0.16} H ${w / 2 - 10}`} stroke="#1a1410" strokeWidth={3} />
+      <text x={0} y={-h / 2 + w * 0.3} textAnchor="middle" direction="rtl" fontFamily="'IRANSansX', sans-serif" fontWeight={900} fontSize={w * 0.1} fill="#b01c22">{head}</text>
+      <rect x={-w / 2 + 12} y={-h / 2 + w * 0.38} width={w * 0.5} height={w * 0.5} fill="#8a8a86" />
+      {photo && <svg x={-w / 2 + 12} y={-h / 2 + w * 0.38} width={w * 0.5} height={w * 0.5} viewBox="0 0 144 176" preserveAspectRatio="xMidYMid slice">{photo}</svg>}
+      {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${w * 0.06} ${-h / 2 + w * 0.42 + i * w * 0.055} H ${w / 2 - 12}`} stroke="#7a7266" strokeWidth={2} />)}
+      {Array.from({ length: 5 }, (_, i) => <path key={`b${i}`} d={`M ${-w / 2 + 12} ${-h / 2 + w * 0.96 + i * w * 0.055} H ${w / 2 - 12}`} stroke="#7a7266" strokeWidth={2} />)}
+    </g>
+  );
+};
+
+// a wall calendar with a big month/year (page tears off when tear 0..1)
+export const Calendar: React.FC<{ x: number; y: number; s?: number; top: string; big: string; tear?: number; nextTop?: string; nextBig?: string }> = ({ x, y, s = 1, top, big, tear = 0, nextTop, nextBig }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <rect x={-150} y={-180} width={300} height={360} rx={8} fill="#1a1a1a" />
+    {nextBig && <g><rect x={-140} y={-140} width={280} height={310} fill="#f4f0e4" stroke="#1d1512" strokeWidth={3} /><rect x={-140} y={-140} width={280} height={70} fill="#b01c22" /><text x={0} y={-92} textAnchor="middle" direction="rtl" fontFamily="'IRANSansX', sans-serif" fontWeight={900} fontSize={40} fill="#fff">{nextTop}</text><text x={0} y={70} textAnchor="middle" fontFamily="'IRANSansX', sans-serif" fontWeight={900} fontSize={110} fill="#1a1410">{nextBig}</text></g>}
+    {tear < 1 && <g transform={`translate(${tear * 260} ${tear * tear * 600}) rotate(${tear * 50} -140 -140)`} opacity={1 - tear * 0.6}>
+      <rect x={-140} y={-140} width={280} height={310} fill="#f4f0e4" stroke="#1d1512" strokeWidth={3} /><rect x={-140} y={-140} width={280} height={70} fill="#3a3a3a" />
+      <text x={0} y={-92} textAnchor="middle" direction="rtl" fontFamily="'IRANSansX', sans-serif" fontWeight={900} fontSize={40} fill="#fff">{top}</text>
+      <text x={0} y={70} textAnchor="middle" fontFamily="'IRANSansX', sans-serif" fontWeight={900} fontSize={110} fill="#1a1410">{big}</text>
+    </g>}
+    {[-90, 0, 90].map((rx) => <circle key={rx} cx={rx} cy={-160} r={10} fill="#888" stroke="#1d1512" strokeWidth={3} />)}
+  </g>
+);
