@@ -52,6 +52,7 @@ import { V24, V24_FRAMES } from "./v24/Video";
 import { V25, V25_FRAMES } from "./v25/Video";
 import { V26, V26_FRAMES } from "./v26/Video";
 import { V27, V27_FRAMES } from "./v27/Video";
+import { KouroshEnd, KOUROSH_END_FRAMES } from "./v27/KouroshEnd";
 import { V28, V28_FRAMES } from "./v28/Video";
 import { V28Cover } from "./v28/Cover";
 import { V29Cover } from "./v29/Cover";
@@ -215,6 +216,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V31-Hafez" component={V31} width={1080} height={1920} fps={30} durationInFrames={V31_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V28-NorthKorea" component={V28} width={1080} height={1920} fps={30} durationInFrames={V28_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V27-Carpet" component={V27} width={1080} height={1920} fps={30} durationInFrames={V27_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="V27-KouroshEnd" component={KouroshEnd} width={1080} height={1920} fps={30} durationInFrames={KOUROSH_END_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V22-Cover-Kremlin" component={V22Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Bahrain-Sheet" component={BahrainSheet} width={BAHRAIN_SHEET.w} height={BAHRAIN_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V18-Saddam-EN" component={V18} width={1080} height={1920} fps={30} durationInFrames={V18_FRAMES} defaultProps={{ withAudio: true }} />
