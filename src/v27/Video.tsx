@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { FONT_NUM } from "../fonts";
 import { Farah, Shah } from "../characters/SadatCast";
-import { Aide, Carter, Police, Rosalynn, Student, Supporter, Weaver } from "../characters/CarpetCast";
+import { Aide, Carter, Police, Rosalynn, Student, Supporter, Weaver, WeaverBack } from "../characters/CarpetCast";
 import { At, Bubble, Cam, Crop, Flash, NameCard, Stage, Stamp, Txt, Vignette } from "../v17/Video";
 import { Clouds, MapPin2, PhotoFrame, Walker, YearCard } from "../v16/Video";
 import { Fireworks } from "../v22/props";
-import { Loom, PresSeal, WallTableau, WashingtonBust, WashingtonRug } from "./carpets";
-import { Cannon, Canister, Capitol, CarterLibrary, Easel, FrontPage, GlassCase, IranFlag77, PlaneDoorSet, STAIR, IronFence, Monument, Plant, PoemTableau, Sofa, UsFlag, WhiteHouse } from "./props";
+import { Loom, PresSeal, WashingtonBust, WashingtonRug } from "./carpets";
+import { Cannon, Canister, Capitol, CarterLibrary2, Easel, FrontPage, GlassCase, IranFlag77, PlaneDoorSet, STAIR, IronFence, Monument, Plant, PoemTableau, Sofa, UsFlag, WhiteHouse } from "./props";
 import { AUDIO_LEN, LINES, NAR_END, WORDS } from "./words";
 
 // Video 27 — the Shah's gift to the White House (the George Washington carpet, 24 Aban 1356 / 15 Nov 1977).
@@ -263,7 +263,7 @@ const S3: React.FC = () => {
           {un >= 1 && <rect x={lin(t, a + 1.4, a + 2.6, -200, RW + 200)} y={-40} width={70} height={RH + 80} fill="#fff" opacity={0.12} transform="skewX(-14)" />}
         </g>
       </Cam>
-      <PhotoFrame x={190} y={1250} w={230} h={280} k={pop(t, gw)} rot={-6} label="گیلبرت استوارت">
+      <PhotoFrame x={190} y={1250} w={230} h={280} k={pop(t, gw)} rot={-6} label="گیلبرت استوارت" labelSize={30}>
         <rect width={230} height={280} fill="#4a3a5a" /><svg x={0} y={0} width={230} height={280} viewBox="-150 -170 300 365"><WashingtonBust /></svg>
       </PhotoFrame>
       <NameCard x={700} y={1330} k={pop(t, gw + 0.15)} name="جرج واشنگتن" sub="اولین رئیس‌جمهورِ آمریکا" />
@@ -325,8 +325,8 @@ const S4: React.FC = () => {
         {/* highlights on the woven face / the seal still on the cartoon */}
         {t > face && t < seal + 1.2 && <ellipse cx={420} cy={t > seal ? 590 : 900} rx={t > seal ? 130 : 160} ry={t > seal ? 130 : 200} fill="none" stroke="#ffcc33" strokeWidth={10} strokeDasharray="30 18" opacity={fade(t, t > seal ? seal : face, (t > seal ? seal : face) + 0.25)} />}
         {/* the weavers on the bench, their hands at the newest row */}
-        <g transform={`translate(0 ${handBob(0) * 0.3})`}><At x={300} y={1440} h={560}><Weaver seed={0} blink={blinkAt(t, 1)} look={0.2} /></At></g>
-        <g transform={`translate(0 ${handBob(2) * 0.3})`}><At x={560} y={1440} h={560}><Weaver seed={1} blink={blinkAt(t, 3)} look={-0.2} /></At></g>
+        <g transform={`translate(0 ${handBob(0) * 0.15})`}><At x={300} y={1440} h={560}><WeaverBack hair="brown" blouse="#7a5a8a" work={t} /></At></g>
+        <g transform={`translate(0 ${handBob(2) * 0.15})`}><At x={560} y={1440} h={560}><WeaverBack hair="black" blouse="#3a6a7a" work={t + 0.37} /></At></g>
         <rect x={110} y={1300} width={680} height={50} fill="#6a4020" stroke={INK} strokeWidth={5} />
         <At x={880} y={1460} h={720}><Weaver master talk={t > a + 0.3 && t < b - 0.3 ? talkAt(t) * 0.7 : 0} blink={blinkAt(t, 5)} look={-0.5} /></At>
       </Cam>
@@ -356,8 +356,8 @@ const S5: React.FC = () => {
       {!day && <rect x={-100} y={-100} width={W + 200} height={H + 200} fill="#0a1028" opacity={0.35} />}
       <Cam z={lin(t, a, b, 1.06, 1.12)} cx={460} cy={900}>
         <g transform="translate(40 230)"><Loom w={760} progress={prog} t={t * 4} /></g>
-        <g transform={`translate(${blur(0)} 0)`}><At x={300} y={1440} h={560}><Weaver seed={0} blink={0} look={0.2} /></At></g>
-        <g transform={`translate(${blur(1.3)} 0)`}><At x={560} y={1440} h={560}><Weaver seed={1} blink={0} look={-0.2} /></At></g>
+        <g transform={`translate(${blur(0) * 0.4} 0)`}><At x={300} y={1440} h={560}><WeaverBack hair="brown" blouse="#7a5a8a" work={t * 6} /></At></g>
+        <g transform={`translate(${blur(1.3) * 0.4} 0)`}><At x={560} y={1440} h={560}><WeaverBack hair="black" blouse="#3a6a7a" work={t * 6 + 0.37} /></At></g>
         <rect x={110} y={1300} width={680} height={50} fill="#6a4020" stroke={INK} strokeWidth={5} />
         {/* the wall calendar */}
         <g transform="translate(900 900)">
@@ -663,7 +663,8 @@ const S13: React.FC = () => {
 const S14: React.FC = () => {
   const t = useT();
   const a = cl(14), b = cl(15), sorry = wn(172) - 0.1;
-  const bow = (s: number) => Math.max(0, Math.sin((t - a) * 4 + s)) * 8;
+  const bowK = lerp(t, a + 0.4, a + 0.8, 0, 1) * (1 - lerp(t, a + 1.4, a + 1.8, 0, 1));
+  const bow = (s: number) => bowK * (4 - s * 2);
   return (
     <Stage>
       <Defs />
@@ -674,11 +675,11 @@ const S14: React.FC = () => {
         <rect x={-200} y={1080} width={1480} height={900} fill="#2a3a6a" />
         <ellipse cx={540} cy={1300} rx={520} ry={150} fill="#22305a" stroke="#c9a040" strokeWidth={6} />
         <At x={250} y={1400} h={620} rot={bow(0.5)}><Farah coat="#d8c8a8" mood="neutral" blink={blinkAt(t, 3)} look={0.4} /></At>
-        <At x={480} y={1400} h={660} rot={bow(0)}><Shah variant="suit" mood="neutral" blink={blinkAt(t, 1)} look={0.5} talk={t > a + 0.2 && t < sorry + 0.6 ? talkAt(t) * 0.6 : 0} /></At>
-        <At x={820} y={1400} h={660}><Carter mood="smile" blink={blinkAt(t, 4)} look={-0.5} wave={t > sorry ? Math.max(0, Math.sin(t * 5)) * 0.6 : 0} /></At>
+        <At x={480} y={1400} h={660} rot={bow(0)}><Shah variant="suit" mood="neutral" blink={blinkAt(t, 1)} look={0.5} talk={t > a + 0.4 && t < a + 1.2 ? talkAt(t) * 0.5 : 0} /></At>
+        <At x={820} y={1400} h={660}><Carter mood="smile" blink={blinkAt(t, 4)} look={-0.5} wave={t > sorry ? lerp(t, sorry, sorry + 0.4, 0, 0.35) : 0} /></At>
       </Cam>
-      {[0, 1, 2].map((i) => <Bubble key={i} x={260 + i * 60} y={520 + i * 140} k={pop(t, a + 0.3 + i * 0.75) * (1 - fade(t, a + 1.6 + i * 0.75, a + 1.9 + i * 0.75))} text="ببخشید!" s={50} dir={1} />)}
-      <Bubble x={780} y={640} k={pop(t, sorry)} text="هوای واشنگتن آلوده‌ست!" s={40} dir={-1} />
+      <Bubble x={330} y={600} k={pop(t, a + 0.4) * (1 - fade(t, sorry - 0.2, sorry + 0.05))} text="ببخشید!" s={50} dir={1} />
+      <Bubble x={780} y={640} k={pop(t, sorry)} text="اشکال نداره، پیش میاد!" s={40} dir={-1} />
       <Label x={540} y={330} k={pop(t, wn(168) - 0.05)} text="چند بار" s={50} />
       <Vignette o={0.4} />
     </Stage>
@@ -766,13 +767,24 @@ const S17: React.FC = () => {
   return (
     <Stage>
       <Defs />
-      <BG id="s17sky2" stops={[[0, "#6aa8e0"], [0.7, "#d8e8f0"], [1, "#e8ecea"]]} />
-      <Cam z={lin(t, lib, b, 1.0, 1.05)} cx={540} cy={1100}>
-        {Array.from({ length: 7 }, (_, i) => <g key={i} transform={`translate(${-60 + i * 190} 980)`}><circle cy={-120} r={110} fill="#4a7a3a" /><rect x={-10} y={-40} width={20} height={60} fill="#5a3a22" /></g>)}
-        <CarterLibrary x={540} y={1150} s={1.1} />
-        <rect x={-200} y={1150} width={1480} height={800} fill="#6a9a4a" />
-        <path d="M -200 1350 Q 540 1290 1280 1350 V 1600 H -200 Z" fill="#5a8ab0" />
-        {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M ${100 + i * 170} ${1420 + (i % 2) * 40} h 60`} stroke="#cfe8f8" strokeWidth={4} opacity={0.7} />)}
+      <BG id="s17sky2" stops={[[0, "#4a8ad8"], [0.55, "#a8d0f0"], [1, "#e8f0f0"]]} />
+      <Clouds t={t} y={260} o={0.85} speed={10} />
+      <Cam z={lin(t, lib, b, 1.0, 1.07)} cx={540} cy={1080}>
+        {/* Atlanta's skyline far behind the trees */}
+        <g opacity={0.45}>{[[600, 260], [660, 330], [720, 240], [790, 380], [860, 280], [920, 210], [980, 300]].map(([bx, bh], i) => <g key={i}><rect x={bx} y={900 - bh} width={52} height={bh} fill="#7a92aa" />{i === 3 && <path d={`M ${bx + 26} ${900 - bh} v -50`} stroke="#7a92aa" strokeWidth={6} />}</g>)}</g>
+        <path d="M -200 920 C 100 870 300 900 540 880 C 800 860 1000 900 1280 880 V 1000 H -200 Z" fill="#4e7e3e" />
+        {Array.from({ length: 9 }, (_, i) => { const tx = -100 + i * 160, ty = 950 + (i % 2) * 20; return i % 3 === 1
+          ? <g key={i}><path d={`M ${tx} ${ty - 260} L ${tx - 60} ${ty - 60} L ${tx + 60} ${ty - 60} Z`} fill="#2e5a2e" stroke={INK} strokeWidth={3} /><path d={`M ${tx} ${ty - 300} L ${tx - 45} ${ty - 160} L ${tx + 45} ${ty - 160} Z`} fill="#356a34" stroke={INK} strokeWidth={3} /><rect x={tx - 8} y={ty - 60} width={16} height={60} fill="#5a3a22" /></g>
+          : <g key={i}><rect x={tx - 9} y={ty - 80} width={18} height={80} fill="#5a3a22" /><circle cx={tx} cy={ty - 150} r={90} fill={i % 2 ? "#4a8a3a" : "#5a9a44"} stroke={INK} strokeWidth={3} /><circle cx={tx - 30} cy={ty - 180} r={40} fill="#6aaa54" opacity={0.6} /></g>; })}
+        <rect x={-200} y={1000} width={1480} height={900} fill="#6aa04e" />
+        <CarterLibrary2 x={540} y={1120} s={0.95} t={t} />
+        {/* the lake with the library's reflection */}
+        <path d="M -200 1330 Q 540 1290 1280 1330 V 1640 H -200 Z" fill="#4a86b0" />
+        <g transform="translate(0 2660) scale(1 -1)" opacity={0.18}><CarterLibrary2 x={540} y={1330} s={0.95} t={t} /></g>
+        {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M ${((i * 160 + t * 25) % 1400) - 150} ${1380 + (i % 3) * 60} h 70`} stroke="#d8f0fc" strokeWidth={4} opacity={0.7} strokeLinecap="round" />)}
+        {/* reeds and a bench in front */}
+        {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M ${40 + i * 22} 1650 q ${Math.sin(t * 2 + i) * 6} -50 ${4 + (i % 3) * 4} -${70 + (i % 4) * 14}`} stroke="#3e6a2e" strokeWidth={5} fill="none" />)}
+        <rect x={-200} y={1640} width={1480} height={400} fill="#5a8e40" />
       </Cam>
       <NameCard x={540} y={380} k={pop(t, lib + 0.05)} name="کتابخانه‌ی کارتر" sub="موزه و کتابخانه‌ی ریاست‌جمهوری" />
       <MapPin2 x={540} y={760} k={pop(t, atl)} label="آتلانتا، جورجیا" />
@@ -781,27 +793,49 @@ const S17: React.FC = () => {
   );
 };
 
-// ── S18 «یه روزی، تابلو فرش هدیه‌ی پادشاه‌ها بود.» — a royal gallery: gold columns, the crown above, three
-// tableau carpets lit on a damask wall.
+// ── S18 «یه روزی، تابلو فرش هدیه‌ی پادشاه‌ها بود.» — a palace hall: crimson damask wall between gilded pilasters, a
+// carved gilt arch with a crown cartouche; the Washington carpet alone in its heavy ornate frame under two sconces;
+// the camera pushes in slowly on it.
 const S18: React.FC = () => {
   const t = useT();
   const a = cl(18), b = cl(19), crown = wn(209) - 0.1;
+  const RW = 420, RH = RW * 1.5, cx = 540, top = 560;
+  const ornament = (x: number, y: number, r: number, k: number) => <g key={k} transform={`translate(${x} ${y})`}>{[0, 60, 120, 180, 240, 300].map((q) => <ellipse key={q} cx={0} cy={-r * 0.6} rx={r * 0.25} ry={r * 0.55} fill="#e8c060" stroke="#7a5a1a" strokeWidth={2} transform={`rotate(${q})`} />)}<circle r={r * 0.28} fill="#c4161c" stroke="#7a5a1a" strokeWidth={2} /></g>;
   return (
     <Stage>
       <Defs />
-      <BG id="s18bg" stops={[[0, "#4a1424"], [1, "#2a0a16"]]} />
-      {Array.from({ length: 10 }, (_, r) => Array.from({ length: 6 }, (_, i) => <path key={`${r}-${i}`} transform={`translate(${90 + i * 180 + (r % 2) * 90} ${150 + r * 180})`} d="M 0 -40 C 30 -20 30 20 0 40 C -30 20 -30 -20 0 -40 Z" fill="#6a1e34" opacity={0.7} />))}
-      <Cam z={lin(t, a, b, 1.06, 1.0)} cx={540} cy={1000}>
-        {[60, 1020].map((x) => <g key={x}><rect x={x - 40} y={300} width={80} height={1200} fill="#c9a040" stroke={INK} strokeWidth={5} />{Array.from({ length: 10 }, (_, i) => <path key={i} d={`M ${x - 26 + i * 6} 320 V 1480`} stroke="#9a7a2a" strokeWidth={2} />)}</g>)}
-        <g transform="translate(150 800)"><g transform="scale(0.6)"><PoemTableau w={420} id="s18p" t={t} /></g></g>
-        <g transform="translate(400 600)"><Framed w={280} id="s18w" /></g>
-        <g transform="translate(700 870)"><WallTableau w={230} id="s18l" /></g>
-        {[150, 540, 820].map((x, i) => <path key={i} d={`M ${x + (i === 1 ? 0 : 120)} 300 L ${x - 80 + (i === 1 ? -100 : 0)} 1200 L ${x + 280 + (i === 1 ? -80 : 0)} 1200 Z`} fill="#ffe6b0" opacity={0.08} />)}
-        <rect x={-200} y={1300} width={1480} height={700} fill="#3a0e1a" />
-        <path d="M -200 1300 H 1280" stroke="#c9a040" strokeWidth={10} />
+      <BG id="s18bg" stops={[[0, "#5a1020"], [1, "#2a0610"]]} />
+      <Cam z={lerp(t, a, b, 1.0, 1.22)} cx={540} cy={lerp(t, a, b, 1000, 880)}>
+        {/* damask wall */}
+        {Array.from({ length: 12 }, (_, r) => Array.from({ length: 7 }, (_, i) => <g key={`${r}-${i}`} transform={`translate(${60 + i * 170 + (r % 2) * 85} ${120 + r * 150})`} opacity={0.5}><path d="M 0 -50 C 34 -26 34 26 0 50 C -34 26 -34 -26 0 -50 Z" fill="#7a1c30" /><path d="M 0 -30 C 16 -14 16 14 0 30 C -16 14 -16 -14 0 -30 Z" fill="#8a2a3e" /></g>))}
+        {/* gilded pilasters */}
+        {[90, 990].map((x) => <g key={x}><rect x={x - 50} y={240} width={100} height={1100} fill="#c9a040" stroke={INK} strokeWidth={5} />{Array.from({ length: 5 }, (_, i) => <path key={i} d={`M ${x - 32 + i * 16} 290 V 1290`} stroke="#9a7a2a" strokeWidth={3} />)}<rect x={x - 66} y={220} width={132} height={40} fill="#d8b050" stroke={INK} strokeWidth={4} /><rect x={x - 66} y={1320} width={132} height={50} fill="#d8b050" stroke={INK} strokeWidth={4} /></g>)}
+        {/* the carved gilt arch over the carpet */}
+        <path d={`M ${cx - RW / 2 - 110} ${top + RH + 90} V ${top - 40} C ${cx - RW / 2 - 110} ${top - 260} ${cx + RW / 2 + 110} ${top - 260} ${cx + RW / 2 + 110} ${top - 40} V ${top + RH + 90}`} fill="#3a0a14" stroke="#c9a040" strokeWidth={22} />
+        <path d={`M ${cx - RW / 2 - 80} ${top + RH + 90} V ${top - 30} C ${cx - RW / 2 - 80} ${top - 220} ${cx + RW / 2 + 80} ${top - 220} ${cx + RW / 2 + 80} ${top - 30} V ${top + RH + 90}`} fill="none" stroke="#e8c870" strokeWidth={5} />
+        {Array.from({ length: 13 }, (_, i) => { const q = Math.PI + (i / 12) * Math.PI; return ornament(cx + Math.cos(q) * (RW / 2 + 110), top - 40 + Math.sin(q) * 200, 16, i); })}
+        {/* crown cartouche at the keystone */}
+        <g transform={`translate(${cx} ${top - 250})`}><ellipse rx={90} ry={70} fill="#c9a040" stroke={INK} strokeWidth={5} /><ellipse rx={72} ry={54} fill="#5a1020" stroke="#e8c870" strokeWidth={3} /><Crown x={0} y={6} s={0.55} /></g>
+        {/* the wall sconces */}
+        {[cx - RW / 2 - 200, cx + RW / 2 + 200].map((x, i) => <g key={i}><Glow x={x} y={top + 200} r={150} c="#ffd890" o={0.35 + 0.05 * Math.sin(t * 7 + i)} /><path d={`M ${x} ${top + 300} C ${x - 40} ${top + 280} ${x - 40} ${top + 240} ${x} ${top + 230} C ${x + 40} ${top + 240} ${x + 40} ${top + 280} ${x} ${top + 300} Z`} fill="#c9a040" stroke={INK} strokeWidth={3} />{[-30, 0, 30].map((dx) => <g key={dx}><rect x={x + dx - 6} y={top + 180} width={12} height={50} fill="#f4efe2" stroke={INK} strokeWidth={2} /><ellipse cx={x + dx} cy={top + 170 + Math.sin(t * 9 + dx) * 2} rx={6} ry={12} fill="#ffcc44" /></g>)}</g>)}
+        {/* light pooled on the carpet */}
+        <Glow x={cx} y={top + RH / 2} r={380} c="#ffe0a0" o={0.3} />
+        {/* the heavy carved frame and the carpet */}
+        <rect x={cx - RW / 2 - 56} y={top - 56} width={RW + 112} height={RH + 112} rx={10} fill="#b8902e" stroke={INK} strokeWidth={6} />
+        <rect x={cx - RW / 2 - 40} y={top - 40} width={RW + 80} height={RH + 80} fill="#e0b850" stroke="#7a5a1a" strokeWidth={4} />
+        {Array.from({ length: 10 }, (_, i) => ornament(cx - RW / 2 - 48 + (i * (RW + 96)) / 9, top - 48, 12, 100 + i))}
+        {Array.from({ length: 10 }, (_, i) => ornament(cx - RW / 2 - 48 + (i * (RW + 96)) / 9, top + RH + 48, 12, 200 + i))}
+        {Array.from({ length: 12 }, (_, i) => ornament(cx - RW / 2 - 48, top - 48 + (i * (RH + 96)) / 11, 12, 300 + i))}
+        {Array.from({ length: 12 }, (_, i) => ornament(cx + RW / 2 + 48, top - 48 + (i * (RH + 96)) / 11, 12, 400 + i))}
+        <rect x={cx - RW / 2 - 14} y={top - 14} width={RW + 28} height={RH + 28} fill="#7a5a1a" />
+        <g transform={`translate(${cx - RW / 2} ${top})`}><WashingtonRug w={RW} fringe={false} id="s18w" /></g>
+        <rect x={lin(t, a + 0.4, a + 1.8, cx - RW, cx + RW)} y={top} width={70} height={RH} fill="#fff" opacity={0.12} transform="skewX(-14)" />
+        {/* marble dado and floor */}
+        <rect x={-200} y={1380} width={1480} height={700} fill="#e8e0d0" />
+        {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M ${-200 + i * 220} 1380 L ${-400 + i * 300} 1920`} stroke="#c8bca8" strokeWidth={3} />)}
+        <rect x={-200} y={1360} width={1480} height={30} fill="#c9a040" stroke={INK} strokeWidth={4} />
       </Cam>
-      <g transform={`translate(540 ${330 + Math.sin(t * 2) * 8}) scale(${pop(t, crown, 0.5) * 1.1})`}><Glow x={0} y={0} r={140} c="#ffd27a" o={0.5} /><Crown x={0} y={0} /></g>
-      <Label x={540} y={1430} k={pop(t, crown + 0.1)} text="هدیه‌ی پادشاه‌ها" s={50} />
+      <Label x={540} y={300} k={pop(t, crown + 0.1)} text="هدیه‌ی پادشاه‌ها" s={50} />
       <Vignette o={0.5} />
     </Stage>
   );
@@ -818,19 +852,23 @@ const S19: React.FC = () => {
   return (
     <Stage>
       <Defs />
-      <BG id="s19bg" stops={[[0, "#e8d4b4"], [1, "#d4b88e"]]} />
+      <BG id="s19bg" stops={[[0, "#3e5a50"], [1, "#2e463e"]]} />
       <Cam z={lerp(t, a, end, 1.0, 1.1)} cx={540} cy={lerp(t, a, end, 900, 680)}>
         {/* subtle wallpaper and a warm evening sunbeam from the left */}
-        {Array.from({ length: 12 }, (_, r) => Array.from({ length: 8 }, (_, i) => <path key={`${r}-${i}`} transform={`translate(${-60 + i * 170 + (r % 2) * 85} ${-60 + r * 120})`} d="M 0 -26 C 18 -12 18 12 0 26 C -18 12 -18 -12 0 -26 Z" fill="#c8a678" opacity={0.35} />))}
-        <path d="M -200 100 L 200 -100 L 1300 1240 L 600 1240 Z" fill="#fff0c8" opacity={0.18} />
+        {Array.from({ length: 12 }, (_, r) => Array.from({ length: 8 }, (_, i) => <path key={`${r}-${i}`} transform={`translate(${-60 + i * 170 + (r % 2) * 85} ${-60 + r * 120})`} d="M 0 -26 C 18 -12 18 12 0 26 C -18 12 -18 -12 0 -26 Z" fill="#4e6e62" opacity={0.45} />))}
+        {/* wall panels framing the tableau */}
+        {[[40, 160, 1000, 1000]].map(([x0, y0, w0, h0], i) => <rect key={i} x={x0} y={y0} width={w0} height={h0} fill="none" stroke="#5e7e72" strokeWidth={6} />)}
+        <path d="M -200 100 L 200 -100 L 1300 1240 L 600 1240 Z" fill="#fff0c8" opacity={0.12} />
         {/* the wall, wainscot, the floor */}
         <rect x={-200} y={1240} width={1480} height={800} fill="#8a5a3a" />
         {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${-200 + i * 140} 1240 L ${-400 + i * 180} 1920`} stroke="#7a4a2e" strokeWidth={4} />)}
         <rect x={-200} y={1200} width={1480} height={40} fill="#f4ead8" />
         {/* the tableau on the wall */}
-        <Glow x={540} y={640} r={460} c="#ffe0a0" o={0.3 + 0.2 * fade(t, tab, tab + 0.5)} />
-        <g transform="translate(90 240)"><PoemTableau w={900} id="s19p" t={t} /></g>
-        {t > tab && <g><defs><clipPath id="s19sw"><rect x={90} y={240} width={900} height={797} /></clipPath></defs><rect clipPath="url(#s19sw)" x={lin(t, tab, tab + 1.2, -100, 1000)} y={300} width={90} height={800} fill="#fff" opacity={0.22} transform="skewX(-16)" /></g>}
+        <Glow x={540} y={620} r={420} c="#ffe0a0" o={0.35 + 0.2 * fade(t, tab, tab + 0.5)} />
+        {/* brass sconces either side */}
+        {[90, 990].map((x, i) => <g key={i}><Glow x={x} y={560} r={130} c="#ffd890" o={0.45} /><path d={`M ${x} 640 V 600`} stroke="#c9a040" strokeWidth={8} /><path d={`M ${x - 40} 600 L ${x - 26} 530 H ${x + 26} L ${x + 40} 600 Z`} fill="#f4e6c0" stroke={INK} strokeWidth={3} /><path d={`M ${x - 40} 600 L ${x - 26} 530 H ${x + 26} L ${x + 40} 600 Z`} fill="#ffe8a0" opacity={0.5} /></g>)}
+        <g transform="translate(180 300)"><PoemTableau w={720} id="s19p" t={t} /></g>
+        {t > tab && <g><defs><clipPath id="s19sw"><rect x={180} y={300} width={720} height={638} /></clipPath></defs><rect clipPath="url(#s19sw)" x={lin(t, tab, tab + 1.2, -100, 1000)} y={300} width={90} height={800} fill="#fff" opacity={0.22} transform="skewX(-16)" /></g>}
         <g transform="translate(1000 1440)"><rect x={-70} y={-170} width={140} height={170} fill="#5a3a22" stroke={INK} strokeWidth={4} /><path d="M -30 -170 C -50 -220 -30 -260 0 -262 C 30 -260 50 -220 30 -170 Z" fill="#2a6a8a" stroke={INK} strokeWidth={4} />{[-20, 0, 18].map((x, i) => <path key={i} d={`M ${x / 2} -260 Q ${x} -300 ${x * 1.6} -330`} stroke="#3a7a3a" strokeWidth={5} fill="none" />)}{[-32, 0, 29].map((x, i) => <circle key={i} cx={x} cy={-334 + Math.abs(x) * 0.2} r={13} fill={["#e8a0a8", "#f4e08a", "#e06a5a"][i]} stroke={INK} strokeWidth={2} />)}</g>
         <Sofa x={460} y={1440} s={1.1} />
         <Plant x={-10} y={1440} s={1.2} t={t} />

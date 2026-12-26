@@ -238,13 +238,13 @@ export const Lamp: React.FC<{ x: number; y: number; on?: number }> = ({ x, y, on
 );
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════
-export const PhotoFrame: React.FC<{ x: number; y: number; w: number; h: number; k: number; rot?: number; label?: string; children: React.ReactNode }> = ({ x, y, w, h, k, rot = 0, label, children }) => k > 0 ? (
+export const PhotoFrame: React.FC<{ x: number; y: number; w: number; h: number; k: number; rot?: number; label?: string; labelSize?: number; children: React.ReactNode }> = ({ x, y, w, h, k, rot = 0, label, labelSize = 46, children }) => k > 0 ? (
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${k})`}>
     <rect x={-w / 2 - 18} y={-h / 2 - 18} width={w + 36} height={h + 36 + (label ? 80 : 0)} fill="#000" opacity={0.35} transform="translate(12 14)" />
     <rect x={-w / 2 - 18} y={-h / 2 - 18} width={w + 36} height={h + 36 + (label ? 80 : 0)} fill="#f4f1ea" stroke={INK} strokeWidth={6} />
     <svg x={-w / 2} y={-h / 2} width={w} height={h} viewBox={`0 0 ${w} ${h}`}>{children}</svg>
     <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="none" stroke={INK} strokeWidth={4} />
-    {label && <Txt x={0} y={h / 2 + 66} s={46}>{label}</Txt>}
+    {label && <Txt x={0} y={h / 2 + 66 - (46 - labelSize) * 0.35} s={labelSize}>{label}</Txt>}
   </g>
 ) : null;
 export const Candle: React.FC<{ x: number; y: number; t: number; s?: number }> = ({ x, y, t, s = 1 }) => (

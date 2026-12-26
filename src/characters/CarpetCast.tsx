@@ -280,6 +280,39 @@ export const Weaver: React.FC<Base & { seed?: number; mood?: Mood; master?: bool
   );
 };
 
+// A weaver of the 1970s seen from behind, facing the loom: long loose hair (no scarf) over a blouse, both arms up at
+// the newest row. work (seconds) drives the hands: the right hand loops and pulls a knot, the left holds the warps.
+export const WeaverBack: React.FC<{ hair?: "brown" | "black"; blouse?: string; work?: number; height?: number }> = ({ hair = "brown", blouse = "#7a5a8a", work = 0, height = 800 }) => {
+  const H = hair === "brown" ? "#6b3f22" : "#17110e", HL = hair === "brown" ? "#9a6236" : "#3a302a", SKIN = "#d8aa84";
+  const c = (work * 1.3) % 1, pull = Math.sin(c * Math.PI);
+  const rh = { x: 262 + pull * 22, y: 250 - pull * 26 }, lh = { x: 142 + Math.sin(work * 5) * 4, y: 262 + Math.cos(work * 5) * 4 };
+  const arm = (sx: number, sy: number, ex: number, ey: number, hx: number, hy: number) => (
+    <g>
+      <path d={`M ${sx} ${sy} Q ${ex} ${ey} ${hx} ${hy}`} stroke={INK} strokeWidth={38} fill="none" strokeLinecap="round" />
+      <path d={`M ${sx} ${sy} Q ${ex} ${ey} ${hx} ${hy}`} stroke={blouse} strokeWidth={31} fill="none" strokeLinecap="round" />
+      <circle cx={hx} cy={hy} r={17} fill={SKIN} stroke={INK} strokeWidth={4} />
+    </g>
+  );
+  return (
+    <Box height={height}>
+      <Legs color="#3a3040" slim />
+      {/* the arms reach forward and up to the loom: drawn first, the back covers their roots */}
+      {arm(132, 440, 80, 360, lh.x, lh.y)}
+      {arm(268, 440, 322, 360, rh.x, rh.y)}
+      <path d={torsoPath(true)} fill={blouse} stroke={INK} strokeWidth={LINE} />
+      <path d="M 200 420 V 670" stroke="#000" strokeWidth={3} opacity={0.15} />
+      {/* ears just showing at the sides of the head */}
+      <ellipse cx={114} cy={272} rx={12} ry={22} fill={SKIN} stroke={INK} strokeWidth={4} />
+      <ellipse cx={286} cy={272} rx={12} ry={22} fill={SKIN} stroke={INK} strokeWidth={4} />
+      {/* the back of the head and the long hair falling down the back */}
+      <path d="M 200 120 C 262 120 296 170 294 240 C 292 300 300 360 306 430 C 312 500 300 560 286 600 C 262 616 232 612 200 616 C 168 612 138 616 114 600 C 100 560 88 500 94 430 C 100 360 108 300 106 240 C 104 170 138 120 200 120 Z" fill={H} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      {[150, 176, 200, 224, 250].map((x, i) => <path key={i} d={`M ${x} ${150 + Math.abs(i - 2) * 10} C ${x + (i - 2) * 6} 300 ${x + (i - 2) * 12} 440 ${x + (i - 2) * 16} ${590 - Math.abs(i - 2) * 8}`} stroke={HL} strokeWidth={4} fill="none" opacity={0.7} />)}
+      <path d="M 160 150 C 190 132 222 134 246 148" stroke={HL} strokeWidth={7} fill="none" opacity={0.6} strokeLinecap="round" />
+      <path d="M 110 596 C 140 606 170 600 200 610 C 230 600 262 606 290 596" stroke={INK} strokeWidth={3} fill="none" opacity={0.5} />
+    </Box>
+  );
+};
+
 // Imperial Iranian Army aide-de-camp (1977): olive service dress, peaked cap with the gold crown badge, gold aiguillette
 // on the right shoulder, white gloves. noArms: the arms are left to the caller (holding the gift in front of him).
 export const Aide: React.FC<Base & { mood?: Mood; noArms?: boolean }> = ({ mood = "stern", noArms, blink = 0, look = 0, wave = 0, height = 800 }) => {

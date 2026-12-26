@@ -432,3 +432,41 @@ export const PlaneDoorSet: React.FC<{ door: number; t: number; layer: "back" | "
     </g>
   );
 };
+
+// ── the Carter Presidential Library, Atlanta, a richer view: four linked round pavilions in pale stone with dark
+// glazed bands, flat overhanging roofs, the flag on a tall pole at the entrance plaza, hedges, flower beds and the lake.
+export const CarterLibrary2: React.FC<{ x: number; y: number; s?: number; t?: number }> = ({ x, y, s = 1, t = 0 }) => {
+  const drum = (cx: number, r: number, h: number, k: number) => (
+    <g key={k}>
+      <defs><linearGradient id={`cl2d${k}`} x1="0" x2="1"><stop offset="0" stopColor="#bdb4a4" /><stop offset="0.45" stopColor="#efe8da" /><stop offset="1" stopColor="#a8a092" /></linearGradient></defs>
+      <path d={`M ${cx - r} 0 V ${-h} A ${r} ${r * 0.22} 0 0 0 ${cx + r} ${-h} V 0 A ${r} ${r * 0.22} 0 0 1 ${cx - r} 0 Z`} fill={`url(#cl2d${k})`} stroke={INK} strokeWidth={4} />
+      {/* glazed band */}
+      <path d={`M ${cx - r} ${-h * 0.62} A ${r} ${r * 0.22} 0 0 0 ${cx + r} ${-h * 0.62} V ${-h * 0.3} A ${r} ${r * 0.22} 0 0 1 ${cx - r} ${-h * 0.3} Z`} fill="#3a5a72" stroke={INK} strokeWidth={3} />
+      {Array.from({ length: 9 }, (_, i) => { const q = -Math.PI / 2 + ((i + 0.5) / 9 - 0.5) * Math.PI; const px = cx + Math.sin(q + Math.PI / 2) * 0 + Math.cos(q) * 0 + (i - 4) * (r / 4.6); return <path key={i} d={`M ${px} ${-h * 0.62 + r * 0.2 * Math.cos(((i - 4) / 4.6) * 1.2)} V ${-h * 0.3 + r * 0.2 * Math.cos(((i - 4) / 4.6) * 1.2)}`} stroke="#c8d8e4" strokeWidth={3} opacity={0.6} />; })}
+      <path d={`M ${cx - r * 0.7} ${-h * 0.6} L ${cx - r * 0.45} ${-h * 0.34}`} stroke="#fff" strokeWidth={10} opacity={0.18} />
+      {/* roof slab */}
+      <ellipse cx={cx} cy={-h} rx={r + 18} ry={(r + 18) * 0.22} fill="#8a8478" stroke={INK} strokeWidth={4} />
+      <ellipse cx={cx} cy={-h - 6} rx={r + 10} ry={(r + 10) * 0.2} fill="#d8d0c2" stroke={INK} strokeWidth={3} />
+    </g>
+  );
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={0} cy={10} rx={520} ry={40} fill="#000" opacity={0.18} />
+      {drum(-320, 120, 200, 0)}
+      {drum(320, 120, 210, 3)}
+      {drum(-110, 140, 250, 1)}
+      {drum(130, 140, 240, 2)}
+      {/* the entrance canopy and doors */}
+      <rect x={-70} y={-110} width={140} height={110} fill="#2a3a4a" stroke={INK} strokeWidth={4} />
+      {[-46, -16, 16, 46].map((dx) => <path key={dx} d={`M ${dx} -104 V 0`} stroke="#9ab0c0" strokeWidth={3} />)}
+      <rect x={-110} y={-126} width={220} height={18} fill="#d8d0c2" stroke={INK} strokeWidth={3} />
+      {/* the flag pole on the plaza */}
+      <path d="M 260 30 V -420" stroke="#d8d8d8" strokeWidth={8} /><circle cx={260} cy={-424} r={8} fill="#d4af37" />
+      <g transform={`translate(262 -416)`}><UsFlag w={150} t={t} /></g>
+      {/* plaza, hedges and flower beds */}
+      <path d="M -560 14 H 560 L 640 90 H -640 Z" fill="#d8d2c4" stroke={INK} strokeWidth={3} />
+      {[-470, -300, 300, 470].map((hx, i) => <g key={i}><rect x={hx - 70} y={30} width={140} height={44} rx={20} fill="#3e6a34" stroke={INK} strokeWidth={3} />{Array.from({ length: 6 }, (_, k) => <circle key={k} cx={hx - 55 + k * 22} cy={28} r={8} fill={["#e85a6a", "#f4d04a", "#f0f0f0"][(k + i) % 3]} stroke={INK} strokeWidth={1.5} />)}</g>)}
+      <path d="M -60 90 L -140 300 H 140 L 60 90 Z" fill="#cfc8b8" stroke={INK} strokeWidth={3} />
+    </g>
+  );
+};
