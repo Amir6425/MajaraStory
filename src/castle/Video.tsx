@@ -82,7 +82,8 @@ const rig = (x: number, z: number, el: React.ReactElement, e = 0, h = RIG, zz?: 
   };
 };
 const path = (t: number, keys: [number, number, number][]) => {
-  const ts = keys.map((q) => q[0]), o = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+  const ts: number[] = []; keys.forEach((q, i) => ts.push(i ? Math.max(q[0], ts[i - 1] + 0.01) : q[0]));
+  const o = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
   return [interpolate(t, ts, keys.map((q) => q[1]), o), interpolate(t, ts, keys.map((q) => q[2]), o)];
 };
 const Ladder: React.FC<{ a: [number, number]; b: [number, number] }> = ({ a, b }) => {
