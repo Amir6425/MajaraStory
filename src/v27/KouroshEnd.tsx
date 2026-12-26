@@ -4,22 +4,22 @@ import { Txt } from "../v17/Video";
 import { FONT_NUM } from "../fonts";
 
 // Kourosh Rug end card (sponsored ending, joined after the carpet video). Narration public/kourosh/address.mp3 (Peyman,
-// lines 3–4 re-recorded and spliced, sentence gaps trimmed to 0.16 s like the main video): 0.08 «تابلو فرش کوروش.»
-//   1.90 «بازارِ مُبلِ دِلاوَران.»  3.93 «بِینِ چَهارراهِ آزادِگان و تَکاوَران.»  6.84 «پِلاکِ سیصَد و سه، و سیصَد و یِک.» (ends 9.63)
+// lines 3–4 re-recorded and spliced, sentence gaps trimmed, then sped up 1.25x with atempo to match the main video's pace): 0.06 «تابلو فرش کوروش.»
+//   1.52 «بازارِ مُبلِ دِلاوَران.»  3.14 «بِینِ چَهارراهِ آزادِگان و تَکاوَران.»  5.47 «پِلاکِ سیصَد و سه، و سیصَد و یِک.» (ends 7.70)
 // Beats: a rug gallery with the gold logo → a map card (not full screen) slides in over the gallery, showing the real
 // district → it zooms to the two crossroads and the block between them lights up → the pin drops, the shop card pops.
 // Map geometry is from OpenStreetMap (© OpenStreetMap contributors), in metres from the Azadegan crossroad
 // (51.5070 E, 35.7461 N): Delavaran / Shahid Shadmani Blvd runs E–W with a slight tilt, Takavaran Blvd N–S (NNE),
 // Iran University of Science and Technology just south-west, Resalat expressway to the south, Bagheri highway east.
 const FPS = 30;
-export const KOUROSH_END_FRAMES = Math.round((9.63 + 0.5) * FPS);
+export const KOUROSH_END_FRAMES = Math.round((7.70 + 0.5) * FPS);
 const INK = "#1d1512";
 const GOLD = "#e8c460";
 const ease = Easing.bezier(0.45, 0, 0.25, 1);
 const lerp = (t: number, a: number, b: number, v0: number, v1: number) => interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
 const pop = (t: number, a: number, d = 0.4) => interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.back(1.7)) });
 const fade = (t: number, a: number, d = 0.3) => interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-const L1 = 1.84, L2 = 3.87, L3 = 6.78;
+const L1 = 1.46, L2 = 3.08, L3 = 5.41;
 const rr = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 // ---------- the plain background ----------
@@ -143,13 +143,13 @@ const Chip: React.FC<{ x: number; y: number; k: number; text: string; s?: number
 
 export const KouroshEnd: React.FC<{ withAudio?: boolean }> = ({ withAudio = true }) => {
   const t = useCurrentFrame() / FPS;
-  const galZ = 1 + 0.04 * (t / 10);
+  const galZ = 1 + 0.04 * (t / 8);
   const dim = 0.55 * fade(t, L1 - 0.1, 0.4);
   const card = lerp(t, L1 - 0.05, L1 + 0.5, 0, 1);
   // camera: wide district view → zoom to the two crossroads
-  const cx = lerp(t, L2 - 0.1, L2 + 1.2, 300, 165), cy = lerp(t, L2 - 0.1, L2 + 1.2, -560, 100), sc = lerp(t, L2 - 0.1, L2 + 1.2, 0.36, 1.85) * lerp(t, L1, L2, 0.94, 1);
-  const seg = lerp(t, L2 + 1.0, L2 + 2.6, 0, 1);
-  const showLabels = 1 - fade(t, L2 + 0.1, 0.5), zoomLabels = fade(t, L2 + 0.9, 0.4);
+  const cx = lerp(t, L2 - 0.1, L2 + 1.0, 300, 165), cy = lerp(t, L2 - 0.1, L2 + 1.0, -560, 100), sc = lerp(t, L2 - 0.1, L2 + 1.0, 0.36, 1.85) * lerp(t, L1, L2, 0.94, 1);
+  const seg = lerp(t, L2 + 0.8, L2 + 2.0, 0, 1);
+  const showLabels = 1 - fade(t, L2 + 0.1, 0.5), zoomLabels = fade(t, L2 + 0.7, 0.4);
   const pinK = pop(t, L3 - 0.05, 0.5);
   const shop = pop(t, L3 + 0.5, 0.5);
   return (
