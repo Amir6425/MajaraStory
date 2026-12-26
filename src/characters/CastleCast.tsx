@@ -107,7 +107,7 @@ export const Builder: React.FC<{ pose?: "stand" | "log" | "stone" | "point" | "h
 };
 
 // ── the place ───────────────────────────────────────────────────────────────────
-export type Stage = Partial<Record<"palisade" | "wall" | "moat" | "bridge" | "portcullis" | "crenel" | "towers" | "well" | "watch" | "night", number>>;
+export type Stage = Partial<Record<"burnt" | "palOut" | "palisade" | "wall" | "moat" | "bridge" | "portcullis" | "crenel" | "towers" | "well" | "watch" | "night", number>>;
 const rndS = (i: number) => { const x = Math.sin(i * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
 
 const Hut: React.FC<{ x: number; y: number; s?: number; smoke?: number; t?: number }> = ({ x, y, s = 1, smoke = 0, t = 0 }) => (
@@ -149,8 +149,8 @@ export const Site: React.FC<{ s?: Stage; t?: number }> = ({ s = {}, t = 0 }) => 
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7cb8e8" /><stop offset="1" stopColor="#d6ecf6" /></linearGradient>
         <linearGradient id="skyN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c1430" /><stop offset="1" stopColor="#2a3460" /></linearGradient>
       </defs>
-      <rect width={1080} height={1920} fill="url(#sky)" />
-      <rect width={1080} height={1920} fill="url(#skyN)" opacity={night} />
+      <rect x={-400} y={-600} width={1880} height={3200} fill="url(#sky)" />
+      <rect x={-400} y={-600} width={1880} height={3200} fill="url(#skyN)" opacity={night} />
       {night > 0 && Array.from({ length: 30 }, (_, i) => <circle key={i} cx={rndS(i) * 1080} cy={rndS(i + 50) * 700} r={1.5 + rndS(i + 9) * 2} fill="#fff" opacity={night * (0.5 + 0.5 * Math.sin(t * 2 + i))} />)}
       <circle cx={840} cy={300} r={60} fill={night > 0.5 ? "#f2ecc8" : "#ffe27a"} opacity={0.95} />
       {[[180, 260, 1], [620, 200, 0.8]].map(([x, y, sc], i) => (
@@ -165,8 +165,8 @@ export const Site: React.FC<{ s?: Stage; t?: number }> = ({ s = {}, t = 0 }) => 
       <path d="M 0 960 Q 270 900 540 940 T 1080 930 V 1340 H 0 Z" fill="#5a8a4a" />
       {Array.from({ length: 22 }, (_, i) => <Pine key={i} x={i * 52 + rndS(i) * 20} y={980 + rndS(i + 3) * 30} s={0.55 + rndS(i + 7) * 0.25} c={i % 3 ? "#2e5a34" : "#3a6a3a"} />)}
       {/* hill */}
-      <path d="M -40 1300 Q 160 1120 540 1110 Q 920 1120 1120 1300 V 1920 H -40 Z" fill="#7aa858" stroke={INK} strokeWidth={4} />
-      <path d="M 0 1500 Q 540 1420 1080 1500 V 1920 H 0 Z" fill="#6a9a4a" />
+      <path d="M -400 1420 L -40 1300 Q 160 1120 540 1110 Q 920 1120 1120 1300 L 1480 1420 V 2700 H -400 Z" fill="#7aa858" stroke={INK} strokeWidth={4} />
+      <path d="M -400 1520 Q 540 1420 1480 1520 V 2700 H -400 Z" fill="#6a9a4a" />
       {/* river: from the left, around the foot of the hill, out to the bottom right */}
       <path d="M -20 1090 C 120 1150 60 1330 220 1420 C 380 1510 700 1480 860 1560 C 980 1620 1040 1720 1100 1780 L 1100 1880 C 1020 1800 960 1700 840 1640 C 680 1560 360 1600 180 1490 C 20 1390 80 1220 -20 1170 Z" fill="#4a8ac8" stroke={INK} strokeWidth={4} />
       {Array.from({ length: 6 }, (_, i) => { const p = ((t * 0.08 + i / 6) % 1); return <path key={i} d={`M ${180 + p * 700} ${1480 + p * 80} q 20 -8 40 0`} stroke="#bfe4ff" strokeWidth={4} fill="none" />; })}
@@ -210,9 +210,10 @@ export const Site: React.FC<{ s?: Stage; t?: number }> = ({ s = {}, t = 0 }) => 
           {Array.from({ length: 28 }, (_, i) => {
             const x = 80 + i * 34, h = 150 + rndS(i) * 20, a = cl(v("palisade") * 28 - i);
             if (a <= 0) return null;
-            return <path key={i} d={`M ${x - 16} ${G + 6} V ${G - h * a + 26} L ${x} ${G - h * a} L ${x + 16} ${G - h * a + 26} V ${G + 6} Z`} fill={i % 2 ? "#8a5a32" : "#7a4e2a"} stroke={INK} strokeWidth={4} strokeLinejoin="round" />;
+            const hb = h * a * (1 - 0.25 * v("burnt")) * (1 - v("palOut"));
+            return <path key={i} d={`M ${x - 16} ${G + 6} V ${G - hb + 26} L ${x} ${G - hb} L ${x + 16} ${G - hb + 26} V ${G + 6} Z`} fill={v("burnt") > 0.5 ? "#2e1e14" : i % 2 ? "#8a5a32" : "#7a4e2a"} stroke={INK} strokeWidth={4} strokeLinejoin="round" opacity={1 - v("palOut")} />;
           })}
-          <path d={`M 64 ${G - 60} H ${64 + 952 * v("palisade")}`} stroke="#5a3a1e" strokeWidth={8} />
+          <path d={`M 64 ${G - 60} H ${64 + 952 * v("palisade")}`} stroke="#5a3a1e" strokeWidth={8} opacity={(1 - v("burnt")) * (1 - v("palOut"))} />
         </g>
       )}
       {/* stone wall with a gate */}
@@ -262,6 +263,152 @@ export const Site: React.FC<{ s?: Stage; t?: number }> = ({ s = {}, t = 0 }) => 
       )}
       {/* night: lit windows/torches */}
       {night > 0 && [300, 560, 790].map((x, i) => <circle key={x} cx={x} cy={G - 100 - i * 4} r={16} fill="#ffb84a" opacity={night * (0.7 + 0.3 * Math.sin(t * 7 + i))} />)}
+    </g>
+  );
+};
+
+// ── the enemy ────────────────────────────────────────────────────────────────────
+//   Raider — red soldier: steel nasal helmet over a mail coif, red surcoat (tabard) with a dark-red border over a
+//   mail shirt (mail shows at the sleeves and below the hem), leather belt, brown boots. Same 400x800 rig.
+//   weapon: "sword" (with a round red shield) | "spear" | "bow" (arrow drawn) | "torch" | "ram" (hands forward, for
+//   carrying the battering ram) | "ladder". step = walk cycle, mood "stern" | "shout".
+const RED = "#b3262a", RED_D = "#7e161c", MAIL = "#8c9098", MAIL_D = "#5e626a", STEEL = "#a8aeb6", STEEL_D = "#6e747c", LEATHER = "#5a3a22";
+const MailPattern: React.FC<{ id: string }> = ({ id }) => (
+  <pattern id={id} width="12" height="10" patternUnits="userSpaceOnUse">
+    <rect width="12" height="10" fill={MAIL} />
+    <path d="M 0 5 Q 3 0 6 5 Q 9 0 12 5" stroke={MAIL_D} strokeWidth={1.6} fill="none" />
+    <path d="M -6 10 Q -3 5 0 10 Q 3 5 6 10 Q 9 5 12 10" stroke={MAIL_D} strokeWidth={1.6} fill="none" />
+  </pattern>
+);
+const MailArm: React.FC<{ sx: number; ex: number; ey: number; hx: number; hy: number; pid: string }> = ({ sx, ex, ey, hx, hy, pid }) => (
+  <g>
+    <path d={`M ${sx} 466 L ${ex} ${ey} L ${hx} ${hy}`} stroke={INK} strokeWidth={42} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <path d={`M ${sx} 466 L ${ex} ${ey} L ${hx} ${hy}`} stroke={`url(#${pid})`} strokeWidth={34} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    {/* leather glove */}
+    <circle cx={hx} cy={hy} r={19} fill={LEATHER} stroke={INK} strokeWidth={4} />
+  </g>
+);
+export type Weapon = "sword" | "spear" | "bow" | "torch" | "ram" | "ladder";
+export const Raider: React.FC<{ weapon?: Weapon; mood?: "stern" | "shout"; blink?: number; step?: number; height?: number; t?: number; seed?: number; swing?: number }> = ({ weapon = "sword", mood = "stern", blink = 0, step = 0, height = 800, t = 0, seed = 0, swing = 0 }) => {
+  const pid = `mail${seed}`;
+  const skin = ["#d9a47c", "#c89068", "#e0b08a"][seed % 3];
+  const open = 10 * (1 - cl(blink));
+  const A: Record<Weapon, [number, number, number, number, number, number, number, number]> = {
+    sword: [84, 540, 96, 600, 330, 500 - swing * 90, 360, 440 - swing * 150],
+    spear: [84, 540, 130, 590, 320, 520, 300, 470],
+    bow: [60, 470, 0, 470, 320, 480, 250, 462],
+    torch: [84, 540, 80, 630, 330, 470, 360, 380],
+    ram: [90, 500, 60, 560, 310, 500, 340, 560],
+    ladder: [90, 470, 120, 400, 310, 470, 280, 400],
+  };
+  const [lx, ley, lhx, lhy, rx, rey, rhx, rhy] = A[weapon];
+  return (
+    <svg viewBox="0 0 400 800" width={height / 2} height={height} style={{ overflow: "visible" }}>
+      <defs><MailPattern id={pid} /></defs>
+      {/* spear shaft behind the body */}
+      {weapon === "spear" && (
+        <g>
+          <path d="M 300 -120 L 300 790" stroke={INK} strokeWidth={16} strokeLinecap="round" />
+          <path d="M 300 -120 L 300 790" stroke="#8a6238" strokeWidth={10} strokeLinecap="round" />
+          <path d="M 300 -210 L 318 -130 L 300 -116 L 282 -130 Z" fill={STEEL} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+          <path d="M 300 -204 V -124" stroke={STEEL_D} strokeWidth={2} />
+          <path d="M 292 -116 h 16 v 10 h -16 Z" fill={LEATHER} stroke={INK} strokeWidth={2} />
+        </g>
+      )}
+      <Leg side={-1} lift={cl(-step)} />
+      <Leg side={1} lift={cl(step)} />
+      {/* red legs + boots over the shared leg: recolour */}
+      {[-1, 1].map((side) => { const x = 200 + side * 32, up = cl(side * step) * 24; return (
+        <g key={side} transform={`translate(0 ${-up})`}>
+          <path d={`M ${x} 646 L ${x - side * 4} 712`} stroke={MAIL_D} strokeWidth={30} strokeLinecap="round" />
+          <path d={`M ${x - side * 4 - 17} 712 L ${x - side * 4 + 17} 712 L ${x - side * 4 + 16} 752 L ${x - side * 4 - 16} 752 Z`} fill={LEATHER} stroke={INK} strokeWidth={3.5} />
+        </g>
+      ); })}
+      {/* mail shirt hem below the surcoat */}
+      <path d="M 96 600 L 84 668 Q 200 690 316 668 L 304 600 Z" fill={`url(#${pid})`} stroke={INK} strokeWidth={5} />
+      {/* surcoat */}
+      <path d="M 200 398 C 284 398 304 470 300 548 L 314 650 C 264 664 136 664 86 650 L 100 548 C 96 470 116 398 200 398 Z" fill={RED} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+      <path d="M 92 640 C 140 652 260 652 308 640" stroke={RED_D} strokeWidth={10} fill="none" />
+      <path d="M 200 470 V 650" stroke={RED_D} strokeWidth={4} opacity={0.7} />
+      {/* emblem: a gold chevron */}
+      <path d="M 150 540 L 200 486 L 250 540 L 250 566 L 200 512 L 150 566 Z" fill="#e0b040" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+      <path d="M 104 566 Q 200 584 296 566" stroke={LEATHER} strokeWidth={13} fill="none" />
+      <rect x={186} y={566} width={28} height={22} rx={3} fill="none" stroke="#c8a040" strokeWidth={4} />
+      {/* scabbard */}
+      {weapon !== "sword" && <path d="M 116 576 L 92 690" stroke={LEATHER} strokeWidth={14} strokeLinecap="round" />}
+      {/* mail collar (coif) */}
+      <path d="M 128 420 C 140 390 170 380 200 380 C 230 380 260 390 272 420 C 250 436 226 432 200 444 C 174 432 150 436 128 420 Z" fill={`url(#${pid})`} stroke={INK} strokeWidth={5} />
+      {weapon === "sword" && (
+        <g>
+          {/* round shield on the left arm */}
+          <circle cx={92} cy={560} r={92} fill={RED} stroke={INK} strokeWidth={6} />
+          <circle cx={92} cy={560} r={78} fill="none" stroke={RED_D} strokeWidth={8} />
+          <circle cx={92} cy={560} r={22} fill={STEEL} stroke={INK} strokeWidth={4} />
+          {[0, 1, 2, 3, 4, 5].map((i) => { const a = i * Math.PI / 3; return <circle key={i} cx={92 + Math.cos(a) * 64} cy={560 + Math.sin(a) * 64} r={4} fill={STEEL_D} />; })}
+        </g>
+      )}
+      {weapon !== "sword" && <MailArm sx={112} ex={lx} ey={ley} hx={lhx} hy={lhy} pid={pid} />}
+      {weapon === "bow" && (
+        <g>
+          <path d="M 10 300 Q -40 470 10 640" stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" />
+          <path d="M 10 300 Q -40 470 10 640" stroke="#7a4e28" strokeWidth={8} fill="none" strokeLinecap="round" />
+          <path d={`M 10 300 L ${rhx} ${rhy} L 10 640`} stroke="#e8e0c8" strokeWidth={2.5} fill="none" />
+          <path d={`M ${rhx + 10} ${rhy} L -50 470`} stroke="#8a6238" strokeWidth={5} />
+          <path d="M -50 470 l 18 -8 v 16 Z" fill={STEEL} stroke={INK} strokeWidth={2} />
+          <path d={`M ${rhx + 4} ${rhy - 6} l 18 -8 m -18 14 l 18 8`} stroke="#e8e0c8" strokeWidth={4} />
+        </g>
+      )}
+      {weapon === "ladder" && (
+        <g>
+          <path d="M 60 120 L 120 700 M 300 120 L 280 700" stroke={INK} strokeWidth={18} strokeLinecap="round" />
+          <path d="M 60 120 L 120 700 M 300 120 L 280 700" stroke="#a07040" strokeWidth={11} strokeLinecap="round" />
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => <path key={i} d={`M ${64 + i * 8} ${160 + i * 80} L ${298 - i * 2.4} ${160 + i * 80}`} stroke="#a07040" strokeWidth={9} />)}
+        </g>
+      )}
+      <MailArm sx={288} ex={rx} ey={rey} hx={rhx} hy={rhy} pid={pid} />
+      {weapon === "sword" && (
+        <g transform={`rotate(${-20 + swing * 70} ${rhx} ${rhy})`}>
+          <path d={`M ${rhx - 5} ${rhy - 18} L ${rhx - 5} ${rhy - 230} L ${rhx} ${rhy - 256} L ${rhx + 5} ${rhy - 230} L ${rhx + 5} ${rhy - 18} Z`} fill="#d8dee6" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+          <path d={`M ${rhx} ${rhy - 24} V ${rhy - 236}`} stroke="#9aa2ac" strokeWidth={2} />
+          <path d={`M ${rhx - 34} ${rhy - 18} H ${rhx + 34}`} stroke={INK} strokeWidth={12} strokeLinecap="round" />
+          <path d={`M ${rhx - 32} ${rhy - 18} H ${rhx + 32}`} stroke="#c8a040" strokeWidth={7} strokeLinecap="round" />
+          <circle cx={rhx} cy={rhy + 22} r={9} fill="#c8a040" stroke={INK} strokeWidth={3} />
+        </g>
+      )}
+      {weapon === "torch" && (
+        <g>
+          <path d={`M ${rhx} ${rhy + 20} L ${rhx + 8} ${rhy - 90}`} stroke={INK} strokeWidth={16} strokeLinecap="round" />
+          <path d={`M ${rhx} ${rhy + 20} L ${rhx + 8} ${rhy - 90}`} stroke="#6a4424" strokeWidth={10} strokeLinecap="round" />
+          <path d={`M ${rhx + 8} ${rhy - 84} h 0`} stroke="#3a2a1a" strokeWidth={22} strokeLinecap="round" />
+          <Flame x={rhx + 8} y={rhy - 94} s={1.1} t={t} seed={seed} />
+        </g>
+      )}
+      {/* head: face inside the mail coif, steel nasal helmet */}
+      <path d="M 120 300 C 112 200 150 150 200 150 C 250 150 288 200 280 300 C 282 360 260 404 200 410 C 140 404 118 360 120 300 Z" fill={`url(#${pid})`} stroke={INK} strokeWidth={LINE} />
+      <path d="M 146 250 C 150 220 172 206 200 206 C 228 206 250 220 254 250 C 258 320 246 370 200 380 C 154 370 142 320 146 250 Z" fill={skin} stroke={INK} strokeWidth={4.5} />
+      <path d="M 158 334 C 170 352 186 356 200 352 C 214 356 230 352 242 334" stroke="#4a2e1a" strokeWidth={9} fill="none" strokeLinecap="round" />
+      <Brow color="#2a1a10" y={258} dx={30} w={8} tilt={10} len={18} arch={-2} />
+      <Eyes open={open} px={0} iris="#3a2a1a" y={280} dx={30} rx={11} />
+      {mood === "shout" ? <ellipse cx={200} cy={346} rx={16} ry={14} fill="#4a1914" stroke={INK} strokeWidth={3.5} /> : <path d="M 184 346 Q 200 342 216 346" stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />}
+      {/* helmet */}
+      <path d="M 132 232 C 132 150 168 112 200 104 C 232 112 268 150 268 232 Z" fill={STEEL} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+      <path d="M 200 104 V 232" stroke={STEEL_D} strokeWidth={4} />
+      <path d="M 150 160 C 160 132 180 118 198 112" stroke="#e4e8ee" strokeWidth={6} fill="none" strokeLinecap="round" />
+      <path d="M 126 226 H 274 V 246 H 126 Z" fill={STEEL_D} stroke={INK} strokeWidth={4} />
+      <path d="M 192 244 h 16 v 60 l -8 8 l -8 -8 Z" fill={STEEL} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    </svg>
+  );
+};
+
+/** flickering flame, base at (x, y) */
+export const Flame: React.FC<{ x: number; y: number; s: number; t: number; seed?: number }> = ({ x, y, s, t, seed = 0 }) => {
+  const f = (k: number) => Math.sin(t * (11 + k) + seed * 1.7 + k) * 0.5 + 0.5;
+  const h = 70 + 18 * f(1), w = 26 + 6 * f(2), lean = 10 * (f(3) - 0.5);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d={`M ${-w} 0 Q ${-w - 4} ${-h * 0.5} ${lean} ${-h} Q ${w + 4} ${-h * 0.5} ${w} 0 Q 0 ${12} ${-w} 0 Z`} fill="#ff7a1a" stroke={INK} strokeWidth={3} />
+      <path d={`M ${-w * 0.6} 0 Q ${-w * 0.6} ${-h * 0.4} ${lean * 0.7} ${-h * 0.7} Q ${w * 0.6} ${-h * 0.4} ${w * 0.6} 0 Z`} fill="#ffc83a" />
+      <path d={`M ${-w * 0.25} 0 Q ${-w * 0.3} ${-h * 0.2} ${lean * 0.4} ${-h * 0.4} Q ${w * 0.3} ${-h * 0.2} ${w * 0.25} 0 Z`} fill="#fff2b0" />
     </g>
   );
 };
