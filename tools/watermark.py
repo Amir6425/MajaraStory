@@ -9,8 +9,8 @@ bs = list(range(1, 200, 15))  # majara: 5 s on, 10 s off (fades 0.5 s)
 def g(i, slots): return f"[{i}:v]format=rgba,geq=r='r(X\\,Y)':g='g(X\\,Y)':b='b(X\\,Y)':a='alpha(X\\,Y)*({F(slots)})'[w{i}]"
 if brand == 'kourosh':
     m, k = list(range(1, 200, 20)), list(range(11, 200, 20))
-    fc = ';'.join([g(1, m), g(2, k), "[0:v][w1]overlay=64:250:shortest=1[v1]", "[v1][w2]overlay=64:253:shortest=1,format=yuv420p[v]"])
-    ins = ['-loop', '1', '-framerate', '30', '-i', 'public/watermark/MajaraStory-watermark-strong.png', '-loop', '1', '-framerate', '30', '-i', 'public/watermark/Kourosh-watermark-small.png']
+    fc = ';'.join([g(1, m), g(2, k), "[0:v][w1]overlay=64:186:shortest=1[v1]", "[v1][w2]overlay=64:165:shortest=1,format=yuv420p[v]"])
+    ins = ['-loop', '1', '-framerate', '30', '-i', 'public/watermark/MajaraStory-watermark-strong-small.png', '-loop', '1', '-framerate', '30', '-i', 'public/watermark/Kourosh-watermark-small.png']
 elif brand == 'raze':  # YouTube: Raze.Dastan 5 s, empty 5 s, repeat; no Hamdel
     bs = list(range(1, 121, 10))
     fc = ';'.join([g(1, bs), f"[0:v][w1]overlay={B[1]}:{B[2]}:shortest=1,format=yuv420p[v]"])
