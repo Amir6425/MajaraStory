@@ -1,9 +1,9 @@
-# usage: python3 tools/watermark.py in.mp4 out.mp4 brand(raze|majara)
+# usage: python3 tools/watermark.py in.mp4 out.mp4 brand(raze|majara|ztd)
 # Run from the repo root. majara = Instagram (MajaraStory, bottom-left 70,250). raze = Persian YouTube (Raze.Dastan, 48,150, 5 s on / 5 s off, first 2 min).
 import sys, subprocess
 src, dst, brand = sys.argv[1:4]
 def F(slots): return '+'.join(f"clip(min((T-{k})*2\\,({k}+5-T)*2)\\,0\\,1)" for k in slots)
-B = {'raze': ('brand/raze-dastan-watermark/raze-wm-58.png', 48, 150), 'majara': ('public/watermark/MajaraStory-watermark.png', 70, 250)}[brand]
+B = {'raze': ('brand/raze-dastan-watermark/raze-wm-58.png', 48, 150), 'majara': ('public/watermark/MajaraStory-watermark.png', 70, 250), 'ztd': ('public/watermark/ZeroToDone-watermark.png', 44, 84)}[brand]
 bs = list(range(1, 200, 15))  # majara: 5 s on, 10 s off (fades 0.5 s)
 def g(i, slots): return f"[{i}:v]format=rgba,geq=r='r(X\\,Y)':g='g(X\\,Y)':b='b(X\\,Y)':a='alpha(X\\,Y)*({F(slots)})'[w{i}]"
 if brand == 'raze':  # YouTube: Raze.Dastan 5 s, empty 5 s, repeat; no Hamdel
