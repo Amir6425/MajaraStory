@@ -3,157 +3,166 @@ import { AbsoluteFill, Audio, Easing, Img, interpolate, staticFile, useCurrentFr
 import { Txt } from "../v17/Video";
 import { FONT_NUM } from "../fonts";
 
-// Kourosh Rug end card (sponsored ending, joined after the carpet video). Narration public/kourosh/address.mp3 (Peyman):
-//   0.08 «تابلو فرش کوروش.»  2.16 «بازارِ مُبلِ دِلاوَران.»  4.40 «مابِینِ چَهارراهِ آزادِگان و تَکاوَران.»
-//   7.76 «پِلاکِ سیصَد و سه، و سیصَد و یِک.» (ends 10.64)
-// Beats: the logo blooms on a carpet field → a stylised map of Tehran, the camera flies east to Tehranpars → the street
-// map: Delavaran street with the Azadegan and Takavaran crossroads, the block between them lights up → the pin drops on
-// the shop, its storefront and the address card. The map is a drawing, not a survey: streets are schematic.
+// Kourosh Rug end card (sponsored ending, joined after the carpet video). Narration public/kourosh/address.mp3 (Peyman,
+// lines 3–4 re-recorded and spliced): 0.08 «تابلو فرش کوروش.»  2.16 «بازارِ مُبلِ دِلاوَران.»
+//   4.40 «بِینِ چَهارراهِ آزادِگان و تَکاوَران.»  7.51 «پِلاکِ سیصَد و سه، و سیصَد و یِک.» (ends 10.48)
+// Beats: a rug gallery with the gold logo → a map card (not full screen) slides in over the gallery, showing the real
+// district → it zooms to the two crossroads and the block between them lights up → the pin drops, the shop card pops.
+// Map geometry is from OpenStreetMap (© OpenStreetMap contributors), in metres from the Azadegan crossroad
+// (51.5070 E, 35.7461 N): Delavaran / Shahid Shadmani Blvd runs E–W with a slight tilt, Takavaran Blvd N–S (NNE),
+// Iran University of Science and Technology just south-west, Resalat expressway to the south, Bagheri highway east.
 const FPS = 30;
-export const KOUROSH_END_FRAMES = Math.round(11.9 * FPS);
+export const KOUROSH_END_FRAMES = Math.round(11.8 * FPS);
 const INK = "#1d1512";
 const GOLD = "#e8c460";
 const ease = Easing.bezier(0.45, 0, 0.25, 1);
 const lerp = (t: number, a: number, b: number, v0: number, v1: number) => interpolate(t, [a, b], [v0, v1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
 const pop = (t: number, a: number, d = 0.4) => interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.back(1.7)) });
 const fade = (t: number, a: number, d = 0.3) => interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-const L1 = 2.1, L2 = 4.34, L3 = 7.7;
+const L1 = 2.1, L2 = 4.34, L3 = 7.45;
+const rr = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-// a carpet field: medallion lattice in deep red and indigo
-const CarpetField: React.FC<{ t: number }> = ({ t }) => (
-  <g>
-    <rect width={1080} height={1920} fill="#5a0c16" />
-    {Array.from({ length: 9 }, (_, r) => Array.from({ length: 6 }, (_, i) => {
-      const x = 90 + i * 180 + (r % 2) * 90, y = 100 + r * 220;
-      return <g key={`${r}-${i}`} transform={`translate(${x} ${y})`} opacity={0.5}>
-        <path d="M 0 -80 L 60 0 L 0 80 L -60 0 Z" fill="#7a1a26" stroke="#9a2a34" strokeWidth={3} />
-        <path d="M 0 -40 L 30 0 L 0 40 L -30 0 Z" fill="#2a2a5a" />
-        <circle r={8} fill={GOLD} opacity={0.6 + 0.3 * Math.sin(t * 2 + r + i)} />
-      </g>;
-    }))}
-    {/* borders */}
-    {[[0, 0, 1080, 60], [0, 1860, 1080, 60], [0, 0, 60, 1920], [1020, 0, 60, 1920]].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} fill="#1e2350" />)}
-    <rect x={60} y={60} width={960} height={1800} fill="none" stroke={GOLD} strokeWidth={6} />
-    <rect x={78} y={78} width={924} height={1764} fill="none" stroke={GOLD} strokeWidth={2} opacity={0.6} />
+// ---------- the gallery behind everything ----------
+const Tableau: React.FC<{ x: number; y: number; w: number; h: number; c: string; c2: string; i: number }> = ({ x, y, w, h, c, c2, i }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-w / 2 - 22} y={-h / 2 - 22} width={w + 44} height={h + 44} fill="#6a4a1e" stroke="#c9a24a" strokeWidth={6} />
+    <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={c} />
+    <rect x={-w / 2 + 16} y={-h / 2 + 16} width={w - 32} height={h - 32} fill="none" stroke={c2} strokeWidth={10} />
+    <rect x={-w / 2 + 34} y={-h / 2 + 34} width={w - 68} height={h - 68} fill="none" stroke={GOLD} strokeWidth={3} />
+    <path d={`M 0 ${-h * 0.32} L ${w * 0.26} 0 L 0 ${h * 0.32} L ${-w * 0.26} 0 Z`} fill={c2} stroke={GOLD} strokeWidth={4} />
+    <circle r={w * 0.08} fill={GOLD} opacity={0.85} />
+    {[-1, 1].map((sx) => [-1, 1].map((sy) => <path key={`${sx}${sy}`} d={`M ${sx * (w / 2 - 34)} ${sy * (h / 2 - 34)} l ${-sx * w * 0.16} 0 l ${sx * w * 0.16} ${-sy * w * 0.16} Z`} fill={c2} opacity={0.9} />))}
+    {i % 2 === 0 && <path d={`M ${-w * 0.3} ${h * 0.4} q ${w * 0.3} -30 ${w * 0.6} 0`} stroke={GOLD} strokeWidth={3} fill="none" opacity={0.7} />}
   </g>
 );
 
-// stylised Tehran by night (navigation-app look): the Alborz in silhouette, glowing highways, the city's lights, Milad
-// tower lit; a gold route draws itself from the centre east to Tehranpars.
-const rr = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-const TehranMap: React.FC<{ t: number; route: number }> = ({ t, route }) => {
-  const hw: [number, number, number, number][] = [[-1300, 250, 2400, 300], [-1300, 900, 2400, 860], [-1300, 1500, 2400, 1560]];
-  const RT = "M -520 760 C -200 760 100 880 500 880 S 1200 820 1500 760 S 1700 720 1800 700";
+const Gallery: React.FC<{ t: number }> = ({ t }) => (
+  <g>
+    <defs>
+      <linearGradient id="kgwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a1a14" /><stop offset="1" stopColor="#5a2a1c" /></linearGradient>
+      <linearGradient id="kgfloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a2e1a" /><stop offset="1" stopColor="#24140a" /></linearGradient>
+      <radialGradient id="kgspot" cx="0.5" cy="0" r="1"><stop offset="0" stopColor="#ffe2a8" stopOpacity={0.55} /><stop offset="1" stopColor="#ffe2a8" stopOpacity={0} /></radialGradient>
+    </defs>
+    <rect width={1080} height={1920} fill="url(#kgwall)" />
+    {/* damask-like wall pattern */}
+    {Array.from({ length: 12 }, (_, r) => Array.from({ length: 7 }, (_, i) => <path key={`${r}-${i}`} d="M 0 -26 C 14 -10 14 10 0 26 C -14 10 -14 -10 0 -26 Z" transform={`translate(${i * 170 + (r % 2) * 85} ${r * 130 + 40})`} fill="#6a3424" opacity={0.35} />))}
+    {/* wainscot and floor */}
+    <rect x={0} y={1500} width={1080} height={60} fill="#2a140c" />
+    <rect x={0} y={1560} width={1080} height={360} fill="url(#kgfloor)" />
+    {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${i * 135 - 300} 1920 L ${540 + (i - 4) * 40} 1560`} stroke="#1a0c06" strokeWidth={3} opacity={0.5} />)}
+    {/* a rug on the floor */}
+    <path d="M 160 1880 L 920 1880 L 820 1640 L 260 1640 Z" fill="#7a1420" stroke={GOLD} strokeWidth={5} />
+    <path d="M 220 1850 L 860 1850 L 790 1670 L 290 1670 Z" fill="none" stroke="#1e2350" strokeWidth={14} />
+    <path d="M 540 1690 L 640 1760 L 540 1830 L 440 1760 Z" fill="#1e2350" stroke={GOLD} strokeWidth={4} />
+    {/* tableaux on the wall, each under a spotlight */}
+    {[[190, 1080, 250, 330, "#8a1626", "#1e2350"], [540, 1060, 300, 380, "#1e2a5a", "#9a1c2c"], [890, 1080, 250, 330, "#7a5a2a", "#3a1a40"]].map(([x, y, w, h, c, c2], i) => (
+      <g key={i}>
+        <ellipse cx={x as number} cy={(y as number) - (h as number) / 2} rx={(w as number) * 0.9} ry={(h as number) * 1.1} fill="url(#kgspot)" opacity={0.7 + 0.1 * Math.sin(t * 2 + i)} />
+        <Tableau x={x as number} y={y as number} w={w as number} h={h as number} c={c as string} c2={c2 as string} i={i} />
+        <path d={`M ${(x as number) - 30} ${(y as number) - (h as number) / 2 - 60} h 60 l -10 14 h -40 Z`} fill="#2a1a10" stroke="#c9a24a" strokeWidth={2} />
+      </g>
+    ))}
+  </g>
+);
+
+// ---------- the map card ----------
+type V = [number, number];
+const SHAD: V[] = [[-2400, 330], [-561, 100], [-8, 13], [341, -29], [912, -115], [2600, -360]]; // Delavaran / Shadmani Blvd
+const TAKA: V[] = [[255, -1500], [298, -389], [330, -35], [470, 999], [560, 1900]]; // Takavaran Blvd
+const AZAD: V[] = [[-40, -620], [0, 0], [26, 820]]; // Azadegan street
+const RESA: V[] = [[-2400, -1190], [-300, -1350], [1021, -1488], [1870, -1621], [2800, -1800]]; // Resalat expressway
+const BAGH: V[] = [[951, -2200], [951, -1532], [1500, -500], [2100, 900], [2683, 2275]]; // Bagheri highway
+const UNI: V[] = [[-430, -150], [-60, -110], [-40, -620], [-480, -660]]; // IUST campus (approx. outline)
+const shadAt = (x: number) => { for (let i = 0; i < SHAD.length - 1; i++) { const [x0, y0] = SHAD[i], [x1, y1] = SHAD[i + 1]; if (x >= x0 && x <= x1) return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0); } return 0; };
+
+// panel geometry
+const PX = 60, PY = 470, PW = 960, PH = 940;
+const MapCard: React.FC<{ t: number; cx: number; cy: number; sc: number; seg: number; pinK: number; showLabels: number; zoomLabels: number }> = ({ t, cx, cy, sc, seg, pinK, showLabels, zoomLabels }) => {
+  const P = ([x, y]: V): V => [PX + PW / 2 + (x - cx) * sc, PY + PH / 2 - (y - cy) * sc];
+  const line = (pts: V[]) => "M " + pts.map((p) => P(p).map((v) => v.toFixed(1)).join(" ")).join(" L ");
+  const W = (m: number, min: number) => Math.max(min, m * sc);
+  // residential grid, aligned with Shadmani's tilt, skipping the campus
+  const ang = Math.atan2(-115 - 100, 912 + 561);
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const rot = ([u, v]: V): V => [u * ca - v * sa, u * sa + v * ca];
+  const minor: V[][] = [];
+  for (let k = -16; k <= 16; k++) {
+    if (k === 0) continue;
+    const v = k * 115;
+    for (let s = -14; s < 14; s++) { if (rr(k * 50 + s) < 0.2) continue; const a = rot([s * 140, v]), b = rot([(s + 1) * 140, v]); if (a[0] < -20 && a[0] > -500 && a[1] < -100 && a[1] > -680) continue; minor.push([a, b]); }
+  }
+  for (let k = -14; k <= 16; k++) {
+    const u = k * 140 + 60;
+    for (let s = -16; s < 16; s++) { if (rr(k * 77 + s + 9) < 0.25) continue; const a = rot([u, s * 115]), b = rot([u, (s + 1) * 115]); if (a[0] < -20 && a[0] > -500 && a[1] < -100 && a[1] > -680) continue; minor.push([a, b]); }
+  }
+  const parks: V[][] = [[[600, 420], [760, 400], [780, 560], [620, 580]], [[-900, -300], [-760, -320], [-740, -180], [-880, -160]], [[1250, 200], [1420, 180], [1440, 330], [1270, 350]]];
+  const mid = (pts: V[], x: number): V => [x, pts === SHAD ? shadAt(x) : 0];
+  const label = (txt: string, at: V, s: number, rotDeg = 0, col = "#4a4038", o = 1) => { const [x, y] = P(at); return <g transform={`translate(${x} ${y}) rotate(${rotDeg})`} opacity={o}><Txt x={0} y={s * 0.35} s={s} fill={col} stroke="#fbf8f2" sw={8}>{txt}</Txt></g>; };
+  const segX = 0 + 330 * seg;
+  const pin = P([165, shadAt(165)]);
+  const shadRot = (-ang * 180) / Math.PI;
   return (
     <g>
       <defs>
-        <filter id="keglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" /></filter>
-        <linearGradient id="kemtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a3456" /><stop offset="1" stopColor="#121830" /></linearGradient>
+        <clipPath id="kmclip"><rect x={PX} y={PY} width={PW} height={PH} rx={36} /></clipPath>
+        <filter id="kmshadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx={0} dy={18} stdDeviation={22} floodColor="#000" floodOpacity={0.55} /></filter>
+        <filter id="kmglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={8} /></filter>
       </defs>
-      <rect x={-2400} y={-2400} width={7000} height={7000} fill="#0b1020" />
-      {/* the Alborz */}
-      <path d="M -1400 -160 L -1100 -420 L -880 -280 L -560 -560 L -260 -330 L 60 -600 L 380 -360 L 720 -640 L 1040 -380 L 1360 -620 L 1680 -340 L 2000 -560 L 2500 -260 L 2500 -60 L -1400 -60 Z" fill="url(#kemtn)" stroke="#3a4670" strokeWidth={4} />
-      {[[-560, -560], [60, -600], [720, -640], [1360, -620], [2000, -560]].map(([x, y], i) => <path key={i} d={`M ${x} ${y} l -70 80 q 30 -14 70 0 q 40 -14 70 0 Z`} fill="#dfe6f4" opacity={0.85} />)}
-      {/* city blocks as faint tiles and thousands of lights */}
-      {Array.from({ length: 15 }, (_, r) => Array.from({ length: 24 }, (_, i) => <rect key={`${r}-${i}`} x={-1250 + i * 150} y={-20 + r * 150} width={132} height={132} rx={10} fill={(r * 7 + i * 3) % 13 === 0 ? "#14301e" : "#151b30"} />))}
-      {Array.from({ length: 900 }, (_, i) => <circle key={`l${i}`} cx={-1250 + rr(i) * 3600} cy={-20 + rr(i + 999) * 2200} r={2 + rr(i + 7) * 3} fill={rr(i + 3) > 0.7 ? "#ffd27a" : "#9fb8ff"} opacity={0.35 + 0.4 * Math.abs(Math.sin(t * 2 + i))} />)}
-      {/* highways, glowing */}
-      {hw.map(([x1, y1, x2, y2], i) => <g key={`h${i}`}><path d={`M ${x1} ${y1} L ${x2} ${y2}`} stroke="#ff9a3a" strokeWidth={34} filter="url(#keglow)" opacity={0.6} /><path d={`M ${x1} ${y1} L ${x2} ${y2}`} stroke="#ffb860" strokeWidth={12} /></g>)}
-      {[-700, 0, 700, 1500].map((x, i) => <g key={`v${i}`}><path d={`M ${x} -60 L ${x + (i % 2 ? 80 : -50)} 2200`} stroke="#ff9a3a" strokeWidth={30} filter="url(#keglow)" opacity={0.5} /><path d={`M ${x} -60 L ${x + (i % 2 ? 80 : -50)} 2200`} stroke="#ffb860" strokeWidth={10} /></g>)}
-      {/* Milad tower */}
-      <g transform="translate(-520 640)">
-        <circle cx={0} cy={-230} r={90} fill="#7ab8ff" opacity={0.25} filter="url(#keglow)" />
-        <path d="M -12 0 L -5 -260 L 5 -260 L 12 0 Z" fill="#9ac8ff" /><ellipse cx={0} cy={-224} rx={40} ry={24} fill="#cfe4ff" stroke="#5a8acc" strokeWidth={3} /><path d="M 0 -260 V -340" stroke="#cfe4ff" strokeWidth={5} /><circle cx={0} cy={-344} r={6} fill="#ff4a4a" opacity={0.5 + 0.5 * Math.sin(t * 6)} />
+      <rect x={PX} y={PY} width={PW} height={PH} rx={36} fill="#f3efe6" filter="url(#kmshadow)" />
+      <g clipPath="url(#kmclip)">
+        <rect x={PX} y={PY} width={PW} height={PH} fill="#f3efe6" />
+        {/* buildings: faint block fill between minor streets */}
+        {minor.map(([a, b], i) => <path key={`m${i}`} d={line([a, b])} stroke="#ffffff" strokeWidth={W(9, 2)} strokeLinecap="round" />)}
+        {parks.map((p, i) => <path key={`p${i}`} d={line(p) + " Z"} fill="#cfe6bf" stroke="#b5d4a2" strokeWidth={2} />)}
+        {/* the campus */}
+        <path d={line(UNI) + " Z"} fill="#e6dccd" stroke="#cdbfa8" strokeWidth={3} />
+        {Array.from({ length: 6 }, (_, i) => { const x = -400 + (i % 3) * 110, y = -260 - Math.floor(i / 3) * 200; return <path key={`u${i}`} d={line([[x, y], [x + 70, y], [x + 70, y - 90], [x, y - 90]]) + " Z"} fill="#d8cbb5" />; })}
+        <path d={line([[-330, -400], [-200, -390], [-190, -500], [-320, -510]]) + " Z"} fill="#cfe6bf" />
+        {/* major roads: casing then fill */}
+        {[[RESA, 46, "#f2a24a", "#d8862e"], [BAGH, 46, "#f2a24a", "#d8862e"], [SHAD, 40, "#ffd86a", "#e0b440"], [TAKA, 30, "#ffe48a", "#e0b440"], [AZAD, 20, "#fff1b8", "#d8bf70"]].map(([pts, w, f, c], i) => (
+          <g key={`r${i}`}>
+            <path d={line(pts as V[])} stroke={c as string} strokeWidth={W((w as number) + 8, 6)} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={line(pts as V[])} stroke={f as string} strokeWidth={W(w as number, 4)} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        ))}
+        {/* Shadmani is a dual carriageway: median line */}
+        <path d={line(SHAD)} stroke="#e0b440" strokeWidth={W(2, 1.2)} fill="none" />
+        {/* the block between the two crossroads */}
+        {seg > 0 && <g>
+          <path d={line([mid(SHAD, 0), mid(SHAD, Math.min(segX, 341) * 0.5), mid(SHAD, segX)])} stroke="#e0242c" strokeWidth={W(40, 10) * 1.4} fill="none" strokeLinecap="round" filter="url(#kmglow)" opacity={0.6} />
+          <path d={line([mid(SHAD, 0), mid(SHAD, segX)])} stroke="#e0242c" strokeWidth={W(30, 8)} fill="none" strokeLinecap="round" />
+        </g>}
+        {[[0, 13], [330, shadAt(330)]].map(([x, y], i) => { const [sx, sy] = P([x, y]); const ph = (t * 1.2 + i * 0.5) % 1; return <g key={`x${i}`} opacity={zoomLabels}><circle cx={sx} cy={sy} r={26} fill="#fff" stroke="#e0242c" strokeWidth={7} /><circle cx={sx} cy={sy} r={26 + 34 * ph} fill="none" stroke="#e0242c" strokeWidth={4} opacity={1 - ph} /></g>; })}
+        {/* labels (wide view) */}
+        <g opacity={showLabels}>
+          {label("بزرگراه رسالت", [-700, -1300], 30, 6, "#8a5a20")}
+          {label("بزرگراه باقری", [1500, -500], 30, -63, "#8a5a20")}
+          {label("دانشگاه علم و صنعت", [-260, -520], 28, 0, "#6a5a48")}
+          {label("بلوار تکاوران", [420, 650], 28, -82, "#7a6a3a")}
+        </g>
+        {label("بلوار دلاوران (شادمانی)", [-420, 170], 34 * (1 - zoomLabels) + 0.01, shadRot, "#5a3a10", 1 - zoomLabels)}
+        {/* labels (zoomed) */}
+        <g opacity={zoomLabels}>
+          {label("چهارراه آزادگان", [-10, -95], 36, 0, "#2a2420")}
+          {label("چهارراه تکاوران", [345, -130], 36, 0, "#2a2420")}
+          {label("بلوار دلاوران", [-170, 50], 34, shadRot, "#5a3a10")}
+        </g>
+        {/* compass and scale bar */}
+        <g transform={`translate(${PX + PW - 70} ${PY + 70})`}><circle r={34} fill="#fff" stroke="#cdbfa8" strokeWidth={3} /><path d="M 0 -24 L 10 6 L 0 0 L -10 6 Z" fill="#e0242c" /><text x={0} y={24} textAnchor="middle" fontSize={18} fontFamily="sans-serif" fill="#4a4038">N</text></g>
+        <g transform={`translate(${PX + 50} ${PY + 60})`}><path d={`M 0 0 h ${200 * sc} M 0 -8 v 16 M ${200 * sc} -8 v 16`} stroke="#4a4038" strokeWidth={4} /><Txt x={100 * sc} y={-16} s={22} fill="#4a4038">۲۰۰ متر</Txt></g>
+        <text x={PX + PW - 20} y={PY + PH - 16} textAnchor="end" fontSize={15} fontFamily="sans-serif" fill="#8a8070">© OpenStreetMap</text>
       </g>
-      <Txt x={-520} y={720} s={46} fill="#cfe4ff" stroke="#0b1020" sw={10}>برج میلاد</Txt>
-      <Txt x={300} y={560} s={84} fill="#ffffff" o={0.5} stroke="#0b1020" sw={12}>تهران</Txt>
-      {/* the gold route */}
-      <path d={RT} stroke="#ffcc33" strokeWidth={40} fill="none" filter="url(#keglow)" opacity={0.7} strokeDasharray="4000" strokeDashoffset={4000 * (1 - route)} strokeLinecap="round" />
-      <path d={RT} stroke="#ffe48a" strokeWidth={16} fill="none" strokeDasharray="4000" strokeDashoffset={4000 * (1 - route)} strokeLinecap="round" />
-      {/* Tehranpars */}
-      <circle cx={1800} cy={700} r={170 + 40 * ((t * 1.2) % 1)} fill="none" stroke="#ffcc33" strokeWidth={6} opacity={route > 0.95 ? 1 - ((t * 1.2) % 1) : 0} />
-      <circle cx={1800} cy={700} r={20} fill="#ffcc33" opacity={route > 0.95 ? 1 : 0} />
-      <Txt x={1800} y={600} s={64} fill="#ffe48a" stroke="#0b1020" sw={12}>تهرانپارس</Txt>
-    </g>
-  );
-};
-
-// the street at night in a tilted 3D view: Delavaran street glows gold across the frame, the two crossroads, lit
-// furniture shops and buildings extruded in perspective; the block between the crossroads lights up.
-const VY0 = 360, VY1 = 1920;
-const P = (x: number, y: number): [number, number] => [540 + (x - 540) * (0.5 + 0.5 * y), VY0 + (VY1 - VY0) * y];
-const quad = (pts: [number, number][]) => `M ${pts.map((q) => q.join(" ")).join(" L ")} Z`;
-const XS = [-520, -40, 200, 880, 1120, 1600], YS = [0.0, 0.17, 0.38, 0.52, 0.74, 1.05];
-const StreetMap: React.FC<{ t: number; seg: number }> = ({ t, seg }) => {
-  // eslint-disable-next-line
-  const blocks: { x0: number; x1: number; y0: number; y1: number; h: number; k: number; shop: boolean }[] = [];
-  for (let r = 0; r < YS.length - 1; r++) for (let c = 0; c < XS.length - 1; c++) {
-    if (r === 2) continue; // Delavaran street
-    const pad = 26, y0 = YS[r] + 0.012, y1 = YS[r + 1] - 0.012;
-    const n = 2;
-    for (let k = 0; k < n; k++) {
-      const xa = XS[c] + pad + ((XS[c + 1] - XS[c] - 2 * pad) * k) / n + 6, xb = XS[c] + pad + ((XS[c + 1] - XS[c] - 2 * pad) * (k + 1)) / n - 6;
-      blocks.push({ x0: xa, x1: xb, y0, y1, h: 16 + rr(r * 31 + c * 7 + k) * 44, k: r * 100 + c * 10 + k, shop: r === 1 || r === 3 });
-    }
-  }
-  blocks.sort((a, b) => a.y1 - b.y1);
-  const road = (pts: [number, number][], w: number, c: string) => <path d={quad(pts)} fill={c} />;
-  return (
-    <g>
-      <defs><filter id="keglow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
-        <linearGradient id="kesky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#05070f" /><stop offset="1" stopColor="#141a30" /></linearGradient></defs>
-      <rect x={-200} y={-200} width={1480} height={2400} fill="#141a30" />
-      <rect x={-200} y={-200} width={1480} height={VY0 + 200} fill="url(#kesky)" />
-      {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={rr(i) * 1080} cy={rr(i + 50) * (VY0 - 40)} r={1.5 + rr(i + 4) * 2} fill="#fff" opacity={0.3 + 0.4 * Math.abs(Math.sin(t + i))} />)}
-      {/* cross streets */}
-      {XS.slice(1, -1).map((x, i) => { const w = x === 200 || x === 880 ? 44 : 28; return <g key={i}>{road([P(x - w, 0), P(x + w, 0), P(x + w, 1.05), P(x - w, 1.05)], w, "#0c101e")}<path d={`M ${P(x, 0).join(" ")} L ${P(x, 1.05).join(" ")}`} stroke="#3a4466" strokeWidth={3} strokeDasharray="20 24" /></g>; })}
-      {/* side streets */}
-      {[0.17, 0.74].map((y, i) => road([P(-600, y - 0.012), P(1700, y - 0.012), P(1700, y + 0.012), P(-600, y + 0.012)], 0, "#0c101e"))}
-      {/* Delavaran street, glowing */}
-      {road([P(-600, 0.385), P(1700, 0.385), P(1700, 0.515), P(-600, 0.515)], 0, "#0e1324")}
-      <path d={`M ${P(-600, 0.385).join(" ")} L ${P(1700, 0.385).join(" ")} M ${P(-600, 0.515).join(" ")} L ${P(1700, 0.515).join(" ")}`} stroke="#5a6690" strokeWidth={4} />
-      <path d={`M ${P(-600, 0.45).join(" ")} L ${P(1700, 0.45).join(" ")}`} stroke="#e8c460" strokeWidth={26} filter="url(#keglow2)" opacity={0.55} />
-      <path d={`M ${P(-600, 0.45).join(" ")} L ${P(1700, 0.45).join(" ")}`} stroke="#e8c460" strokeWidth={5} strokeDasharray="34 26" />
-      {/* the block between the crossroads */}
-      {seg > 0 && <g>
-        <path d={`M ${P(200, 0.45).join(" ")} L ${P(200 + 680 * seg, 0.45).join(" ")}`} stroke="#ff3a3a" strokeWidth={40} filter="url(#keglow2)" opacity={0.7} strokeLinecap="round" />
-        <path d={`M ${P(200, 0.45).join(" ")} L ${P(200 + 680 * seg, 0.45).join(" ")}`} stroke="#ff5a5a" strokeWidth={14} strokeLinecap="round" />
+      <rect x={PX} y={PY} width={PW} height={PH} rx={36} fill="none" stroke={GOLD} strokeWidth={6} />
+      {/* the pin */}
+      {pinK > 0 && <g transform={`translate(${pin[0]} ${pin[1] - (1 - pinK) * 260})`}>
+        <ellipse cx={0} cy={6} rx={34 * pinK} ry={10 * pinK} fill="#000" opacity={0.3} />
+        <circle cx={0} cy={0} r={50 + 30 * ((t * 1.2) % 1)} fill="none" stroke="#c4161c" strokeWidth={5} opacity={1 - ((t * 1.2) % 1)} />
+        <path d="M 0 0 C -18 -36 -54 -62 -54 -106 C -54 -142 -28 -166 0 -166 C 28 -166 54 -142 54 -106 C 54 -62 18 -36 0 0 Z" fill="#c4161c" stroke={INK} strokeWidth={5} />
+        <circle cx={0} cy={-108} r={22} fill="#fff" />
       </g>}
-      {[200, 880].map((x, i) => { const [cx, cy] = P(x, 0.45); return <g key={i} opacity={seg > i * 0.95 ? 1 : 0.35}><ellipse cx={cx} cy={cy} rx={70} ry={30} fill="none" stroke="#ffcc33" strokeWidth={6} /><ellipse cx={cx} cy={cy} rx={70 + 24 * ((t * 1.3 + i * 0.5) % 1)} ry={30 + 10 * ((t * 1.3 + i * 0.5) % 1)} fill="none" stroke="#ffcc33" strokeWidth={4} opacity={1 - ((t * 1.3 + i * 0.5) % 1)} /></g>; })}
-      {/* buildings, far to near */}
-      {blocks.map((b) => {
-        const d = (b.y0 + b.y1) / 2, sc = 0.5 + 0.5 * d, h = b.h * sc;
-        const bl = P(b.x0, b.y1), br = P(b.x1, b.y1), fl = P(b.x0, b.y0), fr = P(b.x1, b.y0);
-        const up = (q: [number, number]): [number, number] => [q[0], q[1] - h];
-        const lit = b.shop && rr(b.k) > 0.25;
-        const near = b.y1 < 0.45 ? "front" : "front";
-        return <g key={b.k}>
-          <path d={quad([up(fl), up(fr), up(br), up(bl)])} fill={["#3a4670", "#44507a", "#36405e", "#4a4a6e"][b.k % 4]} stroke="#5e6a96" strokeWidth={2} />
-          <path d={quad([bl, br, up(br), up(bl)])} fill="#222a46" stroke="#0a0e1a" strokeWidth={2} />
-          {br[0] < 540 && <path d={quad([br, fr, up(fr), up(br)])} fill="#1a2038" />}
-          {bl[0] > 540 && <path d={quad([bl, fl, up(fl), up(bl)])} fill="#1a2038" />}
-          {/* windows */}
-          {Array.from({ length: Math.max(1, Math.floor(h / 26)) }, (_, r) => Array.from({ length: Math.max(1, Math.floor((br[0] - bl[0]) / 28)) }, (_, c) => rr(b.k * 13 + r * 5 + c) > 0.45 ? <rect key={`${r}-${c}`} x={bl[0] + 10 + c * 28 * 1} y={bl[1] - h + 10 + r * 26} width={12 * sc + 4} height={10 * sc + 3} fill={rr(b.k + r + c) > 0.3 ? "#ffd27a" : "#9fb8ff"} opacity={0.85} /> : null))}
-          {/* shop fronts facing Delavaran */}
-          {lit && near && b.y1 < 0.45 && <g><rect x={bl[0] + 6} y={bl[1] - 26 * sc} width={br[0] - bl[0] - 12} height={22 * sc} fill="#ffe0a0" opacity={0.9} /><rect x={bl[0] + 6} y={bl[1] - 26 * sc} width={br[0] - bl[0] - 12} height={22 * sc} fill="#ffcc66" opacity={0.6} filter="url(#keglow2)" /></g>}
-        </g>;
-      })}
-      {/* street names */}
-      <Chip x={P(200, 0.6)[0] - 20} y={P(200, 0.6)[1]} k={1} text="چهارراه آزادگان" s={42} bg="#111" fg="#fff" />
-      <Chip x={P(880, 0.6)[0] + 20} y={P(880, 0.6)[1]} k={1} text="چهارراه تکاوران" s={42} bg="#111" fg="#fff" />
-      <Txt x={P(540, 0.45)[0]} y={P(540, 0.45)[1] + 80} s={56} fill="#ffe48a" stroke="#0b1020" sw={12}>خیابان دلاوران</Txt>
     </g>
   );
 };
-
-const Pin: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y, k, t }) => k <= 0 ? null : (
-  <g transform={`translate(${x} ${y - (1 - k) * 300})`}>
-    <ellipse cx={0} cy={10} rx={40 * k} ry={12 * k} fill="#000" opacity={0.25} />
-    <circle cx={0} cy={0} r={60 + 30 * ((t * 1.2) % 1)} fill="none" stroke="#c4161c" strokeWidth={5} opacity={1 - ((t * 1.2) % 1)} />
-    <path d="M 0 0 C -20 -40 -60 -70 -60 -120 C -60 -160 -32 -186 0 -186 C 32 -186 60 -160 60 -120 C 60 -70 20 -40 0 0 Z" fill="#c4161c" stroke={INK} strokeWidth={5} />
-    <circle cx={0} cy={-122} r={24} fill="#fff" />
-  </g>
-);
 
 const Chip: React.FC<{ x: number; y: number; k: number; text: string; s?: number; bg?: string; fg?: string }> = ({ x, y, k, text, s = 46, bg = "#111", fg = "#ffcc33" }) => k <= 0 ? null : (
   <g transform={`translate(${x} ${y}) scale(${k})`}>
@@ -164,45 +173,39 @@ const Chip: React.FC<{ x: number; y: number; k: number; text: string; s?: number
 
 export const KouroshEnd: React.FC<{ withAudio?: boolean }> = ({ withAudio = true }) => {
   const t = useCurrentFrame() / FPS;
-  // beat 1: logo; beat 2: Tehran fly-over; beat 3: street; beat 4: pin + shop + address
-  const b2 = fade(t, L1 - 0.15, 0.3), b3 = fade(t, L2 - 0.15, 0.3);
-  const camX = lerp(t, L1, L2 - 0.2, -350, 1800), camY = lerp(t, L1, L2 - 0.2, 650, 700), camZ = lerp(t, L1, L2 - 0.2, 0.55, 1.0);
-  const seg = lerp(t, L2 + 0.4, L2 + 2.4, 0, 1);
-  const sz = lerp(t, L2, 11.9, 0.9, 0.98);
-  const pinK = pop(t, L3 - 0.1, 0.5);
+  const galZ = 1 + 0.06 * (t / 11.8);
+  const dim = 0.55 * fade(t, L1 - 0.1, 0.4);
+  const card = lerp(t, L1 - 0.05, L1 + 0.5, 0, 1);
+  // camera: wide district view → zoom to the two crossroads
+  const cx = lerp(t, L2 - 0.1, L2 + 1.2, 300, 165), cy = lerp(t, L2 - 0.1, L2 + 1.2, -560, 100), sc = lerp(t, L2 - 0.1, L2 + 1.2, 0.36, 1.85) * lerp(t, L1, L2, 0.94, 1);
+  const seg = lerp(t, L2 + 1.0, L2 + 2.6, 0, 1);
+  const showLabels = 1 - fade(t, L2 + 0.1, 0.5), zoomLabels = fade(t, L2 + 0.9, 0.4);
+  const pinK = pop(t, L3 - 0.05, 0.5);
   const shop = pop(t, L3 + 0.5, 0.5);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <CarpetField t={t} />
-        {/* beat 2: Tehran */}
-        {t < L2 + 0.2 && <g opacity={b2 * (1 - b3)}>
-          <g transform={`translate(540 960) scale(${camZ}) translate(${-camX} ${-camY})`}><TehranMap t={t} route={lerp(t, L1 + 0.2, L2 - 0.3, 0, 1)} /></g>
-          <Chip x={540} y={330} k={pop(t, L1 + 0.1)} text="تهران، تهرانپارس" s={50} />
+        <g transform={`translate(540 960) scale(${galZ}) translate(-540 -960)`}><Gallery t={t} /></g>
+        <rect width={1080} height={1920} fill="#000" opacity={dim} />
+        {card > 0 && <g opacity={Math.min(1, card * 1.6)} transform={`translate(0 ${(1 - card) * 500})`}>
+          <MapCard t={t} cx={cx} cy={cy} sc={sc} seg={seg} pinK={pinK} showLabels={showLabels} zoomLabels={zoomLabels} />
         </g>}
-        {/* beat 3 and 4: the street */}
-        {t > L2 - 0.2 && <g opacity={b3}>
-          <g transform={`translate(540 1060) scale(${sz}) translate(-540 -1060)`}>
-            <StreetMap t={t} seg={seg} />
-            <Pin x={P(540, 0.45)[0]} y={P(540, 0.45)[1] - 10} k={pinK} t={t} />
-          </g>
-          <Chip x={540} y={330} k={pop(t, L2 + 0.1)} text="بازار مبل دلاوران" s={52} />
-          {/* the storefront card */}
-          {shop > 0 && <g transform={`translate(540 600) scale(${shop})`}>
-            <rect x={-330} y={-170} width={660} height={300} rx={24} fill="#fbf6ea" stroke={INK} strokeWidth={6} />
-            <rect x={-330} y={-170} width={660} height={70} rx={24} fill="#5a0c16" />
-            <Txt x={0} y={-120} s={40} fill={GOLD}>تابلو فرش کوروش</Txt>
-            {[-200, 0, 200].map((x, i) => <g key={i}><rect x={x - 80} y={-80} width={160} height={150} fill="#a8c4d4" stroke={INK} strokeWidth={4} /><rect x={x - 60} y={-64} width={120} height={110} fill={["#9a1c2c", "#1e2350", "#7a5a2a"][i]} stroke={GOLD} strokeWidth={4} /><path d={`M ${x - 40} -40 h 80 M ${x - 40} 20 h 80`} stroke={GOLD} strokeWidth={3} /></g>)}
-            <rect x={-300} y={86} width={600} height={34} rx={8} fill="#111" />
-            <Txt x={0} y={113} s={30} fill="#ffcc33">پلاک ۳۰۱ و ۳۰۳</Txt>
-          </g>}
+        <Chip x={540} y={330} k={pop(t, L1 + 0.1)} text="بازار مبل دلاوران" s={52} />
+        {/* the storefront card */}
+        {shop > 0 && <g transform={`translate(540 600) scale(${shop})`}>
+          <rect x={-330} y={-170} width={660} height={300} rx={24} fill="#fbf6ea" stroke={INK} strokeWidth={6} />
+          <rect x={-330} y={-170} width={660} height={70} rx={24} fill="#5a0c16" />
+          <Txt x={0} y={-120} s={40} fill={GOLD}>تابلو فرش کوروش</Txt>
+          {[-200, 0, 200].map((x, i) => <g key={i}><rect x={x - 80} y={-80} width={160} height={150} fill="#a8c4d4" stroke={INK} strokeWidth={4} /><rect x={x - 60} y={-64} width={120} height={110} fill={["#9a1c2c", "#1e2350", "#7a5a2a"][i]} stroke={GOLD} strokeWidth={4} /><path d={`M ${x - 40} -40 h 80 M ${x - 40} 20 h 80`} stroke={GOLD} strokeWidth={3} /></g>)}
+          <rect x={-300} y={86} width={600} height={34} rx={8} fill="#111" />
+          <Txt x={0} y={113} s={30} fill="#ffcc33">پلاک ۳۰۱ و ۳۰۳</Txt>
         </g>}
       </svg>
-      {/* beat 1: the logo blooms in the middle of the carpet */}
-      {t < L1 + 0.3 && <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: 1 - fade(t, L1 - 0.1, 0.3) }}>
-        <div style={{ width: 860, height: 607, position: "relative", transform: `scale(${0.7 + 0.3 * pop(t, 0.05, 0.7)})`, opacity: fade(t, 0.05, 0.4) }}>
-          <div style={{ position: "absolute", inset: -80, background: "radial-gradient(circle, rgba(255,214,130,0.35) 0%, rgba(0,0,0,0) 65%)" }} />
-          <Img src={staticFile("kourosh/logo-gold.png")} style={{ width: 860, height: 607, position: "absolute", inset: 0 }} />
+      {/* beat 1: the gold logo on the gallery wall */}
+      {t < L1 + 0.4 && <AbsoluteFill style={{ alignItems: "center", paddingTop: 250, opacity: 1 - fade(t, L1 - 0.05, 0.35) }}>
+        <div style={{ width: 640, height: 452, position: "relative", transform: `scale(${0.75 + 0.25 * pop(t, 0.05, 0.7)})`, opacity: fade(t, 0.05, 0.4) }}>
+          <div style={{ position: "absolute", inset: -90, background: "radial-gradient(circle, rgba(255,214,130,0.4) 0%, rgba(0,0,0,0) 65%)" }} />
+          <Img src={staticFile("kourosh/logo-gold.png")} style={{ width: 640, height: 452, position: "absolute", inset: 0 }} />
         </div>
       </AbsoluteFill>}
       {/* the address card, held to the end */}
