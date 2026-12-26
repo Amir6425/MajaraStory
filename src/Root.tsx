@@ -66,6 +66,7 @@ import { NaderSheet, NaderPropsSheet, NaderSetsSheet, NADER_SHEET, NADER_SETS } 
 import { V30, V30_FRAMES } from "./v30/Video";
 import { V31, V31_FRAMES } from "./v31/Video";
 import { AlcatrazSheet, AlcatrazIslandSheet, AlcatrazNightSheet, ALC_SHEET } from "./characters/AlcatrazSheet";
+import { SaydnayaSheet, SaydnayaSets, SAY_SHEET, SAY_SETS } from "./characters/SaydnayaSheet";
 import { V25Cover } from "./v25/Cover";
 import { V26Cover } from "./v26/Cover";
 import { V24Cover } from "./v24/Cover";
@@ -229,6 +230,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Nader-Props" component={NaderPropsSheet} width={NADER_SHEET.w} height={NADER_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Nader-Sets" component={NaderSetsSheet} width={NADER_SETS.w} height={NADER_SETS.h} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Sheet" component={AlcatrazSheet} width={ALC_SHEET.w} height={ALC_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="Saydnaya-Sheet" component={SaydnayaSheet} width={SAY_SHEET.w} height={SAY_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="Saydnaya-Sets" component={SaydnayaSets} width={SAY_SETS.w} height={SAY_SETS.h} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Island" component={AlcatrazIslandSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Night" component={AlcatrazNightSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="NK-Sheet" component={NKSheet} width={NK_SHEET.w} height={NK_SHEET.h} fps={30} durationInFrames={1} />
