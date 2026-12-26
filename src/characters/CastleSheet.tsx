@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { FONT_NUM, FONT_TEXT } from "../fonts";
 import { Builder, Raider, Site, Stage } from "./CastleCast";
+import { SiteTop, TopStage, at } from "./CastleTop";
 
 // Look-development stills for «از صفر تا یه قلعه»: the character in his poses, and the place before/after.
 const POSES: { pose: "stand" | "log" | "stone" | "point" | "hammer"; mood: "neutral" | "smile" | "stern" | "scared"; label: string }[] = [
@@ -54,6 +55,32 @@ export const CastleEnemySheet: React.FC = () => {
         </div>
       ))}
       <div style={{ position: "absolute", top: 40, width: "100%", textAlign: "center", fontFamily: FONT_TEXT, fontSize: 44, direction: "rtl", color: "#2b1d12" }}>دشمن: سربازِ قرمزپوش</div>
+    </AbsoluteFill>
+  );
+};
+
+// high-angle set: the builder in his courtyard, inside and outside visible together
+const TOP_FULL: TopStage = { wall: 1, moat: 1, bridge: 1, portcullis: 1, crenel: 1, towers: 1, well: 1, store: 1, watch: 1 };
+const PutRig: React.FC<{ x: number; z: number; h: number; children: React.ReactElement }> = ({ x, z, h, children }) => {
+  const [sx, sy] = at(x, z);
+  return <g transform={`translate(${sx} ${sy}) scale(1 0.82) translate(${-h / 4} ${-h * 0.9575})`}><ellipse cx={h / 4} cy={h * 0.9575} rx={h * 0.16} ry={h * 0.06} fill="#000" opacity={0.22} />{React.cloneElement(children, { height: h } as never)}</g>;
+};
+export const CastleTopSet: React.FC<{ stage: "start" | "palisade" | "full" | "siege" | "close" }> = ({ stage }) => {
+  const t = useCurrentFrame() / 30;
+  const s: TopStage = stage === "start" ? {} : stage === "palisade" ? { palisade: 1 } : TOP_FULL;
+  const BZ = 440;
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+        <g transform={stage === "close" ? "translate(540 960) scale(2.6) translate(-560 -830)" : "translate(540 960) scale(0.74) translate(-540 -1083)"}>
+        <SiteTop s={s} t={t} layer="back" split={BZ} />
+        <PutRig x={540} z={BZ} h={80}><Builder pose={stage === "siege" ? "point" : stage === "start" ? "log" : "hammer"} mood={stage === "siege" ? "scared" : "neutral"} /></PutRig>
+        <SiteTop s={s} t={t} layer="front" split={BZ} />
+        {stage === "siege" && [[120, 1240, "spear"], [260, 1290, "torch"], [400, 1260, "sword"], [700, 1280, "bow"], [850, 1240, "ladder"], [980, 1290, "spear"], [-120, 800, "sword"], [1200, 780, "bow"]].map(([x, z, w], i) => (
+          <PutRig key={i} x={x as number} z={z as number} h={80}><Raider weapon={w as never} t={t} seed={i} mood={i % 2 ? "shout" : "stern"} /></PutRig>
+        ))}
+        </g>
+      </svg>
     </AbsoluteFill>
   );
 };
