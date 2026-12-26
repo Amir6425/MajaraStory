@@ -50,6 +50,7 @@ import { DZConcepts } from "./brand/DeepZoom";
 import { MINE3D_FRAMES, MineTest3D } from "./three/MineTest3D";
 import { MINE3D_REF_FRAMES, Mine3DRef } from "./mine3d/Mine3D";
 import { HYBRID_FRAMES, HybridStillCut, HybridStillField, MineHybrid } from "./mine3d/Hybrid";
+import { HYBRID2_FRAMES, Hybrid2StillCut, Hybrid2StillField, MineHybrid2 } from "./mine3d/HybridV2";
 import { Ww1Sheet } from "./characters/Ww1Cast";
 import { GuillotineVideo, GuillotineVideoEN, GUILLOTINE_EN_FRAMES, GUILLOTINE_FRAMES } from "./guillotine/Video";
 import { V18Cover } from "./v18/Cover";
@@ -183,6 +184,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Mine-3D-Test" component={MineTest3D} width={1080} height={1920} fps={30} durationInFrames={MINE3D_FRAMES} />
     <Composition id="Mine-3D-Ref" component={Mine3DRef} width={1080} height={1920} fps={30} durationInFrames={MINE3D_REF_FRAMES} />
     <Composition id="Mine-Hybrid-EN" component={MineHybrid} width={1080} height={1920} fps={30} durationInFrames={HYBRID_FRAMES} />
+    <Composition id="Mine-Hybrid2-EN" component={MineHybrid2} width={1080} height={1920} fps={30} durationInFrames={HYBRID2_FRAMES} />
+    <Composition id="Hybrid2-Still-Field" component={Hybrid2StillField} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="Hybrid2-Still-Cut" component={Hybrid2StillCut} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Hybrid-Still-Field" component={HybridStillField} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Hybrid-Still-Cut" component={HybridStillCut} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="WW1-Soldier-Sheet" component={Ww1Sheet} width={1920} height={1080} fps={30} durationInFrames={150} />

@@ -18,7 +18,7 @@ export const groundH = (x: number, z: number, padR = 0.13) => {
   return (fine * sstep(padR * 0.7, padR * 1.3, r) + roll + rim);
 };
 
-export const Ground: React.FC<{ size?: number; seg?: number; pebbles?: number; pebbleR?: number; padR?: number }> = ({ size = 60, seg = 360, pebbles = 3000, pebbleR = 5, padR = 0.13 }) => {
+export const Ground: React.FC<{ size?: number; seg?: number; pebbles?: number; pebbleR?: number; padR?: number; tint?: string }> = ({ size = 60, seg = 360, pebbles = 3000, pebbleR = 5, padR = 0.13, tint = "#f4efe8" }) => {
   const gravel = useGravel(size);
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(size, size, seg, seg);
@@ -53,7 +53,7 @@ export const Ground: React.FC<{ size?: number; seg?: number; pebbles?: number; p
   return (
     <group>
       <mesh geometry={geo} receiveShadow>
-        <meshStandardMaterial map={gravel} bumpMap={gravel} bumpScale={1.6} roughness={1} color="#f4efe8" />
+        <meshStandardMaterial map={gravel} bumpMap={gravel} bumpScale={1.6} roughness={1} color={tint} />
       </mesh>
       <instancedMesh ref={inst} args={[pg, undefined, pebbles]} castShadow receiveShadow>
         <meshStandardMaterial roughness={0.85} />
@@ -209,5 +209,60 @@ export const MineTop: React.FC<{ press?: number }> = ({ press = 0 }) => {
       <mesh geometry={cap} castShadow receiveShadow><meshStandardMaterial color="#4f7a33" roughness={0.5} metalness={0.05} side={THREE.DoubleSide} /></mesh>
       <mesh position={[0, -0.012, 0]}><cylinderGeometry args={[0.072, 0.072, 0.02, 64]} /><meshStandardMaterial color="#2f4523" roughness={0.6} /></mesh>
     </group>
+  );
+};
+
+/** instanced grass blades in clumps (metres). Placed in a rect [x0,x1,z0,z1] or an annulus round the origin. */
+export const Grass: React.FC<{ clumps?: number; per?: number; rect?: [number, number, number, number]; r0?: number; r1?: number; h?: number; y?: (x: number, z: number) => number; seed?: string; avoid?: number }> = ({ clumps = 400, per = 12, rect, r0 = 0.15, r1 = 4, h = 0.07, y = () => 0, seed = "g", avoid = 0 }) => {
+  const inst = useRef<THREE.InstancedMesh>(null);
+  const n = clumps * per;
+  const geo = useMemo(() => {
+    const segs = 4, pos: number[] = [], col: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs, w = 0.0045 * (1 - t * 0.92), bend = t * t * 0.28;
+      pos.push(-w, t, bend, w, t, bend);
+      const c = 0.45 + t * 0.55;
+      col.push(c, c, c, c, c, c);
+      if (i < segs) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  useLayoutEffect(() => {
+    const m = inst.current;
+    if (!m) return;
+    const o = new THREE.Object3D(), c = new THREE.Color();
+    const cols = ["#6f8a3a", "#5c7a2e", "#8a9a4a", "#7d8f3f", "#9aa15a", "#4f6a28"];
+    let k = 0;
+    for (let i = 0; i < clumps; i++) {
+      let cx: number, cz: number;
+      if (rect) { cx = rect[0] + random(`${seed}x${i}`) * (rect[1] - rect[0]); cz = rect[2] + random(`${seed}z${i}`) ** 0.7 * (rect[3] - rect[2]); }
+      else { const a = random(`${seed}a${i}`) * Math.PI * 2, d = r0 + random(`${seed}d${i}`) ** 1.5 * (r1 - r0); cx = Math.cos(a) * d; cz = Math.sin(a) * d; }
+      const cr = 0.015 + random(`${seed}r${i}`) * 0.04, ch = h * (0.5 + random(`${seed}h${i}`) * 0.9);
+      for (let j = 0; j < per; j++, k++) {
+        const a = random(`${seed}b${i}_${j}`) * Math.PI * 2, d = Math.sqrt(random(`${seed}e${i}_${j}`)) * cr;
+        let x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+        if (rect) z = Math.min(z, rect[3]);
+        const hide = avoid > 0 && Math.hypot(x, z) < avoid;
+        const s = hide ? 0 : ch * (0.55 + random(`${seed}s${i}_${j}`) * 0.6);
+        o.position.set(x, y(x, z) - 0.002, z);
+        o.rotation.set((random(`${seed}l${i}_${j}`) - 0.5) * 0.5, random(`${seed}y${i}_${j}`) * Math.PI * 2, (random(`${seed}m${i}_${j}`) - 0.5) * 0.5);
+        o.scale.set(1 + random(`${seed}w${i}_${j}`), s, s);
+        o.updateMatrix();
+        m.setMatrixAt(k, o.matrix);
+        m.setColorAt(k, c.set(cols[Math.floor(random(`${seed}c${i}_${j}`) * cols.length)]));
+      }
+    }
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }, [clumps, per, rect, r0, r1, h, y, seed, avoid]);
+  return (
+    <instancedMesh ref={inst} args={[geo, undefined, n]} castShadow receiveShadow>
+      <meshStandardMaterial vertexColors roughness={0.8} side={THREE.DoubleSide} />
+    </instancedMesh>
   );
 };

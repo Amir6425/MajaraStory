@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { useGravel, useSection } from "./look";
 
 /** lathe body with the front half (+z) removed; cut faces capped */
-const Half: React.FC<{ pts: [number, number][]; color: string; cut?: string; metal?: number; rough?: number; emissive?: string; glow?: number }> = ({ pts, color, cut, metal = 0.1, rough = 0.5, emissive = "#000000", glow = 0 }) => {
+export const Half: React.FC<{ pts: [number, number][]; color: string; cut?: string; metal?: number; rough?: number; emissive?: string; glow?: number; hl?: number }> = ({ pts, color, cut, metal = 0.1, rough = 0.5, emissive = "#000000", glow = 0, hl = 0 }) => {
   const { lathe, cap } = useMemo(() => {
     const v = pts.map(([x, y]) => new THREE.Vector2(x, y));
     return { lathe: new THREE.LatheGeometry([...v, v[0]], 128, Math.PI / 2, Math.PI), cap: new THREE.ShapeGeometry(new THREE.Shape(v)) };
@@ -15,11 +15,12 @@ const Half: React.FC<{ pts: [number, number][]; color: string; cut?: string; met
       <mesh geometry={lathe} castShadow receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={rough} side={THREE.DoubleSide} emissive={emissive} emissiveIntensity={glow} /></mesh>
       <mesh geometry={cap} receiveShadow>{capMat}</mesh>
       <mesh geometry={cap} rotation={[0, Math.PI, 0]} receiveShadow>{capMat}</mesh>
+      {hl > 0 && <mesh geometry={lathe} scale={[1.05, 1.0, 1.05]}><meshBasicMaterial color="#ffd23a" transparent opacity={hl} side={THREE.BackSide} depthWrite={false} /></mesh>}
     </group>
   );
 };
 
-const Coil: React.FC<{ y0: number; y1: number; r: number; wire: number; turns: number; color?: string; glow?: number }> = ({ y0, y1, r, wire, turns, color = "#d9a63a", glow = 0 }) => {
+export const Coil: React.FC<{ y0: number; y1: number; r: number; wire: number; turns: number; color?: string; glow?: number; hl?: number }> = ({ y0, y1, r, wire, turns, color = "#d9a63a", glow = 0, hl = 0 }) => {
   const geo = useMemo(() => {
     const pts: THREE.Vector3[] = [];
     const n = turns * 48;
@@ -27,9 +28,15 @@ const Coil: React.FC<{ y0: number; y1: number; r: number; wire: number; turns: n
       const t = i / n, a = t * turns * Math.PI * 2;
       pts.push(new THREE.Vector3(Math.cos(a) * r, y0 + t * (y1 - y0), Math.sin(a) * r));
     }
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 2, wire, 10, false);
+    const curve = new THREE.CatmullRomCurve3(pts);
+    return { tube: new THREE.TubeGeometry(curve, n * 2, wire, 10, false), halo: new THREE.TubeGeometry(curve, n, wire * 2.3, 8, false) };
   }, [y0, y1, r, wire, turns]);
-  return <mesh geometry={geo} castShadow receiveShadow><meshStandardMaterial color={color} metalness={1} roughness={0.2} emissive="#ffb030" emissiveIntensity={glow} /></mesh>;
+  return (
+    <group>
+      <mesh geometry={geo.tube} castShadow receiveShadow><meshStandardMaterial color={color} metalness={1} roughness={0.2} emissive="#ffb030" emissiveIntensity={glow + hl * 0.9} /></mesh>
+      {hl > 0 && <mesh geometry={geo.halo}><meshBasicMaterial color="#ffd23a" transparent opacity={hl * 0.45} side={THREE.BackSide} depthWrite={false} /></mesh>}
+    </group>
+  );
 };
 
 const GOLD = { color: "#f1c24a", metalness: 1, roughness: 0.16 } as const;
