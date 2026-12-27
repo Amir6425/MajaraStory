@@ -33,6 +33,7 @@ import { V19, V19_FRAMES, V19Hook, V19_HOOK_FRAMES } from "./v19/Video";
 import { V16Cover } from "./v16/Cover";
 import { V17Cover } from "./v17/Cover";
 import { V19Cover } from "./v19/Cover";
+import { V32Cover } from "./v32/Cover";
 import { ErdoganSheet } from "./characters/ErdoganSheet";
 import { V20, V20_FRAMES, V20Cover } from "./v20/Video";
 import { V21, V21_FRAMES, V21Cover } from "./v21/Video";
@@ -214,6 +215,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V29-Cover" component={V29Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V30-Cover" component={V30Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V31-Cover" component={V31Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V32-Cover" component={V32Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V29-Alcatraz" component={V29} width={1080} height={1920} fps={30} durationInFrames={V29_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V30-Nader" component={V30} width={1080} height={1920} fps={30} durationInFrames={V30_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V31-Hafez" component={V31} width={1080} height={1920} fps={30} durationInFrames={V31_FRAMES} defaultProps={{ withAudio: true }} />
