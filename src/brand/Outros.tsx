@@ -100,9 +100,10 @@ export const OutroYTEn: React.FC<{ withAudio?: boolean }> = ({ withAudio = true 
 // "Want to see how it really happens? Subscribe." — the profile's stopwatch ring fills from 0 while he asks,
 // and the hand taps SUBSCRIBE on the word "Subscribe" (2.56 s).
 export const OUTRO_ZTD_FRAMES = 150; // 5 s; the voice is 3.63 s
-export const OutroZTD: React.FC<{ withAudio?: boolean }> = ({ withAudio = true }) => {
+// insta: Instagram version ("… Follow.", public/vo-common/follow-ztd-en.mp3, "Follow" at 2.72 s, @zer0.to.done, gradient FOLLOW button, no bell)
+export const OutroZTD: React.FC<{ withAudio?: boolean; insta?: boolean }> = ({ withAudio = true, insta = false }) => {
   const t = useCurrentFrame() / FPS;
-  const wSub = 2.56;
+  const wSub = insta ? 2.72 : 2.56;
   const inK = k(t, 0, 0.45, 0, 1);
   const sweep = k(t, 0.2, wSub, 0, 1);
   const click = t >= wSub + 0.2;
@@ -126,20 +127,20 @@ export const OutroZTD: React.FC<{ withAudio?: boolean }> = ({ withAudio = true }
       </svg>
       <div style={{ position: "absolute", top: 1010, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", opacity: k(t, 0.25, 0.65, 0, 1) }}>
         <div style={{ fontFamily: FONT_BRAND, fontSize: 92, color: "#fff" }}>Zero To Done</div>
-        <div style={{ marginTop: 4, fontFamily: FONT_TYPE, fontSize: 42, color: "#9aa8c0" }}>@0_to_done</div>
+        <div style={{ marginTop: 4, fontFamily: FONT_TYPE, fontSize: 42, color: "#9aa8c0" }}>{insta ? "@zer0.to.done" : "@0_to_done"}</div>
         <div style={{ marginTop: 18, fontFamily: FONT_EN, fontSize: 40, letterSpacing: 5, color: "#ffc400" }}>EVERY SECOND · EVERY STEP</div>
       </div>
       <div style={{ position: "absolute", top: 1360, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 26, transform: `scale(${pop(t, 0.7) * press})` }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: FONT_EN, fontSize: 64, letterSpacing: 2, padding: "22px 60px", borderRadius: 60, color: click ? "#d8d8d8" : "#fff", background: click ? "#3a3d44" : "#ff0000",
-          boxShadow: click ? "none" : "0 8px 30px rgba(255,0,0,0.45)" }}>{!click && <YtIcon s={1.2} />}{click ? "SUBSCRIBED" : "SUBSCRIBE"}</div>
-        <svg width={86} height={86} viewBox="0 0 40 40" style={{ transform: `rotate(${bell}deg)`, opacity: click ? 1 : 0.35 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: FONT_EN, fontSize: 64, letterSpacing: 2, padding: "22px 60px", borderRadius: 60, color: click ? "#d8d8d8" : "#fff", background: click ? "#3a3d44" : insta ? "linear-gradient(135deg, #f58529, #dd2a7b 50%, #8134af)" : "#ff0000",
+          boxShadow: click ? "none" : insta ? "0 8px 30px rgba(221,42,123,0.45)" : "0 8px 30px rgba(255,0,0,0.45)" }}>{!click && !insta && <YtIcon s={1.2} />}{insta ? (click ? "FOLLOWING" : "FOLLOW") : click ? "SUBSCRIBED" : "SUBSCRIBE"}</div>
+        {!insta && <svg width={86} height={86} viewBox="0 0 40 40" style={{ transform: `rotate(${bell}deg)`, opacity: click ? 1 : 0.35 }}>
           <path d="M 20 5 C 13 5 10 10 10 16 V 24 L 6 29 H 34 L 30 24 V 16 C 30 10 27 5 20 5 Z" fill="#fff" /><circle cx={20} cy={33} r={4} fill="#fff" />
-        </svg>
+        </svg>}
       </div>
-      <svg width={120} height={140} viewBox="0 0 60 70" style={{ position: "absolute", left: hx, top: hy, opacity: t > wSub - 0.6 && t < wSub + 1.5 ? 1 : 0 }}>
+      <svg width={120} height={140} viewBox="0 0 60 70" style={{ position: "absolute", left: insta ? hx + 50 : hx, top: hy, opacity: t > wSub - 0.6 && t < wSub + 1.5 ? 1 : 0 }}>
         <path d="M 18 4 C 18 0 26 0 26 4 V 30 C 26 26 34 26 34 30 C 34 26 42 26 42 31 C 42 27 50 27 50 32 V 50 C 50 62 42 68 32 68 C 22 68 16 62 10 52 L 4 40 C 2 36 8 32 12 36 L 18 44 Z" fill="#fff" stroke="#000" strokeWidth={3} strokeLinejoin="round" />
       </svg>
-      {withAudio && <Audio src={staticFile("vo-common/subscribe-ztd-en.mp3")} />}
+      {withAudio && <Audio src={staticFile(insta ? "vo-common/follow-ztd-en.mp3" : "vo-common/subscribe-ztd-en.mp3")} />}
     </AbsoluteFill>
   );
 };

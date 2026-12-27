@@ -22,6 +22,7 @@
 | `videos/endings/subscribe-youtube-fa.mp4` (۵.۵ ثانیه) | `Outro-YT-FA` | `public/vo-common/subscribe-fa.mp3` | «برای دیدنِ ویدیوهای باحالِ تاریخی، کانالِ ما رو سابسکرایب کنید.» |
 | `videos/endings/subscribe-youtube-en.mp4` (۴.۵ ثانیه) | `Outro-YT-EN` | `public/vo-common/subscribe-en.mp3` | "For more history videos, subscribe to our channel." |
 | `videos/endings/subscribe-youtube-ztd-en.mp4` (۵ ثانیه) | `Outro-ZTD` | `public/vo-common/subscribe-ztd-en.mp3` | "Want to see how it really happens? Subscribe." (کانالِ Zero To Done، ‏@0_to_done) |
+| `videos/endings/follow-insta-ztd-en.mp4` (۵ ثانیه) | `Outro-ZTD-Insta` | `public/vo-common/follow-ztd-en.mp3` | "Want to see how it really happens? Follow." (اینستاگرامِ Zero To Done، ‏@zer0.to.done) |
 
 - کد هر سه در `src/brand/Outros.tsx` است.
 - در هر سه، دستی می‌آید و دکمه را درست روی کلمه‌ی «فالو» یا «سابسکرایب» می‌زند.
