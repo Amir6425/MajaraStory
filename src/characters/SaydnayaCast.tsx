@@ -233,3 +233,48 @@ export const Child: React.FC<Base & { mood?: Mood; girl?: boolean }> = ({ mood =
     </Box>
   );
 };
+
+// The Assad family leaving on 8 Dec 2024 (no exact likeness, just a recognisable family group):
+//   Lady — a woman in a long dark coat, uncovered shoulder-length hair (hair = colour), a handbag; Asma / the daughter.
+//   Son  — a young man in a dark jacket, short dark hair, optional glasses; a travel bag over the shoulder.
+export const Lady: React.FC<Base & { hair?: string; coat?: string; mood?: Mood }> = ({ hair = "#a8784a", coat = "#22222a", mood = "neutral", blink = 0, look = 0, height = 800, step }) => {
+  const SKIN = "#ecc8a6", SHADE = "#c8a080";
+  return (
+    <Box height={height}>
+      <Legs color="#1a1a20" shoe="#101010" slim step={step} />
+      <path d="M 200 398 C 282 398 300 480 302 570 C 304 640 312 700 316 728 L 84 728 C 88 700 96 640 98 570 C 100 480 118 398 200 398 Z" fill={coat} stroke={INK} strokeWidth={LINE} />
+      <path d="M 200 410 L 178 520 M 200 410 L 222 520" stroke="#000" strokeWidth={3} opacity={0.4} />
+      <Arms color={coat} skin={SKIN} slim step={step} />
+      <rect x={292} y={590} width={52} height={44} rx={8} fill="#6a3a2a" stroke={INK} strokeWidth={3} /><path d="M 304 590 Q 318 566 332 590" stroke={INK} strokeWidth={4} fill="none" />
+      <path d="M 116 250 C 104 330 110 400 128 430 L 272 430 C 290 400 296 330 284 250 Z" fill={hair} stroke={INK} strokeWidth={4} />
+      <Neck shade={SHADE} />
+      <path d="M 200 138 C 252 138 278 176 278 236 C 278 296 270 338 254 366 C 240 390 222 402 200 402 C 178 402 160 390 146 366 C 130 338 122 296 122 236 C 122 176 148 138 200 138 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      <path d="M 116 260 C 100 170 140 104 204 102 C 268 104 302 170 284 260 C 278 214 262 186 236 172 C 196 196 150 196 132 210 C 124 226 118 242 116 260 Z" fill={hair} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <Brow color="#6a4a2a" y={240} dx={38} w={6} tilt={-2} len={20} arch={8} />
+      <Eyes open={10 * (1 - cl(blink))} px={look * 4} iris="#4a3a24" y={266} dx={38} rx={12} mood={mood} />
+      <Nose skin={SKIN} y={268} w={0.7} />
+      <Mouth m={0} y={360} w={16} mood={mood} lip="#b45a5a" />
+    </Box>
+  );
+};
+export const Son: React.FC<Base & { glasses?: boolean; jacket?: string; mood?: Mood }> = ({ glasses, jacket = "#1e2430", mood = "neutral", blink = 0, look = 0, height = 800, step }) => {
+  const SKIN = "#e4bc98", SHADE = "#c09474";
+  return (
+    <Box height={height}>
+      <Legs color="#22242a" shoe="#101010" slim step={step} />
+      <path d={torsoPath(true)} fill={jacket} stroke={INK} strokeWidth={LINE} />
+      <path d="M 200 402 L 200 670" stroke="#000" strokeWidth={3} opacity={0.4} />
+      <path d="M 120 420 L 280 610" stroke="#3a2a1a" strokeWidth={10} /><rect x={256} y={590} width={70} height={56} rx={8} fill="#4a3a2a" stroke={INK} strokeWidth={3} />
+      <Arms color={jacket} skin={SKIN} slim step={step} />
+      <Neck shade={SHADE} />
+      <Ears skin={SKIN} dx={90} y={270} />
+      <path d="M 200 130 C 254 130 282 170 282 234 C 282 298 274 340 256 370 C 240 396 222 408 200 408 C 178 408 160 396 144 370 C 126 340 118 298 118 234 C 118 170 146 130 200 130 Z" fill={SKIN} stroke={INK} strokeWidth={LINE} />
+      <path d="M 114 236 C 102 160 140 102 202 100 C 264 102 300 160 286 236 C 280 206 270 188 256 178 C 224 170 176 170 146 178 C 130 188 120 206 114 236 Z" fill="#1e1814" stroke={INK} strokeWidth={5} />
+      <Brow color="#1e1814" y={238} dx={40} w={8} len={22} />
+      <Eyes open={10 * (1 - cl(blink))} px={look * 4} iris="#3a2a1a" y={264} dx={40} rx={13} mood={mood} />
+      {glasses && <g fill="none" stroke="#1a1a1a" strokeWidth={5}><rect x={134} y={244} width={56} height={42} rx={10} /><rect x={210} y={244} width={56} height={42} rx={10} /><path d="M 190 262 H 210" /></g>}
+      <Nose skin={SKIN} y={268} w={0.9} />
+      <Mouth m={0} y={362} w={18} mood={mood} />
+    </Box>
+  );
+};

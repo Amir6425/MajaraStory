@@ -3,12 +3,12 @@ import { AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurr
 import { FONT_NUM } from "../fonts";
 import { Bashar, Fighter, SyriaFlag } from "../characters/SyriaCast";
 import { HafezX } from "../characters/HamaCast";
-import { Child, Guard, Mother, Prisoner, Rescuer } from "../characters/SaydnayaCast";
+import { Child, Guard, Lady, Mother, Prisoner, Rescuer, Son } from "../characters/SaydnayaCast";
 import { At, Cam, Counter, Crop, Flash, Stage, Stamp, Txt, Vignette } from "../v17/Video";
 import { PhotoFrame } from "../v16/Video";
 import { Technical } from "../v08/props";
-import { CellInterior, Corridor, CourtDesk, IronPress, NightTruck, PhotoSmall, PrisonGate, PrisonIso, SaltRoom, Damascus, Paper, Calendar } from "./props";
-import { AUDIO_LEN, LINES, NAR_END, WORDS } from "./words";
+import { CellInterior, Corridor, CourtDesk, IronPress, NightTruck, PhotoSmall, PrisonGate, PrisonIso, SaltRoom, Damascus, Calendar } from "./props";
+import { AUDIO_LEN, LE, LINES, LS, NAR_END, ORDER, WORDS } from "./words-v2";
 
 // Video 32 — «صیدنایا، کشتارگاهِ انسان». Not an Iranian subject: Gregorian years. Instagram cut (the ready follow end card
 // and the MajaraStory watermark are added after the render). Narration: Peyman, take A, house rhythm
@@ -24,7 +24,8 @@ export const V32_FRAMES = Math.round((AUDIO_LEN + TAIL) * FPS);
 const fr = (t: number) => Math.min(V32_FRAMES, Math.round(t * FPS));
 const wn = (i: number) => WORDS[i][0];
 const cutN = (n: number) => (n === 0 ? 0 : Math.max(WORDS[n - 1][1] + 0.04, WORDS[n][0] - 0.03));
-const cl = (k: number) => cutN(LINES[k]);
+const cl = (k: number) => LS[k];
+const ce = (k: number) => LE[k];
 const T0 = V32_FRAMES / FPS;
 const SceneStart = React.createContext(0);
 const useT = () => React.useContext(SceneStart) + useCurrentFrame() / FPS;
@@ -34,6 +35,7 @@ const lerp = (t: number, a: number, b: number, v0: number, v1: number) => interp
 const pop = (t: number, a: number, d = 0.35) => interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.back(1.8)) });
 const fade = (t: number, a: number, d = 0.3) => lin(t, a, a + d, 0, 1);
 const blinkAt = (t: number, seed = 0) => { const k = (t * 30 + seed * 37) % 110; return k < 5 ? 1 - Math.abs(k - 2.5) / 2.5 : 0; };
+const talkAt = (t: number) => ((Math.sin(t * 19) + 1) / 2) * (0.6 + 0.4 * Math.sin(t * 7.3));
 const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const fa = (n: number) => n.toLocaleString("fa-IR").replace(/٬/g, "");
 const shake = (t: number, a: number, d = 0.35, amp = 14) => (t > a && t < a + d ? Math.sin(t * 95) * amp * (1 - (t - a) / d) : 0);
@@ -177,7 +179,7 @@ const S0: React.FC = () => {
   return (
     <Stage>
       <Defs />
-      <Cam z={lerp(t, 0, cl(1), 1.0, 1.22)} cy={1080}>
+      <Cam z={lerp(t, 0, ce(0), 1.0, 1.22)} cy={1080}>
         <BG id="s0" stops={[[0, "#03050e"], [0.55, "#0e1430"], [1, "#2a2a44"]]} />
         <Stars t={t} h={760} />
         <Moon x={860} y={430} r={46} />
@@ -208,8 +210,8 @@ const S1: React.FC = () => {
   // road as a cubic from the gate (540, 1180) down to Damascus (520, 2860)
   const P = [[600, 1210], [980, 1700], [80, 2250], [520, 2900]];
   const bz = (u: number) => { const v = 1 - u; return [0, 1].map((d) => v * v * v * P[0][d] + 3 * v * v * u * P[1][d] + 3 * v * u * u * P[2][d] + u * u * u * P[3][d]); };
-  const car = bz(1 - lin(t, a, cl(2), 0.15, 0.75));
-  const carN = bz(1 - lin(t, a, cl(2), 0.15, 0.75) - 0.01);
+  const car = bz(1 - lin(t, a, ce(1), 0.15, 0.75));
+  const carN = bz(1 - lin(t, a, ce(1), 0.15, 0.75) - 0.01);
   const ang = (Math.atan2(carN[1] - car[1], carN[0] - car[0]) * 180) / Math.PI;
   return (
     <Stage>
@@ -245,7 +247,7 @@ const S1: React.FC = () => {
 // «پدرِ بشار» a photo of young Bashar pops in.
 const S2: React.FC = () => {
   const t = useT();
-  const a = cl(2), b = cl(3);
+  const a = cl(2), b = ce(2);
   const build = lerp(t, a, b - 0.3, 0.12, 1);
   const crane = Math.sin(t * 0.7) * 18;
   const hp = walk(t, wn(25) - 0.4, wn(27) + 0.2, 1180, 860, 7);
@@ -543,7 +545,7 @@ const S10: React.FC = () => {
 // portrait, the blindfolded prisoner before him; a stopwatch ticks and the stamp comes down before two minutes.
 const S11: React.FC = () => {
   const t = useT();
-  const a = cl(11), b = cl(12);
+  const a = cl(11), b = ce(11);
   const sec = Math.round(lin(t, a + 0.1, b - 0.25, 0, 110));
   const st = b - 0.45;
   return (
@@ -613,7 +615,7 @@ const S12: React.FC = () => {
 const S13: React.FC = () => {
   const t = useT();
   const a = cl(13), gr = wn(160) - 0.15;
-  const tx = lin(t, a, cl(14), 0, 1750);
+  const tx = lin(t, a, ce(13), 0, 1750);
   const camX = lerp(t, gr - 0.4, gr + 0.6, 0, 1100);
   return (
     <Stage>
@@ -638,120 +640,115 @@ const S13: React.FC = () => {
   );
 };
 
-// ── S14 «هیچ خبری از بیرون به داخلِ زندان نمی‌رسید.» — the prison wall at dusk; newspapers from the years fly at it and
-// fall back, a radio bounces off the wire.
-const NEWS: [string, string, number][] = [["۲۰۰۰", "مرگِ حافظ اسد", 0], ["۲۰۰۳", "سقوطِ صدام", 0.5], ["۲۰۰۶", "اعدامِ صدام", 1.0], ["۲۰۱۱", "بهارِ عربی", 1.5]];
-const S14: React.FC = () => {
-  const t = useT();
-  const a = cl(14);
-  return (
-    <Stage>
-      <Defs />
-      <BG id="s14" stops={[[0, "#3a2a4a"], [0.6, "#c87a5a"], [1, "#e8a870"]]} />
-      <Hills y={1000} c1="#5a4a5a" c2="#6a5458" />
-      {/* the wall, close, with a tower */}
-      <rect x={560} y={500} width={600} height={1000} fill="#a89c84" stroke={INK} strokeWidth={6} />
-      {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M 560 ${560 + i * 96} H 1160`} stroke="#8a7e68" strokeWidth={3} />)}
-      {Array.from({ length: 9 }, (_, i) => <ellipse key={i} cx={580 + i * 66} cy={470} rx={36} ry={30} fill="none" stroke="#4a4a4a" strokeWidth={5} />)}
-      <rect x={900} y={180} width={70} height={320} fill="#9a9280" stroke={INK} strokeWidth={5} /><rect x={870} y={140} width={130} height={60} fill="#5a5446" stroke={INK} strokeWidth={5} />
-      <rect x={-100} y={1460} width={1300} height={500} fill="#4a4030" />
-      {NEWS.map(([yr, head, d], i) => {
-        const s = a + 0.15 + d, k = lin(t, s, s + 0.55, 0, 1);
-        if (t < s) return null;
-        const hit = k >= 1, tf = t - s - 0.55;
-        const x = hit ? 560 - 120 - tf * 120 : -200 + k * 640, y = hit ? 640 + i * 150 + tf * tf * 900 : 640 + i * 150 - Math.sin(k * Math.PI) * 120, r = hit ? -20 - tf * 200 : -15 + k * 20;
-        return <g key={i} transform={`translate(${x} ${y}) rotate(${r})`}><Paper w={230} head={head} year={yr} photo={i === 0 ? <PhotoSmall skin="#d8a982" hair="#4a4a4a" shirt="#1a1a22" /> : undefined} /></g>;
-      })}
-      {(() => { const s = a + 2.1; if (t < s) return null; const k = lin(t, s, s + 0.4, 0, 1), hit = k >= 1, tf = t - s - 0.4; return <g transform={`translate(${hit ? 430 - tf * 200 : -100 + k * 530} ${hit ? 900 + tf * tf * 1200 : 900 - Math.sin(k * Math.PI) * 80}) rotate(${hit ? tf * -300 : 0})`}><rect x={-70} y={-44} width={140} height={88} rx={12} fill="#6a4a2a" stroke={INK} strokeWidth={4} /><circle cx={-28} cy={0} r={26} fill="#2a2a2a" /><rect x={14} y={-24} width={44} height={20} fill="#e8d8a0" /><path d="M 40 -44 L 80 -110" stroke="#2a2a2a" strokeWidth={4} /></g>; })()}
-      <Label x={540} y={330} k={pop(t, a + 0.05)} text="بی‌خبری" s={56} />
-      <Info x={540} y={1360} k={pop(t, wn(170) - 0.1)} head="نه رادیو، نه روزنامه" body="ملاقات هم تقریباً ممنوع بود" w={720} />
-      <Vignette o={0.45} />
-    </Stage>
-  );
+// ── the airbase (8 Dec 2024, night) — runs across the end of S16 and the start of S17 on one clock, so the cut
+// between them is invisible. The nose section of a Russian airliner fills the right (door open, warm light inside),
+// the airstair against it; a black car with its door held open at the left. The family climbs one step at a time —
+// Asma first, the daughter, the two sons with their bags — and Bashar last, out of the car and up; each walks in
+// through the door; then the door swings shut.
+const AB = { sx: 306, sy: 1440, ss: 0.98, stepT: 0.12, door: 600 };
+const climbPos = (u: number, c0: number) => {
+  const { sx, sy, ss, stepT } = AB;
+  if (u < c0) { const x = sx - 6 - (c0 - u) * 150; return { x, y: sy - Math.abs(Math.sin(u * 9)) * 7, step: u * 9, o: 1, rot: Math.sin(u * 9) * 1.5 }; }
+  const k = (u - c0) / stepT;
+  if (k < 12) {
+    const f = k - Math.floor(k), e = f * f * (3 - 2 * f);
+    return { x: sx + (k * 25 + 10) * ss, y: sy - (Math.floor(k) + e) * 25 * ss, step: k * Math.PI, o: 1, rot: 0 };
+  }
+  const w = u - c0 - 12 * stepT, x = sx + (12 * 25 + 10) * ss + w * 300;
+  return { x, y: sy - 12 * 25 * ss - Math.abs(Math.sin(w * 9)) * 5, step: w * 9, o: 1 - lin(x, AB.door + 20, AB.door + 90, 0, 1), rot: 0 };
 };
-
-// ── S15 «بعضی از زندانی‌ها هنوز فکر می‌کردن حافظ اسد رئیس‌جمهوره.» — a gaunt prisoner in the cell gazes up; in his thought
-// bubble, the framed portrait of Hafez; beside the door, the real year on the calendar: 2024.
-const S15: React.FC = () => {
-  const t = useT();
-  const a = cl(15), hf = wn(178) - 0.15;
+const Airbase: React.FC<{ t: number; t0: number; t1: number }> = ({ t, t0, t1 }) => {
+  const u = t - t0, D = t1 - t0;
+  const last = D - 2.0;                 // Bashar starts up the stairs
+  const fam = [
+    { c0: last - 1.6, el: (p: ReturnType<typeof climbPos>) => <Lady hair="#b8865a" step={p.step} blink={blinkAt(t, 1)} look={0.6} /> },
+    { c0: last - 1.2, el: (p: ReturnType<typeof climbPos>) => <Lady hair="#3a2a20" coat="#3a2e36" step={p.step} blink={blinkAt(t, 2)} look={0.6} /> },
+    { c0: last - 0.8, el: (p: ReturnType<typeof climbPos>) => <Son jacket="#2a2e26" step={p.step} blink={blinkAt(t, 3)} look={0.6} /> },
+    { c0: last - 0.4, el: (p: ReturnType<typeof climbPos>) => <Son glasses step={p.step} blink={blinkAt(t, 4)} look={0.6} /> },
+  ];
+  const bp = climbPos(u, last);
+  const shut = lin(u, D - 0.3, D - 0.02, 0, 1);
+  const H_ = 330;
   return (
-    <Stage>
-      <Defs />
-      <CellInterior n={0} t={t} />
-      <rect width={W} height={H} fill="#000" opacity={0.25} />
-      <At x={360} y={1450} h={620}><Prisoner seed={0} sit gaunt={0.9} mood="neutral" look={0.6} blink={blinkAt(t, 2)} /></At>
-      {/* thought bubble */}
-      <g opacity={fade(t, a + 0.3, 0.3)}>
-        {[[470, 900, 18], [520, 840, 28], [580, 770, 40]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r * pop(t, a + 0.3 + i * 0.1)} fill="#f4f0e4" stroke={INK} strokeWidth={4} />)}
-        <g transform={`translate(660 500) scale(${pop(t, hf - 0.2)})`}>
-          <path d="M -260 0 C -280 -140 -160 -220 -40 -210 C 40 -270 220 -250 250 -140 C 330 -100 330 60 250 110 C 220 220 40 230 -40 190 C -160 240 -290 150 -260 0 Z" fill="#f4f0e4" stroke={INK} strokeWidth={6} />
-          <PhotoFrame x={0} y={-20} w={190} h={230} k={1} rot={-2} label="رئیس‌جمهور" labelSize={34}>
-            <rect width={190} height={230} fill="#7a8aa0" />
-            <Crop x={0} y={0} w={190} h={230} vy={30} vh={620}><HafezX variant="suit" mood="stern" blink={blinkAt(t, 3)} /></Crop>
-          </PhotoFrame>
-        </g>
+    <g>
+      <BG id="abSky" stops={[[0, "#03050c"], [1, "#16202e"]]} />
+      <Stars t={t} h={760} />
+      <rect y={1150} width={W} height={800} fill="#1c2028" />
+      {Array.from({ length: 14 }, (_, i) => <circle key={i} cx={i * 80 + 10} cy={1170} r={5} fill="#4a8aff" opacity={0.6 + 0.4 * Math.sin(t * 3 + i)} />)}
+      <path d="M 0 1600 H 1080" stroke="#e8c840" strokeWidth={8} strokeDasharray="60 40" opacity={0.6} />
+      <Glow x={300} y={1300} r={260} c="#ffe8b0" o={0.18} />
+      <Airliner x={-690} y={1356} s={3} t={t} />
+      <g transform="translate(790 808)"><rect width={90} height={20} fill="#fff" stroke={INK} strokeWidth={2} /><rect y={20} width={90} height={20} fill="#0039a6" /><rect y={40} width={90} height={20} fill="#d52b1e" stroke={INK} strokeWidth={2} /></g>
+      {/* the open door: dark cabin with warm light; the door panel swings back at the end */}
+      <rect x={AB.door} y={846} width={108} height={300} rx={14} fill="#2a2018" stroke={INK} strokeWidth={5} />
+      <rect x={AB.door + 10} y={856} width={88} height={280} rx={10} fill="#ffcf80" opacity={0.55} />
+      <At x={60} y={1450} h={300}><Guard blink={blinkAt(t, 5)} look={0.5} /></At>
+      {fam.map((f, i) => { const p = climbPos(u, f.c0); return p.o > 0 ? <g key={i} opacity={p.o}><At x={p.x} y={p.y} h={H_} rot={p.rot}>{f.el(p)}</At></g> : null; })}
+      {bp.o > 0 && <g opacity={bp.o}>
+        <At x={bp.x} y={bp.y} h={H_ * 1.05} rot={bp.rot}><Bashar variant="power" mood="stern" blink={blinkAt(t, 1)} look={u > last + 1.2 ? -0.8 : 0.5} /></At>
+        <g transform={`translate(${bp.x - 70} ${bp.y - 120})`}><rect width={46} height={60} rx={6} fill="#2a1e14" stroke={INK} strokeWidth={3} /><path d="M 12 0 V -10 H 34 V 0" stroke={INK} strokeWidth={4} fill="none" /></g>
+      </g>}
+      {shut > 0 && <g transform={`translate(${AB.door + 108} 0) scale(${shut} 1) translate(${-AB.door - 108} 0)`}><rect x={AB.door} y={846} width={108} height={300} rx={14} fill="#dfe3e8" stroke={INK} strokeWidth={5} /><rect x={AB.door + 30} y={890} width={48} height={50} rx={10} fill="#2a3a4a" /></g>}
+      <AirStairs x={AB.sx} y={AB.sy} s={AB.ss} />
+      {/* the car the family came in */}
+      <g transform="translate(-40 1440)">
+        <path d="M 0 -40 L 20 -110 C 40 -150 90 -160 150 -160 L 230 -160 C 270 -160 300 -130 320 -100 L 340 -40 Z" fill="#101216" stroke={INK} strokeWidth={5} />
+        <path d="M 60 -112 L 80 -146 L 150 -146 L 150 -112 Z M 164 -112 L 164 -146 L 230 -146 L 270 -112 Z" fill="#2a3444" />
+        <rect x={-10} y={-50} width={360} height={30} rx={10} fill="#16181c" stroke={INK} strokeWidth={4} />
+        {[60, 270].map((x) => <circle key={x} cx={x} cy={-18} r={30} fill="#0a0a0a" stroke="#444" strokeWidth={4} />)}
+        <path d="M 340 -70 L 560 -110 L 560 -20 Z" fill="#fff6c8" opacity={0.12} />
+        <path d="M 164 -112 L 250 -150 L 262 -60 L 176 -40 Z" fill="#101216" stroke={INK} strokeWidth={4} />
       </g>
-      <Calendar x={900} y={1080} s={0.55} top="امروز" big="۲۰۲۴" />
-      <Info x={540} y={330} k={pop(t, wn(180) - 0.05)} head="حافظ اسد ۲۴ سال پیش مرده بود" body="سالِ ۲۰۰۰؛ و بشار جاش نشسته بود" w={860} />
-      <Vignette o={0.55} />
-    </Stage>
+    </g>
   );
 };
 
 // ── S16 «ولی دسامبرِ ۲۰۲۴، همه‌چی عوض شد.» — the calendar pages tear off one after another until December 2024; on
-// «همه‌چی عوض شد» the dark breaks into sunrise and the Baath flag on the tower gives way to the revolution flag.
+// «همه‌چی عوض شد» cut to the airbase (Airbase above).
 const S16: React.FC = () => {
   const t = useT();
   const a = cl(16), ch = wn(189) - 0.1;
   const yrs = [2019, 2020, 2021, 2022, 2023];
   const idx = Math.min(yrs.length, Math.floor(lin(t, a + 0.05, wn(188), 0, yrs.length + 0.99)));
   const tear = ((t - a - 0.05) / ((wn(188) - a - 0.05) / (yrs.length + 1))) % 1;
-  const sun = lerp(t, ch, ch + 0.8, 0, 1);
+  if (t >= ch) return (
+    <Stage>
+      <Defs />
+      <Airbase t={t} t0={ch} t1={cutN(197)} />
+      <DateTag x={540} y={330} k={pop(t, ch + 0.05)} text="۸ دسامبر ۲۰۲۴" />
+      <Vignette o={0.5} />
+    </Stage>
+  );
   return (
     <Stage>
       <Defs />
       <BG id="s16a" stops={[[0, "#0a0c18"], [1, "#1a1a2a"]]} />
-      <g opacity={sun}><BG id="s16b" stops={[[0, "#f2a860"], [0.6, "#ffd890"], [1, "#fff0c8"]]} /></g>
-      <Glow x={540} y={1300} r={400 * sun} c="#fff2b0" o={0.8 * sun} />
-      <Hills y={1350} c1={sun > 0.5 ? "#8a6a5a" : "#14182a"} c2={sun > 0.5 ? "#a07a5a" : "#1a1e2e"} />
-      <rect x={-100} y={1330} width={1300} height={700} fill={sun > 0.5 ? "#b08a5a" : "#14161e"} />
-      <PrisonIso x={540} y={1260} s={0.55} t={t} night={1 - sun} flag={sun > 0.5 ? "revolution" : "baath"} />
+      <Hills y={1350} c1="#14182a" c2="#1a1e2e" />
+      <rect x={-100} y={1330} width={1300} height={700} fill="#14161e" />
+      <PrisonIso x={540} y={1260} s={0.55} t={t} night={1} flag="baath" />
       {idx < yrs.length
         ? <Calendar x={540} y={760} s={1.1} top="سال" big={fa(yrs[idx])} tear={Math.max(0, tear)} nextTop={idx + 1 < yrs.length ? "سال" : "دسامبر"} nextBig={fa(idx + 1 < yrs.length ? yrs[idx + 1] : 2024)} />
-        : <g transform={`scale(${1 - lin(t, ch + 0.4, ch + 0.9, 0, 0.25)})`} style={{ transformOrigin: "540px 760px" } as React.CSSProperties}><Calendar x={540} y={760} s={1.1} top="دسامبر" big="۲۰۲۴" /></g>}
-      <DateTag x={540} y={330} k={pop(t, ch)} text="۸ دسامبر ۲۰۲۴" />
-      <Flash t={t} at={ch} d={0.25} color="#fff6d8" />
+        : <Calendar x={540} y={760} s={1.1} top="دسامبر" big="۲۰۲۴" />}
       <Vignette o={0.45} />
     </Stage>
   );
 };
 
-// ── S17 «بشار شبونه فرار کرد مسکو، و مخالف‌ها درهای صیدنایا رو باز کردن.» — night at the airbase: Bashar climbs the
-// stairs of a Russian airliner with a suitcase, it rolls away toward Moscow; cut on «و مخالف‌ها»: morning, fighters
-// drive up to the prison gate in a pick-up and the steel gates swing open.
+// ── S17 «بشار شبونه فرار کرد مسکو، و مخالف‌ها درهای صیدنایا رو باز کردن.» — the airbase continues (the family boards,
+// Bashar last; the door shuts on «مسکو»); cut on «و مخالف‌ها»: morning, the fighters drive up in a pick-up with the
+// revolution flag and the steel gates swing open.
 const S17: React.FC = () => {
   const t = useT();
-  const a = cl(17), cut = cutN(197), opn = wn(202) - 0.2;
+  const cut = cutN(197), opn = wn(202) - 0.2;
   if (t < cut) {
-    const bw = walk(t, a, a + 1.2, 180, 470, 8);
-    const climb = lin(t, a + 1.2, cut - 0.15, 0, 1);
-    const bx = t < a + 1.2 ? bw.x : 470 + climb * 230, by = t < a + 1.2 ? 1470 : 1470 - climb * 230;
-    const away = lin(t, cut - 0.35, cut, 0, 1);
     return (
       <Stage>
         <Defs />
-        <BG id="s17a" stops={[[0, "#04060e"], [1, "#1a2030"]]} />
-        <Stars t={t} h={800} />
-        <rect y={1180} width={W} height={760} fill="#20242c" />
-        {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={i * 100 + 20} cy={1200} r={6} fill="#4a8aff" opacity={0.8} />)}
-        <g transform={`translate(${away * 200} 0)`}><Airliner x={760} y={1330} s={0.85} t={t} /></g>
-        <AirStairs x={390} y={1480} s={0.78} />
-        <At x={bx} y={by + bw.bob} h={420} rot={bw.rot}><Bashar variant="power" mood="stern" blink={blinkAt(t, 1)} /></At>
-        <g transform={`translate(${bx + 40} ${by - 120})`}><rect x={0} y={0} width={60} height={46} rx={6} fill="#3a2a1a" stroke={INK} strokeWidth={3} /><path d="M 18 0 V -10 H 42 V 0" stroke={INK} strokeWidth={4} fill="none" /></g>
-        <Label x={540} y={330} k={pop(t, a + 0.05)} text="شبانه، به مسکو" s={56} />
-        <Info x={540} y={500} k={pop(t, wn(196) - 0.15)} head="پایگاهِ روسیِ حمیمیم" body="و از آنجا با هواپیمای روسی به مسکو" w={820} />
-        <Vignette o={0.55} />
+        <Airbase t={t} t0={wn(189) - 0.1} t1={cut} />
+        <DateTag x={540} y={330} k={1} text="۸ دسامبر ۲۰۲۴" />
+        <Label x={540} y={470} k={pop(t, wn(192) - 0.05)} text="شبانه، به مسکو" s={50} />
+        <Info x={540} y={640} k={pop(t, wn(195) - 0.1)} head="پایگاهِ روسیِ حمیمیم" body="و از آنجا با هواپیمای روسی به مسکو" w={820} />
+        <Vignette o={0.5} />
       </Stage>
     );
   }
@@ -763,10 +760,67 @@ const S17: React.FC = () => {
       <PrisonGate open={lerp(t, opn, opn + 0.9, 0, 1)} />
       {t > opn + 0.3 && <rect x={240} y={560} width={600} height={740} fill="#ffe8b0" opacity={0.35 * fade(t, opn + 0.3)} />}
       <Technical x={tk} y={1500} s={0.85} t={t} flag="revolution" dust />
-      {[0, 1].map((i) => { const p = walk(t, opn + 0.2, T0 + 1, 760 + i * 170, 560 + i * 60, 8); return <At key={i} x={p.x} y={1500 + p.bob} h={520} rot={p.rot} flip><Fighter gear={i ? "cap" : "band"} seed={i} wave={t > opn + 0.6 && i === 0 ? 0.9 : 0} /></At>; })}
+      {[0, 1].map((i) => { const p = walk(t, opn + 0.2, opn + 3, 760 + i * 170, 560 + i * 60, 8); return <At key={i} x={p.x} y={1500 + p.bob} h={520} rot={p.rot} flip><Fighter gear={i ? "cap" : "band"} seed={i} wave={t > opn + 0.6 && i === 0 ? 0.9 : 0} /></At>; })}
       <Label x={540} y={330} k={pop(t, cut + 0.05)} text="درهای صیدنایا" s={56} />
       <Flash t={t} at={cut} d={0.15} />
       <Vignette o={0.4} />
+    </Stage>
+  );
+};
+
+// ── S14 «هیچ خبری از بیرون به داخلِ زندان نمی‌رسید.» — now spoken after the gates open: the freed prisoners walk out
+// of the gate into the daylight, gaunt, barefoot, shielding their eyes; fighters stand aside to let them pass.
+const S14: React.FC = () => {
+  const t = useT();
+  const a = cl(14), b = ce(14);
+  return (
+    <Stage>
+      <Defs />
+      <BG id="s14" stops={[[0, "#9ac0e0"], [1, "#f0dcb8"]]} />
+      <PrisonGate open={1} />
+      <rect x={240} y={560} width={600} height={740} fill="#ffe8b0" opacity={0.35} />
+      <Glow x={540} y={900} r={340} c="#fff4d0" o={0.4} />
+      {[0, 1, 2, 3].map((i) => {
+        const k = lin(t, a - 0.6 + i * 0.45, b + 0.8 + i * 0.45, 0, 1);
+        const x = 540 + [-60, 90, -150, 160][i] * (0.6 + k * 0.8), y = 1180 + k * 280, h = 300 + k * 260;
+        const ph = (t - a) * 7 + i;
+        return <At key={i} x={x} y={y - Math.abs(Math.sin(ph)) * 6} h={h} rot={Math.sin(ph) * 1.2}><Prisoner seed={i} gaunt={0.85} mood="scared" step={ph} aR={i % 2 ? -150 : 0} blink={blinkAt(t, i)} look={0.2} /></At>;
+      }).reverse()}
+      <At x={110} y={1470} h={540}><Fighter gear="band" seed={2} /></At>
+      <At x={980} y={1470} h={540} flip><Fighter gear="keffiyeh" seed={3} /></At>
+      <Label x={540} y={330} k={pop(t, a + 0.05)} text="بی‌خبری" s={56} />
+      <Info x={540} y={490} k={pop(t, wn(170) - 0.1)} head="نه رادیو، نه روزنامه" body="ملاقات هم تقریباً ممنوع بود" w={720} />
+      <Vignette o={0.4} />
+    </Stage>
+  );
+};
+
+// ── S15 «بعضی از زندانی‌ها هنوز فکر می‌کردن حافظ اسد رئیس‌جمهوره.» — outside the gate: a freed prisoner, bewildered,
+// talks with a fighter; in his thought bubble the framed portrait of Hafez; the fighter shakes his head.
+const S15: React.FC = () => {
+  const t = useT();
+  const a = cl(15), hf = wn(178) - 0.15;
+  const no = t > wn(180) - 0.1 ? Math.sin(t * 9) * 4 : 0;
+  return (
+    <Stage>
+      <Defs />
+      <BG id="s15" stops={[[0, "#9ac0e0"], [1, "#f0dcb8"]]} />
+      <PrisonGate open={1} />
+      <rect x={-100} y={1300} width={1300} height={700} fill="#c8b08a" />
+      <At x={330} y={1460} h={640}><Prisoner seed={1} gaunt={0.9} mood="neutral" look={0.7} talk={t > a + 0.2 && t < hf ? talkAt(t) * 0.5 : 0} blink={blinkAt(t, 2)} /></At>
+      <g transform={`rotate(${no} 790 980)`}><At x={790} y={1460} h={640} flip><Fighter gear="cap" seed={1} rifle={false} /></At></g>
+      <g opacity={fade(t, a + 0.3, 0.3)}>
+        {[[380, 760, 18], [420, 700, 28], [470, 630, 40]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r * pop(t, a + 0.3 + i * 0.1)} fill="#f4f0e4" stroke={INK} strokeWidth={4} />)}
+        <g transform={`translate(540 430) scale(${pop(t, hf - 0.2)})`}>
+          <path d="M -260 0 C -280 -140 -160 -220 -40 -210 C 40 -270 220 -250 250 -140 C 330 -100 330 60 250 110 C 220 220 40 230 -40 190 C -160 240 -290 150 -260 0 Z" fill="#f4f0e4" stroke={INK} strokeWidth={6} />
+          <PhotoFrame x={0} y={-20} w={190} h={230} k={1} rot={-2} label="رئیس‌جمهور" labelSize={34}>
+            <rect width={190} height={230} fill="#7a8aa0" />
+            <Crop x={0} y={0} w={190} h={230} vy={30} vh={620}><HafezX variant="suit" mood="stern" blink={blinkAt(t, 3)} /></Crop>
+          </PhotoFrame>
+        </g>
+      </g>
+      <Info x={540} y={820} k={pop(t, wn(180) - 0.05)} head="حافظ اسد ۲۴ سال پیش مرده بود" body="سالِ ۲۰۰۰؛ و بشار جاش نشسته بود" w={860} />
+      <Vignette o={0.45} />
     </Stage>
   );
 };
@@ -837,7 +891,7 @@ const S20: React.FC = () => {
   return (
     <Stage>
       <Defs />
-      <Cam z={lerp(t, a, cl(21), 1.12, 1.0)} cy={1300}><SaltRoom /></Cam>
+      <Cam z={lerp(t, a, ce(20), 1.12, 1.0)} cy={1300}><SaltRoom /></Cam>
       <rect width={W} height={H} fill="#000" opacity={0.5 - 0.3 * fade(t, a + 0.5, 0.6)} />
       <Torch x={1000} y={1300} a={Math.PI + 0.25 + Math.sin(t * 0.8) * 0.2} />
       <Label x={540} y={330} k={pop(t, a + 0.05)} text="اتاق‌های نمک" s={56} />
@@ -852,7 +906,7 @@ const S20: React.FC = () => {
 const S21: React.FC = () => {
   const t = useT();
   const a = cl(21);
-  const pan = lin(t, a, cl(22), 0, -160);
+  const pan = lin(t, a, ce(21), 0, -160);
   return (
     <Stage>
       <Defs />
@@ -935,7 +989,7 @@ const S23: React.FC = () => {
 };
 
 const SCENE_LIST: React.FC[] = [S0, S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23];
-const SCENES: [number, number, React.FC][] = SCENE_LIST.map((C, k): [number, number, React.FC] => [cl(k), k + 1 < SCENE_LIST.length ? cl(k + 1) : T0, C]);
+const SCENES: [number, number, React.FC][] = ORDER.map((k, j): [number, number, React.FC] => [cl(k), j + 1 < ORDER.length ? cl(ORDER[j + 1]) : T0, SCENE_LIST[k]]);
 
 // ── captions (house look): 1–3 words, the longest in gold; spoken numbers shown as digits ───────────────────────────
 type Chunk = { a: number; b: number; words: string[]; key: number };
@@ -966,7 +1020,7 @@ const mkChunks = (WS: [number, number, string][]): Chunk[] => {
   flush();
   return out.map((c, i) => ({ ...c, a: Math.max(0, c.a - 0.05), b: i + 1 < out.length ? Math.min(out[i + 1].a - 0.05, c.b + 1.2) : c.b + 0.6 }));
 };
-const CHUNKS = mkChunks(merge(WORDS.slice(0, NAR_END)).filter((w) => w[0] >= WORDS[LINES[1]][0] - 0.01));
+const CHUNKS = mkChunks(merge(WORDS.slice(0, NAR_END)).filter((w) => w[0] >= WORDS[LINES[1]][0] - 0.01).sort((p, q) => p[0] - q[0]));
 const show = (w: string) => w.replace(/[«»]/g, "").replace(/[ً-ْ]/g, "").replace(/[؛:]$/, "");
 const Captions: React.FC = () => {
   const t = useCurrentFrame() / FPS;
@@ -988,6 +1042,6 @@ export const V32: React.FC<{ withAudio: boolean }> = ({ withAudio }) => (
     {SCENES.map(([a, b, C], i) => <Sequence key={i} from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}><SceneStart.Provider value={fr(a) / FPS}><C /></SceneStart.Provider></Sequence>)}
     <Sequence from={0} durationInFrames={fr(cl(1))}><HookTitle /></Sequence>
     <Captions />
-    {withAudio && <Audio src={staticFile("vo-say/narration.mp3")} />}
+    {withAudio && <Audio src={staticFile("vo-say/narration-v2.mp3")} />}
   </AbsoluteFill>
 );
