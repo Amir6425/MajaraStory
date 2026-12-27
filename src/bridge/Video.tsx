@@ -66,7 +66,7 @@ const CAM: Key[] = [
   // 16 paint
   [L(16) + 0.6, 2.6, 300, 640, 240], [L(17) - 0.05, 0.7, 540, 660, 220],
   // 17–18 a single log → a suspension bridge
-  [L(17) + 0.5, 5.6, 110, 700, 40], [L(18), 5.0, 110, 700, 40], [L(18, 3), 0.44, 540, 660, 200], [BRIDGE_END, 0.48, 540, 660, 200],
+  [L(17) + 0.5, 4.6, 70, 720, 40], [L(18), 4.2, 80, 720, 40], [L(18, 3), 0.44, 540, 660, 200], [BRIDGE_END, 0.48, 540, 660, 200],
 ];
 const camAt = (t: number) => {
   let i = 0;
@@ -222,7 +222,7 @@ export const BridgeVideo: React.FC = () => {
   else if (t < L(14)) { bx = 440; bz = BZ; be = dTop(440, 1); pose = t < L(13) ? "point" : "stand"; mood = t < L(13) ? "scared" : t > LE(13, 13) ? "smile" : "neutral"; }
   else if (t < L(16)) { bx = 470; bz = BZ; be = dTop(470, 1); pose = t > L(15) && t < L(15, 7) ? "hammer" : "stand"; mood = t > L(14, 5) && t < L(15) ? "scared" : t > L(15, 10) ? "smile" : "neutral"; }
   else if (t < L(17)) { const p = k(t, L(16, 7), LE(16, 10) + 0.4, 0, 1, lin); bx = -100 + p * 1000; bz = BZ; be = deckH(bx); pose = "hammer"; moving = p > 0 && p < 1; mood = "neutral"; }
-  else { bx = 150; bz = 700; pose = t < L(18) ? "log" : "stand"; mood = "smile"; }
+  else { bx = 70; bz = 770; pose = t < L(18) ? "log" : "stand"; mood = "smile"; }
   const onDeck = be > 5;
 
   // ── draw
@@ -416,8 +416,8 @@ export const BridgeVideo: React.FC = () => {
           <rect x={-2400} y={riverTop - 200} width={5880} height={200} fill="#7aa858" />
           {Array.from({ length: 90 }, (_, i) => { const [sx, sy] = at(rndS(i) * 2600 - 760, rndS(i + 100) * 2600 - 900); return sx > at(RL - 20, 0)[0] && sx < at(RR + 20, 0)[0] ? null : <path key={i} d={`M ${sx} ${sy} l 4 -10 l 4 10 m 2 0 l 4 -8 l 3 8`} stroke="#5a8a40" strokeWidth={2.5} fill="none" />; })}
           {/* river */}
-          <path d={poly([[RL - 16, -1600, 0], [RR + 16, -1600, 0], [RR + 16, 2600, 0], [RL - 16, 2600, 0]])} fill="#8a6a42" />
-          <path d={poly([[RL, -1600, W], [RR, -1600, W], [RR, 2600, W], [RL, 2600, W]])} fill={waterCol} stroke={INK} strokeWidth={3} />
+          <path d={poly([[RL - 16, -1600, 0], [RR + 16, -1600, 0], [RR + 16, 6000, 0], [RL - 16, 6000, 0]])} fill="#8a6a42" />
+          <path d={poly([[RL, -1600, W], [RR, -1600, W], [RR, 6000, W], [RL, 6000, W]])} fill={waterCol} stroke={INK} strokeWidth={3} />
           {Array.from({ length: 26 }, (_, i) => { const q = ((t * (0.05 + flood * 0.12)) + i / 26) % 1; const z = -1500 + q * 4000; const x = RL + 40 + rndS(i) * (RR - RL - 80); return <path key={`fl${i}`} d={`M ${S(x, z, W)} l 26 4`} stroke={flood > 0.3 ? "#d8c098" : "#bfe4ff"} strokeWidth={3} />; })}
           {/* banks: trees, village (left), market (right) */}
           {Array.from({ length: 16 }, (_, i) => <Tree key={`ta${i}`} x={-1100 + i * 140 + rndS(i) * 50} z={-900 + rndS(i + 5) * 200} s={2.4 + rndS(i + 9) * 0.6} c={i % 3 ? "#2e5a34" : "#3a6a3a"} />).filter((_, i) => { const x = -1100 + i * 140; return x < RL - 120 || x > RR + 120; })}
