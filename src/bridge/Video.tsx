@@ -12,16 +12,20 @@ import { AUDIO_LEN, LINES, WORDS } from "./words";
 
 const L = (n: number, i = 0) => WORDS[Math.min(LINES[n] + i, WORDS.length - 1)][0];
 const LE = (n: number, i: number) => WORDS[Math.min(LINES[n] + i, WORDS.length - 1)][1];
+/** end of the last word of line n (the pause after it is free time for building) */
+const E = (n: number) => WORDS[(n + 1 < LINES.length ? LINES[n + 1] : WORDS.length) - 1][1];
 export const BRIDGE_END = AUDIO_LEN + 1.6;
 export const BRIDGE_FRAMES = Math.round(BRIDGE_END * FPS);
 const CHUNKS = makeChunks(WORDS);
 const RIG = 80;
 const RL = 170, RR = 910, W0 = -55; // river banks (20 m apart) and normal water level (1.5 m below the bank)
 const BZ = 620, ZB = 545, ZF = 695, ZC = 700; // bridge line, back and front edge of the deck, cut plane
-const DH = 260, DT = 30; // pier/suspension deck height (7 m) and thickness
+const DH = 380, DT = 30; // pier/suspension deck height (10 m: a 8 m mast passes under) and thickness
 const PIERS = [355, 540, 725];
-const TX = [160, 920], TH = 640; // towers
-const AX = [-300, 1380]; // anchorages
+const TX = [160, 920], TH = 780; // towers (21 m)
+const AX = [-560, 1640]; // anchorages
+const MAST = 300; // the boat's mast above the water (8 m): taller than the arch (road 6.9 m above the water), lower than the raised deck (10.8 m)
+const CMIN = 450; // lowest point of the main cables
 const JOINTS = [350, 540, 730];
 const lin = (x: number) => x;
 const cl = (v: number) => Math.min(1, Math.max(0, v));
@@ -31,7 +35,7 @@ const poly = (p: [number, number, number][]) => `M ${p.map(([x, z, h]) => S(x, z
 const line = (p: [number, number, number][]) => `M ${p.map(([x, z, h]) => S(x, z, h)).join(" L ")}`;
 const mix = (a: string, b: string, q: number) => {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * cl(q))).join(",")})`;
+  return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * cl(q)).toString(16).padStart(2, "0")).join("");
 };
 const rndS = (i: number) => { const x = Math.sin(i * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
 
@@ -43,30 +47,30 @@ const CAM: Key[] = [
   [L(1) + 0.4, 2.2, 260, 640, 160], [L(1, 6), 1.7, 470, 640, 40], [L(1, 8), 3.8, 300, 640, 30], [L(1, 12), 3.6, 800, 640, 30], [L(2) - 0.05, 3.2, 820, 660, 30],
   // 2 flood
   [L(2) + 0.6, 0.85, 540, 800, 0], [L(3) - 0.05, 0.78, 540, 900, 0],
-  // 3 stone arch: close on him with a stone, crane up as the ring closes, follow him across
-  [L(3) + 0.5, 5.6, 110, 740, 40], [L(3, 4), 4.6, 150, 730, 40], [L(3, 8), 0.95, 540, 650, 90], [L(3, 16), 0.95, 540, 650, 90], [L(3, 20), 3.6, 330, 620, 160], [L(4) - 0.05, 3.4, 720, 620, 150],
+  // 3 stone arch: on him with a stone, then wide while it is built stone by stone, then follow him across
+  [L(3) + 0.4, 4.4, 110, 740, 40], [L(3, 3), 3.6, 150, 730, 60], [L(3, 5), 1.35, 540, 660, 90], [E(3) + 0.6, 1.35, 540, 660, 90], [E(3) + 1.3, 3.4, 200, 620, 160], [L(4) + 0.6, 3.2, 650, 620, 200],
   // 4 the boat's mast hits the arch
-  [L(4) + 0.5, 2.2, 540, 800, 120], [L(5) - 0.05, 2.4, 540, 780, 130],
-  // 5 raised deck on piers, the boat sails under
-  [L(5) + 0.6, 0.85, 540, 720, 120], [L(5, 12), 0.85, 540, 720, 120], [L(6) - 0.05, 1.5, 540, 640, 140],
+  [L(4) + 1.0, 2.0, 540, 800, 150], [L(5) - 0.05, 1.8, 540, 780, 150],
+  // 5 the arch comes down, piers rise, the deck is laid, he walks out, the boat sails under
+  [L(5) + 0.6, 1.1, 540, 700, 160], [L(5, 12), 1.1, 540, 700, 180], [E(5) + 1.0, 0.8, 540, 700, 180], [E(5) + 2.0, 1.3, 540, 680, 260], [L(6) - 0.05, 1.3, 540, 680, 260],
   // 6 scour: down to the water at the middle pier
-  [L(6) + 0.6, 3.0, 540, 720, 0], [L(6, 10), 2.6, 540, 720, 20], [L(7) - 0.05, 1.6, 540, 700, 60],
+  [L(6) + 0.9, 2.6, 540, 720, 40], [L(6, 10), 2.4, 540, 720, 60], [L(7) - 0.05, 1.5, 540, 700, 100],
   // 7 cutaway to the bedrock
-  [L(7) + 0.7, 0.95, 540, 700, -150], [L(8) - 0.05, 0.95, 540, 700, -150],
+  [L(7) + 0.7, 0.9, 540, 700, -120], [L(8) - 0.05, 0.9, 540, 700, -120],
   // 8 every pier is a risk
-  [L(8) + 0.6, 1.5, 540, 560, 30], [L(9) - 0.05, 1.4, 540, 600, 60],
+  [L(8) + 0.6, 1.3, 540, 560, 80], [L(9) - 0.05, 1.2, 540, 600, 120],
   // 9–10 towers and cables, the deck hangs
-  [L(9) + 0.6, 0.58, 540, 640, 260], [L(10, 4), 0.58, 540, 640, 260], [L(11) - 0.05, 0.62, 540, 640, 240],
+  [L(9) + 0.6, 0.52, 540, 640, 320], [L(10, 6), 0.52, 540, 640, 320], [L(11) - 0.05, 0.5, 540, 640, 300],
   // 11 anchorages, he walks across
-  [L(11) + 0.6, 2.0, -200, 680, 80], [L(11, 13), 1.6, -150, 660, 100], [L(11, 15), 2.6, 300, 640, 230], [L(12) - 0.05, 2.4, 420, 640, 240],
+  [L(11) + 0.6, 1.4, -420, 700, 100], [E(11) + 0.4, 1.4, -380, 700, 120], [E(11) + 1.2, 2.4, 200, 640, 380], [L(12) - 0.05, 2.3, 400, 640, 390],
   // 12–13 wind and truss
-  [L(12) + 0.6, 0.72, 540, 660, 240], [L(13, 4), 0.72, 540, 660, 240], [L(13, 9), 1.5, 540, 680, 200], [L(14) - 0.05, 1.4, 540, 680, 210],
+  [L(12) + 0.6, 0.62, 540, 660, 320], [L(13, 4), 0.62, 540, 660, 320], [L(13, 9), 1.3, 540, 680, 330], [E(13) + 1.6, 1.3, 540, 680, 330], [L(14) - 0.05, 0.9, 540, 680, 330],
   // 14–15 summer / winter, joints: close on one joint
-  [L(14) + 0.5, 0.85, 540, 660, 240], [L(15, 4), 1.1, 540, 660, 240], [L(15, 8), 4.6, 540, 640, 250], [L(16) - 0.05, 4.2, 540, 640, 250],
+  [L(14) + 0.5, 0.65, 540, 660, 320], [L(15, 1), 0.85, 540, 660, 330], [L(15, 8), 4.2, 540, 640, 380], [L(16) - 0.05, 3.8, 540, 640, 380],
   // 16 paint
-  [L(16) + 0.6, 2.6, 300, 640, 240], [L(17) - 0.05, 0.7, 540, 660, 220],
+  [L(16) + 0.6, 2.4, 300, 640, 380], [L(16, 9), 1.4, 540, 650, 360], [L(17) - 0.05, 0.62, 540, 660, 300],
   // 17–18 a single log → a suspension bridge
-  [L(17) + 0.5, 4.6, 70, 720, 40], [L(18), 4.2, 80, 720, 40], [L(18, 3), 0.44, 540, 660, 200], [BRIDGE_END, 0.48, 540, 660, 200],
+  [L(17) + 0.5, 4.6, 70, 720, 40], [L(18), 4.2, 80, 720, 40], [L(18, 3), 0.42, 540, 660, 300], [BRIDGE_END, 0.46, 540, 660, 300],
 ];
 const camAt = (t: number) => {
   let i = 0;
@@ -142,7 +146,8 @@ const Boat: React.FC<{ x: number; z: number; w: number; mast: number; tilt?: num
 };
 
 /** deck top height at x for the pier / suspension deck (ramps down to the banks) */
-const deckH = (x: number) => (x < 60 ? DH * cl((x + 200) / 260) : x > 1020 ? DH * cl((1280 - x) / 260) : DH);
+const deckH = (x: number) => (x < 60 ? DH * cl((x + 360) / 420) : x > 1020 ? DH * cl((1440 - x) / 420) : DH);
+const X_A = -360, X_B = 1440; // deck ends
 /** arch bridge: road top and intrados */
 const archTop = (x: number) => 200 * Math.sqrt(cl(1 - ((x - 540) / 490) ** 2));
 const archIn = (x: number) => W0 + 205 * Math.sqrt(cl(1 - ((x - 540) / 370) ** 2));
@@ -159,47 +164,61 @@ export const BridgeVideo: React.FC = () => {
   const W = W0 + 45 * flood;
   const drift = k(t, L(2, 6), L(3) + 0.3, 0, 1, lin);
   const logOn = t < L(3) + 0.3;
-  const archP = k(t, L(3, 2), L(3, 7), 0, 1, lin); // voussoirs
-  const archFill = fade(t, L(3, 7), L(3, 9));
-  const centering = fade(t, L(3, 1), L(3, 2)) * (1 - fade(t, L(3, 9), L(3, 11)));
-  const archOut = fade(t, L(5, 2), L(5, 5));
+  // arch: timber centering rib by rib, then the stones one by one from both banks, the keystone last,
+  // then the centering comes out (the arch stands on its own) and the road is built up course by course
+  const centP = k(t, L(3) - 0.2, L(3, 4) + 0.3, 0, 1, lin);
+  const centOut = k(t, L(3, 18), E(3) + 0.5, 0, 1, lin);
+  const archP = k(t, L(3, 4) + 0.2, L(3, 8) - 0.8, 0, 1, lin); // the 16 voussoirs (without the keystone)
+  const keyP = fade(t, L(3, 8) - 0.6, L(3, 8) - 0.1);
+  const archFill = k(t, E(3) + 0.2, E(3) + 1.5, 0, 1, lin);
+  const archDis = k(t, L(5), L(5, 6), 0, 1, lin); // the arch is taken apart: road first, then stone by stone
   const HIT = L(4, 3);
-  const deckIn = fade(t, L(5, 2), L(5, 5)); // raised deck appears (rises from the arch height)
-  const deckRise = k(t, L(5, 2), L(5, 5), 0.5, 1);
-  const pierUp = k(t, L(5, 8), L(5, 10), 0, 1);
+  // raised bridge: piers rise course by course one after another, then the deck is laid span by span
+  const pierP = (i: number) => k(t, L(5, 6) + i * 0.6, L(5, 6) + i * 0.6 + 1.5, 0, 1, lin);
+  const deckSeg = k(t, L(5, 12), E(5) + 1.7, 0, 1, lin);
+  const deckIn = deckSeg > 0 ? 1 : 0;
+  const deckRise = 1;
   const lean = fade(t, L(6, 11), LE(6, 14)) * (1 - fade(t, L(7, 2), L(7, 4)));
   const scour = fade(t, L(6, 3), L(6, 6)) * (1 - fade(t, L(7, 6), L(7, 9)));
   const cut = fade(t, L(7), L(7) + 0.6) * (1 - fade(t, L(8), L(8) + 0.5));
   const found = k(t, L(7, 4), LE(7, 11), 0, 1);
   const debris = k(t, L(8, 1), L(8, 5), 0, 1) * (1 - fade(t, L(9) + 0.2, L(9) + 0.8));
   const risk = fade(t, L(8, 6), L(8, 8)) * (1 - fade(t, L(9), L(9) + 0.4));
-  const towers = k(t, L(9, 3), LE(9, 6), 0, 1);
-  const cables = k(t, L(9, 8), LE(9, 13), 0, 1, lin);
-  const hangers = k(t, L(10), L(10, 3), 0, 1, lin);
-  const piersGone = fade(t, L(10, 3), L(10, 6));
-  const anch = fade(t, L(11, 7), L(11, 12));
+  const towers = k(t, L(9, 2), LE(9, 6) + 1.3, 0, 1, lin);
+  const cables = k(t, L(9, 8), E(9) + 1.9, 0, 1, lin);
+  const hangers = k(t, L(10), L(10, 6), 0, 1, lin);
+  const pierGone = (i: number) => fade(t, L(10, 6) + [1, 0, 2][i] * 0.45, L(10, 6) + [1, 0, 2][i] * 0.45 + 0.7);
+  const piersGone = Math.min(pierGone(0), pierGone(1), pierGone(2));
+  const steelDeck = k(t, L(10), L(10, 6), 0, 1, lin); // the deck is renewed in steel as it is hung
+  const anch = k(t, L(11, 7), E(11) + 0.6, 0, 1, lin);
   const wind = fade(t, L(12, 3), L(12, 5)) * (1 - fade(t, L(13, 10), L(14)));
-  const twistAmp = 26 * fade(t, L(12, 8), L(12, 12)) * (1 - fade(t, L(13, 9), LE(13, 13)));
-  const truss = k(t, L(13, 5), LE(13, 8), 0, 1, lin);
+  const truss = k(t, L(13, 5), E(13) + 1.5, 0, 1, lin);
+  const twistAmp = 30 * fade(t, L(12, 8), L(12, 12)) * (1 - fade(t, L(13, 8), E(13) + 1.5));
   const summer = fade(t, L(14, 1), L(14, 3)) * (1 - fade(t, L(14, 9), L(14, 11)));
   const winter = fade(t, L(14, 10), L(14, 12)) * (1 - fade(t, L(15), L(15) + 0.6));
   const bulge = 22 * fade(t, L(14, 5), L(14, 8)) * (1 - fade(t, L(14, 10), L(14, 12)));
   const crack = fade(t, L(14, 12), LE(14, 13)) * (1 - fade(t, L(15, 2), L(15, 4)));
-  const joints = fade(t, L(15, 2), L(15, 6));
-  const cycle = t > L(15, 7) ? Math.sin((t - L(15, 7)) * 3.2) : 0; // summer (+) / winter (−) after the joints exist
-  const gapW = joints * (9 - 6 * cycle * fade(t, L(15, 7), L(15, 8)));
+  const jointOn = (j: number) => fade(t, L(15, 2) + j * 0.6, L(15, 2) + j * 0.6 + 0.5);
+  const cycle = t > L(15, 8) ? Math.sin((t - L(15, 8)) * 3.2) : 0; // summer (+) / winter (−) after the joints exist
+  const gapW = 9 - 6 * cycle * fade(t, L(15, 8), L(15, 9));
   const rust = fade(t, L(16, 4), L(16, 6));
-  const paint = k(t, L(16, 7), LE(16, 10) + 0.4, 0, 1, lin);
+  const paint = k(t, L(16, 7), E(16) + 1.9, 0, 1, lin);
   const warm = fade(t, L(18, 2), L(18, 5));
   const stumpGlow = fade(t, L(17, 4), L(17, 5)) * (1 - fade(t, L(18), L(18) + 0.5));
 
-  const steelCol = (x: number) => { const base = mix("#8a9098", "#9a5a3a", rust * (0.4 + 0.6 * rndS(Math.round(x / 40)))); return paint > (x + 300) / 1680 ? "#c4402a" : base; };
-  const steelTop = (x: number) => (paint > (x + 300) / 1680 ? "#d8583a" : mix("#a8aeb6", "#b0704a", rust * 0.6));
+  const painted = (x: number) => paint > (x - X_A) / (X_B - X_A);
+  const isSteel = (x: number) => steelDeck > (x - X_A) / (X_B - X_A) || t > L(11);
+  // the pier bridge has a timber deck; the suspension deck is steel (grey), later rusting and painted red
+  const steelCol = (x: number) => { if (!isSteel(x)) return "#8a5a32"; const base = mix("#7a8088", "#9a5a3a", rust * (0.4 + 0.6 * rndS(Math.round(x / 40)))); return painted(x) ? "#c4402a" : base; };
+  const steelTop = (x: number) => (!isSteel(x) ? "#b07a44" : painted(x) ? "#d8583a" : mix("#a8aeb6", "#b0704a", rust * 0.6));
+  const HL = "#ffcc33"; // the part being explained turns yellow
+  const hl = (n: number, i: number, len = 1.6) => fade(t, L(n, i) - 0.1, L(n, i) + 0.2) * (1 - fade(t, L(n, i) + len, L(n, i) + len + 0.4));
+  const hlPier = Math.max(hl(5, 9), hl(7, 4, 2.2)), hlTower = hl(9, 6), hlCable = hl(9, 10, 2.0), hlHang = hl(10, 2, 1.8), hlAnch = hl(11, 11, 1.8), hlTruss = hl(13, 8, 2.0), hlJoint = hl(15, 9, 2.0);
   const twist = (x: number, side: 1 | -1) => (x > TX[0] && x < TX[1] ? side * twistAmp * Math.sin(((x - TX[0]) / (TX[1] - TX[0])) * Math.PI * 2 + t * 5) * Math.sin(((x - TX[0]) / (TX[1] - TX[0])) * Math.PI) : 0);
   const bump = (x: number) => (x > TX[0] && x < TX[1] ? bulge * Math.sin(((x - TX[0]) / (TX[1] - TX[0])) * Math.PI) : 0);
   const deckLift = deckRise; // fraction of the full height while rising
   const pierDrop = (x: number) => { // the deck sags where a pier leans
-    let d = 0; PIERS.forEach((px, i) => { const a = lean * (i === 1 ? 1 : 0.45); d += a * 34 * Math.max(0, 1 - Math.abs(x - px) / 180); }); return d;
+    let d = 0; PIERS.forEach((px, i) => { const a = lean * (i === 1 ? 1 : 0.45); d += a * 40 * Math.max(0, 1 - Math.abs(x - px) / 180); }); return d;
   };
   const dTop = (x: number, side: 1 | -1) => deckH(x) * deckLift - pierDrop(x) + twist(x, side) + bump(x);
 
@@ -212,13 +231,16 @@ export const BridgeVideo: React.FC = () => {
     if (t > L(1, 12)) { bx = 930; bz = BZ + 4; be = 0; moving = false; mood = "smile"; }
   } else if (t < L(3)) { bx = 960; bz = 700; pose = "point"; mood = "scared"; }
   else if (t < L(4)) {
-    if (t < L(3, 20)) { [bx, bz] = path2(t, [[L(3), 60, 760], [L(3) + 0.5, 110, 760]]); moving = t < L(3) + 0.5; pose = t < L(3, 9) ? "stone" : "point"; }
-    else { const p = k(t, L(3, 20), LE(3, 24) + 0.3, 0, 1, lin); bx = 60 + p * 920; bz = BZ + 4; be = archTop(bx); moving = p > 0 && p < 1; mood = p >= 1 ? "smile" : "neutral"; }
-  } else if (t < L(5)) { bx = 700; bz = BZ + 4; be = archTop(700); pose = "point"; mood = t > HIT ? "scared" : "neutral"; }
+    if (t < E(3) + 0.9) { [bx, bz] = path2(t, [[L(3), 60, 760], [L(3) + 0.5, 110, 760]]); moving = t < L(3) + 0.5; pose = t < L(3, 8) ? "stone" : "point"; }
+    else { const p = k(t, E(3) + 0.9, L(4) + 0.7, 0, 1, lin); bx = 60 + p * 640; bz = BZ + 4; be = archTop(bx); moving = p > 0 && p < 1; }
+  } else if (t < L(4) + 0.7) { const p = k(t, E(3) + 0.9, L(4) + 0.7, 0, 1, lin); bx = 60 + p * 640; bz = BZ + 4; be = archTop(bx); moving = p < 1; }
+  else if (t < L(5)) { bx = 700; bz = BZ + 4; be = archTop(700); pose = "point"; mood = t > HIT ? "scared" : "neutral"; }
+  else if (t < E(5) + 1.0) { bx = 40; bz = 760; pose = t < L(5, 6) ? "point" : "hammer"; mood = "neutral"; }
+  else if (t < E(5) + 2.2) { const p = k(t, E(5) + 1.0, E(5) + 2.2, 0, 1, lin); bx = -120 + p * 820; bz = BZ; be = dTop(bx, 1); moving = p < 1; mood = "smile"; }
   else if (t < L(7)) { bx = 700; bz = BZ; be = dTop(700, 1); pose = t > L(6, 11) ? "point" : "stand"; mood = t > L(6, 11) ? "scared" : t > L(5, 15) ? "smile" : "neutral"; }
   else if (t < L(9)) { bx = 70; bz = 560; pose = "point"; mood = t > L(8, 6) ? "scared" : t > LE(7, 11) ? "smile" : "neutral"; }
-  else if (t < L(11, 13)) { bx = 30; bz = 760; pose = "point"; mood = "neutral"; }
-  else if (t < L(12)) { const p = k(t, L(11, 13), L(12) - 0.1, 0, 1, lin); bx = -120 + p * 560; bz = BZ; be = deckH(bx); moving = p < 1; mood = "smile"; }
+  else if (t < E(11) + 0.4) { bx = -120; bz = 780; pose = "point"; mood = "neutral"; }
+  else if (t < L(12)) { const p = k(t, E(11) + 0.4, L(12) - 0.1, 0, 1, lin); bx = -120 + p * 560; bz = BZ; be = deckH(bx); moving = p < 1; mood = "smile"; }
   else if (t < L(14)) { bx = 440; bz = BZ; be = dTop(440, 1); pose = t < L(13) ? "point" : "stand"; mood = t < L(13) ? "scared" : t > LE(13, 13) ? "smile" : "neutral"; }
   else if (t < L(16)) { bx = 470; bz = BZ; be = dTop(470, 1); pose = t > L(15) && t < L(15, 7) ? "hammer" : "stand"; mood = t > L(14, 5) && t < L(15) ? "scared" : t > L(15, 10) ? "smile" : "neutral"; }
   else if (t < L(17)) { const p = k(t, L(16, 7), LE(16, 10) + 0.4, 0, 1, lin); bx = -100 + p * 1000; bz = BZ; be = deckH(bx); pose = "hammer"; moving = p > 0 && p < 1; mood = "neutral"; }
@@ -255,59 +277,71 @@ export const BridgeVideo: React.FC = () => {
   // stump stays on the bank from the moment the tree is felled
   if (t > FALL0) { const [sx, sy] = at(130, BZ - 40); back.push(<g key="stump"><ellipse cx={sx} cy={sy} rx={22} ry={9} fill="#c8935a" stroke={INK} strokeWidth={3} /><path d={`M ${sx - 22} ${sy} v 14 q 22 10 44 0 v -14`} fill="#8a5a32" stroke={INK} strokeWidth={3} />{stumpGlow > 0 && <circle cx={sx} cy={sy} r={40} fill="none" stroke={C.yellow} strokeWidth={5} opacity={stumpGlow * (0.6 + 0.4 * Math.sin(t * 8))} />}</g>); }
 
-  // stone arch
-  if (t > L(3, 1) && archOut < 1) {
-    const o = 1 - archOut;
-    const N = 17, xs: number[] = []; for (let x = 50; x <= 1030; x += 14) xs.push(x);
-    // centering (timber frame under the arch while it is built)
-    if (centering > 0) mid.push(<g key="cent" opacity={centering}>{[250, 350, 450, 540, 630, 730, 830].map((x) => <path key={x} d={line([[x, ZF - 10, W0], [x, ZF - 10, archIn(x) - 4]])} stroke="#8a5a32" strokeWidth={6} />)}<path d={line(xs.filter((x) => x >= RL && x <= RR).map((x) => [x, ZF - 10, archIn(x) - 4]))} stroke="#8a5a32" strokeWidth={6} fill="none" /></g>);
-    // spandrel walls + road (appear once the ring is closed)
-    if (archFill > 0) {
-      const topF = xs.map((x) => [x, ZF, archTop(x)] as [number, number, number]);
-      const topB = xs.map((x) => [x, ZB, archTop(x)] as [number, number, number]).reverse();
-      const inner = xs.filter((x) => x >= RL && x <= RR).map((x) => [x, ZF, archIn(x)] as [number, number, number]).reverse();
+  // stone arch (sandstone)
+  if (t > L(3) - 0.3 && archDis < 1) {
+    const N = 17, KEY = (N - 1) / 2, xs: number[] = []; for (let x = 50; x <= 1030; x += 14) xs.push(x);
+    const RIBS = [250, 350, 450, 540, 630, 730, 830];
+    // timber centering: ribs go up one by one, and come out one by one once the keystone is in
+    RIBS.forEach((x, i) => {
+      const inn = cl(centP * RIBS.length - i), out = cl(centOut * RIBS.length - i);
+      if (inn <= 0 || out >= 1) return;
+      mid.push(<path key={`rib${x}`} d={line([[x, ZF - 10, W0], [x, ZF - 10, W0 + (archIn(x) - 4 - W0) * inn]])} stroke="#8a5a32" strokeWidth={7} opacity={1 - out} transform={`translate(0 ${out * 50})`} />);
+    });
+    if (centP > 0.99 && centOut < 1) mid.push(<path key="cbeam" d={line(xs.filter((x) => x >= RL + 40 && x <= RR - 40).map((x) => [x, ZF - 10, archIn(x) - 4]))} stroke="#8a5a32" strokeWidth={6} fill="none" opacity={1 - cl(centOut * 1.4)} />);
+    // spandrel walls + road: built up course by course from the banks (and taken down first when the arch goes)
+    const fillH = 205 * archFill * (1 - cl(archDis * 3));
+    if (fillH > 0) {
+      const cap = (x: number) => Math.min(archTop(x), fillH);
+      const topF = xs.map((x) => [x, ZF, cap(x)] as [number, number, number]);
+      const topB = xs.map((x) => [x, ZB, cap(x)] as [number, number, number]).reverse();
+      const inner = xs.filter((x) => x >= RL && x <= RR).map((x) => [x, ZF, Math.min(archIn(x), cap(x))] as [number, number, number]).reverse();
       mid.push(
-        <g key="archfill" opacity={archFill * o}>
-          <path d={poly([...topF, ...topB])} fill="#cfcbc0" stroke={INK} strokeWidth={3} />
-          <path d={poly([...topF, [1030, ZF, 0], [RR, ZF, 0], [RR, ZF, W0], ...inner, [RL, ZF, W0], [RL, ZF, 0], [50, ZF, 0]])} fill="#b4b0a6" stroke={INK} strokeWidth={3} />
-          {[40, 80, 120, 160].map((hh) => <path key={hh} d={line(xs.filter((x) => archTop(x) > hh + 6 && (x < RL + 10 || x > RR - 10 || archIn(x) < hh - 4)).map((x) => [x, ZF, hh]))} stroke="#8e8a80" strokeWidth={2} fill="none" />)}
-          <path d={line(xs.map((x) => [x, ZF, archTop(x) + 6]))} stroke="#6a665e" strokeWidth={5} fill="none" />
+        <g key="archfill">
+          <path d={poly([...topF, ...topB])} fill="#e2d2a8" stroke={INK} strokeWidth={3} />
+          <path d={poly([...topF, [1030, ZF, 0], [RR, ZF, 0], [RR, ZF, W0], ...inner, [RL, ZF, W0], [RL, ZF, 0], [50, ZF, 0]])} fill="#cdb684" stroke={INK} strokeWidth={3} />
+          {[40, 80, 120, 160].filter((hh) => hh < fillH).map((hh) => <path key={hh} d={line(xs.filter((x) => archTop(x) > hh + 6 && (x < RL + 10 || x > RR - 10 || archIn(x) < hh - 4)).map((x) => [x, ZF, hh]))} stroke="#a8925e" strokeWidth={2} fill="none" />)}
+          {archFill >= 1 && <path d={line(xs.map((x) => [x, ZF, archTop(x) + 6]))} stroke="#8a7448" strokeWidth={5} fill="none" />}
         </g>,
       );
     }
-    // voussoirs: stones laid from both banks toward the keystone
+    // voussoirs: laid one by one from both banks; the keystone drops in last; taken away in reverse
     for (let i = 0; i < N; i++) {
-      const order = Math.min(i, N - 1 - i), shown = cl(archP * (N / 2 + 0.5) - order);
+      const order = Math.min(i, N - 1 - i), key = i === KEY;
+      const placed = key ? keyP : cl(archP * KEY - order);
+      const removed = cl((archDis - 0.25) / 0.75 * (KEY + 1) - (KEY - order));
+      const shown = placed * (1 - removed);
       if (shown <= 0) continue;
       const a0 = Math.PI - (i / N) * Math.PI, a1 = Math.PI - ((i + 1) / N) * Math.PI;
       const q = (a: number, r: number): [number, number, number] => [540 + 370 * (1 + r) * Math.cos(a), ZF, W0 + 205 * (1 + r * 1.4) * Math.sin(a)];
-      const key = i === (N - 1) / 2;
-      const lock = key ? fade(t, L(3, 19), L(3, 20)) * (1 - fade(t, L(3, 22), L(3, 24))) : 0;
-      mid.push(<path key={`v${i}`} d={poly([q(a0, 0), q(a1, 0), q(a1, 0.1), q(a0, 0.1)])} fill={key ? mix("#cfcbc0", "#ffe080", lock) : "#c4c0b4"} stroke={INK} strokeWidth={3} opacity={o * cl(shown * 2)} transform={`translate(0 ${-(1 - cl(shown)) * 60})`} />);
+      const lock = Math.max(key ? fade(t, L(3, 8) - 0.2, L(3, 8)) * (1 - fade(t, L(3, 9), L(3, 10))) : 0, fade(t, L(3, 19), L(3, 20)) * (1 - fade(t, LE(3, 24), LE(3, 24) + 0.4)));
+      const lift = (1 - cl(placed)) * 90 + removed * 90;
+      mid.push(<path key={`v${i}`} d={poly([q(a0, 0), q(a1, 0), q(a1, 0.1), q(a0, 0.1)])} fill={mix("#d8c08a", HL, lock * (key ? 1 : 0.6))} stroke={INK} strokeWidth={3} opacity={cl(shown * 1.5)} transform={`translate(0 ${-lift})`} />);
     }
     // the weight pushed out to both banks
     const wa = fade(t, L(3, 10), L(3, 11)) * (1 - fade(t, L(3, 17), L(3, 18)));
     if (wa > 0) {
       const flowP = (t - L(3, 10)) * 0.8 % 1;
-      [-1, 1].forEach((s) => {
-        const pts: [number, number, number][] = []; for (let j = 0; j <= 20; j++) { const a = Math.PI / 2 + s * (j / 20) * (Math.PI / 2); pts.push([540 + 370 * 1.05 * Math.cos(a), ZF + 4, W0 + 205 * 1.07 * Math.sin(a)]); }
-        top.push(<g key={`wa${s}`} opacity={wa}><path d={line(pts)} stroke={C.yellow} strokeWidth={10} fill="none" strokeDasharray="24 16" strokeDashoffset={-flowP * 40} /><path d={(() => { const [ex2, ey] = at(pts[20][0], ZF + 4, pts[20][2]); return `M ${ex2 - 16 * s} ${ey - 22} L ${ex2 + 8 * s} ${ey + 6} L ${ex2 - 24 * s} ${ey + 8} Z`; })()} fill={C.yellow} stroke={INK} strokeWidth={3} /></g>);
+      [-1, 1].forEach((sg) => {
+        const pts: [number, number, number][] = []; for (let j = 0; j <= 20; j++) { const a = Math.PI / 2 + sg * (j / 20) * (Math.PI / 2); pts.push([540 + 370 * 1.05 * Math.cos(a), ZF + 4, W0 + 205 * 1.07 * Math.sin(a)]); }
+        top.push(<g key={`wa${sg}`} opacity={wa}><path d={line(pts)} stroke={HL} strokeWidth={10} fill="none" strokeDasharray="24 16" strokeDashoffset={-flowP * 40} /><path d={(() => { const [ex2, ey] = at(pts[20][0], ZF + 4, pts[20][2]); return `M ${ex2 - 16 * sg} ${ey - 22} L ${ex2 + 8 * sg} ${ey + 6} L ${ex2 - 24 * sg} ${ey + 8} Z`; })()} fill={HL} stroke={INK} strokeWidth={3} /></g>);
       });
-      const [kx, ky] = at(540, ZF, 200); top.push(<g key="wt" opacity={wa}><path d={`M ${kx} ${ky - 120} V ${ky - 30}`} stroke={C.yellow} strokeWidth={12} /><path d={`M ${kx - 20} ${ky - 44} L ${kx} ${ky - 14} L ${kx + 20} ${ky - 44} Z`} fill={C.yellow} stroke={INK} strokeWidth={3} /></g>);
+      const [kx, ky] = at(540, ZF, 200); top.push(<g key="wt" opacity={wa}><path d={`M ${kx} ${ky - 120} V ${ky - 30}`} stroke={HL} strokeWidth={12} /><path d={`M ${kx - 20} ${ky - 44} L ${kx} ${ky - 14} L ${kx + 20} ${ky - 44} Z`} fill={HL} stroke={INK} strokeWidth={3} /></g>);
     }
   }
 
   // piers (with lean) — back to front order: piers sit between the deck's back and front edge
-  if (pierUp > 0 && piersGone < 1) PIERS.forEach((px, i) => {
-    const h1 = W0 + (DH - DT - W0) * pierUp * deckLift;
+  if (pierP(0) > 0 && piersGone < 1) PIERS.forEach((px, i) => {
+    const pu = pierP(i), gone = pierGone(i);
+    if (pu <= 0 || gone >= 1) return;
+    const h1 = W0 + (DH - DT - W0) * (Math.floor(pu * 8) + fade(pu * 8 % 1, 0, 1)) / 8; // course by course
     const a = lean * (i === 1 ? 6 : -3);
     const [ox, oy] = at(px, ZF - 8, W0);
     const red = risk * (0.5 + 0.5 * Math.sin(t * 10));
     mid.push(
-      <g key={`pier${i}`} transform={`rotate(${a} ${ox} ${oy}) translate(0 ${piersGone * 120})`} opacity={1 - piersGone}>
+      <g key={`pier${i}`} transform={`rotate(${a} ${ox} ${oy}) translate(0 ${gone * 160})`} opacity={1 - gone}>
         <path d={poly([[px - 22, ZB + 15, h1], [px + 22, ZB + 15, h1], [px + 22, ZF - 8, h1], [px - 22, ZF - 8, h1]])} fill="#cfcbc0" stroke={INK} strokeWidth={3} />
-        <path d={poly([[px - 22, ZF - 8, W0 - 6], [px + 22, ZF - 8, W0 - 6], [px + 22, ZF - 8, h1], [px - 22, ZF - 8, h1]])} fill="#b4b0a6" stroke={red > 0 ? C.red : INK} strokeWidth={red > 0 ? 3 + red * 5 : 3} />
-        {[0.25, 0.5, 0.75].map((q) => <path key={q} d={line([[px - 22, ZF - 8, W0 + (h1 - W0) * q], [px + 22, ZF - 8, W0 + (h1 - W0) * q]])} stroke="#8e8a80" strokeWidth={2} />)}
+        <path d={poly([[px - 22, ZF - 8, W0 - 6], [px + 22, ZF - 8, W0 - 6], [px + 22, ZF - 8, h1], [px - 22, ZF - 8, h1]])} fill={mix("#b4b0a6", HL, hlPier * 0.7)} stroke={red > 0 ? C.red : INK} strokeWidth={red > 0 ? 3 + red * 5 : 3} />
+        {Array.from({ length: 8 }, (_, q) => W0 + (DH - DT - W0) * q / 8).filter((hh) => hh < h1).map((hh) => <path key={hh} d={line([[px - 22, ZF - 8, hh], [px + 22, ZF - 8, hh]])} stroke="#8e8a80" strokeWidth={2} />)}
       </g>,
     );
     if (scour > 0) { const [sx, sy] = at(px, ZF + 6, W0); mid.push(<g key={`sc${i}`} opacity={scour}>{[0, 1, 2].map((j) => { const p = (t * 1.2 + j / 3) % 1; return <ellipse key={j} cx={sx} cy={sy + 6} rx={24 + p * 50} ry={8 + p * 14} fill="none" stroke="#e8f4ff" strokeWidth={3} opacity={1 - p} />; })}<ellipse cx={sx} cy={sy + 10} rx={34} ry={10} fill="#6a5434" opacity={0.6} /></g>); }
@@ -316,38 +350,45 @@ export const BridgeVideo: React.FC = () => {
   // deck (pier deck, then the same deck hung from the cables): drawn in 20-unit slices so paint / joints / twist work per slice
   if (deckIn > 0) {
     const o = deckIn;
-    for (let x = -200; x < 1280; x += 20) {
+    for (let x = X_A; x < X_B; x += 20) {
       const x2 = x + 20, mx = x + 10;
-      let gap = false; JOINTS.forEach((j) => { if (joints > 0 && Math.abs(mx - j) < 10) gap = true; });
+      const laid = cl((deckSeg * (X_B - X_A + 80) - (mx - X_A)) / 80);
+      if (laid <= 0) continue;
+      const drop = (1 - laid) * 70;
+      let gap = false, jo = 0; JOINTS.forEach((j, n) => { if (jointOn(n) > 0 && Math.abs(mx - j) < 10) { gap = true; jo = jointOn(n); } });
       if (crack > 0 && Math.abs(mx - 540) < 10) gap = true;
-      const g1 = gap ? (crack > 0 ? 4 * crack : gapW / 2) : 0;
+      const g1 = gap ? (crack > 0 ? 4 * crack : (gapW / 2) * jo) : 0;
       const xa = gap && JOINTS.concat(crack > 0 ? [540] : []).some((j) => j > x && j <= x2) ? x : x, xb = x2;
       const fa = dTop(xa, 1), fb = dTop(xb, 1), ba = dTop(xa, -1), bb = dTop(xb, -1);
       if (gap) {
         // two half slices with a gap in the middle and finger joints
         const jx = x + 10;
         [[xa, jx - g1], [jx + g1, xb]].forEach(([u, v], q) => {
-          mid.push(<path key={`dt${x}${q}`} d={poly([[u, ZF, dTop(u, 1)], [v, ZF, dTop(v, 1)], [v, ZB, dTop(v, -1)], [u, ZB, dTop(u, -1)]])} fill={steelTop(mx)} stroke={INK} strokeWidth={1.5} opacity={o} />);
+          mid.push(<path key={`dt${x}${q}`} d={poly([[u, ZF, dTop(u, 1)], [v, ZF, dTop(v, 1)], [v, ZB, dTop(v, -1)], [u, ZB, dTop(u, -1)]])} fill={mix(steelTop(mx), HL, hlJoint * 0.8)} stroke={INK} strokeWidth={1.5} opacity={o} />);
           front.push(<path key={`df${x}${q}`} d={poly([[u, ZF, dTop(u, 1)], [v, ZF, dTop(v, 1)], [v, ZF, dTop(v, 1) - DT], [u, ZF, dTop(u, 1) - DT]])} fill={steelCol(mx)} stroke={INK} strokeWidth={1.5} opacity={o} />);
         });
-        if (joints > 0 && crack <= 0) for (let f = 0; f < 6; f++) { const zz = ZB + 12 + f * 23, side = f % 2 ? 1 : -1; mid.push(<path key={`jf${x}${f}`} d={poly([[jx - g1 * side, zz, dTop(jx, 1) + 1], [jx + (g1 + 7) * side, zz, dTop(jx, 1) + 1], [jx + (g1 + 7) * side, zz + 12, dTop(jx, 1) + 1], [jx - g1 * side, zz + 12, dTop(jx, 1) + 1]])} fill="#5a6068" opacity={o * joints} />); }
+        if (jo > 0 && crack <= 0) for (let f = 0; f < 6; f++) { const zz = ZB + 12 + f * 23, side = f % 2 ? 1 : -1; mid.push(<path key={`jf${x}${f}`} d={poly([[jx - g1 * side, zz, dTop(jx, 1) + 1], [jx + (g1 + 7) * side, zz, dTop(jx, 1) + 1], [jx + (g1 + 7) * side, zz + 12, dTop(jx, 1) + 1], [jx - g1 * side, zz + 12, dTop(jx, 1) + 1]])} fill="#5a6068" opacity={o * jo} />); }
+        if (jo > 0 && jo < 1) { const [jx2, jy2] = at(jx, ZF, dTop(jx, 1)); top.push(<g key={`saw${x}`}>{[0, 1, 2, 3, 4].map((f) => <path key={f} d={`M ${jx2} ${jy2} l ${Math.cos(f * 1.3 + t * 20) * 22} ${-Math.abs(Math.sin(f * 1.3 + t * 20)) * 22}`} stroke={HL} strokeWidth={3} />)}</g>); }
         if (crack > 0) mid.push(<path key={`ck${x}`} d={line([[jx, ZB, dTop(jx, -1) + 1], [jx + 6, ZB + 40, dTop(jx, 1) + 1], [jx - 5, ZB + 80, dTop(jx, 1) + 1], [jx + 4, ZF, dTop(jx, 1) + 1]])} stroke="#140c06" strokeWidth={4} fill="none" opacity={crack} />);
         continue;
       }
-      mid.push(<path key={`dt${x}`} d={poly([[xa, ZF, fa], [xb, ZF, fb], [xb, ZB, bb], [xa, ZB, ba]])} fill={steelTop(mx)} stroke={steelTop(mx)} strokeWidth={1} opacity={o} />);
-      front.push(<path key={`df${x}`} d={poly([[xa, ZF, fa], [xb, ZF, fb], [xb, ZF, fb - DT], [xa, ZF, fa - DT]])} fill={steelCol(mx)} stroke={steelCol(mx)} strokeWidth={1} opacity={o} />);
+      const hgc = hlHang * (mx > TX[0] && mx < TX[1] ? 0.6 : 0);
+      mid.push(<path key={`dt${x}`} d={poly([[xa, ZF, fa + drop], [xb, ZF, fb + drop], [xb, ZB, bb + drop], [xa, ZB, ba + drop]])} fill={mix(steelTop(mx), HL, hgc)} stroke={isSteel(mx) ? steelTop(mx) : "#7a5028"} strokeWidth={1} opacity={o * laid} />);
+      front.push(<path key={`df${x}`} d={poly([[xa, ZF, fa + drop], [xb, ZF, fb + drop], [xb, ZF, fb - DT + drop], [xa, ZF, fa - DT + drop]])} fill={steelCol(mx)} stroke={steelCol(mx)} strokeWidth={1} opacity={o * laid} />);
+      if (!isSteel(mx) && laid >= 1) mid.push(<path key={`pl${x}`} d={line([[xb, ZF, fb], [xb, ZB, bb]])} stroke="#7a5028" strokeWidth={1.5} />);
       if (winter > 0) mid.push(<path key={`sn${x}`} d={line([[xa, ZB + 30, (fa + ba) / 2 + 2], [xb, ZB + 30, (fb + bb) / 2 + 2]])} stroke="#fff" strokeWidth={6} opacity={winter * 0.8} />);
     }
     // deck outline + railing
-    front.push(<path key="dline" d={line(Array.from({ length: 75 }, (_, i) => -200 + i * 20).map((x) => [x, ZF, dTop(x, 1)] as [number, number, number]))} stroke={INK} strokeWidth={3} fill="none" opacity={o} />);
-    front.push(<path key="dline2" d={line(Array.from({ length: 75 }, (_, i) => -200 + i * 20).map((x) => [x, ZF, dTop(x, 1) - DT] as [number, number, number]))} stroke={INK} strokeWidth={3} fill="none" opacity={o} />);
-    back.push(<path key="rail" d={line(Array.from({ length: 75 }, (_, i) => -200 + i * 20).map((x) => [x, ZB, dTop(x, -1) + 30] as [number, number, number]))} stroke="#5a6068" strokeWidth={3} fill="none" opacity={o} />);
+    front.push(<path key="dline" d={line(Array.from({ length: 91 }, (_, i) => X_A + i * 20).filter((x) => x <= X_A + deckSeg * (X_B - X_A)).map((x) => [x, ZF, dTop(x, 1)] as [number, number, number]))} stroke={INK} strokeWidth={3} fill="none" opacity={o} />);
+    front.push(<path key="dline2" d={line(Array.from({ length: 91 }, (_, i) => X_A + i * 20).filter((x) => x <= X_A + deckSeg * (X_B - X_A)).map((x) => [x, ZF, dTop(x, 1) - DT] as [number, number, number]))} stroke={INK} strokeWidth={3} fill="none" opacity={o} />);
+    back.push(<path key="rail" d={line(Array.from({ length: 91 }, (_, i) => X_A + i * 20).filter((x) => x <= X_A + deckSeg * (X_B - X_A)).map((x) => [x, ZB, dTop(x, -1) + 30] as [number, number, number]))} stroke="#5a6068" strokeWidth={3} fill="none" opacity={o} />);
     // steel truss under the deck (front face)
     if (truss > 0) {
       const xs: number[] = []; for (let x = TX[0]; x <= TX[1]; x += 38) xs.push(x);
       const d = xs.filter((x) => x <= TX[0] + (TX[1] - TX[0]) * truss);
       const zig = d.map((x, i) => [x, ZF + 2, dTop(x, 1) - DT - (i % 2 ? 56 : 0)] as [number, number, number]);
-      if (zig.length > 1) front.push(<g key="truss"><path d={line(d.map((x) => [x, ZF + 2, dTop(x, 1) - DT - 56]))} stroke={steelCol(540)} strokeWidth={7} fill="none" /><path d={line(zig)} stroke={steelCol(540)} strokeWidth={6} fill="none" />{d.map((x) => <path key={x} d={line([[x, ZF + 2, dTop(x, 1) - DT], [x, ZF + 2, dTop(x, 1) - DT - 56]])} stroke={INK} strokeWidth={2} />)}<path d={line(zig)} stroke={INK} strokeWidth={1.5} fill="none" /></g>);
+      const tc = mix(steelCol(540), HL, hlTruss);
+      if (zig.length > 1) front.push(<g key="truss"><path d={line(d.map((x) => [x, ZF + 2, dTop(x, 1) - DT - 56]))} stroke={tc} strokeWidth={7} fill="none" /><path d={line(zig)} stroke={tc} strokeWidth={6} fill="none" />{d.map((x) => <path key={x} d={line([[x, ZF + 2, dTop(x, 1) - DT], [x, ZF + 2, dTop(x, 1) - DT - 56]])} stroke={INK} strokeWidth={2} />)}<path d={line(zig)} stroke={INK} strokeWidth={1.5} fill="none" /></g>);
     }
   }
 
@@ -356,40 +397,44 @@ export const BridgeVideo: React.FC = () => {
     const th = TH * towers;
     TX.forEach((tx, i) => {
       [ZB, ZF].forEach((z) => {
-        const el = <g key={`tw${i}${z}`}><path d={poly([[tx - 18, z - 14, th], [tx + 18, z - 14, th], [tx + 18, z + 14, th], [tx - 18, z + 14, th]])} fill={steelTop(tx)} stroke={INK} strokeWidth={3} /><path d={poly([[tx - 18, z + 14, 0], [tx + 18, z + 14, 0], [tx + 18, z + 14, th], [tx - 18, z + 14, th]])} fill={steelCol(tx)} stroke={INK} strokeWidth={3} /></g>;
+        const tcol = mix(isSteel(0) || t > L(9) ? (painted(tx) ? "#c4402a" : mix("#7a8088", "#9a5a3a", rust * 0.5)) : "#7a8088", HL, hlTower * 0.8);
+        const el = <g key={`tw${i}${z}`}><path d={poly([[tx - 18, z - 14, th], [tx + 18, z - 14, th], [tx + 18, z + 14, th], [tx - 18, z + 14, th]])} fill={tcol} stroke={INK} strokeWidth={3} /><path d={poly([[tx - 18, z + 14, 0], [tx + 18, z + 14, 0], [tx + 18, z + 14, th], [tx - 18, z + 14, th]])} fill={tcol} stroke={INK} strokeWidth={3} />{Array.from({ length: 12 }, (_, q) => (q + 1) * TH / 12).filter((hh) => hh < th).map((hh) => <path key={hh} d={line([[tx - 18, z + 14, hh], [tx + 18, z + 14, hh]])} stroke={INK} strokeWidth={1.5} opacity={0.5} />)}</g>;
         (z === ZB ? back : front).push(el);
       });
-      [300, 600].filter((hh) => hh < th).forEach((hh) => back.push(<path key={`cb${i}${hh}`} d={poly([[tx - 14, ZB, hh], [tx + 14, ZB, hh], [tx + 14, ZF, hh], [tx - 14, ZF, hh], [tx - 14, ZF, hh - 24], [tx - 14, ZB, hh - 24]])} fill={steelCol(tx)} stroke={INK} strokeWidth={2} />));
+      [440, 740].filter((hh) => hh < th).forEach((hh) => back.push(<path key={`cb${i}${hh}`} d={poly([[tx - 14, ZB, hh], [tx + 14, ZB, hh], [tx + 14, ZF, hh], [tx - 14, ZF, hh], [tx - 14, ZF, hh - 24], [tx - 14, ZB, hh - 24]])} fill={painted(tx) ? "#c4402a" : "#7a8088"} stroke={INK} strokeWidth={2} />));
     });
-    const cableH = (x: number) => (x < TX[0] ? 34 + (TH - 34) * cl((x - AX[0]) / (TX[0] - AX[0])) : x > TX[1] ? 34 + (TH - 34) * cl((AX[1] - x) / (AX[1] - TX[1])) : 300 + (TH - 300) * ((x - 540) / 380) ** 2);
+    const cableH = (x: number) => (x < TX[0] ? 34 + (TH - 34) * cl((x - AX[0]) / (TX[0] - AX[0])) : x > TX[1] ? 34 + (TH - 34) * cl((AX[1] - x) / (AX[1] - TX[1])) : CMIN + (TH - CMIN) * ((x - 540) / 380) ** 2);
     if (cables > 0) {
       const xs: number[] = []; for (let x = AX[0]; x <= AX[1]; x += 20) xs.push(x);
       [ZB, ZF].forEach((z) => {
-        const el = <path key={`cab${z}`} d={line(xs.map((x) => [x, z, cableH(x) + (x > TX[0] && x < TX[1] ? twist(x, z === ZF ? 1 : -1) * 0.4 : 0)]))} stroke={paint > 0.5 ? "#a83224" : "#3a3e44"} strokeWidth={6} fill="none" strokeDasharray={`${cables * 3200} 3200`} />;
+        const el = <path key={`cab${z}`} d={line(xs.map((x) => [x, z, cableH(x) + (x > TX[0] && x < TX[1] ? twist(x, z === ZF ? 1 : -1) * 0.4 : 0)]))} stroke={mix(paint > 0.5 ? "#a83224" : "#3a3e44", HL, hlCable)} strokeWidth={6 + hlCable * 3} fill="none" strokeDasharray={`${cables * 4200} 4200`} />;
         (z === ZB ? back : front).push(el);
       });
     }
+    if (cables > 0 && cables < 1) { const xs2: number[] = []; for (let x = AX[0]; x <= AX[1]; x += 20) xs2.push(x); const idx = Math.min(xs2.length - 1, Math.floor(cables * xs2.length)); const [rx, ry] = at(xs2[idx], ZF, cableH(xs2[idx])); top.push(<g key="reel" transform={`translate(${rx} ${ry}) rotate(${t * 400})`}><circle r={16} fill="#5a6068" stroke={INK} strokeWidth={3} /><path d="M -14 0 H 14 M 0 -14 V 14" stroke="#c8ccd2" strokeWidth={3} /></g>); }
     if (hangers > 0) for (let x = TX[0] + 38; x < TX[1]; x += 38) {
       const q = cl(hangers * 1.3 - Math.abs(x - 540) / 600);
       if (q <= 0) continue;
-      [ZB, ZF].forEach((z) => { const s = z === ZF ? 1 : -1; const el = <path key={`hg${x}${z}`} d={line([[x, z, cableH(x) + twist(x, s) * 0.4], [x, z, cableH(x) - (cableH(x) - dTop(x, s as 1 | -1)) * q]])} stroke="#3a3e44" strokeWidth={2.5} />; (z === ZB ? back : front).push(el); });
+      [ZB, ZF].forEach((z) => { const s = z === ZF ? 1 : -1; const el = <path key={`hg${x}${z}`} d={line([[x, z, cableH(x) + twist(x, s) * 0.4], [x, z, cableH(x) - (cableH(x) - dTop(x, s as 1 | -1)) * q]])} stroke={mix("#3a3e44", HL, hlHang)} strokeWidth={2.5 + hlHang * 1.5} />; (z === ZB ? back : front).push(el); });
     }
     if (anch > 0) AX.forEach((ax, i) => {
-      front.push(<g key={`an${i}`} opacity={anch} transform={`translate(0 ${(1 - anch) * 40})`}>
-        <path d={poly([[ax - 90, ZB - 20, 110], [ax + 90, ZB - 20, 110], [ax + 90, ZF + 20, 110], [ax - 90, ZF + 20, 110]])} fill="#d0ccc4" stroke={INK} strokeWidth={3} />
-        <path d={poly([[ax - 90, ZF + 20, 0], [ax + 90, ZF + 20, 0], [ax + 90, ZF + 20, 110], [ax - 90, ZF + 20, 110]])} fill="#aaa69c" stroke={INK} strokeWidth={3} />
-        {[0.3, 0.6].map((q) => <path key={q} d={line([[ax - 90 + 180 * q, ZF + 20, 0], [ax - 90 + 180 * q, ZF + 20, 110]])} stroke="#8a867c" strokeWidth={2} />)}
+      const ah = 130 * (Math.floor(anch * 5) + fade(anch * 5 % 1, 0, 1)) / 5;
+      front.push(<g key={`an${i}`}>
+        <path d={poly([[ax - 100, ZB - 30, ah], [ax + 100, ZB - 30, ah], [ax + 100, ZF + 30, ah], [ax - 100, ZF + 30, ah]])} fill={mix("#d0ccc4", HL, hlAnch * 0.7)} stroke={INK} strokeWidth={3} />
+        <path d={poly([[ax - 100, ZF + 30, 0], [ax + 100, ZF + 30, 0], [ax + 100, ZF + 30, ah], [ax - 100, ZF + 30, ah]])} fill={mix("#aaa69c", HL, hlAnch * 0.6)} stroke={INK} strokeWidth={3} />
+        {[26, 52, 78, 104].filter((hh) => hh < ah).map((hh) => <path key={hh} d={line([[ax - 100, ZF + 30, hh], [ax + 100, ZF + 30, hh]])} stroke="#8a867c" strokeWidth={2} />)}
       </g>);
     });
   }
 
   // boat
   let boat: React.ReactNode = null, boatBehind = false;
-  if (between(t, L(4) - 0.6, L(6) + 0.6)) {
-    const z = t < L(5, 12) ? k(t, L(4) - 0.6, HIT, 1500, ZF + 70, lin) + (t > HIT ? Math.max(0, Math.sin((t - HIT) * 12) * 12 * (1 - fade(t, HIT, HIT + 0.8))) : 0) : k(t, L(5, 12), L(6) + 0.4, ZF + 70, -260, lin);
+  if (between(t, L(4) - 0.9, L(6) + 1.0)) {
+    const PASS = E(5) + 1.8;
+    const z = t < L(5) ? k(t, L(4) - 0.9, HIT, 1500, ZF + 80, lin) + (t > HIT ? Math.max(0, Math.sin((t - HIT) * 12) * 14 * (1 - fade(t, HIT, HIT + 0.8))) : 0) + fade(t, HIT + 0.5, L(5)) * 160 : k(t, PASS, L(6) + 1.0, ZF + 240, -260, lin);
     const tilt = t > HIT && t < HIT + 0.8 ? Math.sin((t - HIT) * 20) * 5 * (1 - fade(t, HIT, HIT + 0.8)) : 0;
     boatBehind = z < BZ;
-    boat = <g key="boat" opacity={fade(t, L(4) - 0.6, L(4) - 0.2) * (1 - fade(t, L(6), L(6) + 0.6))}><Boat x={540} z={z} w={W} mast={262} tilt={tilt} /></g>;
+    boat = <g key="boat" opacity={fade(t, L(4) - 0.9, L(4) - 0.5) * (1 - fade(t, L(6) + 0.6, L(6) + 1.0))}><Boat x={540} z={z} w={W} mast={MAST} tilt={tilt} /></g>;
   }
   // flood / risk debris
   const debrisEl: React.ReactNode[] = [];
@@ -478,10 +523,10 @@ export const BridgeVideo: React.FC = () => {
         {(() => { const [sx, sy] = sc(540, 900, W); return <Tag sx={sx} sy={sy} lx={540} ly={Math.max(330, sy - 320)} text="FLOOD" accent={C.red} a={v(2, 3) * off(3)} />; })()}
         {(() => { const [sx, sy] = sc(540, ZF, 160); return <Tag sx={sx} sy={sy} lx={540} ly={Math.max(330, sy - 330)} text="STONE ARCH" a={v(3, 8) * (1 - v(3, 10)) } />; })()}
         {(() => { const [sx, sy] = sc(540, ZF, 210); return <Tag sx={sx} sy={sy} lx={760} ly={Math.max(330, sy - 300)} text="KEYSTONE" a={v(3, 19) * (1 - v(3, 23))} />; })()}
-        {(() => { const [sx, sy] = sc(980, BZ, 40); return <Mark x={sx} y={sy - 150} ok a={fade(t, LE(3, 24) + 0.3, LE(3, 24) + 0.6) * off(4)} r={50} />; })()}
-        {(() => { const [sx, sy] = sc(540, ZF + 70, W + 262); return <Mark x={sx + 120} y={sy - 30} ok={false} a={v(4, 4) * off(5)} r={50} />; })()}
+        {(() => { const [sx, sy] = sc(700, BZ, 240); return <Mark x={sx} y={sy - 200} ok a={fade(t, L(4) + 0.6, L(4) + 0.9) * (1 - fade(t, L(4, 2), L(4, 3)))} r={50} />; })()}
+        {(() => { const [sx, sy] = sc(540, ZF + 70, W + MAST); return <Mark x={sx + 120} y={sy - 30} ok={false} a={v(4, 4) * off(5)} r={50} />; })()}
         {(() => { const [sx, sy] = sc(725, ZF, 120); return <Tag sx={sx} sy={sy} lx={760} ly={Math.max(330, sy - 300)} text="PIERS" a={v(5, 9) * off(6)} />; })()}
-        {(() => { const [sx, sy] = sc(540, BZ, DH); return <Mark x={sx} y={sy - 200} ok a={fade(t, L(5, 15), L(5, 15) + 0.3) * off(6)} r={50} />; })()}
+        {(() => { const [sx, sy] = sc(540, BZ, DH); return <Mark x={sx} y={sy - 200} ok a={fade(t, E(5) + 2.3, E(5) + 2.6) * off(6)} r={50} />; })()}
         {(() => { const [sx, sy] = sc(540, ZF, W0); return <Tag sx={sx} sy={sy} lx={760} ly={Math.max(330, sy - 280)} text="SCOUR" accent={C.red} a={v(6, 5) * off(7)} />; })()}
         {(() => { const [sx, sy] = sc(725, ZC, -320); return <Tag sx={sx} sy={sy} lx={760} ly={Math.min(1350, sy + 160)} text="BEDROCK" a={v(7, 11) * off(8)} />; })()}
         {(() => { const [sx, sy] = sc(355, ZC, -200); return <Mark x={sx - 140} y={sy} ok a={fade(t, LE(7, 11), LE(7, 11) + 0.3) * off(8)} r={50} />; })()}
@@ -497,7 +542,7 @@ export const BridgeVideo: React.FC = () => {
         {(() => { const [sx, sy] = sc(540, BZ, DH); return <Mark x={sx + 200} y={sy + 160} ok a={fade(t, LE(15, 11), LE(15, 11) + 0.3) * off(16)} r={50} />; })()}
         {(() => { const [sx, sy] = sc(700, ZF, DH - 10); return <Tag sx={sx} sy={sy} lx={760} ly={Math.max(330, sy - 300)} text="RUST" accent={C.red} a={v(16, 5) * (1 - v(16, 8))} />; })()}
         <Burst x={sc(980, BZ, 20)[0]} y={sc(980, BZ, 20)[1] - 120} t={t} t0={FALL1} text="THUD!" />
-        <Burst x={sc(540, ZF + 70, W + 262)[0]} y={sc(540, ZF + 70, W + 262)[1] - 80} t={t} t0={HIT} text="CRACK!" />
+        <Burst x={sc(540, ZF + 70, W + MAST)[0]} y={sc(540, ZF + 70, W + MAST)[1] - 80} t={t} t0={HIT} text="CRACK!" />
         <Danger a={Math.max(v(2, 3, 0.5) * off(3), v(4, 3, 0.3) * off(5), v(6, 11, 0.5) * (1 - fade(t, L(7, 2), L(7, 4))), risk, v(12, 8, 0.5) * (1 - fade(t, L(13, 9), L(13, 12))), v(14, 6, 0.4) * off(15), v(16, 4, 0.4) * (1 - v(16, 8))) * 0.3} t={t} />
         <rect width={1080} height={1920} fill="#000" opacity={fade(t, BRIDGE_END - 0.6, BRIDGE_END)} />
       </svg>
