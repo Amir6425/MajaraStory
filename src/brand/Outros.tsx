@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { FONT_EN, FONT_NUM, FONT_TYPE } from "../fonts";
+import { FONT_BRAND, FONT_EN, FONT_NUM, FONT_TYPE } from "../fonts";
+import { ZtdMark } from "./ZeroToDone";
 import { MajaraLogo } from "../v02/Video";
 
 // Ready-made endings, so they never have to be rebuilt.
@@ -91,6 +92,54 @@ export const OutroYTEn: React.FC<{ withAudio?: boolean }> = ({ withAudio = true 
         <path d="M 18 4 C 18 0 26 0 26 4 V 30 C 26 26 34 26 34 30 C 34 26 42 26 42 31 C 42 27 50 27 50 32 V 50 C 50 62 42 68 32 68 C 22 68 16 62 10 52 L 4 40 C 2 36 8 32 12 36 L 18 44 Z" fill="#fff" stroke="#000" strokeWidth={3} strokeLinejoin="round" />
       </svg>
       {withAudio && <Audio src={staticFile("vo-common/subscribe-en.mp3")} />}
+    </AbsoluteFill>
+  );
+};
+
+// OutroZTD: Zero To Done subscribe ending (public/vo-common/subscribe-ztd-en.mp3, Christian):
+// "Want to see how it really happens? Subscribe." — the profile's stopwatch ring fills from 0 while he asks,
+// and the hand taps SUBSCRIBE on the word "Subscribe" (2.56 s).
+export const OUTRO_ZTD_FRAMES = 150; // 5 s; the voice is 3.63 s
+export const OutroZTD: React.FC<{ withAudio?: boolean }> = ({ withAudio = true }) => {
+  const t = useCurrentFrame() / FPS;
+  const wSub = 2.56;
+  const inK = k(t, 0, 0.45, 0, 1);
+  const sweep = k(t, 0.2, wSub, 0, 1);
+  const click = t >= wSub + 0.2;
+  const press = interpolate(t, [wSub + 0.1, wSub + 0.2, wSub + 0.35], [1, 0.9, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const hx = k(t, wSub - 0.6, wSub + 0.15, 900, 470), hy = k(t, wSub - 0.6, wSub + 0.15, 1800, 1385);
+  const bell = click ? Math.sin((t - wSub - 0.25) * 30) * 18 * Math.max(0, 1 - (t - wSub - 0.25) * 1.5) : 0;
+  const R = 200, C2 = 2 * Math.PI * (R + 22);
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 38%, #1c2a44 0%, #0d1420 62%, #070b12 100%)" }}>
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+        <g opacity={0.07 * inK} stroke="#fff" strokeLinecap="round">
+          {Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2, r = 470, l = i % 5 ? 22 : 50; return <path key={i} d={`M ${540 + Math.cos(a) * r} ${700 + Math.sin(a) * r} L ${540 + Math.cos(a) * (r - l)} ${700 + Math.sin(a) * (r - l)}`} strokeWidth={i % 5 ? 5 : 10} />; })}
+        </g>
+        <g transform={`translate(540 700) scale(${0.6 + 0.4 * inK})`} opacity={inK}>
+          <circle r={R + 22} fill="none" stroke="#ffffff22" strokeWidth={14} />
+          <circle r={R + 22} fill="none" stroke="#ffc400" strokeWidth={14} strokeLinecap="round" strokeDasharray={`${sweep * C2} ${C2}`} transform="rotate(-90)" />
+          <clipPath id="ozP"><circle r={R} /></clipPath>
+          <circle r={R} fill="#0d1420" />
+          <g clipPath="url(#ozP)"><g transform="translate(14 22) scale(0.4)"><ZtdMark id="oz" /></g></g>
+        </g>
+      </svg>
+      <div style={{ position: "absolute", top: 1010, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", opacity: k(t, 0.25, 0.65, 0, 1) }}>
+        <div style={{ fontFamily: FONT_BRAND, fontSize: 92, color: "#fff" }}>Zero To Done</div>
+        <div style={{ marginTop: 4, fontFamily: FONT_TYPE, fontSize: 42, color: "#9aa8c0" }}>@0_to_done</div>
+        <div style={{ marginTop: 18, fontFamily: FONT_EN, fontSize: 40, letterSpacing: 5, color: "#ffc400" }}>EVERY SECOND · EVERY STEP</div>
+      </div>
+      <div style={{ position: "absolute", top: 1360, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 26, transform: `scale(${pop(t, 0.7) * press})` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: FONT_EN, fontSize: 64, letterSpacing: 2, padding: "22px 60px", borderRadius: 60, color: click ? "#d8d8d8" : "#fff", background: click ? "#3a3d44" : "#ff0000",
+          boxShadow: click ? "none" : "0 8px 30px rgba(255,0,0,0.45)" }}>{!click && <YtIcon s={1.2} />}{click ? "SUBSCRIBED" : "SUBSCRIBE"}</div>
+        <svg width={86} height={86} viewBox="0 0 40 40" style={{ transform: `rotate(${bell}deg)`, opacity: click ? 1 : 0.35 }}>
+          <path d="M 20 5 C 13 5 10 10 10 16 V 24 L 6 29 H 34 L 30 24 V 16 C 30 10 27 5 20 5 Z" fill="#fff" /><circle cx={20} cy={33} r={4} fill="#fff" />
+        </svg>
+      </div>
+      <svg width={120} height={140} viewBox="0 0 60 70" style={{ position: "absolute", left: hx, top: hy, opacity: t > wSub - 0.6 && t < wSub + 1.5 ? 1 : 0 }}>
+        <path d="M 18 4 C 18 0 26 0 26 4 V 30 C 26 26 34 26 34 30 C 34 26 42 26 42 31 C 42 27 50 27 50 32 V 50 C 50 62 42 68 32 68 C 22 68 16 62 10 52 L 4 40 C 2 36 8 32 12 36 L 18 44 Z" fill="#fff" stroke="#000" strokeWidth={3} strokeLinejoin="round" />
+      </svg>
+      {withAudio && <Audio src={staticFile("vo-common/subscribe-ztd-en.mp3")} />}
     </AbsoluteFill>
   );
 };
