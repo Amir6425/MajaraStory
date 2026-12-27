@@ -55,6 +55,7 @@ import { Ww1Sheet } from "./characters/Ww1Cast";
 import { GuillotineVideo, GuillotineVideoEN, GUILLOTINE_EN_FRAMES, GUILLOTINE_FRAMES } from "./guillotine/Video";
 import { NoSleepVideo, NOSLEEP_FRAMES } from "./nosleep/Video";
 import { CastleCharSheet, CastleEnemySheet, CastleSet, CastleTopSet } from "./characters/CastleSheet";
+import { BridgeVideo, BRIDGE_FRAMES } from "./bridge/Video";
 import { CastleVideo, CASTLE_FRAMES } from "./castle/Video";
 import { CastleAnimaticTop, CASTLE_TOP_FRAMES } from "./castle/AnimaticTop";
 import { CastleAnimatic, CASTLE_ANIM_FRAMES } from "./castle/Animatic";
@@ -212,6 +213,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V23-Hashashin" component={V23} width={1080} height={1920} fps={30} durationInFrames={V23_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Guillotine-FA" component={GuillotineVideo} width={1080} height={1920} fps={30} durationInFrames={GUILLOTINE_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="NoSleep-FA" component={NoSleepVideo} width={1080} height={1920} fps={30} durationInFrames={NOSLEEP_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="Bridge-EN" component={BridgeVideo} width={1080} height={1920} fps={30} durationInFrames={BRIDGE_FRAMES} />
     <Composition id="Castle-EN" component={CastleVideo} width={1080} height={1920} fps={30} durationInFrames={CASTLE_FRAMES} />
     <Composition id="Castle-AnimaticTop" component={CastleAnimaticTop} width={1080} height={1920} fps={30} durationInFrames={CASTLE_TOP_FRAMES} />
     <Composition id="Castle-Animatic" component={CastleAnimatic} width={1080} height={1920} fps={30} durationInFrames={CASTLE_ANIM_FRAMES} />
