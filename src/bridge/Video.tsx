@@ -48,13 +48,13 @@ const CAM: Key[] = [
   // 2 flood
   [L(2) + 0.6, 0.85, 540, 800, 0], [L(3) - 0.05, 0.78, 540, 900, 0],
   // 3 stone arch: on him with a stone, then wide while it is built stone by stone, then follow him across
-  [L(3) + 0.4, 4.4, 110, 740, 40], [L(3, 3), 3.6, 150, 730, 60], [L(3, 5), 1.35, 540, 660, 90], [E(3) + 0.6, 1.35, 540, 660, 90], [E(3) + 1.3, 3.4, 200, 620, 160], [L(4) + 0.6, 3.2, 650, 620, 200],
+  [L(3) + 0.3, 4.4, 110, 740, 40], [L(3, 2), 3.4, 150, 730, 60], [L(3, 4), 1.35, 540, 660, 90], [L(3, 19), 1.35, 540, 660, 90], [L(3, 21), 3.4, 250, 620, 160], [L(4, 2), 3.2, 650, 620, 200],
   // 4 the boat's mast hits the arch
-  [L(4) + 1.0, 2.0, 540, 800, 150], [L(5) - 0.05, 1.8, 540, 780, 150],
+  [L(4, 3), 2.0, 540, 800, 150], [L(5) - 0.05, 1.8, 540, 780, 150],
   // 5 the arch comes down, piers rise, the deck is laid, he walks out, the boat sails under
-  [L(5) + 0.6, 1.1, 540, 700, 160], [L(5, 12), 1.1, 540, 700, 180], [E(5) + 1.0, 0.8, 540, 700, 180], [E(5) + 2.0, 1.3, 540, 680, 260], [L(6) - 0.05, 1.3, 540, 680, 260],
+  [L(5) + 0.6, 1.1, 540, 700, 160], [L(5, 10), 1.1, 540, 700, 180], [E(5) + 0.4, 0.8, 540, 700, 180], [L(6, 4), 1.3, 540, 680, 260],
   // 6 scour: down to the water at the middle pier
-  [L(6) + 0.9, 2.6, 540, 720, 40], [L(6, 10), 2.4, 540, 720, 60], [L(7) - 0.05, 1.5, 540, 700, 100],
+  [L(6, 6), 2.6, 540, 720, 40], [L(6, 10), 2.4, 540, 720, 60], [L(7) - 0.05, 1.5, 540, 700, 100],
   // 7 cutaway to the bedrock
   [L(7) + 0.7, 0.9, 540, 700, -120], [L(8) - 0.05, 0.9, 540, 700, -120],
   // 8 every pier is a risk
@@ -62,9 +62,9 @@ const CAM: Key[] = [
   // 9–10 towers and cables, the deck hangs
   [L(9) + 0.6, 0.52, 540, 640, 320], [L(10, 6), 0.52, 540, 640, 320], [L(11) - 0.05, 0.5, 540, 640, 300],
   // 11 anchorages, he walks across
-  [L(11) + 0.6, 1.4, -420, 700, 100], [E(11) + 0.4, 1.4, -380, 700, 120], [E(11) + 1.2, 2.4, 200, 640, 380], [L(12) - 0.05, 2.3, 400, 640, 390],
+  [L(11) + 0.6, 1.4, -420, 700, 100], [L(11, 12), 1.4, -380, 700, 120], [L(12), 2.4, 150, 640, 380], [L(12, 3), 2.3, 400, 640, 390],
   // 12–13 wind and truss
-  [L(12) + 0.6, 0.62, 540, 660, 320], [L(13, 4), 0.62, 540, 660, 320], [L(13, 9), 1.3, 540, 680, 330], [E(13) + 1.6, 1.3, 540, 680, 330], [L(14) - 0.05, 0.9, 540, 680, 330],
+  [L(12, 5), 0.62, 540, 660, 320], [L(13, 4), 0.62, 540, 660, 320], [L(13, 9), 1.3, 540, 680, 330], [L(14) - 0.05, 1.2, 540, 680, 330],
   // 14–15 summer / winter, joints: close on one joint
   [L(14) + 0.5, 0.65, 540, 660, 320], [L(15, 1), 0.85, 540, 660, 330], [L(15, 8), 4.2, 540, 640, 380], [L(16) - 0.05, 3.8, 540, 640, 380],
   // 16 paint
@@ -166,16 +166,16 @@ export const BridgeVideo: React.FC = () => {
   const logOn = t < L(3) + 0.3;
   // arch: timber centering rib by rib, then the stones one by one from both banks, the keystone last,
   // then the centering comes out (the arch stands on its own) and the road is built up course by course
-  const centP = k(t, L(3) - 0.2, L(3, 4) + 0.3, 0, 1, lin);
-  const centOut = k(t, L(3, 18), E(3) + 0.5, 0, 1, lin);
-  const archP = k(t, L(3, 4) + 0.2, L(3, 8) - 0.8, 0, 1, lin); // the 16 voussoirs (without the keystone)
-  const keyP = fade(t, L(3, 8) - 0.6, L(3, 8) - 0.1);
-  const archFill = k(t, E(3) + 0.2, E(3) + 1.5, 0, 1, lin);
+  const centP = k(t, L(3) - 0.4, L(3, 3), 0, 1, lin);
+  const centOut = k(t, L(3, 19), E(3) - 0.1, 0, 1, lin);
+  const archP = k(t, L(3, 3), L(3, 12), 0, 1, lin); // the 16 voussoirs (without the keystone)
+  const keyP = fade(t, L(3, 12), L(3, 13) + 0.1);
+  const archFill = k(t, L(3, 20), L(4, 1), 0, 1, lin);
   const archDis = k(t, L(5), L(5, 6), 0, 1, lin); // the arch is taken apart: road first, then stone by stone
   const HIT = L(4, 3);
   // raised bridge: piers rise course by course one after another, then the deck is laid span by span
-  const pierP = (i: number) => k(t, L(5, 6) + i * 0.6, L(5, 6) + i * 0.6 + 1.5, 0, 1, lin);
-  const deckSeg = k(t, L(5, 12), E(5) + 1.7, 0, 1, lin);
+  const pierP = (i: number) => k(t, L(5, 5) + i * 0.35, L(5, 5) + i * 0.35 + 1.1, 0, 1, lin);
+  const deckSeg = k(t, L(5, 10), E(5) + 0.7, 0, 1, lin);
   const deckIn = deckSeg > 0 ? 1 : 0;
   const deckRise = 1;
   const lean = fade(t, L(6, 11), LE(6, 14)) * (1 - fade(t, L(7, 2), L(7, 4)));
@@ -184,25 +184,25 @@ export const BridgeVideo: React.FC = () => {
   const found = k(t, L(7, 4), LE(7, 11), 0, 1);
   const debris = k(t, L(8, 1), L(8, 5), 0, 1) * (1 - fade(t, L(9) + 0.2, L(9) + 0.8));
   const risk = fade(t, L(8, 6), L(8, 8)) * (1 - fade(t, L(9), L(9) + 0.4));
-  const towers = k(t, L(9, 2), LE(9, 6) + 1.3, 0, 1, lin);
-  const cables = k(t, L(9, 8), E(9) + 1.9, 0, 1, lin);
+  const towers = k(t, L(9, 1), LE(9, 6) + 0.2, 0, 1, lin);
+  const cables = k(t, L(9, 7), E(9) + 0.1, 0, 1, lin);
   const hangers = k(t, L(10), L(10, 6), 0, 1, lin);
   const pierGone = (i: number) => fade(t, L(10, 6) + [1, 0, 2][i] * 0.45, L(10, 6) + [1, 0, 2][i] * 0.45 + 0.7);
   const piersGone = Math.min(pierGone(0), pierGone(1), pierGone(2));
   const steelDeck = k(t, L(10), L(10, 6), 0, 1, lin); // the deck is renewed in steel as it is hung
-  const anch = k(t, L(11, 7), E(11) + 0.6, 0, 1, lin);
+  const anch = k(t, L(11, 6), E(11) - 0.2, 0, 1, lin);
   const wind = fade(t, L(12, 3), L(12, 5)) * (1 - fade(t, L(13, 10), L(14)));
-  const truss = k(t, L(13, 5), E(13) + 1.5, 0, 1, lin);
-  const twistAmp = 30 * fade(t, L(12, 8), L(12, 12)) * (1 - fade(t, L(13, 8), E(13) + 1.5));
+  const truss = k(t, L(13, 4), E(13) + 0.3, 0, 1, lin);
+  const twistAmp = 30 * fade(t, L(12, 8), L(12, 12)) * (1 - fade(t, L(13, 8), E(13) + 0.3));
   const summer = fade(t, L(14, 1), L(14, 3)) * (1 - fade(t, L(14, 9), L(14, 11)));
   const winter = fade(t, L(14, 10), L(14, 12)) * (1 - fade(t, L(15), L(15) + 0.6));
   const bulge = 22 * fade(t, L(14, 5), L(14, 8)) * (1 - fade(t, L(14, 10), L(14, 12)));
   const crack = fade(t, L(14, 12), LE(14, 13)) * (1 - fade(t, L(15, 2), L(15, 4)));
-  const jointOn = (j: number) => fade(t, L(15, 2) + j * 0.6, L(15, 2) + j * 0.6 + 0.5);
+  const jointOn = (j: number) => fade(t, L(15, 2) + j * 0.45, L(15, 2) + j * 0.45 + 0.4);
   const cycle = t > L(15, 8) ? Math.sin((t - L(15, 8)) * 3.2) : 0; // summer (+) / winter (−) after the joints exist
   const gapW = 9 - 6 * cycle * fade(t, L(15, 8), L(15, 9));
   const rust = fade(t, L(16, 4), L(16, 6));
-  const paint = k(t, L(16, 7), E(16) + 1.9, 0, 1, lin);
+  const paint = k(t, L(16, 5), E(16) + 0.4, 0, 1, lin);
   const warm = fade(t, L(18, 2), L(18, 5));
   const stumpGlow = fade(t, L(17, 4), L(17, 5)) * (1 - fade(t, L(18), L(18) + 0.5));
 
@@ -231,16 +231,16 @@ export const BridgeVideo: React.FC = () => {
     if (t > L(1, 12)) { bx = 930; bz = BZ + 4; be = 0; moving = false; mood = "smile"; }
   } else if (t < L(3)) { bx = 960; bz = 700; pose = "point"; mood = "scared"; }
   else if (t < L(4)) {
-    if (t < E(3) + 0.9) { [bx, bz] = path2(t, [[L(3), 60, 760], [L(3) + 0.5, 110, 760]]); moving = t < L(3) + 0.5; pose = t < L(3, 8) ? "stone" : "point"; }
-    else { const p = k(t, E(3) + 0.9, L(4) + 0.7, 0, 1, lin); bx = 60 + p * 640; bz = BZ + 4; be = archTop(bx); moving = p > 0 && p < 1; }
-  } else if (t < L(4) + 0.7) { const p = k(t, E(3) + 0.9, L(4) + 0.7, 0, 1, lin); bx = 60 + p * 640; bz = BZ + 4; be = archTop(bx); moving = p < 1; }
+    if (t < L(3, 20)) { [bx, bz] = path2(t, [[L(3), 60, 760], [L(3) + 0.5, 110, 760]]); moving = t < L(3) + 0.5; pose = t < L(3, 13) ? "stone" : "point"; }
+    else { const p = k(t, L(3, 20), L(4, 2), 0, 1, lin); bx = 60 + p * 640; bz = BZ + 4; be = archTop(bx); moving = p > 0 && p < 1; }
+  } else if (t < L(4, 2)) { const p = k(t, L(3, 20), L(4, 2), 0, 1, lin); bx = 60 + p * 640; bz = BZ + 4; be = archTop(bx); moving = p < 1; }
   else if (t < L(5)) { bx = 700; bz = BZ + 4; be = archTop(700); pose = "point"; mood = t > HIT ? "scared" : "neutral"; }
-  else if (t < E(5) + 1.0) { bx = 40; bz = 760; pose = t < L(5, 6) ? "point" : "hammer"; mood = "neutral"; }
-  else if (t < E(5) + 2.2) { const p = k(t, E(5) + 1.0, E(5) + 2.2, 0, 1, lin); bx = -120 + p * 820; bz = BZ; be = dTop(bx, 1); moving = p < 1; mood = "smile"; }
+  else if (t < E(5) + 0.4) { bx = 40; bz = 760; pose = t < L(5, 6) ? "point" : "hammer"; mood = "neutral"; }
+  else if (t < L(6, 4)) { const p = k(t, E(5) + 0.4, L(6, 4), 0, 1, lin); bx = -120 + p * 820; bz = BZ; be = dTop(bx, 1); moving = p < 1; mood = "smile"; }
   else if (t < L(7)) { bx = 700; bz = BZ; be = dTop(700, 1); pose = t > L(6, 11) ? "point" : "stand"; mood = t > L(6, 11) ? "scared" : t > L(5, 15) ? "smile" : "neutral"; }
   else if (t < L(9)) { bx = 70; bz = 560; pose = "point"; mood = t > L(8, 6) ? "scared" : t > LE(7, 11) ? "smile" : "neutral"; }
-  else if (t < E(11) + 0.4) { bx = -120; bz = 780; pose = "point"; mood = "neutral"; }
-  else if (t < L(12)) { const p = k(t, E(11) + 0.4, L(12) - 0.1, 0, 1, lin); bx = -120 + p * 560; bz = BZ; be = deckH(bx); moving = p < 1; mood = "smile"; }
+  else if (t < L(11, 12)) { bx = -120; bz = 780; pose = "point"; mood = "neutral"; }
+  else if (t < L(12, 3)) { const p = k(t, L(11, 12), L(12, 3), 0, 1, lin); bx = -120 + p * 560; bz = BZ; be = deckH(bx); moving = p < 1; mood = "smile"; }
   else if (t < L(14)) { bx = 440; bz = BZ; be = dTop(440, 1); pose = t < L(13) ? "point" : "stand"; mood = t < L(13) ? "scared" : t > LE(13, 13) ? "smile" : "neutral"; }
   else if (t < L(16)) { bx = 470; bz = BZ; be = dTop(470, 1); pose = t > L(15) && t < L(15, 7) ? "hammer" : "stand"; mood = t > L(14, 5) && t < L(15) ? "scared" : t > L(15, 10) ? "smile" : "neutral"; }
   else if (t < L(17)) { const p = k(t, L(16, 7), LE(16, 10) + 0.4, 0, 1, lin); bx = -100 + p * 1000; bz = BZ; be = deckH(bx); pose = "hammer"; moving = p > 0 && p < 1; mood = "neutral"; }
@@ -313,14 +313,14 @@ export const BridgeVideo: React.FC = () => {
       if (shown <= 0) continue;
       const a0 = Math.PI - (i / N) * Math.PI, a1 = Math.PI - ((i + 1) / N) * Math.PI;
       const q = (a: number, r: number): [number, number, number] => [540 + 370 * (1 + r) * Math.cos(a), ZF, W0 + 205 * (1 + r * 1.4) * Math.sin(a)];
-      const lock = Math.max(key ? fade(t, L(3, 8) - 0.2, L(3, 8)) * (1 - fade(t, L(3, 9), L(3, 10))) : 0, fade(t, L(3, 19), L(3, 20)) * (1 - fade(t, LE(3, 24), LE(3, 24) + 0.4)));
+      const lock = Math.max(key ? fade(t, L(3, 12), L(3, 13)) * (1 - fade(t, L(3, 14), L(3, 15))) : 0, fade(t, L(3, 19), L(3, 20)) * (1 - fade(t, LE(3, 24), LE(3, 24) + 0.4)));
       const lift = (1 - cl(placed)) * 90 + removed * 90;
       mid.push(<path key={`v${i}`} d={poly([q(a0, 0), q(a1, 0), q(a1, 0.1), q(a0, 0.1)])} fill={mix("#d8c08a", HL, lock * (key ? 1 : 0.6))} stroke={INK} strokeWidth={3} opacity={cl(shown * 1.5)} transform={`translate(0 ${-lift})`} />);
     }
     // the weight pushed out to both banks
-    const wa = fade(t, L(3, 10), L(3, 11)) * (1 - fade(t, L(3, 17), L(3, 18)));
+    const wa = fade(t, L(3, 13), L(3, 14)) * (1 - fade(t, L(3, 18), L(3, 19)));
     if (wa > 0) {
-      const flowP = (t - L(3, 10)) * 0.8 % 1;
+      const flowP = (t - L(3, 13)) * 0.8 % 1;
       [-1, 1].forEach((sg) => {
         const pts: [number, number, number][] = []; for (let j = 0; j <= 20; j++) { const a = Math.PI / 2 + sg * (j / 20) * (Math.PI / 2); pts.push([540 + 370 * 1.05 * Math.cos(a), ZF + 4, W0 + 205 * 1.07 * Math.sin(a)]); }
         top.push(<g key={`wa${sg}`} opacity={wa}><path d={line(pts)} stroke={HL} strokeWidth={10} fill="none" strokeDasharray="24 16" strokeDashoffset={-flowP * 40} /><path d={(() => { const [ex2, ey] = at(pts[20][0], ZF + 4, pts[20][2]); return `M ${ex2 - 16 * sg} ${ey - 22} L ${ex2 + 8 * sg} ${ey + 6} L ${ex2 - 24 * sg} ${ey + 8} Z`; })()} fill={HL} stroke={INK} strokeWidth={3} /></g>);
@@ -429,12 +429,14 @@ export const BridgeVideo: React.FC = () => {
 
   // boat
   let boat: React.ReactNode = null, boatBehind = false;
-  if (between(t, L(4) - 0.9, L(6) + 1.0)) {
-    const PASS = E(5) + 1.8;
-    const z = t < L(5) ? k(t, L(4) - 0.9, HIT, 1500, ZF + 80, lin) + (t > HIT ? Math.max(0, Math.sin((t - HIT) * 12) * 14 * (1 - fade(t, HIT, HIT + 0.8))) : 0) + fade(t, HIT + 0.5, L(5)) * 160 : k(t, PASS, L(6) + 1.0, ZF + 240, -260, lin);
+  if (between(t, L(4) - 0.9, L(6) + 2.2)) {
+    const PASS = E(5) + 0.7;
+    const z = t < L(5) ? k(t, L(4) - 0.9, HIT, 1500, ZF + 80, lin) + (t > HIT ? Math.max(0, Math.sin((t - HIT) * 12) * 14 * (1 - fade(t, HIT, HIT + 0.8))) : 0) + fade(t, HIT + 0.5, L(5)) * 160 : k(t, PASS, L(6) + 2.2, ZF + 240, -260, lin);
+    // after the hit it backs off and steers into the gap between the first two piers (clear width 3.8 m, the hull is 2.4 m)
+    const bxB = k(t, L(5), L(5, 8), 540, (PIERS[0] + PIERS[1]) / 2);
     const tilt = t > HIT && t < HIT + 0.8 ? Math.sin((t - HIT) * 20) * 5 * (1 - fade(t, HIT, HIT + 0.8)) : 0;
     boatBehind = z < BZ;
-    boat = <g key="boat" opacity={fade(t, L(4) - 0.9, L(4) - 0.5) * (1 - fade(t, L(6) + 0.6, L(6) + 1.0))}><Boat x={540} z={z} w={W} mast={MAST} tilt={tilt} /></g>;
+    boat = <g key="boat" opacity={fade(t, L(4) - 0.9, L(4) - 0.5) * (1 - fade(t, L(6) + 1.8, L(6) + 2.2))}><Boat x={bxB} z={z} w={W} mast={MAST} tilt={tilt} /></g>;
   }
   // flood / risk debris
   const debrisEl: React.ReactNode[] = [];
@@ -523,10 +525,10 @@ export const BridgeVideo: React.FC = () => {
         {(() => { const [sx, sy] = sc(540, 900, W); return <Tag sx={sx} sy={sy} lx={540} ly={Math.max(330, sy - 320)} text="FLOOD" accent={C.red} a={v(2, 3) * off(3)} />; })()}
         {(() => { const [sx, sy] = sc(540, ZF, 160); return <Tag sx={sx} sy={sy} lx={540} ly={Math.max(330, sy - 330)} text="STONE ARCH" a={v(3, 8) * (1 - v(3, 10)) } />; })()}
         {(() => { const [sx, sy] = sc(540, ZF, 210); return <Tag sx={sx} sy={sy} lx={760} ly={Math.max(330, sy - 300)} text="KEYSTONE" a={v(3, 19) * (1 - v(3, 23))} />; })()}
-        {(() => { const [sx, sy] = sc(700, BZ, 240); return <Mark x={sx} y={sy - 200} ok a={fade(t, L(4) + 0.6, L(4) + 0.9) * (1 - fade(t, L(4, 2), L(4, 3)))} r={50} />; })()}
+        {(() => { const [sx, sy] = sc(700, BZ, 240); return <Mark x={sx} y={sy - 200} ok a={fade(t, L(4, 1), L(4, 1) + 0.3) * (1 - fade(t, L(4, 3), L(4, 3) + 0.2))} r={50} />; })()}
         {(() => { const [sx, sy] = sc(540, ZF + 70, W + MAST); return <Mark x={sx + 120} y={sy - 30} ok={false} a={v(4, 4) * off(5)} r={50} />; })()}
         {(() => { const [sx, sy] = sc(725, ZF, 120); return <Tag sx={sx} sy={sy} lx={760} ly={Math.max(330, sy - 300)} text="PIERS" a={v(5, 9) * off(6)} />; })()}
-        {(() => { const [sx, sy] = sc(540, BZ, DH); return <Mark x={sx} y={sy - 200} ok a={fade(t, E(5) + 2.3, E(5) + 2.6) * off(6)} r={50} />; })()}
+        {(() => { const [sx, sy] = sc(540, BZ, DH); return <Mark x={sx} y={sy - 200} ok a={fade(t, L(6, 4), L(6, 4) + 0.3) * (1 - fade(t, L(6, 8), L(6, 9)))} r={50} />; })()}
         {(() => { const [sx, sy] = sc(540, ZF, W0); return <Tag sx={sx} sy={sy} lx={760} ly={Math.max(330, sy - 280)} text="SCOUR" accent={C.red} a={v(6, 5) * off(7)} />; })()}
         {(() => { const [sx, sy] = sc(725, ZC, -320); return <Tag sx={sx} sy={sy} lx={760} ly={Math.min(1350, sy + 160)} text="BEDROCK" a={v(7, 11) * off(8)} />; })()}
         {(() => { const [sx, sy] = sc(355, ZC, -200); return <Mark x={sx - 140} y={sy} ok a={fade(t, LE(7, 11), LE(7, 11) + 0.3) * off(8)} r={50} />; })()}
@@ -534,7 +536,7 @@ export const BridgeVideo: React.FC = () => {
         {(() => { const [sx, sy] = sc(300, ZF, 470); return <Tag sx={sx} sy={sy} lx={330} ly={Math.max(330, sy - 220)} text="STEEL CABLES" a={v(9, 10) * off(10)} />; })()}
         {(() => { const [sx, sy] = sc(540, ZF, DH - 40); return <Tag sx={sx} sy={sy} lx={540} ly={Math.min(1320, sy + 280)} text="SUSPENSION BRIDGE" a={v(10, 7) * off(11)} />; })()}
         {(() => { const [sx, sy] = sc(AX[0], ZF + 20, 110); return <Tag sx={sx} sy={sy} lx={420} ly={Math.max(330, sy - 300)} text="ANCHORAGE" a={v(11, 12) * off(12)} />; })()}
-        {(() => { const [sx, sy] = sc(440, BZ, DH + 60); return <Mark x={sx} y={sy - 160} ok a={fade(t, L(12) - 0.4, L(12) - 0.1) * off(12)} r={50} />; })()}
+        {(() => { const [sx, sy] = sc(440, BZ, DH + 60); return <Mark x={sx} y={sy - 160} ok a={fade(t, L(12, 2), L(12, 3)) * (1 - fade(t, L(12, 5), L(12, 6)))} r={50} />; })()}
         {(() => { const [sx, sy] = sc(540, ZF, DH - 70); return <Tag sx={sx} sy={sy} lx={540} ly={Math.min(1320, sy + 300)} text="STEEL TRUSS" a={v(13, 8) * off(14)} />; })()}
         {(() => { const [sx, sy] = sc(540, BZ, DH + 60); return <Mark x={sx} y={sy - 220} ok a={fade(t, LE(13, 13), LE(13, 13) + 0.3) * off(14)} r={50} />; })()}
         {(() => { const [sx, sy] = sc(540, BZ, DH + 40); return <Mark x={sx + 160} y={sy - 200} ok={false} a={Math.max(v(14, 8), v(14, 13)) * off(15)} r={50} />; })()}
