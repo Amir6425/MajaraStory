@@ -171,23 +171,32 @@ const HookTitle: React.FC = () => {
   );
 };
 
-// ── S0 «زندانِ بشار اسد، کشتارگاهِ انسان.» — night: the walled compound on its hilltop, searchlights sweeping from the
-// towers; the camera creeps in over a coil of razor wire; on «کشتارگاه» the frame pulses red.
+// ── S0 «زندانِ بشار اسد، کشتارگاهِ انسان.» — night over the Qalamoun: the walled compound on its hill, searchlights
+// sweeping from the towers. On «بشار» Bashar rises out of the dark behind the hills like a giant shadow over his
+// prison — head and shoulders, lit red from below, cold stare; the searchlight beams cross in front of him. On
+// «کشتارگاه» the frame pulses red and the tower lamps flare; razor wire drifts across the foreground.
 const S0: React.FC = () => {
   const t = useT();
   const red = t > wn(3) - 0.05 ? Math.max(0, 1 - (t - wn(3)) / 1.2) : 0;
+  const rise = lerp(t, wn(1) - 0.25, wn(2) + 0.2, 0, 1);
   return (
     <Stage>
       <Defs />
-      <Cam z={lerp(t, 0, ce(0), 1.0, 1.22)} cy={1080}>
+      <Cam z={lerp(t, 0, ce(0), 1.0, 1.05)} cy={1100}>
         <BG id="s0" stops={[[0, "#03050e"], [0.55, "#0e1430"], [1, "#2a2a44"]]} />
-        <Stars t={t} h={760} />
-        <Moon x={860} y={430} r={46} />
-        <Hills y={900} c1="#141a2c" c2="#1c2234" />
-        <PrisonIso x={540} y={1030} s={1.02} t={t} night={0.85} beams />
-        <Dust t={t} x={0} y={700} w={1080} h={700} o={0.3} c="#c8d4ff" />
+        <Stars t={t} h={760} o={1 - rise * 0.5} />
+        {/* the giant over the prison */}
+        <g opacity={rise}>
+          <defs><radialGradient id="s0rg"><stop offset="0" stopColor="#c01818" stopOpacity={0.55 + red * 0.35} /><stop offset="0.6" stopColor="#c01818" stopOpacity={0.25 + red * 0.2} /><stop offset="1" stopColor="#c01818" stopOpacity={0} /></radialGradient></defs>
+          <circle cx={540} cy={860} r={560} fill="url(#s0rg)" />
+          <g transform={`translate(0 ${(1 - rise) * 90})`}>
+            <At x={540} y={1600} h={1300}><Bashar variant="power" mood="stern" blink={blinkAt(t, 1)} look={0} /></At>
+          </g>
+        </g>
+        <Hills y={1330} c1="#0e1424" c2="#161c2e" />
+        <rect x={-100} y={1380} width={1300} height={400} fill="#0c1020" />
+        <PrisonIso x={540} y={1400} s={0.78} t={t} night={0.9} beams />
       </Cam>
-      {/* razor wire across the foreground */}
       <g transform={`translate(${-lin(t, 0, 3.2, 0, 60)} 0)`}>
         <rect x={-100} y={1440} width={1300} height={500} fill="#05070c" />
         {[-60, 260, 580, 900, 1220].map((px) => <rect key={px} x={px} y={1260} width={18} height={300} fill="#0a0c12" />)}
@@ -195,7 +204,7 @@ const S0: React.FC = () => {
         {Array.from({ length: 4 }, (_, k) => <path key={k} d={`M -100 ${1340 + k * 34} H 1300`} stroke="#1a1e28" strokeWidth={4} />)}
       </g>
       <rect width={W} height={H} fill="#d01010" opacity={red * 0.32} style={{ mixBlendMode: "multiply" } as React.CSSProperties} />
-      <Vignette o={0.7} />
+      <Vignette o={0.65} />
     </Stage>
   );
 };
