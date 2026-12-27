@@ -17,47 +17,47 @@ const CHUNKS = makeChunks(WORDS);
 const T = 56, WH = 222; // wall thickness and height
 const STAKES = perimeter(22);
 const NS = STAKES.length;
-const RIG = 80; // a 1.75 m person
+const RIG = 120; // people drawn 1.5× life size so the audience can read faces (stylised hero scale)
 const lin = (x: number) => x;
 const cl = (v: number) => Math.min(1, Math.max(0, v));
 const between = (t: number, a: number, b: number) => t >= a && t < b;
 
-// ── camera keys: [time, zoom, world x, world z, world height]
-type Key = [number, number, number, number, number];
-const CAM: Key[] = [
-  [0, 7.5, 540, 470, 40], [1.6, 6.4, 540, 470, 40], [L(0, 5), 1.9, 540, 720, 30], [L(1) - 0.05, 1.75, 540, 730, 30],
-  [L(1) + 0.5, 6.4, X0 + 60, Z0 + 60, 40], [L(1, 6), 5.4, X0 + 90, Z0 + 80, 40], [L(1, 11), 1.05, 540, 470, 0], [L(2) - 0.05, 1.05, 540, 470, 0],
-  [L(2) + 0.7, 2.6, 420, 960, 0], [L(2, 8), 2.6, 420, 960, 0], [L(2, 11), 1.1, 540, 560, 0], [L(3) - 0.05, 1.1, 540, 560, 0],
-  [L(3) + 0.6, 6.0, 430, 640, 40], [L(3, 5), 5.0, 430, 640, 40], [L(3, 10), 1.6, 480, 760, 60], [L(4) - 0.05, 1.5, 480, 780, 60],
-  // 4 ladders
-  [L(4) + 0.5, 2.7, 400, 950, 110], [L(5) - 0.05, 3.0, 400, 940, 150],
-  // 5 moat: crane up to see the ring dug and flooded
-  [L(5) + 0.6, 3.4, 330, 1010, 30], [L(5, 4), 2.6, 380, 980, 20], [L(5, 9), 1.0, 540, 760, 0], [L(6) - 0.05, 1.0, 540, 780, 0],
-  // 6 ladder too short
-  [L(6) + 0.5, 2.6, 380, 1030, 70], [L(7) - 0.05, 2.7, 380, 1030, 70],
-  // 7 the builder can't get out
-  [L(7) + 0.5, 5.2, 540, 900, 40], [L(8) - 0.05, 5.0, 540, 910, 40],
-  // 8 drawbridge
-  [L(8) + 0.6, 2.4, 540, 1010, 40], [L(8, 6), 2.4, 540, 990, 50], [L(9) - 0.05, 2.6, 540, 960, 70],
-  // 9 ram
-  [L(9) + 0.4, 2.7, 540, 1030, 40], [L(10) - 0.05, 3.4, 540, 980, 50],
-  // 10 portcullis
-  [L(10) + 0.6, 4.6, 540, 940, 60], [L(10, 12), 4.2, 540, 950, 60], [L(11) - 0.05, 3.6, 540, 960, 60],
-  // 11–12 archers + battlements
-  [L(11) + 0.6, 2.0, 540, 1000, 160], [L(12, 2), 2.0, 540, 1000, 160], [L(12, 7), 2.6, 420, 930, 200], [L(13) - 0.05, 2.2, 470, 960, 170],
-  // 13 catapults
-  [L(13) + 0.7, 0.92, 540, 980, 0], [L(13, 9), 1.15, 540, 940, 40], [L(14) - 0.05, 1.15, 540, 940, 40],
-  // 14 round towers
-  [L(14) + 0.6, 1.05, 540, 880, 60], [L(14, 7), 1.05, 540, 880, 60], [L(14, 9), 2.0, 300, 930, 90], [L(15) - 0.05, 1.9, 320, 930, 90],
-  // 15 siege
-  [L(15) + 0.8, 0.82, 540, 640, 0], [L(16) - 0.05, 0.88, 540, 620, 0],
-  // 16 well + grain
-  [L(16) + 0.6, 3.4, 520, 470, 30], [L(17) - 0.05, 3.0, 540, 450, 30],
-  // 17 watchtower: crane up the tower and look out
-  [L(17) + 0.5, 2.6, 540, 200, 120], [L(17, 6), 1.8, 540, 150, 480], [L(18) - 0.05, 1.5, 540, 60, 560],
-  // 18–19 a few logs → a castle
-  [L(18) + 0.5, 6.0, 540, 700, 40], [L(18, 5), 5.4, 540, 700, 40], [L(18, 9), 0.86, 540, 640, 0], [CASTLE_END, 0.95, 540, 620, 0],
+// ── camera: directed with three shot sizes only (no zoom pumping). One shot per line, changed on the line's first
+// word with a 1.1 s ease; inside a shot the camera only drifts (a slow 5 % push-in, or a crane/track), so the eye rests.
+const WIDE = 1.3, MED = 2.1, CLOSE = 3.0;
+type Shot = [number, number, number, number, number]; // [start, size, world x, world z, world height]
+const SHOTS: Shot[] = [
+  [0, CLOSE, 540, 520, 50], [L(0, 4), WIDE, 540, 600, 20],          // hook: on him, then pull back once to the village
+  [L(1) - 0.2, MED, X0 + 120, Z0 + 140, 40], [L(1, 10), WIDE, 540, 470, 0], // fence: with him at the stakes → the ring
+  [L(2) - 0.2, WIDE, 540, 640, 0],                                   // torches: the fence burns all around
+  [L(3) - 0.2, MED, 450, 660, 50],                                   // stone wall
+  [L(4) - 0.2, MED, 420, 930, 110],                                  // ladders
+  [L(5) - 0.2, WIDE, 540, 780, 0],                                   // moat
+  [L(6) - 0.2, MED, 400, 1010, 70],                                  // ladder too short
+  [L(7) - 0.2, CLOSE, 540, 910, 40],                                 // he can't get out
+  [L(8) - 0.2, MED, 540, 990, 50],                                   // drawbridge
+  [L(9) - 0.2, MED, 540, 1010, 50],                                  // ram
+  [L(10) - 0.2, CLOSE, 540, 950, 60],                                // portcullis
+  [L(11) - 0.2, MED, 520, 990, 170],                                 // archers exposed
+  [L(12) - 0.2, MED, 450, 950, 190],                                 // battlements
+  [L(13) - 0.2, WIDE, 540, 940, 20],                                 // catapults
+  [L(14, 8), MED, 330, 930, 90],                                     // round towers: wide while they rise, then the curve
+  [L(15) - 0.2, WIDE * 0.92, 540, 640, 0],                           // siege
+  [L(16) - 0.2, MED, 530, 470, 30],                                  // well + grain
+  [L(17) - 0.2, MED, 540, 200, 120], [L(17, 6), MED, 540, 70, 520],  // watchtower: crane up, same size
+  [L(18) - 0.2, CLOSE, 540, 700, 40], [L(18, 6), WIDE * 0.92, 540, 620, 0], // a few logs → a castle
+  [CASTLE_END, WIDE * 0.92, 540, 620, 0],
 ];
+const TR = 1.1;
+type Key = [number, number, number, number, number];
+const CAM: Key[] = [];
+SHOTS.forEach((sh, i) => {
+  const next = SHOTS[i + 1];
+  const [st, z, x, w, h] = sh;
+  if (i === 0) CAM.push([0, z, x, w, h]);
+  else CAM.push([st + Math.min(TR, next ? (next[0] - st) * 0.6 : TR), z, x, w, h]);
+  if (next) CAM.push([next[0], z * 1.05, x, w, h]);
+});
 const camAt = (t: number) => {
   let i = 0;
   while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
