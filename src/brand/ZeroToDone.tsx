@@ -249,3 +249,71 @@ export const ZTDv2Transparent: React.FC = () => (
 export const ZTDv2Profile: React.FC = () => (
   <AbsoluteFill><svg width={1080} height={1080} viewBox="0 0 1080 1080"><rect width={1080} height={1080} fill={ZTD.bg} /><g transform="translate(560 575) scale(1.08)"><ZtdMark id="p" /></g></svg></AbsoluteFill>
 );
+
+// ── YouTube banner options (2560×1440; everything that matters sits inside the 1546×423 safe area, centre 1280,720) ──
+const Ticks: React.FC<{ cx: number; cy: number; r: number; o?: number }> = ({ cx, cy, r, o = 0.08 }) => (
+  <g opacity={o} stroke="#fff" strokeLinecap="round">
+    {Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2, l = i % 5 ? 26 : 60; return <path key={i} d={`M ${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r} L ${cx + Math.cos(a) * (r - l)} ${cy + Math.sin(a) * (r - l)}`} strokeWidth={i % 5 ? 6 : 12} />; })}
+  </g>
+);
+const Speed: React.FC<{ x: number; y: number; s?: number; o?: number }> = ({ x, y, s = 1, o = 1 }) => (
+  <g stroke={Y} strokeLinecap="round" opacity={o} transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M 0 0 H 520" strokeWidth={26} /><path d="M 120 70 H 560" strokeWidth={26} /><path d="M 60 140 H 420" strokeWidth={26} />
+  </g>
+);
+const Slogan: React.FC<{ x: number; y: number; a: string; b: string; sub?: string; anchor?: "start" | "middle"; size?: number }> = ({ x, y, a, b, sub, anchor = "start", size = 104 }) => (
+  <g>
+    <text x={x} y={y} textAnchor={anchor} fontFamily={FONT_BRAND} fontSize={size} fill="#fff">{a}</text>
+    <text x={x} y={y + size * 1.08} textAnchor={anchor} fontFamily={FONT_BRAND} fontSize={size} fill={Y}>{b}</text>
+    {sub && <text x={x} y={y + size * 1.08 + 86} textAnchor={anchor} fontFamily={FONT_EN} fontSize={46} fill="#9aa8c0" letterSpacing={6}>{sub}</text>}
+  </g>
+);
+const BannerBase: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children, bg = ZTD.bg }) => (
+  <AbsoluteFill><svg width={2560} height={1440} viewBox="0 0 2560 1440">
+    <defs><radialGradient id="bgl" cx="50%" cy="50%" r="60%"><stop offset="0" stopColor="#1c2a44" /><stop offset="1" stopColor={bg} /></radialGradient></defs>
+    <rect width={2560} height={1440} fill="url(#bgl)" />
+    {children}
+  </svg></AbsoluteFill>
+);
+/** A: mark left, slogan right, faint stopwatch ticks behind */
+export const ZTDBannerA: React.FC = () => (
+  <BannerBase>
+    <Ticks cx={1280} cy={720} r={900} o={0.06} />
+    <g transform="translate(840 742) scale(0.5)"><ZtdMark id="ba" /></g>
+    <path d={`M 1130 600 V 860`} stroke="#ffffff22" strokeWidth={4} />
+    <Slogan x={1200} y={680} a="Every second." b="Every step." sub="HOW THINGS REALLY HAPPEN" />
+  </BannerBase>
+);
+/** B: centred slogan, mark small at the left, a 0 → ✓ timeline across the safe area */
+export const ZTDBannerB: React.FC = () => (
+  <BannerBase>
+    <g transform="translate(690 735) scale(0.42)"><ZtdMark id="bb" /></g>
+    <text x={1480} y={690} textAnchor="middle" fontFamily={FONT_BRAND} fontSize={100} fill="#fff">What happens,</text>
+    <text x={1480} y={800} textAnchor="middle" fontFamily={FONT_BRAND} fontSize={100} fill={Y}>second by second.</text>
+    <g transform="translate(1080 875)">
+      <path d="M 0 0 H 840" stroke="#ffffff33" strokeWidth={8} strokeLinecap="round" />
+      <path d="M 0 0 H 640" stroke={Y} strokeWidth={8} strokeLinecap="round" />
+      <text x={-20} y={14} textAnchor="end" fontFamily={FONT_BRAND} fontSize={40} fill={Y}>0</text>
+      <circle cx={860} cy={0} r={26} fill="none" stroke="#fff" strokeWidth={6} /><path d="M 848 0 l 9 10 l 16 -18" fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" />
+    </g>
+  </BannerBase>
+);
+/** C: bold yellow speed lines rushing into the mark, slogan right */
+export const ZTDBannerC: React.FC = () => (
+  <BannerBase>
+    <Speed x={-120} y={560} s={1.6} o={0.12} /><Speed x={1700} y={1080} s={1.4} o={0.08} />
+    <g transform="translate(870 742) scale(0.5)"><ZtdMark id="bc" /></g>
+    <Slogan x={1210} y={680} a="See how it" b="really happens." sub="SCIENCE · HISTORY · ENGINEERING" size={100} />
+  </BannerBase>
+);
+/** D: yellow field with the mark in navy, slogan in navy */
+export const ZTDBannerD: React.FC = () => (
+  <AbsoluteFill><svg width={2560} height={1440} viewBox="0 0 2560 1440">
+    <rect width={2560} height={1440} fill={Y} />
+    <path d="M 1440 0 L 2560 0 L 2560 1440 L 1060 1440 Z" fill={ZTD.bg} />
+    <g transform="translate(860 742) scale(0.5)"><ZtdMark id="bd" ink={ZTD.bg} accent="#fff" /></g>
+    <text x={1330} y={690} fontFamily={FONT_BRAND} fontSize={104} fill="#fff">From zero</text>
+    <text x={1330} y={802} fontFamily={FONT_BRAND} fontSize={104} fill={Y}>to done.</text>
+    <text x={1334} y={880} fontFamily={FONT_EN} fontSize={46} fill="#c8d2e4" letterSpacing={6}>EVERY STEP, IN ORDER</text>
+  </svg></AbsoluteFill>
+);
