@@ -50,6 +50,12 @@ python3 tools/watermark.py in.mp4 out.mp4 majara|raze
   - لوگو، بنر و واترمارک در `videos/clipped-history/` هستند. کدشان در `src/brand/ClippedHistory.tsx` است.
   - طرح: ساعتِ شنی روی یک تکه‌کاغذِ بریده با قیچی. هیچ چهره‌ی شناخته‌شده‌ای در آن نیست.
   - رنگ‌ها: طلایی و کاغذی روی تیره.
+- **برند Zero To Done (کانالِ یوتیوب):**
+  - لوگوی نهایی: نسخه‌ی v2، ساده‌شده‌ی طرحِ خودِ کاربر (کرنومتر، «Zero to Done» با فونتِ Poppins Black Italic، «O» به شکلِ دکمه‌ی پخش، خط‌های سرعتِ زرد). کد: `ZtdMark` در `src/brand/ZeroToDone.tsx`. طرحِ اصلیِ کاربر: `uploads/ztd-user-logo.png`.
+  - فایل‌های نهایی در `videos/zero-to-done/`: `logo-profile.png` (روی سرمه‌ای، برای عکسِ پروفایل)، `logo-transparent.png`، `youtube-banner.png`.
+  - بنرِ نهایی: گزینه‌ی A (composition `ZTD-YT-Banner-A`): لوگو چپ، شعارِ «Every second. Every step.» و زیرش «HOW THINGS REALLY HAPPEN».
+  - واترمارک: `python3 tools/watermark.py in.mp4 out.mp4 ztd`، با فایلِ `public/watermark/ZeroToDone-watermark.png`، بالا-چپ (x=44، y=84)، ۵ ثانیه پیدا و ۱۰ ثانیه پنهان.
+  - رنگ‌ها: سفید و زردِ `#ffc400` روی سرمه‌ای `#0d1420`.
 
 ## ۴. صدای راوی (ElevenLabs)
 
