@@ -97,7 +97,7 @@ import { V10, V10_FRAMES, V10_FRAMES_YT } from "./v10/Video";
 import { V10Cover } from "./v10/Cover";
 import { RazeWM } from "./brand/RazeWM";
 import { HAMDEL_FRAMES, HamdelSponsor } from "./sponsor/Hamdel";
-import { OutroZTD, OUTRO_ZTD_FRAMES, OUTRO_INSTA_FRAMES, OUTRO_YT_EN_FRAMES, OUTRO_YT_FA_FRAMES, OutroInsta, OutroYTEn, OutroYTFa } from "./brand/Outros";
+import { OutroInstaV2, OUTRO_INSTA_V2_FRAMES, OutroZTD, OUTRO_ZTD_FRAMES, OUTRO_INSTA_FRAMES, OUTRO_YT_EN_FRAMES, OUTRO_YT_FA_FRAMES, OutroInsta, OutroYTEn, OutroYTFa } from "./brand/Outros";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -203,6 +203,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="WW1-Soldier-Sheet" component={Ww1Sheet} width={1920} height={1080} fps={30} durationInFrames={150} />
     <Composition id="Outro-Insta" component={OutroInsta} width={1080} height={1920} fps={30} durationInFrames={OUTRO_INSTA_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Outro-YT-FA" component={OutroYTFa} width={1080} height={1920} fps={30} durationInFrames={OUTRO_YT_FA_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="Outro-Insta-V2" component={OutroInstaV2} width={1080} height={1920} fps={30} durationInFrames={OUTRO_INSTA_V2_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Outro-ZTD-Insta" component={OutroZTD} width={1080} height={1920} fps={30} durationInFrames={OUTRO_ZTD_FRAMES} defaultProps={{ withAudio: true, insta: true }} />
     <Composition id="Outro-ZTD" component={OutroZTD} width={1080} height={1920} fps={30} durationInFrames={OUTRO_ZTD_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Outro-YT-EN" component={OutroYTEn} width={1080} height={1920} fps={30} durationInFrames={OUTRO_YT_EN_FRAMES} defaultProps={{ withAudio: true }} />

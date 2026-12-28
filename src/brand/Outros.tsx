@@ -3,6 +3,9 @@ import { AbsoluteFill, Audio, Easing, interpolate, staticFile, useCurrentFrame }
 import { FONT_BRAND, FONT_EN, FONT_NUM, FONT_TYPE } from "../fonts";
 import { ZtdMark } from "./ZeroToDone";
 import { MajaraLogo } from "../v02/Video";
+import { Saddam } from "../characters/Saddam";
+import { Bashar } from "../characters/SyriaCast";
+import { Gaddafi } from "../characters/Gaddafi";
 
 // Ready-made endings, so they never have to be rebuilt.
 // OutroFa / OutroInsta: Persian "follow" line (public/vo-common/follow-insta.mp3) and the MajaraStory end card.
@@ -141,6 +144,62 @@ export const OutroZTD: React.FC<{ withAudio?: boolean; insta?: boolean }> = ({ w
         <path d="M 18 4 C 18 0 26 0 26 4 V 30 C 26 26 34 26 34 30 C 34 26 42 26 42 31 C 42 27 50 27 50 32 V 50 C 50 62 42 68 32 68 C 22 68 16 62 10 52 L 4 40 C 2 36 8 32 12 36 L 18 44 Z" fill="#fff" stroke="#000" strokeWidth={3} strokeLinejoin="round" />
       </svg>
       {withAudio && <Audio src={staticFile(insta ? "vo-common/follow-ztd-en.mp3" : "vo-common/subscribe-ztd-en.mp3")} />}
+    </AbsoluteFill>
+  );
+};
+
+// OutroInstaV2: the MajaraStory Instagram ending, second version, same look as OutroFa (public/vo-common/follow-insta-v2.mp3, Peyman):
+// «برای دیدنِ داستان‌های ناگفته‌ی تاریخ، پیجِ ما رو فالو کنید.» The logo sits in a turning Instagram story ring;
+// Saddam, Bashar al-Assad and Gaddafi stand under the name and wave when the button is tapped on «فالو» (4.04 s).
+export const OUTRO_INSTA_V2_FRAMES = 180; // 6 s; the voice is 4.83 s
+export const OutroInstaV2: React.FC<{ withAudio?: boolean }> = ({ withAudio = true }) => {
+  const t = useCurrentFrame() / FPS;
+  const tF = 4.04; // «فالو»
+  const press = t > tF - 0.1 && t < tF + 0.2;
+  const done = t > tF + 0.05;
+  const hx = k(t, tF - 0.6, tF - 0.1, 820, 600), hy = k(t, tF - 0.6, tF - 0.1, 1570, 1440);
+  const blink = (o: number) => { const c = (t + o) % 2.6; return c < 0.12 ? 1 : 0; };
+  const wave = (o: number) => (done ? 0.5 + 0.5 * Math.sin((t - tF - o) * 9) : 0) * k(t, tF + o, tF + o + 0.2, 0, 1);
+  const cast: [number, number, React.ReactNode][] = [
+    [230, 1.0, <Saddam height={500} blink={blink(0.4)} wave={wave(0.1)} look={0.6} />],
+    [540, 1.2, <Bashar height={500} blink={blink(1.3)} wave={wave(0)} />],
+    [850, 1.4, <Gaddafi height={500} blink={blink(2.1)} wave={wave(0.2)} look={-0.6} />],
+  ];
+  return (
+    <AbsoluteFill>
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+        <defs>
+          <linearGradient id="iv2Bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b1524" /><stop offset="1" stopColor="#0f0c14" /></linearGradient>
+          <linearGradient id="iv2Btn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f58529" /><stop offset="0.5" stopColor="#dd2a7b" /><stop offset="1" stopColor="#8134af" /></linearGradient>
+          <linearGradient id="iv2Ring" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#feda75" /><stop offset="0.35" stopColor="#fa7e1e" /><stop offset="0.65" stopColor="#d62976" /><stop offset="1" stopColor="#962fbf" /></linearGradient>
+        </defs>
+        <rect width={1080} height={1920} fill="url(#iv2Bg)" />
+        <ellipse cx={540} cy={560} rx={560} ry={420} fill="#2a2136" opacity={k(t, 0, 0.5, 0, 0.7)} />
+        <g transform={`translate(540 440) scale(${pop(t, 0.05)})`}>
+          <circle r={196} fill="none" stroke="url(#iv2Ring)" strokeWidth={14} strokeLinecap="round" strokeDasharray="70 22" transform={`rotate(${t * 60})`} />
+          <circle r={180} fill="#15111c" />
+          <g transform="translate(0 30)"><MajaraLogo s={0.5} /></g>
+        </g>
+        <text x={540} y={720} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={76} letterSpacing={1} fill="#F4EAD5" opacity={k(t, 0.2, 0.6, 0, 1)}>MajaraStory</text>
+        <text x={540} y={795} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={46} fill="#d8c8c0" opacity={k(t, 0.5, 0.9, 0, 1)}>داستان‌های ناگفته‌ی تاریخ</text>
+        <ellipse cx={540} cy={1340} rx={460} ry={40} fill="#000" opacity={0.35 * k(t, 0.9, 1.4, 0, 1)} />
+        {cast.map(([x, a, el], i) => (
+          <g key={i} transform={`translate(${x} ${1340 + (1 - k(t, a, a + 0.35, 0, 1)) * 60})`} opacity={k(t, a, a + 0.3, 0, 1)}>
+            <g transform="translate(-125 -500)">{el}</g>
+          </g>
+        ))}
+        <g transform={`translate(540 1440) scale(${pop(t, 2.0) * (press ? 0.92 : 1)})`}>
+          <rect x={-220} y={-54} width={440} height={108} rx={54} fill={done ? "#3a3445" : "url(#iv2Btn)"} />
+          <text x={0} y={18} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={48} fill="#fff">{done ? "فالو شد" : "فالو کنید"}</text>
+        </g>
+        {t > tF - 0.6 && t < tF + 1.4 && (
+          <g transform={`translate(${hx} ${hy})`}>
+            {press && <circle r={38} fill="#fff" opacity={0.35} />}
+            <path d="M 0 0 L 34 70 L 12 62 L 2 88 L -10 83 L 0 57 L -22 62 Z" fill="#fff" stroke="#111" strokeWidth={4} strokeLinejoin="round" />
+          </g>
+        )}
+      </svg>
+      {withAudio && <Audio src={staticFile("vo-common/follow-insta-v2.mp3")} />}
     </AbsoluteFill>
   );
 };
