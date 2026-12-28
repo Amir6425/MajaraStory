@@ -34,6 +34,8 @@ import { V16Cover } from "./v16/Cover";
 import { V17Cover } from "./v17/Cover";
 import { V19Cover } from "./v19/Cover";
 import { V32Cover } from "./v32/Cover";
+import { V33, V33_FRAMES } from "./v33/Video";
+import { KhmerSheet, KH_SHEET } from "./characters/KhmerSheet";
 import { ErdoganSheet } from "./characters/ErdoganSheet";
 import { V20, V20_FRAMES, V20Cover } from "./v20/Video";
 import { V21, V21_FRAMES, V21Cover } from "./v21/Video";
@@ -234,6 +236,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Nader-Props" component={NaderPropsSheet} width={NADER_SHEET.w} height={NADER_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Nader-Sets" component={NaderSetsSheet} width={NADER_SETS.w} height={NADER_SETS.h} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Sheet" component={AlcatrazSheet} width={ALC_SHEET.w} height={ALC_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="V33-Khmer" component={V33} width={1080} height={1920} fps={30} durationInFrames={V33_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="Khmer-Sheet" component={KhmerSheet} width={KH_SHEET.w} height={KH_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Saydnaya-Sheet" component={SaydnayaSheet} width={SAY_SHEET.w} height={SAY_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Saydnaya-Sets" component={SaydnayaSets} width={SAY_SETS.w} height={SAY_SETS.h} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Island" component={AlcatrazIslandSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
