@@ -11,6 +11,26 @@ def enc(x,path,tempo=1.0):
     af=['-af','atempo=%g,aresample=44100'%tempo] if tempo!=1 else []
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-']+af+['-ac','2','-b:a','192k',path],input=x.astype(np.float32).tobytes(),check=True)
 out=load('out/kr/take.mp3');W=[tuple(w) for w in json.load(open('out/kr/words-raw.json'))['raw']]
+# ── the hook and the closing question come from out/kr/alt.mp3 (second take of each: [serious] hook, [curious] question) ──
+alt=load('out/kr/alt.mp3')
+ALT_H=[(3.36,3.5,'[serious]'),(3.552,3.92,'کشوری'),(3.96,4.08,'که'),(4.16,4.8,'عِینَکی‌ها'),(4.88,4.96,'رو'),(5.0,5.84,'می‌کُشت!')]
+ALT_Q=[(10.027,10.067,'[curious]'),(10.08,10.48,'عِینَکی‌ها'),(10.56,10.88,'کامنت'),(10.96,11.547,'بذارن؛'),(11.573,11.92,'ببینیم'),(12.0,12.16,'چند'),(12.24,12.64,'نفرمون'),(12.72,12.96,'قرار'),(13.013,13.12,'بود'),(13.2,13.96,'بمیریم.')]
+H0,H1,Q0,Q1=3.33,5.9,10.0,13.85          # inside the silences around the two lines of alt.mp3
+def quiet(x,t0,t1,w=0.03):               # centre of the quietest 30 ms
+    ts=np.arange(t0,t1,0.005);return float(ts[np.argmin([rms(x[int(t*SR):int((t+w)*SR)]) for t in ts])]+w/2)
+iK=next(i for i,w in enumerate(W) if w[2].startswith('کامبوج'));iE=[i for i,w in enumerate(W) if w[2].startswith('عِینَکی')][-1]
+A=quiet(out,W[iK-2][1]-0.15,W[iK][0]+0.02);B=quiet(out,W[iE-2][1]-0.15,W[iE][0]+0.02)
+def loud(x):                             # level of the voiced part only
+    f=int(0.02*SR);k=len(x)//f;r=np.sqrt(np.mean(x[:k*f].reshape(k,f)**2,1));return 20*np.log10(np.sqrt(np.mean(r[r>10**(-45/20)]**2)))
+hk,qs,mid=alt[int(H0*SR):int(H1*SR)].copy(),alt[int(Q0*SR):int(Q1*SR)].copy(),out[int(A*SR):int(B*SR)].copy()
+ref=loud(mid);gh,gq=(10**((ref-loud(z))/20) for z in (hk,qs));hk*=gh;qs*=gq
+ff=int(0.006*SR)
+for z in (hk,mid,qs): z[:ff]*=np.linspace(0,1,ff);z[-ff:]*=np.linspace(1,0,ff)
+print('cuts',round(A,3),round(B,3),'gain dB',[round(20*float(np.log10(g)),1) for g in (gh,gq)],'peak',round(float(max(abs(hk).max(),abs(qs).max())),2))
+o1=len(hk)/SR;o2=o1+len(mid)/SR+0.15
+W=[(a_-H0+o0,b_-H0+o0,t) for o0 in [0] for a_,b_,t in ALT_H]+[(a_-A+o1,b_-A+o1,t) for a_,b_,t in W[iK-1:iE-1]]+[(a_-Q0+o2,b_-Q0+o2,t) for a_,b_,t in ALT_Q]
+W=[(max(0,x),y_,t) for x,y_,t in W]
+out=np.concatenate([hk,mid,np.zeros(int(0.15*SR),np.float32),qs,np.zeros(int(0.6*SR),np.float32)])   # a breath before the question
 # ── rhythm (as build-mub.py) ──
 WS=W
 END=[w for w in WS if w[2]=='بمیریم.'][-1]
@@ -60,6 +80,7 @@ for s,e in tr:
     parts.append(raw[int(p*SR):int(s*SR)]);op+=s-p;mp.append((s,op))
     kd=kind(s,e);dd=e-s;st[kd]=st.get(kd,0)+1
     tg=0.22 if kd=='X' else 0.18 if kd=='L' else PS if kd=='S' else PC if kd=='C' else min(dd,0.08)
+    if s-0.05<=o2-0.075<=e+0.05: tg=0.25
     if tg>=dd: parts.append(raw[int(s*SR):int(e*SR)]);tg=dd
     else:
         hh=tg/2;parts.append(fo(raw[int(s*SR):int((s+hh)*SR)]));parts.append(fi(raw[int((e-hh)*SR):int(e*SR)]))
