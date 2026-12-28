@@ -177,7 +177,7 @@ export const OutroInstaV2: React.FC<{ withAudio?: boolean; yt?: boolean }> = ({ 
         <rect width={1080} height={1920} fill="url(#iv2Bg)" />
         <ellipse cx={540} cy={1000} rx={560} ry={380} fill="#2a2136" opacity={k(t, 0, 0.5, 0, 0.7)} />
         <g transform={`translate(540 380) scale(${pop(t, 0.05)})`}>
-          <circle r={124} fill="none" stroke="url(#iv2Ring)" strokeWidth={10} strokeLinecap="round" strokeDasharray="46 16" transform={`rotate(${t * 60})`} />
+          {!yt && <circle r={124} fill="none" stroke="url(#iv2Ring)" strokeWidth={10} strokeLinecap="round" strokeDasharray="46 16" transform={`rotate(${t * 60})`} />}
           <circle r={112} fill="#15111c" />
           {yt ? <g clipPath="url(#iv2Raze)"><image href={staticFile("brand/raze-logo.png")} x={-112} y={-112} width={224} height={224} /></g> : <g transform="translate(0 18)"><MajaraLogo s={0.3} /></g>}
         </g>
