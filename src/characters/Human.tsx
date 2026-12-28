@@ -15,7 +15,7 @@ export type Hat = "mao" | "pith" | "palm" | "krama" | "hard" | "none";
 export type Mood = "neutral" | "smile" | "stern" | "scared" | "sad";
 export type HumanProps = {
   x?: number; y?: number; h?: number; flip?: boolean; opacity?: number;
-  view?: "front" | "side" | "back"; walk?: number; hip?: V; lean?: number; fl?: V; fr?: V; hl?: V; hr?: V; headRot?: number;
+  view?: "front" | "side" | "back"; walk?: number; run?: boolean; hip?: V; lean?: number; fl?: V; fr?: V; hl?: V; hr?: V; headRot?: number;
   skin?: string; hair?: Hair; hairColor?: string; hat?: Hat; glasses?: boolean; blindfold?: boolean; face?: "oval" | "round" | "gaunt"; old?: boolean;
   mood?: Mood; blink?: number; talk?: number; look?: number; tears?: boolean;
   shirt?: string; pants?: string; shoes?: "shoe" | "sandal" | "bare"; skirt?: string; coat?: string; collar?: "shirt" | "mao" | "round"; sleeves?: "long" | "short";
@@ -97,6 +97,13 @@ const foot = (u: number): [number, number, number] => {
   if (p < 0.5) { const o = Math.max(0, (p - 0.34) / 0.16), l = Math.max(0, 1 - p / 0.07); return [r - p * 4 * r, -15 * o * o, 26 * o * o - 14 * l]; }
   const q = (p - 0.5) * 2, e = q * q * (3 - 2 * q);
   return [-r + 2 * r * e, -15 * (1 - q) * (1 - q) - Math.sin(q * Math.PI) * 36, 26 - 40 * e + Math.sin(q * Math.PI) * 14];
+};
+export const RUN = 800; // a running cycle: short stance, both feet off the ground in between, heel kicked up behind
+const runFoot = (u: number): [number, number, number] => {
+  const p = ((u % 1) + 1) % 1, r = 118, f = (2 * r) / RUN;
+  if (p < f) { const q = p / f; return [r - 2 * r * q, -22 * Math.max(0, (q - 0.6) / 0.4) ** 2, 34 * Math.max(0, (q - 0.6) / 0.4) ** 2]; }
+  const q = (p - f) / (1 - f), e = q * q * (3 - 2 * q), k = Math.sin(Math.pow(q, 0.72) * Math.PI);
+  return [-r + 2 * r * e - k * 46 * (1 - q), -22 * (1 - q) ** 3 - k * 150 * (1 - q * 0.45), 34 * (1 - q) + k * 46 * (1 - q)];
 };
 const Krama: React.FC<{ d: string; id: string }> = ({ d, id }) => (
   <g><defs><pattern id={id} width={14} height={14} patternUnits="userSpaceOnUse"><rect width={14} height={14} fill="#f0e8dc" /><rect width={7} height={7} fill="#b02a2a" /><rect x={7} y={7} width={7} height={7} fill="#b02a2a" /><rect x={7} width={7} height={7} fill="#d88a80" /></pattern></defs>
@@ -196,21 +203,22 @@ export const Human: React.FC<HumanProps> = (pp) => {
   // everyone breathes, shifts their weight and blinks
   const fr0 = useCurrentFrame() / 30, sd = (pp.x ?? 0) * 0.013 + (pp.h ?? 0) * 0.007, still = pp.walk === undefined, br = still ? Math.sin(fr0 * 2.1 + sd) : 0;
   const bk = (fr0 * 30 + sd * 370) % 104, p: HumanProps = { ...pp, blink: pp.blink ?? (bk < 5 ? 1 - Math.abs(bk - 2.5) / 2.5 : 0) };
-  const { x = 0, y = 0, h = 600, flip, opacity, view = "front", walk, lean: lean0 = 0, headRot: hr0 = 0, skin = "#c08c60", shirt = "#1e1c1c", pants = "#1a1818", shoes = "sandal", skirt, coat, collar = "round", sleeves = "long", krama, tag, tie, belt, pouch, hs = 1.22, slim = 1, propL, propR, overL } = p;
+  const { x = 0, y = 0, h = 600, flip, opacity, view = "front", walk, run, lean: lean0 = 0, headRot: hr0 = 0, skin = "#c08c60", shirt = "#1e1c1c", pants = "#1a1818", shoes = "sandal", skirt, coat, collar = "round", sleeves = "long", krama, tag, tie, belt, pouch, hs = 1.22, slim = 1, propL, propR, overL } = p;
   const lean = lean0 + (still ? Math.sin(fr0 * 0.9 + sd) * 0.5 : 0), headRot = hr0 + (still ? Math.sin(fr0 * 0.75 + sd * 2) * 1.3 : 0);
-  const s = h / S, side = view === "side", ph = walk === undefined ? undefined : side ? walk / (STRIDE * s) : walk;
+  const s = h / S, side = view === "side", ph = walk === undefined ? undefined : side ? walk / ((run ? RUN : STRIDE) * s) : walk;
   let fl = p.fl, fr = p.fr, hip: V = p.hip ?? [0, -362];
   let tl = 0, tr = 0;
   const uL = ph ?? 0, uR = uL + 0.5;
-  if (ph !== undefined && !p.hip) hip = side ? [0, -341 - Math.abs(Math.sin(ph * 2 * Math.PI)) * 14] : [0, -358];
-  if (side) { if (ph !== undefined && !fl && !fr) { const a = foot(uL), b = foot(uR); fl = [a[0], a[1]]; fr = [b[0], b[1]]; tl = a[2]; tr = b[2]; } fl = fl ?? [-14, 0]; fr = fr ?? [16, 0]; }
+  if (ph !== undefined && !p.hip) hip = side && run ? [0, -342 - 13 * (1 - Math.cos((ph - 0.15) * 4 * Math.PI))] : side ? [0, -341 - Math.abs(Math.sin(ph * 2 * Math.PI)) * 14] : [0, -358];
+  if (side) { if (ph !== undefined && !fl && !fr) { const g = run ? runFoot : foot, a = g(uL), b = g(uR); fl = [a[0], a[1]]; fr = [b[0], b[1]]; tl = a[2]; tr = b[2]; } fl = fl ?? [-14, 0]; fr = fr ?? [16, 0]; }
   else { const l = (u: number) => (ph === undefined ? 0 : -Math.max(0, Math.sin(u * 2 * Math.PI)) * 30); fl = fl ?? [-30, l(uL)]; fr = fr ?? [30, l(uR)]; }
   const T = (q: V) => rot(add(q, [hip[0], hip[1] + 362 + (q[1] < -500 ? br * -2.2 : 0)]), hip, lean); // torso-space → local
   const shY = -588, sw = (side ? 0 : 60) * slim;
   const shL = T([side ? -4 : -sw, side ? shY : -574]), shR = T([side ? 6 : sw, side ? shY : -574]), neck = T([side ? 6 : 0, -612]);
   const swing = ph === undefined ? 0 : Math.cos(ph * 2 * Math.PI) * 58;
-  const hl = p.hl ?? (side ? add(shL, [-swing + 8, 214 - Math.abs(swing) * 0.18]) : add(shL, [-16, 220 + (ph === undefined ? 0 : swing * 0.12)]));
-  const hr = p.hr ?? (side ? add(shR, [swing + 12, 214 - Math.abs(swing) * 0.18]) : add(shR, [16, 220 - (ph === undefined ? 0 : swing * 0.12)]));
+  const pump = (sg: number): V => [40 + sg * swing * 1.5, 118 - sg * swing * 0.75];
+  const hl = p.hl ?? (side && run ? add(shL, pump(-1)) : undefined) ?? (side ? add(shL, [-swing + 8, 214 - Math.abs(swing) * 0.18]) : add(shL, [-16, 220 + (ph === undefined ? 0 : swing * 0.12)]));
+  const hr = p.hr ?? (side && run ? add(shR, pump(1)) : undefined) ?? (side ? add(shR, [swing + 12, 214 - Math.abs(swing) * 0.18]) : add(shR, [16, 220 - (ph === undefined ? 0 : swing * 0.12)]));
   const hpL: V = side ? [hip[0] - 5, hip[1]] : [hip[0] - 26, hip[1]], hpR: V = side ? [hip[0] + 5, hip[1]] : [hip[0] + 26, hip[1]];
   const ank = (f: V): V => [f[0], f[1] - 16];
   const [kL, aL] = ik(hpL, ank(fl), 175, 172, side ? 1 : -0.35), [kR, aR] = ik(hpR, ank(fr), 175, 172, side ? 1 : 0.35);
@@ -228,7 +236,7 @@ export const Human: React.FC<HumanProps> = (pp) => {
   const leg = (hp: V, k: V, a: V, tilt: number, key: string) => <g key={key}><Foot a={a} tilt={tilt} /><Limb p={[hp, k, [a[0], a[1] - 2]]} w={[[0, 28 * slim], [0.25, 27 * slim], [0.5, 20 * slim], [0.68, 20 * slim], [1, 15]]} k={46} c={pants} dark={0.16} /></g>;
   const arm = (sh: V, e: V, w: V, key: string, m: number, prop?: React.ReactNode, over = true, kind?: HandK) => {
     let an = (Math.atan2(w[1] - e[1], w[0] - e[0]) * 180) / Math.PI - 90; if (an < -180) an += 360;
-    const kd = kind ?? (prop ? "grip" : "relax"), short = sleeves === "short" && !coat, o = side ? 0 : key[1] === "l" ? 1 : -1;
+    const kd = kind ?? (prop || (run && side) ? "grip" : "relax"), short = sleeves === "short" && !coat, o = side ? 0 : key[1] === "l" ? 1 : -1;
     if (kd === "relax" && Math.abs(an) < 70) an *= 0.7; // a loose hand hangs
     const cloth: V[] = [[0, 23 * slim], [0.2, 21 * slim], [0.5, 16.5 * slim], [0.68, 16.5 * slim], [1, 13]], bare: V[] = [[0, 18 * slim], [0.25, 16 * slim], [0.5, 12 * slim], [0.66, 13.5 * slim], [1, 8.5]];
     const hand = <g transform={`translate(${w[0]} ${w[1]}) rotate(${an}) scale(1.12)`}><Hand kind={kd} skin={skin} m={m} /></g>;
