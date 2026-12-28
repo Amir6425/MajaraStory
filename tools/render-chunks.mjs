@@ -1,6 +1,8 @@
 // Memory-safe render: renders a composition in short frame chunks, each in its own process (memory is fully
 // released between chunks), then joins them losslessly. Skips chunks that already exist (resumable).
 // Usage: node tools/render-chunks.mjs <compId> <totalFrames> <outDir> <final.mp4> [chunkSize=150] [extra remotion flags...]
+// Each seam adds one frame (~43 ms) to BOTH picture and sound of the joined file. If you mux another audio file over it,
+// re-time the picture first (settb=1/30,setpts=N), or it drifts late by one frame per chunk.
 // Joined audio can click at chunk seams: render silent (--muted) and mux the full audio afterwards.
 // Time budget (cloud sessions, where one command may run ~10 minutes in the foreground): RENDER_BUDGET_SEC=480 stops
 // before starting a chunk once that many seconds have passed, prints "PARTIAL k/n" and exits with code 3 — run the
