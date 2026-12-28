@@ -1,10 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Easing, interpolate, interpolateColors, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { FONT_NUM } from "../fonts";
 import { Cam, Counter, Flash, Latin, Stage, Stamp, Txt, Vignette } from "../v17/Video";
 import { Hand, Head, Human, HumanProps } from "../characters/Human";
-import { Clerk, Doctor, Engineer, Kid, KR, PolPot, Prisoner33, Reporter, SKINS, Teacher, Townsman, Townswoman, Viet, Worker } from "../characters/KhmerCast";
-import { Book, Bundle, Clouds, Hoe, Jungle, KH_PATH, Lorry, Note, Paddy, Palm, Palm5, Road, School, Specs, StiltHut, Street, Suitcase, Tank, Typewriter } from "./props";
+import { AK, Clerk, Doctor, Engineer, Kid, KR, PolPot, Prisoner33, Reporter, SKINS, Teacher, Townsman, Townswoman, Viet, Worker } from "../characters/KhmerCast";
+import { Bike, Birds, Fronds, Phone, Shaft, Stomp, Book, Bundle, Clouds, Hoe, Jungle, KH_PATH, Lorry, Note, Paddy, Palm, Palm5, Road, School, Specs, StiltHut, Street, Suitcase, Tank, Typewriter } from "./props";
 import { AUDIO_LEN, LINES, NAR_END, WORDS } from "./words";
 
 // V33 «کشوری که عینکی‌ها رو می‌کشت» — Cambodia under the Khmer Rouge, 1975–79, and the end of Pol Pot. The user's own script,
@@ -96,10 +96,10 @@ const S0: React.FC = () => {
     <Cam z={lerp(t, 0, cl(1), 1, 1.05)} cy={1200} dx={shake(t, k)}>
       <BG id="s0" stops={[[0, "#2a0e12"], [0.45, "#a03424"], [0.62, "#e88a4a"], [1, "#5a2a1e"]]} /><circle cx={540} cy={860} r={210} fill="#ffc878" opacity={0.85} />
       <Palm x={90} y={1130} h={560} t={t} tone="#2a1a1a" trunk="#2a1a1a" /><Palm x={1010} y={1130} h={470} t={t} tone="#2a1a1a" trunk="#2a1a1a" />
-      <Road y={1110} c="#8a5a3e" dust="#6a402a" />
+      <Birds t={t} y={760} c="#2a1416" /><Road y={1110} c="#8a5a3e" dust="#6a402a" /><Dust t={t * 2} x={0} y={760} w={1080} h={640} c="#ffb060" />
       {[[210, 1], [870, 2]].map(([x, s]) => <KR key={x} seed={s} x={x} y={1170} h={680} blink={blinkAt(t, s)} />)}<KR seed={0} x={540} y={1200} h={740} blink={blinkAt(t, 5)} />
       <ellipse cx={540} cy={1425} rx={390} ry={30} fill="#000" opacity={0.3} /><Specs x={540} y={1330} s={1.6} rot={-5 + cr * 3} crack={cr} />
-      {cr > 0 && Array.from({ length: 16 }, (_, i) => { const a = rnd(i) * 6.28, d = lin(t, k, k + 0.7, 0, 130 + rnd(i + 5) * 170); return <path key={i} transform={`translate(${(i % 2 ? 370 : 710) + Math.cos(a) * d} ${1330 + Math.sin(a) * d * 0.7 + d * d * 0.001}) rotate(${d * 2 + i * 40})`} d="M -12 8 L 2 -14 L 12 9 Z" fill="#e8f6fc" stroke={INK} strokeWidth={2} opacity={1 - lin(t, k + 0.4, k + 0.8, 0, 1)} />; })}
+      {t > k - 0.3 && <Stomp x={735} y={1405 - (1 - lin(t, k - 0.2, k, 0, 1)) * 1150} />}{cr > 0 && Array.from({ length: 16 }, (_, i) => { const a = rnd(i) * 6.28, d = lin(t, k, k + 0.7, 0, 130 + rnd(i + 5) * 170); return <path key={i} transform={`translate(${(i % 2 ? 370 : 710) + Math.cos(a) * d} ${1330 + Math.sin(a) * d * 0.7 + d * d * 0.001}) rotate(${d * 2 + i * 40})`} d="M -12 8 L 2 -14 L 12 9 Z" fill="#e8f6fc" stroke={INK} strokeWidth={2} opacity={1 - lin(t, k + 0.4, k + 0.8, 0, 1)} />; })}
     </Cam><Flash t={t} at={k} d={0.16} /><Vignette o={0.5} /></Stage>;
 };
 // S1 the map
@@ -118,9 +118,10 @@ const S1: React.FC = () => {
 const S2: React.FC = () => {
   const t = useT(), a = cl(2), d = lerp(t, a - 0.6, cl(3) + 1.2, 0, 900), w = go(t, a - 1, 175);
   return <Stage><Defs /><Cam z={lerp(t, a, cl(3), 1.03, 1.1)} cy={1100}>
-    <BG id="s2" stops={[[0, "#6aa4c8"], [0.5, "#dce4d0"], [1, "#d8c8a0"]]} /><Clouds t={t} y={420} /><Street y={1080} /><Palm x={60} y={1120} h={480} t={t} /><Palm x={1010} y={1120} h={520} t={t} />
+    <BG id="s2" stops={[[0, "#6aa4c8"], [0.5, "#dce4d0"], [1, "#d8c8a0"]]} /><Clouds t={t} y={420} /><Birds t={t} y={560} /><Street y={1080} /><Palm x={60} y={1120} h={480} t={t} /><Palm x={1010} y={1120} h={520} t={t} />
     <Road y={1090} />{[[90, 1], [240, 0], [960, 5]].map(([x, s]) => s === 0 ? <Townswoman key={x} seed={3} x={x} y={1165} h={370} blink={blinkAt(t, 3)} /> : <Townsman key={x} seed={s} x={x} y={1165} h={400} blink={blinkAt(t, s)} />)}
-    <Lorry x={-60 + d} y={1300} s={1.12} t={t} flag travel={d}>{[-140, -10, 120].map((x, i) => <g key={x}><KR seed={i} woman={i === 1} x={x} y={-6} h={330} view="side" /></g>)}</Lorry>
+    <Lorry x={-60 + d} y={1300} s={1.12} t={t} flag travel={d}>{[-140, -10, 120].map((x, i) => { const f = (t * 4.2) % 1, fire = i === 2 && t > wn(18) - 0.2 && t < wn(23); return i < 2 ? <KR key={x} seed={i} woman={i === 1} x={x} y={-6} h={330} view="side" />
+      : <KR key={x} seed={2} x={x} y={-6} h={330} view="side" headRot={-10} hr={[52, -556 + (fire && f < 0.2 ? 9 : 0)]} hl={[104, -622 + (fire && f < 0.2 ? 9 : 0)]} propR={<g><AK rot={-54} s={0.95} />{fire && f < 0.22 && <g transform="rotate(-54) translate(172 -10)"><path d="M 0 -9 L 34 -22 L 26 -7 L 66 0 L 26 7 L 34 22 L 0 9 Z" fill="#ffd84a" stroke="#ff8a2a" strokeWidth={5} /></g>}</g>} />; })}</Lorry>
     {[0, 1, 2].map((i) => <KR key={i} seed={i + 4} woman={i === 1} view="side" x={-60 + i * 300 + w} y={1450} h={560} walk={w + i * 130} />)}<Dust t={t} x={0} y={1000} w={1080} h={460} c="#e8d4a8" />
   </Cam><Info x={540} y={330} k={pop(t, wn(18))} head="خمرهای سرخ" body="۱۷ آوریل ۱۹۷۵؛ ورود به پنوم‌پن" w={760} /><Vignette o={0.4} /></Stage>;
 };
@@ -131,26 +132,25 @@ const S3: React.FC = () => {
     <BG id="s3b" stops={[[0, "#8a9cb8"], [0.5, "#e4c8b0"], [1, "#b8a890"]]} /><Clouds t={t} y={460} />
     <g transform="translate(720 1120)" stroke="#4a4038" fill="none" strokeLinejoin="round"><path d="M -190 0 Q -80 -230 -26 -720 L 0 -860 L 26 -720 Q 80 -230 190 0 H 122 Q 90 -140 0 -140 Q -90 -140 -122 0 Z" fill="#8a7460" strokeWidth={6} /><path d="M -96 -250 H 96 M -56 -430 H 56" strokeWidth={26} />{Array.from({ length: 13 }, (_, i) => { const y = -200 - i * 42, w = 100 * Math.exp(i * -0.13); return <path key={i} d={`M ${-w} ${y} L ${w * 0.88} ${y - 42} M ${w} ${y} L ${-w * 0.88} ${y - 42}`} strokeWidth={4} />; })}</g>
     {Array.from({ length: 8 }, (_, i) => <g key={i} transform={`translate(${-60 + i * 160} 1130)`}><rect x={0} y={-170 - (i % 3) * 26} width={156} height={180 + (i % 3) * 26} fill={["#d8ccb8", "#c8bca4", "#e0d4c0"][i % 3]} stroke={INK} strokeWidth={4} /><path d={`M -4 ${-170 - (i % 3) * 26} L 16 ${-214 - (i % 3) * 26} H 140 L 160 ${-170 - (i % 3) * 26} Z`} fill="#5a6470" stroke={INK} strokeWidth={4} />{[0, 1, 2].map((q) => <rect key={q} x={20 + q * 44} y={-130} width={24} height={50} fill="#4a5058" stroke={INK} strokeWidth={2.5} />)}</g>)}
-    <rect x={-200} y={1126} width={1500} height={900} fill="#a89c8c" /><path d="M -200 1150 H 1300" stroke="#6a6052" strokeWidth={14} />
+    <rect x={-200} y={1126} width={1500} height={900} fill="#a89c8c" /><path d="M -200 1150 H 1300" stroke="#6a6052" strokeWidth={14} /><Birds t={t} y={520} /><g transform="translate(900 1440)"><path d="M 0 0 V -560" stroke="#22302a" strokeWidth={16} /><path d="M -30 -560 H 30 L 42 -640 H -42 Z" fill="#ffe8a0" stroke="#22302a" strokeWidth={9} /><path d="M -48 -640 L 0 -684 L 48 -640 Z" fill="#22302a" /><rect x={-30} y={-24} width={60} height={24} fill="#22302a" /></g>{Array.from({ length: 9 }, (_, i) => <path key={i} transform={`translate(${rnd(i) * 1080 + Math.sin(t + i) * 50} ${((rnd(i + 4) * 1200 + t * 90) % 1200) + 260}) rotate(${t * 70 + i * 50})`} d="M 0 -14 Q 16 0 0 14 Q -16 0 0 -14 Z" fill="#c8782a" />)}
     <PolPot variant="student" shirt="#3a3a48" collar="shirt" x={330} y={1450} h={860} hl={[-40, -440]} hr={[40, -430]} blink={blinkAt(t, 1)} propR={<Book x={-44} y={-28} s={0.95} rot={-6} open />} />
   </Cam><Label x={540} y={300} k={pop(t, wn(36))} text="پاریس، ۱۹۴۹ تا ۱۹۵۳" /><Vignette o={0.4} /></Stage>;
   return <Stage><Defs /><Cam z={lerp(t, a, p, 1, 1.05)} cy={1000}>
     <rect x={-200} y={-200} width={1500} height={1500} fill="#b8b890" /><rect x={-200} y={1010} width={1500} height={300} fill="#8a9474" /><rect x={90} y={520} width={900} height={470} fill="#2c4238" stroke="#7a5632" strokeWidth={24} />
     <Latin x={330} y={640} s={56} fill="#e8ecd8" serif>Le français</Latin><Latin x={330} y={730} s={42} fill="#c8d0b8" serif>la leçon</Latin><path d="M 160 780 H 480 M 160 830 H 420 M 160 880 H 460" stroke="#c8d0b8" strokeWidth={4} opacity={0.6} />
-    <rect x={-200} y={1300} width={1500} height={800} fill="#a88a60" />
-    <PolPot variant="student" x={700} y={1400} h={860} blink={blinkAt(t, 1)} talk={t < wn(33) ? talkAt(t) * 0.5 : 0} hl={[-218, -618 + Math.sin(t * 3) * 12]} handL="open" />
+    <g transform="translate(930 380)"><circle r={52} fill="#f4efe0" stroke={INK} strokeWidth={8} /><path d={`M 0 0 L 0 -30 M 0 0 L ${26 * Math.cos(t * 0.3)} ${26 * Math.sin(t * 0.3)}`} stroke={INK} strokeWidth={6} /></g><rect x={870} y={1030} width={150} height={190} fill="#e0d2a0" stroke={INK} strokeWidth={5} /><path d={KH_PATH} fill="#c86a4a" stroke={INK} strokeWidth={14} transform="translate(945 1120) scale(0.17)" /><Shaft d="M -100 300 L 60 300 L 640 1500 H 240 Z" /><rect x={-200} y={1300} width={1500} height={800} fill="#a88a60" />{[0, 1, 2, 3].map((i) => <path key={i} d={`M -200 ${1340 + i * i * 26 + i * 40} H 1300`} stroke="#8a6c46" strokeWidth={4} />)}
+    <PolPot variant="student" x={700} y={1400} h={860} blink={blinkAt(t, 1)} talk={t < wn(33) ? talkAt(t) * 0.5 : 0} hl={[-126, -512 + Math.sin(t * 2.6) * 9]} hr={[42, -424]} propR={<Book x={-26} y={-18} s={0.8} rot={6} c="#3a5a7a" />} propL={<g transform={`rotate(${-52 + Math.sin(t * 2.6) * 7})`}><path d="M 0 40 V -290" stroke={INK} strokeWidth={13} strokeLinecap="round" /><path d="M 0 40 V -290" stroke="#c89a5a" strokeWidth={7} strokeLinecap="round" /></g>} />
     {[130, 390].map((x, i) => <g key={x}><Human view="back" x={x} y={1700} h={640} hair={i ? "bob" : "short"} shirt="#f0ece0" skin={SKINS[i]} pants="#3a4a6a" /><rect x={x - 150} y={1430} width={300} height={500} fill="#7a5632" stroke={INK} strokeWidth={5} /></g>)}
   </Cam><Info x={540} y={330} k={pop(t, wn(29))} head="پل پت" body="نامِ واقعی: سالوت سار" w={620} /><Vignette o={0.4} /></Stage>;
 };
 // S4 the loudspeaker lie
 const S4: React.FC = () => {
-  const t = useT(), a = cl(4), wv = (t * 1.6) % 1;
+  const t = useT(), a = cl(4), wv = (t * 1.6) % 1, g = wn(54), lv = t > g, w4 = go(t, g, 150);
   return <Stage><Defs /><Cam z={lerp(t, a, cl(5), 1.02, 1.09)} cy={1050}>
     <BG id="s4" stops={[[0, "#6aa4c8"], [0.5, "#e4e0c4"], [1, "#d8c8a0"]]} /><Clouds t={t} y={560} /><Street y={1080} /><Road y={1090} />
     <Lorry x={330} y={1250} s={1.1} t={0}><KR seed={0} gun={false} view="side" x={130} y={-6} h={420} hr={[92, -592]} hl={[40, -400]} talk={talkAt(t)} propR={<g transform="translate(10 -14)"><path d="M -20 -14 L 84 -46 V 46 L -20 14 Z" fill="#c8c4b8" stroke={INK} strokeWidth={5} /><path d="M 84 -46 Q 96 0 84 46" stroke={INK} strokeWidth={9} fill="none" /></g>} /><KR seed={2} view="side" x={-110} y={-6} h={390} /></Lorry>
     {[0, 1, 2].map((i) => { const k = (wv + i / 3) % 1; return <path key={i} d={`M ${470 + k * 150} ${842 - k * 90} q ${36 + k * 30} ${k * 90} 0 ${k * 180}`} stroke="#fff" strokeWidth={9} fill="none" opacity={(1 - k) * 0.9} strokeLinecap="round" />; })}
-    <Townswoman seed={0} view="side" flip x={760} y={1440} h={580} hl={[70, -390]} hr={[60, -420]} blink={blinkAt(t, 2)} /><Kid seed={1} view="side" flip x={650} y={1450} h={340} />
-    <Townsman seed={1} view="side" flip x={910} y={1450} h={620} blink={blinkAt(t, 4)} /><Townsman seed={2} view="side" flip x={1040} y={1440} h={610} />
+    {([[760, 1440, 580, 0], [910, 1450, 620, 1], [1040, 1440, 610, 2]] as const).map(([x, y, h, k]) => { const c = { view: "side" as const, x: x + w4, y, h, flip: !lv, walk: lv ? w4 + k * 80 : undefined }; return k === 0 ? <Townswoman key={k} seed={0} {...c} {...(lv ? {} : { hl: [66, -430] as [number, number], hr: [58, -452] as [number, number] })} /> : <Townsman key={k} seed={k} {...c} />; })}<Kid seed={1} view="side" x={650 + w4} y={1452} h={340} flip={!lv} walk={lv ? w4 : undefined} />
   </Cam>
   <g transform={`translate(540 380) scale(${pop(t, wn(46) - 0.05)})`}><path d="M -440 -110 H 440 Q 470 -110 470 -80 V 70 Q 470 100 440 100 H -60 L -130 190 L -140 100 H -440 Q -470 100 -470 70 V -80 Q -470 -110 -440 -110 Z" fill="#fff" stroke={INK} strokeWidth={7} strokeLinejoin="round" /><Txt x={0} y={t < wn(52) ? 18 : 24} s={t < wn(52) ? 56 : 78} fill={t < wn(52) ? INK : "#b01c22"}>{t < wn(52) ? "آمریکا می‌خواد بمبارون کنه!" : "فقط سه روز!"}</Txt></g><Vignette o={0.4} /></Stage>;
 };
@@ -158,11 +158,11 @@ const S4: React.FC = () => {
 const S5: React.FC = () => {
   const t = useT(), a = cl(5), e = wn(64) - 0.04, d = go(t, a - 2, 105);
   if (t >= e) return <Stage><Defs /><Cam z={lerp(t, e, cl(6), 1.08, 1)} cy={1100}><BG id="s5b" stops={[[0, "#8a8a94"], [0.55, "#d8b088"], [1, "#a08a6a"]]} /><Street y={1080} shut /><Road y={1090} c="#94805f" />
-    <g transform="translate(300 1300) rotate(-8) scale(1.7)"><Suitcase /></g><Specs x={760} y={1390} s={0.36} rot={12} crack={1} /><g transform={`translate(${lin(t, e, cl(6), 520, 760)} ${1240 - Math.abs(Math.sin(t * 5)) * 26}) rotate(${t * 130})`}><path d="M -34 -22 L 30 -28 L 36 20 L -28 28 Z" fill="#efe8d4" stroke={INK} strokeWidth={4} /></g>
+    <g transform="translate(300 1300) rotate(-8) scale(1.7)"><Suitcase /></g><Bike x={860} y={1190} s={0.9} /><Specs x={760} y={1390} s={0.36} rot={12} crack={1} /><g transform={`translate(${lin(t, e, cl(6), 520, 760)} ${1240 - Math.abs(Math.sin(t * 5)) * 26}) rotate(${t * 130})`}><path d="M -34 -22 L 30 -28 L 36 20 L -28 28 Z" fill="#efe8d4" stroke={INK} strokeWidth={4} /></g>
     <Dust t={t * 2} x={0} y={900} w={1080} h={560} c="#e8d4a8" /></Cam><Label x={540} y={330} k={pop(t, wn(66))} text="شهرِ خالی" /><Vignette o={0.6} /></Stage>;
-  const who = (i: number, y: number, h: number, sp: number) => { const x = ((i * sp + d + 200) % (sp * 6)) - 260, pr = i % 3 === 0 ? <Bundle c={["#c87a4a", "#7a8a5a", "#8a5a7a"][i % 3]} /> : i % 3 === 1 ? <Suitcase /> : undefined, c = { view: "side" as const, x, y, h, walk: d + i * 90 + 1000, propR: pr, blink: blinkAt(t, i) }; return i % 2 ? <Townswoman key={i + y} seed={i} {...c} h={h * 0.94} /> : <Townsman key={i + y} seed={i + 2} {...c} />; };
+  const who = (i: number, y: number, h: number, sp: number, n: number) => { const x = ((i * sp + d + 200) % (sp * n)) - 260 - 60, pr = i % 3 === 0 ? <Bundle c={["#c87a4a", "#7a8a5a", "#8a5a7a"][i % 3]} /> : i % 3 === 1 ? <Suitcase /> : undefined, c = { view: "side" as const, x, y, h, walk: d + i * 90 + 1000, propR: pr, blink: blinkAt(t, i) }; return i % 2 ? <Townswoman key={i + y} seed={i} {...c} h={h * 0.94} /> : <Townsman key={i + y} seed={i + 2} {...c} />; };
   return <Stage><Defs /><Cam z={lerp(t, a, e, 1, 1.05)} cy={1100}><BG id="s5" stops={[[0, "#7aa0b8"], [0.5, "#e8d8b8"], [1, "#d0b88c"]]} /><Clouds t={t} y={500} /><Street y={1060} h={380} /><Road y={1070} />
-    {[0, 1, 2, 3, 4, 5].map((i) => who(i, 1150, 330, 210))}{[0, 1, 2, 3, 4, 5].map((i) => who(i + 1, 1280, 440, 250))}{[0, 1, 2, 3, 4, 5].map((i) => who(i + 3, 1460, 590, 300))}
+    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => who(i, 1150, 330, 210, 8))}{[0, 1, 2, 3, 4, 5, 6].map((i) => who(i + 1, 1280, 440, 250, 7))}<Bike x={((d + 60) % 1900) - 200} y={1375} s={1.15} travel={d} load /><Townsman seed={3} view="side" x={((d + 60) % 1900) - 320} y={1372} h={520} walk={d + 300} lean={9} hr={[176, -420]} hl={[170, -414]} handL="grip" handR="grip" />{[0, 1, 2, 3, 4, 5].map((i) => who(i + 3, 1468, 590, 300, 6))}
     <Kid seed={1} view="side" x={((d + 640) % 1800) - 260} y={1470} h={330} walk={d + 1000} /><Dust t={t} x={0} y={1000} w={1080} h={480} c="#e8d4a8" />
   </Cam><Counter x={540} y={330} k={pop(t, wn(57))} value="۲ میلیون نفر" label="بیرون رانده از پایتخت" s={0.9} /><Vignette o={0.4} /></Stage>;
 };
@@ -173,7 +173,7 @@ const S6: React.FC = () => {
     <BG id="s6" stops={[[0, "#5a1a18"], [0.6, "#8a2a20"], [1, "#4a1614"]]} />{Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${-40 + i * 140} -100 Q ${-10 + i * 140} 600 ${-40 + i * 140} 1330`} stroke="#000" strokeWidth={26} opacity={0.13} fill="none" />)}<rect x={-200} y={1320} width={1500} height={800} fill="#3a2a20" />
     <g transform="translate(730 720)"><rect x={-210} y={-250} width={420} height={520} rx={10} fill="#000" opacity={0.3} transform="translate(14 16)" /><rect x={-210} y={-250} width={420} height={520} rx={10} fill="#f4eedc" stroke={INK} strokeWidth={7} /><rect x={-210} y={-250} width={420} height={96} fill="#b01c22" stroke={INK} strokeWidth={7} /><Txt x={0} y={-184} s={54} fill="#fff">سال</Txt>
       {z > 0 && <ellipse cx={0} cy={58} rx={78 * z} ry={122 * z} fill="none" stroke="#b01c22" strokeWidth={46} />}{f < 1 && <g transform={`translate(${f * -330} ${f * f * 900}) rotate(${f * -46})`}><rect x={-207} y={-150} width={414} height={416} fill="#fbf6e6" stroke={INK} strokeWidth={5} /><Txt x={0} y={100} s={150}>۱۹۷۵</Txt></g>}{[-120, 0, 120].map((x) => <path key={x} d={`M ${x} -272 V -232`} stroke="#333" strokeWidth={14} strokeLinecap="round" />)}</g>
-    <PolPot x={290} y={1450} h={900} blink={blinkAt(t, 2)} talk={t < wn(71) || t > wn(76) ? talkAt(t) * 0.6 : 0} hr={[166, -520]} handR="open" />
+    <PolPot x={290} y={1450} h={900} blink={blinkAt(t, 2)} talk={t < wn(71) || t > wn(76) ? talkAt(t) * 0.6 : 0} hr={[170 - 20 * Math.min(1, f * 3), -520 + Math.min(1, f * 2.4) * 150 - lerp(t, wn(76), wn(77), 0, 1) * 140]} handR={f > 0.02 && f < 0.6 ? "grip" : "open"} />
   </Cam><Vignette o={0.5} /></Stage>;
 };
 // S7 money thrown away; school, market, hospital, pagoda struck out one by one
@@ -201,6 +201,7 @@ const S8: React.FC = () => {
     <path d="M -200 970 Q 200 930 540 960 T 1300 940 V 1100 H -200 Z" fill="#5a7a4a" />{[80, 230, 860, 1000].map((x, i) => <Palm key={x} x={x} y={975} h={300 + (i % 2) * 90} s={0.8} t={t} />)}<StiltHut x={560} y={985} s={0.42} />
     <Paddy y={975} t={t} />{W1(230, 1110, 330, 2)}{W1(560, 1100, 320, 1)}{W1(860, 1115, 330, 4)}{W1(300, 1300, 470, 0)}{W1(800, 1420, 560, 5)}
     <KR seed={1} x={960} y={1040} h={330} /><rect x={-300} y={-300} width={1700} height={2500} fill="#1a1838" opacity={d * 0.3} />
+    <Fronds t={t} />
   </Cam><Label x={540} y={320} k={pop(t, wn(96))} text="هر روز، از صبح تا شب" s={48} /><Vignette o={0.4} /></Stage>;
 };
 // S9 the dangerous ones: among the crowd in black, the ones who read
@@ -211,6 +212,7 @@ const S9: React.FC = () => {
     <rect x={-300} y={-300} width={1700} height={2500} fill="#0a0a10" opacity={k * 0.55} /><path d="M 330 -200 H 750 L 860 1440 Q 540 1510 220 1440 Z" fill="#fff4c8" opacity={k * 0.24} />
     <Worker seed={0} x={180} y={1420} h={680} /><Worker seed={1} x={900} y={1420} h={680} />
     <Teacher x={540} y={1450} h={820} mood="scared" blink={blinkAt(t, 3)} look={Math.sin(t * 2) * 0.8} hl={[-34, -440]} hr={[40, -430]} handL="grip" tie={undefined} propR={<Book x={-38} y={-24} s={1.05} rot={5} />} />
+    <Fronds t={t} />
   </Cam><Label x={540} y={330} k={pop(t, wn(107))} text="خطرناک!" bg="#7a1216" fg="#fff" s={64} /><Vignette o={0.5} /></Stage>;
 };
 // S10 teacher, doctor, engineer, linguist
@@ -229,6 +231,7 @@ const S11: React.FC = () => {
     <Townswoman seed={1} view="side" flip x={1010} y={1360} h={600} shirt="#26242a" /><Worker seed={0} view="side" flip x={880} y={1390} h={640} />
     <Teacher view="side" flip x={880 - w} y={1440} h={720} walk={w} mood="scared" shirt="#d8d0bc" blink={blinkAt(t, 1)} />
     <KR seed={0} view="side" x={290} y={1440} h={720} gun={false} lean={t > wn(126) ? 5 : 0} hr={t > wn(126) - 0.2 ? [60 + lerp(t, wn(126) - 0.2, wn(127), 0, 150), -470 - lerp(t, wn(126) - 0.2, wn(127), 0, 130)] : undefined} handR="point" /><KR seed={6} x={90} y={1400} h={680} />
+    <Fronds t={t} />
   </Cam>{k > 0 && <g transform={`translate(540 440) scale(${k})`}><circle r={205} fill="#f4ead0" stroke="#c4161c" strokeWidth={16} /><Specs x={0} y={0} s={0.78} rot={-4} /></g>}<Vignette o={0.4} /></Stage>;
 };
 // S12 the soft hand / the glasses
@@ -250,7 +253,7 @@ const S13: React.FC = () => {
   const sh = Math.sin((t - b) * 6) * lin(t, wn(148) - 0.1, wn(148) + 0.2, 0, 7);
   return <Stage><Defs /><Cam z={lerp(t, b, cl(14), 1, 1.05)} cy={1000}><BG id="s13" stops={[[0, "#8aa8b4"], [0.55, "#e4d4b0"], [1, "#a88c60"]]} /><Palm x={1000} y={1080} h={520} t={t} /><StiltHut x={860} y={1090} s={0.7} /><Road y={1080} />
     <KR seed={0} view="side" gun={false} x={270} y={1450} h={780} hr={[210, -470]} propR={<g transform="translate(26 -40) rotate(8)"><rect x={-20} y={-70} width={110} height={140} fill="#f4efe0" stroke={INK} strokeWidth={4} />{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M -6 ${-46 + i * 22} h ${74 - (i % 2) * 20}`} stroke="#4a443a" strokeWidth={5} />)}</g>} />
-    <Teacher x={740} y={1450} h={780} glasses={false} hat="palm" krama mood="scared" shirt="#26242a" pants="#201e20" tie={undefined} collar="round" shoes="bare" headRot={sh} look={-0.6} hl={[-130, -440]} hr={[130, -440]} handL="open" handR="open" />
+    <Teacher x={740} y={1450} h={780} glasses={false} hat="palm" krama mood="scared" shirt="#26242a" pants="#201e20" tie={undefined} collar="round" shoes="bare" headRot={sh} look={-0.6} hl={[-142 - sh, -506]} hr={[142 + sh, -506]} handL="open" handR="open" />
   </Cam><g transform={`translate(760 430) scale(${pop(t, wn(148) - 0.05)})`}><rect x={-230} y={-70} width={460} height={130} rx={24} fill="#fff" stroke={INK} strokeWidth={6} /><path d="M -20 56 L 6 110 L 36 56" fill="#fff" stroke={INK} strokeWidth={6} /><Txt x={0} y={16} s={52}>سواد ندارم!</Txt></g><Vignette o={0.4} /></Stage>;
 };
 // S14 the school becomes S-21
@@ -270,7 +273,7 @@ const S15: React.FC = () => {
     {[0, 1, 2, 3, 4].map((i) => { const x = 620 - i * 210 + w - 120; return <Prisoner33 key={i} seed={i} blindfold view="side" x={x} y={1440} h={640} walk={w + i * 70} hl={[-34, -400]} hr={[-26, -396]} opacity={1 - lin(x, 790, 880, 0, 1)} />; })}<KR seed={0} x={960} y={1460} h={680} />
   </Cam><Counter x={540} y={330} k={pop(t, wn(157))} value="هزاران نفر" label="بینِ ۱۹۷۵ تا ۱۹۷۹" s={0.85} /><Vignette o={0.55} /></Stage>;
   const dk = lerp(t, b, wn(164), 1, 0);
-  return <Stage><Defs /><rect width={W} height={H} fill="#1e1a18" /><Cam z={lerp(t, wn(160), cl(16), 1.06, 1)} cy={900}>{Array.from({ length: 48 }, (_, i) => <Mug key={i} i={i} x={100 + (i % 6) * 176} y={150 + Math.floor(i / 6) * 220} w={160} o={i === 14 || i === 27 ? 1 : dk} />)}</Cam><g transform="translate(540 1060)"><Counter x={0} y={0} k={pop(t, wn(163) - 0.05)} value="کمتر از ۲۰ نفر" label="زنده بیرون اومدن" s={1} /></g><Vignette o={0.5} /></Stage>;
+  return <Stage><Defs /><rect width={W} height={H} fill="#1e1a18" /><Cam z={lerp(t, wn(160), cl(16), 1, 0.97)} cy={900}>{Array.from({ length: 48 }, (_, i) => <Mug key={i} i={i} x={100 + (i % 6) * 176} y={150 + Math.floor(i / 6) * 220} w={160} o={i === 14 || i === 27 ? 1 : dk} />)}</Cam><g transform="translate(540 1060)"><Counter x={0} y={0} k={pop(t, wn(163) - 0.05)} value="کمتر از ۲۰ نفر" label="زنده بیرون اومدن" s={1} /></g><Vignette o={0.5} /></Stage>;
 };
 // S16 bullets were dear: silhouettes with farm tools at dusk
 const S16: React.FC = () => {
@@ -283,7 +286,7 @@ const S16: React.FC = () => {
     <g opacity={fade(t, wn(176), 0.4)}><Specs x={540} y={1370} s={0.9} rot={8} crack={1} /></g>
   </Cam><Vignette o={0.6} /></Stage>;
 };
-const Room: React.FC<{ t: number; children: React.ReactNode; id: string }> = ({ t, children, id }) => <g><BG id={id} stops={[[0, "#5a5a4e"], [0.7, "#8a8670"], [1, "#6a6654"]]} /><rect x={90} y={520} width={300} height={340} fill="#2a3a44" stroke={INK} strokeWidth={8} />{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${140 + i * 50} 520 V 860`} stroke="#8a8a84" strokeWidth={10} />)}<rect x={-200} y={1090} width={1500} height={24} fill="#4a4638" /><Tiles y={1200} c1="#b8a080" c2="#8a5a44" /><Bulb x={620} y={-60} t={t} len={440} />{children}</g>;
+const Room: React.FC<{ t: number; children: React.ReactNode; id: string }> = ({ t, children, id }) => <g><BG id={id} stops={[[0, "#5a5a4e"], [0.7, "#8a8670"], [1, "#6a6654"]]} /><rect x={90} y={520} width={300} height={340} fill="#2a3a44" stroke={INK} strokeWidth={8} />{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${140 + i * 50} 520 V 860`} stroke="#8a8a84" strokeWidth={10} />)}<rect x={-200} y={1090} width={1500} height={24} fill="#4a4638" /><Tiles y={1200} c1="#b8a080" c2="#8a5a44" /><g>{[0, 1, 2].map((i) => <g key={i} transform={`translate(560 ${690 + i * 90})`}><rect x={0} y={0} width={260} height={12} fill="#5e4024" stroke={INK} strokeWidth={3} />{Array.from({ length: 8 }, (_, k) => <rect key={k} x={8 + k * 30} y={-54 - rnd(k + i * 8) * 14} width={26} height={54 + rnd(k + i * 8) * 14} fill={["#c8b48a", "#a8906a", "#8a7a5a"][(k + i) % 3]} stroke={INK} strokeWidth={2.5} />)}</g>)}</g><Shaft d="M 110 520 H 390 L 760 1500 H 300 Z" o={0.1} /><Bulb x={620} y={-60} t={t} len={440} />{children}</g>;
 // S17 the interrogation desk
 const S17: React.FC = () => {
   const t = useT(), a = cl(17), n = Math.floor(lin(t, a, wn(185), 3, 26));
@@ -308,7 +311,8 @@ const Hand18: React.FC = () => <g><path d="M -13 -60 L -9 0 H 9 L 13 -60 Z" fill
 const S19: React.FC = () => {
   const t = useT(), a = cl(19);
   return <Stage><Defs /><Cam z={lerp(t, a, cl(20), 1, 1.06)} cy={1050}><BG id="s19" stops={[[0, "#6aa4c8"], [0.5, "#e8e4c8"], [1, "#a8b078"]]} /><Clouds t={t} y={560} /><path d="M -200 1010 Q 200 960 600 1000 T 1300 980 V 1200 H -200 Z" fill="#6a8a4a" /><Palm x={90} y={1060} h={470} t={t} /><Palm x={1000} y={1050} h={420} t={t} /><StiltHut x={300} y={1100} s={1.05} /><Paddy y={1090} rows={3} t={t} /><path d="M -200 1330 Q 400 1290 1300 1330 V 2200 H -200 Z" fill="#8a7044" />
-    <Worker seed={2} x={680} y={1450} h={800} face="oval" shoes="bare" blink={blinkAt(t, 1)} mood="scared" look={Math.sin(t * 1.6)} hl={[-128, -430]} handL="open" propR={<Hoe rot={0} l={620} />} hr={[110, -400]} />
+    <Worker seed={2} x={680} y={1450} h={800} face="oval" shoes="bare" blink={blinkAt(t, 1)} mood="scared" look={Math.sin(t * 1.6)} hl={[-138, -508 + Math.sin(t * 3) * 6]} handL="open" propR={<Hoe rot={0} l={620} />} hr={[110, -400]} />
+    <Fronds t={t} right />
   </Cam><g transform={`translate(330 470) scale(${pop(t, wn(200) - 0.05)})`}><path d="M -230 -80 Q -240 -150 -140 -150 Q -90 -200 0 -170 Q 90 -210 150 -150 Q 250 -140 230 -60 Q 270 20 170 50 Q 110 110 20 76 Q -90 116 -150 56 Q -260 40 -230 -80 Z" fill="#fff" stroke={INK} strokeWidth={6} /><Latin x={-10} y={-30} s={70}>CIA?</Latin><Txt x={0} y={40} s={48}>یعنی چی؟!</Txt><circle cx={170} cy={120} r={22} fill="#fff" stroke={INK} strokeWidth={5} /><circle cx={220} cy={170} r={12} fill="#fff" stroke={INK} strokeWidth={5} /></g><Vignette o={0.35} /></Stage>;
 };
 // S20 one in four
@@ -329,8 +333,8 @@ const S21: React.FC = () => {
 const Camp: React.FC<{ t: number; night?: number; lamp?: number; id: string; hut?: boolean }> = ({ t, night = 0, lamp = 0, id, hut = true }) => <g><BG id={id} stops={[[0, "#9ab8a8"], [0.5, "#d0d4ac"], [1, "#4a5a34"]]} /><Jungle y={1150} t={t} c1="#5a8060" c2="#3e6648" c3="#2e5238" /><rect x={-200} y={1200} width={1500} height={900} fill="#6a5e3e" />{hut && <StiltHut x={680} y={1290} s={1.45} lamp={lamp} />}{night > 0 && <rect x={-300} y={-300} width={1700} height={2500} fill="#070c22" opacity={night} />}</g>;
 // S22 nineteen more years
 const S22: React.FC = () => {
-  const t = useT(), a = cl(22), y = Math.round(lin(t, wn(236) - 0.1, wn(240), 1979, 1998));
-  return <Stage><Defs /><Cam z={lerp(t, a, cl(23), 1, 1.06)} cy={1100}><Camp t={t} id="s22" /><Chair x={300} y={1460} s={1.05} /><PolPot variant="old" {...SIT} x={300} y={1460} h={760} mood="smile" blink={blinkAt(t, 1)} hl={[110, -250]} hr={[122, -246]} /><KR seed={0} x={930} y={1430} h={640} /></Cam>
+  const t = useT(), a = cl(22), yk = lin(t, wn(236) - 0.1, wn(240), 0, 1), nt = t > wn(236) - 0.1 && t < wn(240) ? Math.pow(Math.sin(yk * Math.PI * 4), 2) : 0, y = Math.round(lin(t, wn(236) - 0.1, wn(240), 1979, 1998));
+  return <Stage><Defs /><Cam z={lerp(t, a, cl(23), 1, 1.06)} cy={1100}><Camp t={t} id="s22" night={nt * 0.62} /><Chair x={300} y={1460} s={1.05} /><PolPot variant="old" {...SIT} x={300} y={1460} h={760} old={yk > 0.55} hairColor={interpolateColors(yk, [0, 1], ["#15110e", "#dad6ce"])} mood="smile" blink={blinkAt(t, 1)} hl={[110, -250]} hr={[122, -246]} /><KR seed={0} x={930} y={1430} h={640} /></Cam>
     <Counter x={540} y={330} k={pop(t, wn(236) - 0.1)} value={fa(y)} label="۱۹ سالِ دیگه" s={0.95} /><Stamp x={620} y={620} k={pop(t, wn(243) - 0.05, 0.2)} text="بدونِ محاکمه" s={66} rot={-5} color="#ff5a4a" /><Vignette o={0.45} /></Stage>;
 };
 // S23 the last interview
@@ -352,10 +356,13 @@ const S24: React.FC = () => {
 };
 // S25 us, with glasses on
 const S25: React.FC = () => {
-  const t = useT(), a = cl(25), out = lerp(t, wn(270), wn(272) + 0.1, 0, 1), wv = [150 + Math.sin(t * 7) * 22, -725] as [number, number];
-  const P: [number, number, number, React.ReactElement<HumanProps>][] = [[190, 1330, 640, <Human key="a" skin="#d8a880" hair="long" hairColor="#3a2418" shirt="#c85a6a" pants="#3a4a6a" slim={0.88} />], [890, 1330, 660, <Human key="b" skin="#c89468" hair="short" shirt="#3a7a8a" pants="#2a2a34" collar="shirt" />], [540, 1310, 700, <Human key="c" skin="#e0b490" hair="grey" old shirt="#8a8a9a" pants="#4a4238" collar="shirt" />], [340, 1460, 740, <Human key="d" skin="#d0a078" hair="swept" shirt="#e0a030" pants="#2a3a5a" hr={wv} handR="open" />], [740, 1460, 710, <Human key="e" skin="#dcb090" hair="bob" hairColor="#5a3420" shirt="#5a8a5a" pants="#3a3440" slim={0.88} />]];
-  return <Stage><Defs /><Cam z={lerp(t, a, T0, 1, 1.05)} cy={1000}><BG id="s25" stops={[[0, "#f0d8a0"], [0.6, "#e8b878"], [1, "#b8804a"]]} /><rect x={-200} y={1250} width={1500} height={1000} fill="#a87444" />
+  const t = useT(), a = cl(25), out = lerp(t, wn(270), wn(272) + 0.1, 0, 1), tp = (q: number) => Math.sin(t * 13 + q) * 3;
+  const ph = (q: number): HumanProps => { const u = lerp(t, a + 0.1 + q * 0.06, a + 0.55 + q * 0.06, 0, 1); return { hl: [-62 + 44 * u, -362 - 92 * u], hr: [64 - 40 * u, -362 - 96 * u + tp(q) * u], handL: "grip", propL: u > 0.05 ? <g transform="translate(14 0)"><Phone on={u} /></g> : undefined, headRot: 3 * u, look: 0 }; };
+  const one = (q: number): HumanProps => { const u = lerp(t, a + 0.1 + q * 0.06, a + 0.55 + q * 0.06, 0, 1); return { hr: [68 - 34 * u, -362 - 100 * u + tp(q) * u], propR: u > 0.05 ? <Phone on={u} /> : undefined }; };
+  const P: [number, number, number, React.ReactElement<HumanProps>][] = [[180, 1330, 640, <Human key="a" skin="#d8a880" hair="long" hairColor="#3a2418" shirt="#c85a6a" pants="#3a4a6a" slim={0.88} {...one(1)} />], [905, 1330, 660, <Human key="b" skin="#c89468" hair="short" shirt="#3a7a8a" pants="#2a2a34" collar="shirt" {...ph(2)} />], [540, 1300, 700, <Human key="c" skin="#e0b490" hair="grey" old shirt="#8a8a9a" pants="#4a4238" collar="shirt" {...one(3)} />], [350, 1460, 740, <Human key="d" skin="#d0a078" hair="swept" shirt="#e0a030" pants="#2a3a5a" {...ph(0)} />], [730, 1460, 710, <Human key="e" skin="#dcb090" hair="bob" hairColor="#5a3420" shirt="#5a8a5a" pants="#3a3440" slim={0.88} {...one(4)} />]];
+  return <Stage><Defs /><Cam z={lerp(t, a, T0, 1, 1.05)} cy={1000}><BG id="s25" stops={[[0, "#f0d8a0"], [0.6, "#e8b878"], [1, "#b8804a"]]} /><rect x={-200} y={1250} width={1500} height={1000} fill="#a87444" /><rect x={-200} y={1244} width={1500} height={12} fill="#7a4e2a" /><rect x={90} y={540} width={260} height={300} fill="#a8d0e0" stroke="#7a4e2a" strokeWidth={16} /><path d="M 220 540 V 840 M 90 690 H 350" stroke="#7a4e2a" strokeWidth={9} /><g>{[0, 1].map((i) => <g key={i} transform={`translate(730 ${650 + i * 130})`}><rect width={280} height={13} fill="#7a4e2a" stroke={INK} strokeWidth={3} />{Array.from({ length: 8 }, (_, k) => <rect key={k} x={10 + k * 32} y={-70 - rnd(k + i * 9) * 18} width={27} height={70 + rnd(k + i * 9) * 18} fill={["#8a3a30", "#3a5a6a", "#c8a050", "#4a6a4a"][(k * 3 + i) % 4]} stroke={INK} strokeWidth={2.5} />)}</g>)}</g>
     {P.map(([x, y, h, el], i) => <g key={i} opacity={i === 0 || i === 2 || i === 4 ? 1 - out * 0.72 : 1}>{React.cloneElement(el, { x, y, h, glasses: true, shoes: "shoe", mood: t > wn(270) ? "scared" : "smile", blink: blinkAt(t, i) })}</g>)}
+    {Array.from({ length: 9 }, (_, i) => { const b = wn(265) + i * 0.27, u = lin(t, b, b + 1.5, 0, 1); return u > 0 && u < 1 ? <g key={`c${i}`} transform={`translate(${[180, 905, 540, 350, 730][i % 5] + Math.sin(u * 5 + i) * 26} ${[655, 640, 565, 690, 725][i % 5] - u * 90}) scale(${0.45 + u * 0.2})`} opacity={1 - u * u}><path d="M -70 -44 H 70 Q 86 -44 86 -28 V 24 Q 86 40 70 40 H 10 L -10 66 L -22 40 H -70 Q -86 40 -86 24 V -28 Q -86 -44 -70 -44 Z" fill="#fff" stroke={INK} strokeWidth={6} /><Specs x={0} y={-2} s={0.3} /></g> : null; })}
   </Cam>
   <g transform={`translate(540 380) scale(${pop(t, wn(265) - 0.1)})`}><rect x={-430} y={-100} width={860} height={190} rx={95} fill="#fff" stroke={INK} strokeWidth={7} /><circle cx={330} cy={-5} r={62} fill="#d8b048" stroke={INK} strokeWidth={5} /><Specs x={330} y={-5} s={0.25} /><Txt x={-60} y={20} s={64}>{t < wn(267) ? "منم عینکی‌ام!" : "چند نفریم؟"}</Txt></g><Vignette o={0.35} /></Stage>;
 };
@@ -392,7 +399,8 @@ const mkChunks = (WS: [number, number, string][]): Chunk[] => {
   };
   for (const w of WS) {
     cur.push(w);
-    if (/[،.:»؟!؛…]$/.test(w[2]) || cur.length >= 3 || w[1] - cur[0][0] > 1.1) flush();
+    const nx = WS[WS.indexOf(w) + 1], tail = nx && /[،.:»؟!؛…]$/.test(nx[2]) && cur.length <= 3 && nx[0] - w[1] < 0.3 && [...cur, nx].map((q) => clean(q[2])).join(" ").length <= 26;
+    if (/[،.:»؟!؛…]$/.test(w[2]) || (!tail && (cur.length >= 3 || w[1] - cur[0][0] > 1.1))) flush();
   }
   flush();
   return out.map((c, i) => ({ ...c, a: Math.max(0, c.a - 0.05), b: i + 1 < out.length ? Math.min(out[i + 1].a - 0.05, c.b + 1.2) : c.b + 0.6 }));

@@ -1,4 +1,5 @@
 import React from "react";
+import { useCurrentFrame } from "remotion";
 
 // A naturally proportioned, jointed person drawn straight into a scene's <svg> (feet at x,y; h = standing height in px).
 // Unlike the 400x800 caricature rigs, arms and legs are two-bone limbs solved to where the hand / foot has to be, so
@@ -52,15 +53,15 @@ const limb = (p: [V, V, V], w: V[], k: number, from = 0, to = 1) => {
 };
 const line = (q: V[]) => q.map((v) => `${v[0].toFixed(1)} ${v[1].toFixed(1)}`).join(" L ");
 const Limb: React.FC<{ p: [V, V, V]; w: V[]; k: number; c: string; from?: number; to?: number; outer?: number; open?: number; dark?: number }> = ({ p, w, k, c, from = 0, to = 1, outer = 0, open = 0, dark = 0.14 }) => {
-  const { A, B } = limb(p, w, k, from, to), r = w[0][1], cut = Math.round(A.length * open);
+  const { A, B } = limb(p, w, k, from, to), r = w[0][1], cut = Math.round(A.length * open), raised = p[1][1] - p[0][1] <= 0.55 * Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), top = raised ? Math.round(A.length * 0.09) : 0;
   const cap = `A ${r} ${r} 0 0 0 `, start = from === 0;
   const body = `M ${line(A)} L ${line([...B].reverse())} ${start ? cap + `${A[0][0]} ${A[0][1]}` : ""} Z`;
   const mid = A.map((a, i): V => [a[0] * 0.42 + B[i][0] * 0.58, a[1] * 0.42 + B[i][1] * 0.58]), sh = A[0][0] < B[0][0] ? A : B;
   return (
     <g strokeLinejoin="round" strokeLinecap="round" fill="none">
       {!start || !open ? <path d={body} stroke={INK} strokeWidth={9} />
-        : <g stroke={INK} strokeWidth={9}><path d={`M ${line(outer > 0 ? A : A.slice(cut))}`} /><path d={`M ${line(outer < 0 ? B : B.slice(cut))}`} />
-          {outer !== 0 && <path d={outer > 0 ? `M ${line([A[0]])} A ${r} ${r} 0 0 1 ${p[0][0] + (p[0][0] - p[1][0]) * (r / Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]))} ${p[0][1] + (p[0][1] - p[1][1]) * (r / Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]))}` : `M ${line([B[0]])} A ${r} ${r} 0 0 0 ${p[0][0] + (p[0][0] - p[1][0]) * (r / Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]))} ${p[0][1] + (p[0][1] - p[1][1]) * (r / Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]))}`} />}</g>}
+        : <g stroke={INK} strokeWidth={9}><path d={`M ${line(outer > 0 ? A.slice(top) : A.slice(cut))}`} /><path d={`M ${line(outer < 0 ? B.slice(top) : B.slice(cut))}`} />
+          {outer !== 0 && p[1][1] - p[0][1] > 0.55 * Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) && <path d={outer > 0 ? `M ${line([A[0]])} A ${r} ${r} 0 0 1 ${p[0][0] + (p[0][0] - p[1][0]) * (r / Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]))} ${p[0][1] + (p[0][1] - p[1][1]) * (r / Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]))}` : `M ${line([B[0]])} A ${r} ${r} 0 0 0 ${p[0][0] + (p[0][0] - p[1][0]) * (r / Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]))} ${p[0][1] + (p[0][1] - p[1][1]) * (r / Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]))}`} />}</g>}
       <path d={body} fill={c} /><path d={`M ${line(sh.slice(cut))} L ${line(mid.slice(cut).reverse())} Z`} fill="#000" opacity={dark} />
     </g>
   );
@@ -71,7 +72,7 @@ export type HandK = "relax" | "grip" | "open" | "point";
 export const Hand: React.FC<{ kind?: HandK; skin: string; m?: number }> = ({ kind = "relax", skin, m = 1 }) => {
   const fin = (x: number, y: number, l: number, r: number, wd = 8.6) => <g key={x} transform={`translate(${x} ${y}) rotate(${r})`}><rect x={-wd / 2} y={-6} width={wd} height={l + 6} rx={wd / 2} fill={skin} stroke={INK} strokeWidth={5} /></g>;
   const fil = (x: number, y: number, l: number, r: number, wd = 8.6) => <g key={x} transform={`translate(${x} ${y}) rotate(${r})`}><rect x={-wd / 2} y={-6} width={wd} height={l + 6} rx={wd / 2} fill={skin} /></g>;
-  const palm = "M -9 -8 C -13 2 -15 14 -13 26 Q 0 31 13 26 C 15 14 12 2 9 -8 Z", ln = { stroke: INK, strokeWidth: 1.8, fill: "none", opacity: 0.55, strokeLinecap: "round" as const };
+  const palm = "M -9 -8 C -13 2 -15 14 -13 26 Q 0 31 13 26 C 15 14 12 2 9 -8 Z", ln = { stroke: INK, strokeWidth: 1.8, fill: "none", opacity: 0.38, strokeLinecap: "round" as const };
   if (kind === "grip") return (
     <g transform={`scale(${m} 1)`} strokeLinejoin="round">
       <path d="M -9 -8 C -16 0 -18 12 -15 23 Q -12 32 0 32 Q 13 32 16 23 C 18 12 14 0 9 -8 Z" fill={skin} stroke={INK} strokeWidth={4.5} />
@@ -89,12 +90,13 @@ export const Hand: React.FC<{ kind?: HandK; skin: string; m?: number }> = ({ kin
     </g>
   );
 };
-export const STRIDE = 560; // local units travelled per full cycle (two steps)
-const foot = (u: number): V => { // u in 0..1: planted and carried back for the first half, then swung forward
+export const STRIDE = 500; // local units travelled per full cycle (two steps)
+// u in 0..1 → [x, y, foot tilt]: flat on the ground and carried back, heel peels off, swings through, lands on the heel
+const foot = (u: number): [number, number, number] => {
   const p = ((u % 1) + 1) % 1, r = STRIDE / 4;
-  if (p < 0.5) return [r - p * 4 * r, 0];
+  if (p < 0.5) { const o = Math.max(0, (p - 0.34) / 0.16), l = Math.max(0, 1 - p / 0.07); return [r - p * 4 * r, -15 * o * o, 26 * o * o - 14 * l]; }
   const q = (p - 0.5) * 2, e = q * q * (3 - 2 * q);
-  return [-r + 2 * r * e, -Math.sin(q * Math.PI) * 46];
+  return [-r + 2 * r * e, -15 * (1 - q) * (1 - q) - Math.sin(q * Math.PI) * 36, 26 - 40 * e + Math.sin(q * Math.PI) * 14];
 };
 const Krama: React.FC<{ d: string; id: string }> = ({ d, id }) => (
   <g><defs><pattern id={id} width={14} height={14} patternUnits="userSpaceOnUse"><rect width={14} height={14} fill="#f0e8dc" /><rect width={7} height={7} fill="#b02a2a" /><rect x={7} y={7} width={7} height={7} fill="#b02a2a" /><rect x={7} width={7} height={7} fill="#d88a80" /></pattern></defs>
@@ -190,36 +192,40 @@ const HatG: React.FC<{ hat: Hat; w: number; view: string }> = ({ hat, w, view })
   return null;
 };
 
-export const Human: React.FC<HumanProps> = (p) => {
-  const { x = 0, y = 0, h = 600, flip, opacity, view = "front", walk, lean = 0, headRot = 0, skin = "#c08c60", shirt = "#1e1c1c", pants = "#1a1818", shoes = "sandal", skirt, coat, collar = "round", sleeves = "long", krama, tag, tie, belt, pouch, hs = 1.22, slim = 1, propL, propR, overL } = p;
+export const Human: React.FC<HumanProps> = (pp) => {
+  // everyone breathes, shifts their weight and blinks
+  const fr0 = useCurrentFrame() / 30, sd = (pp.x ?? 0) * 0.013 + (pp.h ?? 0) * 0.007, still = pp.walk === undefined, br = still ? Math.sin(fr0 * 2.1 + sd) : 0;
+  const bk = (fr0 * 30 + sd * 370) % 104, p: HumanProps = { ...pp, blink: pp.blink ?? (bk < 5 ? 1 - Math.abs(bk - 2.5) / 2.5 : 0) };
+  const { x = 0, y = 0, h = 600, flip, opacity, view = "front", walk, lean: lean0 = 0, headRot: hr0 = 0, skin = "#c08c60", shirt = "#1e1c1c", pants = "#1a1818", shoes = "sandal", skirt, coat, collar = "round", sleeves = "long", krama, tag, tie, belt, pouch, hs = 1.22, slim = 1, propL, propR, overL } = p;
+  const lean = lean0 + (still ? Math.sin(fr0 * 0.9 + sd) * 0.5 : 0), headRot = hr0 + (still ? Math.sin(fr0 * 0.75 + sd * 2) * 1.3 : 0);
   const s = h / S, side = view === "side", ph = walk === undefined ? undefined : side ? walk / (STRIDE * s) : walk;
   let fl = p.fl, fr = p.fr, hip: V = p.hip ?? [0, -362];
+  let tl = 0, tr = 0;
   const uL = ph ?? 0, uR = uL + 0.5;
-  if (ph !== undefined && !p.hip) hip = [0, -352 - Math.abs(Math.sin(ph * 2 * Math.PI)) * 9];
-  if (side) { fl = fl ?? (ph !== undefined ? foot(uL) : [-14, 0]); fr = fr ?? (ph !== undefined ? foot(uR) : [16, 0]); }
+  if (ph !== undefined && !p.hip) hip = side ? [0, -341 - Math.abs(Math.sin(ph * 2 * Math.PI)) * 14] : [0, -358];
+  if (side) { if (ph !== undefined && !fl && !fr) { const a = foot(uL), b = foot(uR); fl = [a[0], a[1]]; fr = [b[0], b[1]]; tl = a[2]; tr = b[2]; } fl = fl ?? [-14, 0]; fr = fr ?? [16, 0]; }
   else { const l = (u: number) => (ph === undefined ? 0 : -Math.max(0, Math.sin(u * 2 * Math.PI)) * 30); fl = fl ?? [-30, l(uL)]; fr = fr ?? [30, l(uR)]; }
-  const T = (q: V) => rot(add(q, [hip[0], hip[1] + 362]), hip, lean); // torso-space → local
+  const T = (q: V) => rot(add(q, [hip[0], hip[1] + 362 + (q[1] < -500 ? br * -2.2 : 0)]), hip, lean); // torso-space → local
   const shY = -588, sw = (side ? 0 : 60) * slim;
-  const shL = T([side ? -4 : -sw, side ? shY : -581]), shR = T([side ? 6 : sw, side ? shY : -581]), neck = T([side ? 6 : 0, -612]);
+  const shL = T([side ? -4 : -sw, side ? shY : -574]), shR = T([side ? 6 : sw, side ? shY : -574]), neck = T([side ? 6 : 0, -612]);
   const swing = ph === undefined ? 0 : Math.cos(ph * 2 * Math.PI) * 58;
   const hl = p.hl ?? (side ? add(shL, [-swing + 8, 214 - Math.abs(swing) * 0.18]) : add(shL, [-16, 220 + (ph === undefined ? 0 : swing * 0.12)]));
   const hr = p.hr ?? (side ? add(shR, [swing + 12, 214 - Math.abs(swing) * 0.18]) : add(shR, [16, 220 - (ph === undefined ? 0 : swing * 0.12)]));
   const hpL: V = side ? [hip[0] - 5, hip[1]] : [hip[0] - 26, hip[1]], hpR: V = side ? [hip[0] + 5, hip[1]] : [hip[0] + 26, hip[1]];
   const ank = (f: V): V => [f[0], f[1] - 16];
-  const [kL, aL] = ik(hpL, ank(fl), 178, 172, side ? 1 : -0.35), [kR, aR] = ik(hpR, ank(fr), 178, 172, side ? 1 : 0.35);
+  const [kL, aL] = ik(hpL, ank(fl), 175, 172, side ? 1 : -0.35), [kR, aR] = ik(hpR, ank(fr), 175, 172, side ? 1 : 0.35);
   // elbows: backwards in profile, outwards from the front
   // seen from the front a bent arm is foreshortened, so its bones shorten on screen instead of folding into a sharp "V"
   const fs = (a: V, b: V) => (side ? 1 : Math.max(0.62, Math.min(1, Math.hypot(b[0] - a[0], b[1] - a[1]) / 196)));
   const fL = fs(shL, hl), fR = fs(shR, hr);
   const [eL, wL] = ik(shL, hl, 114 * fL, 106 * fL, !side && hl[1] < -500 ? 1 : -1), [eR, wR] = ik(shR, hr, 114 * fR, 106 * fR, side || hr[1] < -500 ? -1 : 1);
   const outer = coat ?? shirt, uid = `hm${view}${(shirt + (skirt ?? "")).replace(/#/g, "")}`;
-  const Foot = ({ a, f }: { a: V; f: V }) => {
-    const tilt = side && f[1] < -4 ? 18 : 0;
+  const Foot = ({ a, tilt }: { a: V; tilt: number }) => {
     const c = shoes === "shoe" ? "#141210" : skin;
     return <g transform={`translate(${a[0]} ${a[1]}) rotate(${tilt})`}>{side ? <path d="M -14 -6 L 12 -8 Q 40 2 42 14 L -16 16 Q -18 4 -14 -6 Z" fill={c} stroke={INK} strokeWidth={4} strokeLinejoin="round" /> : <path d="M -13 -8 L 13 -8 Q 22 10 15 17 L -15 17 Q -22 10 -13 -8 Z" fill={c} stroke={INK} strokeWidth={4} />}
       {shoes === "sandal" && <path d={side ? "M -17 16 H 43 M 10 -4 L 24 12" : "M -17 17 H 17 M -12 12 L 0 -2 L 12 12"} stroke="#0e0c0a" strokeWidth={6} fill="none" />}</g>;
   };
-  const leg = (hp: V, k: V, a: V, f: V, key: string) => <g key={key}><Foot a={a} f={f} /><Limb p={[hp, k, [a[0], a[1] - 2]]} w={[[0, 28 * slim], [0.25, 27 * slim], [0.5, 20 * slim], [0.68, 20 * slim], [1, 15]]} k={46} c={pants} dark={0.16} /></g>;
+  const leg = (hp: V, k: V, a: V, tilt: number, key: string) => <g key={key}><Foot a={a} tilt={tilt} /><Limb p={[hp, k, [a[0], a[1] - 2]]} w={[[0, 28 * slim], [0.25, 27 * slim], [0.5, 20 * slim], [0.68, 20 * slim], [1, 15]]} k={46} c={pants} dark={0.16} /></g>;
   const arm = (sh: V, e: V, w: V, key: string, m: number, prop?: React.ReactNode, over = true, kind?: HandK) => {
     let an = (Math.atan2(w[1] - e[1], w[0] - e[0]) * 180) / Math.PI - 90; if (an < -180) an += 360;
     const kd = kind ?? (prop ? "grip" : "relax"), short = sleeves === "short" && !coat, o = side ? 0 : key[1] === "l" ? 1 : -1;
@@ -246,7 +252,7 @@ export const Human: React.FC<HumanProps> = (p) => {
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} opacity={opacity}>
       <ellipse cx={hip[0]} cy={4} rx={86} ry={13} fill="#000" opacity={0.22} />
       {side && arm(shL, eL, wL, "al", -1, propL, false, p.handL)}
-      {leg(hpL, kL, aL, fl, "ll")}{leg(hpR, kR, aR, fr, "lr")}
+      {leg(hpL, kL, aL, tl, "ll")}{leg(hpR, kR, aR, tr, "lr")}
       {sk && <g><path d={sk} fill={skirt} stroke={INK} strokeWidth={5} strokeLinejoin="round" /><path d={side ? `M ${hip[0] - 6} ${hip[1] + 20} L ${(aL[0] + aR[0]) / 2} ${hem - 60}` : `M ${hip[0] - 30} ${hip[1] + 20} L ${hip[0] - 40} ${hem - 60} M ${hip[0] + 6} ${hip[1] + 20} L ${hip[0] + 10} ${hem - 60}`} stroke="#000" strokeWidth={5} opacity={0.22} fill="none" /></g>}
       <g transform={tf}>
         <path d={side ? "M -36 -690 L 12 -660 Q 14 -626 26 -600 L -28 -598 Q -24 -640 -36 -690 Z" : "M -19 -640 L 19 -640 L 24 -604 L -24 -604 Z"} fill={skin} stroke={INK} strokeWidth={4} />

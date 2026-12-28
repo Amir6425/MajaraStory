@@ -45,6 +45,8 @@ export const Street: React.FC<{ y: number; shut?: boolean; dx?: number; market?:
     {market && <g transform={`translate(590 ${y - 10})`}><path d="M -230 0 V -170 H 230 V 0 Z" fill="#dcc070" stroke={INK} strokeWidth={4} />{[[180, 170, 230], [146, 230, 290], [108, 290, 345], [66, 345, 392], [30, 392, 430]].map(([r, a, b], i) => <path key={i} d={`M ${-r} ${-a} L ${-r + 18} ${-b} H ${r - 18} L ${r} ${-a} Z`} fill={i % 2 ? "#e0c678" : "#ead28c"} stroke={INK} strokeWidth={3.5} />)}{Array.from({ length: 11 }, (_, i) => <rect key={i} x={-208 + i * 39} y={-140} width={22} height={110} fill="#6a5a34" />)}<path d="M 0 -430 V -480" stroke={INK} strokeWidth={5} /></g>}
     <House x={-140} y={y + 14} w={300} h={h * 1.12} c="#e2c07a" seed={1} shut={shut} /><House x={160} y={y + 14} w={210} h={h * 0.9} c="#d8a878" seed={7} shut={shut} />
     <House x={800} y={y + 14} w={190} h={h * 0.94} c="#c8c0a0" seed={13} shut={shut} /><House x={990} y={y + 14} w={300} h={h * 1.18} c="#e6cc90" seed={19} shut={shut} />
+    {[[10, 142, "CAFÉ"], [265, 114, "LIBRAIRIE"], [895, 119, "CINÉMA"]].map(([sx, f, tx]) => <g key={tx}><rect x={+sx - 66} y={y + 14 - +f + 4} width={132} height={27} fill="#7a2420" stroke={INK} strokeWidth={3} /><text x={+sx} y={y + 14 - +f + 25} textAnchor="middle" fontSize={21} fontWeight={900} fontFamily="Georgia, serif" fill="#f4e6b8">{tx}</text></g>)}
+    {[-30, 395, 770, 1120].map((px) => <g key={px}><path d={`M ${px} ${y + 14} V ${y - 330} M ${px - 34} ${y - 312} H ${px + 34}`} stroke="#3a3028" strokeWidth={8} /></g>)}{[0, 1].map((q) => <path key={q} d={`M ${-60 + q * 60} ${y - 316} Q 190 ${y - 270} ${365 + q * 60} ${y - 316} Q 580 ${y - 262} ${740 + q * 60} ${y - 316} Q 950 ${y - 270} ${1090 + q * 60} ${y - 316}`} stroke="#2a221c" strokeWidth={2.5} fill="none" />)}
   </g>
 );
 export const Road: React.FC<{ y: number; c?: string; dust?: string }> = ({ y, c = "#a08a6a", dust = "#8a7454" }) => (
@@ -152,3 +154,26 @@ export const Jungle: React.FC<{ y: number; t: number; c1?: string; c2?: string; 
     {Array.from({ length: 12 }, (_, i) => <g key={i} transform={`translate(${-20 + i * 100} ${y + 70})`}>{[-60, -30, 0, 30, 60].map((a) => <path key={a} transform={`rotate(${a + Math.sin(t * 1.4 + i) * 3})`} d="M 0 0 Q -20 -70 0 -150 Q 20 -70 0 0 Z" fill={i % 2 ? "#24482c" : "#1c3c26"} stroke="#0e2014" strokeWidth={2.5} />)}</g>)}
   </g>
 );
+
+// a pushed or parked bicycle, front wheel to +x (ground at y); travel turns the wheels; load = bundles tied on
+export const Bike: React.FC<P & { travel?: number; load?: boolean; c?: string }> = ({ x, y, s = 1, travel = 0, load, c = "#2a5a6a" }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} strokeLinecap="round" fill="none">
+    <ellipse cx={0} cy={4} rx={170} ry={10} fill="#000" opacity={0.2} />
+    {[-92, 92].map((q) => <g key={q} transform={`translate(${q} -60) rotate(${(travel / (60 * s)) * 57.3})`}><circle r={58} stroke={INK} strokeWidth={9} />{[0, 30, 60, 90, 120, 150].map((a) => <path key={a} transform={`rotate(${a})`} d="M -56 0 H 56" stroke="#8a8a88" strokeWidth={2} />)}<circle r={7} fill={INK} /></g>)}
+    <path d="M -92 -60 L -44 -150 L 58 -150 L -8 -58 Z M -44 -150 L -8 -58 H -92 M 92 -60 L 56 -172" stroke={INK} strokeWidth={13} strokeLinejoin="round" /><path d="M -92 -60 L -44 -150 L 58 -150 L -8 -58 Z M -44 -150 L -8 -58 H -92 M 92 -60 L 56 -172" stroke={c} strokeWidth={6} strokeLinejoin="round" />
+    <path d="M -50 -158 L -54 -172 M -76 -176 Q -50 -186 -24 -172" stroke={INK} strokeWidth={12} /><path d="M 56 -172 L 52 -192 Q 30 -198 22 -186" stroke={INK} strokeWidth={8} /><circle cx={-8} cy={-58} r={13} fill="#777" stroke={INK} strokeWidth={4} />
+    {load && <g strokeWidth={4} stroke={INK}><path d="M -150 -128 H -60" strokeWidth={8} /><path d="M -152 -132 Q -168 -188 -110 -194 Q -58 -190 -66 -132 Z" fill="#b86a4a" /><path d="M -140 -192 Q -146 -232 -104 -234 Q -70 -230 -78 -192 Z" fill="#7a8a5a" /><path d="M -112 -234 V -130 M -158 -160 H -62" strokeWidth={3} /></g>}
+  </g>
+);
+// foreground palm fronds hanging in from a top corner, out of the lens's focus
+export const Fronds: React.FC<{ t: number; right?: boolean; y?: number; c?: string }> = ({ t, right, y = 0, c = "#16301e" }) => (
+  <g transform={`translate(${right ? 1100 : -20} ${y}) scale(${right ? -1 : 1} 1)`} opacity={0.94}>{[8, 32, 56, 80].map((a, i) => <g key={a} transform={`rotate(${a + Math.sin(t * 1.1 + i) * 2.2})`}><path d="M 0 0 Q 190 -26 390 34" stroke={c} strokeWidth={9} fill="none" />{Array.from({ length: 13 }, (_, k) => { const u = 60 + k * 26, v = -14 + k * k * 0.32; return <g key={k}><path d={`M ${u} ${v} q 40 -46 86 -52 q -30 34 -72 58 Z M ${u} ${v} q 44 40 90 40 q -36 -30 -78 -46 Z`} fill={c} /></g>; })}</g>)}</g>
+);
+export const Birds: React.FC<{ t: number; y?: number; c?: string }> = ({ t, y = 560, c = "#2a2a30" }) => <g stroke={c} strokeWidth={5} fill="none" strokeLinecap="round">{[0, 1, 2, 3, 4].map((i) => { const f = Math.sin(t * 9 + i * 1.7) * 9; return <path key={i} transform={`translate(${180 + i * 46 + t * 34 % 700} ${y - Math.abs(i - 2) * -22 - i * 8}) scale(0.8)`} d={`M -22 ${-f} Q -10 -9 0 0 Q 10 -9 22 ${-f}`} />; })}</g>;
+export const Shaft: React.FC<{ d: string; o?: number }> = ({ d, o = 0.16 }) => <path d={d} fill="#fff4c8" opacity={o} />;
+// the big foot in a car-tyre sandal that comes down in the hook (sole on y = 0, toes to -x)
+export const Stomp: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <g transform={`translate(${x} ${y})`} strokeLinejoin="round"><path d="M 24 -190 L 60 -1500 H 420 L 210 -190 Z" fill="#17151a" stroke={INK} strokeWidth={9} /><path d="M 60 -230 L 100 -1500 H 200 L 120 -230 Z" fill="#fff" opacity={0.05} /><path d="M 48 -200 H 186 L 196 -110 Q 214 -44 196 -20 H -206 Q -236 -30 -222 -58 Q -150 -92 -60 -112 Q 24 -134 48 -200 Z" fill="#a8744c" stroke={INK} strokeWidth={9} /><path d="M 186 -196 L 196 -110 Q 214 -44 196 -20 H 60 Q 150 -60 150 -196 Z" fill="#5a3420" opacity={0.25} /><path d="M -190 -66 q 12 14 4 32 M -150 -80 q 14 18 6 44 M -112 -92 q 14 22 6 54" stroke={INK} strokeWidth={5} fill="none" opacity={0.7} />
+    <path d="M -110 -94 L 30 -26 M 44 -150 L -60 -26 M 50 -120 Q 130 -80 200 -100" stroke="#0e0c0a" strokeWidth={26} fill="none" /><path d="M -240 -28 H 214 V 4 Q 0 16 -230 2 Z" fill="#141210" stroke={INK} strokeWidth={6} />{Array.from({ length: 17 }, (_, i) => <path key={i} d={`M ${-220 + i * 26} -12 l 10 14`} stroke="#4a4640" strokeWidth={5} />)}</g>
+);
+export const Phone: React.FC<{ on?: number }> = ({ on = 1 }) => <g transform="translate(0 -26)"><rect x={-22} y={-42} width={44} height={82} rx={8} fill="#16161a" stroke={INK} strokeWidth={4} /><circle cx={-10} cy={-30} r={5} fill="#3a3a44" /><circle cx={-10} cy={-17} r={5} fill="#3a3a44" /><rect x={-32} y={-52} width={64} height={102} rx={14} fill="#a8d8ff" opacity={0.16 * on} /></g>;
