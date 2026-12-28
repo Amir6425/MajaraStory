@@ -18,7 +18,8 @@
 
 | فایلِ آماده | composition | صدا | متن |
 |---|---|---|---|
-| `videos/endings/follow-insta-fa.mp4` (۵ ثانیه) | `Outro-Insta` | `public/vo-common/follow-insta.mp3` | «برای دیدنِ ویدیوهای بعدی، پیجِ ما رو فالو کنید.» |
+| **`videos/endings/follow-insta-fa-v2.mp4` (۶ ثانیه) — پایانِ همه‌ی نسخه‌های اینستاگرامِ فارسی (از دی ۱۴۰۵)** | `Outro-Insta-V2` | `public/vo-common/follow-insta-v2.mp3` | «برای دیدنِ داستان‌های ناگفته‌ی تاریخ، پیجِ ما رو فالو کنید.» (صدام، قذافی و بشار؛ لوگو در حلقه‌ی چرخانِ استوری؛ «فالو» در ۴.۰۴ ثانیه) |
+| `videos/endings/follow-insta-fa.mp4` (۵ ثانیه، قدیمی؛ دیگر استفاده نشود) | `Outro-Insta` | `public/vo-common/follow-insta.mp3` | «برای دیدنِ ویدیوهای بعدی، پیجِ ما رو فالو کنید.» |
 | `videos/endings/subscribe-youtube-fa.mp4` (۵.۵ ثانیه) | `Outro-YT-FA` | `public/vo-common/subscribe-fa.mp3` | «برای دیدنِ ویدیوهای باحالِ تاریخی، کانالِ ما رو سابسکرایب کنید.» |
 | `videos/endings/subscribe-youtube-en.mp4` (۴.۵ ثانیه) | `Outro-YT-EN` | `public/vo-common/subscribe-en.mp3` | "For more history videos, subscribe to our channel." |
 | `videos/endings/subscribe-youtube-ztd-en.mp4` (۵ ثانیه) | `Outro-ZTD` | `public/vo-common/subscribe-ztd-en.mp3` | "Want to see how it really happens? Subscribe." (کانالِ Zero To Done، ‏@0_to_done) |
