@@ -19,7 +19,8 @@
 | فایلِ آماده | composition | صدا | متن |
 |---|---|---|---|
 | `videos/endings/follow-insta-fa.mp4` (۵ ثانیه) | `Outro-Insta` | `public/vo-common/follow-insta.mp3` | «برای دیدنِ ویدیوهای بعدی، پیجِ ما رو فالو کنید.» |
-| `videos/endings/subscribe-youtube-fa.mp4` (۵.۵ ثانیه) | `Outro-YT-FA` | `public/vo-common/subscribe-fa.mp3` | «برای دیدنِ ویدیوهای باحالِ تاریخی، کانالِ ما رو سابسکرایب کنید.» |
+| **`videos/endings/subscribe-youtube-fa-v3.mp4` (۵٫۷ ثانیه) — پایانِ همه‌ی نسخه‌های یوتیوبِ فارسی** | `Outro-YT-FA-V3` (`src/brand/OutroYTFa.tsx`، شاخه‌ی `claude/eager-gauss-c2tp2i`) | `public/vo-common/subscribe-fa-v2.mp3` | «برای دیدنِ داستان‌های ناگفته‌ی تاریخی، کانالِ ما رو سابسکرایب کنید.» (صدام، قذافی و بشار؛ «سابسکرایب» در ۳٫۷۸ ثانیه) |
+| `videos/endings/subscribe-youtube-fa.mp4` (۵.۵ ثانیه، قدیمی؛ دیگر استفاده نشود) | `Outro-YT-FA` | `public/vo-common/subscribe-fa.mp3` | «برای دیدنِ ویدیوهای باحالِ تاریخی، کانالِ ما رو سابسکرایب کنید.» |
 | `videos/endings/subscribe-youtube-en.mp4` (۴.۵ ثانیه) | `Outro-YT-EN` | `public/vo-common/subscribe-en.mp3` | "For more history videos, subscribe to our channel." |
 
 - کد هر سه در `src/brand/Outros.tsx` است.
