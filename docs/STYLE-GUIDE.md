@@ -20,8 +20,8 @@
 |---|---|---|---|
 | **`videos/endings/follow-insta-fa-v2.mp4` (۶ ثانیه) — پایانِ همه‌ی نسخه‌های اینستاگرامِ فارسی (از دی ۱۴۰۵)** | `Outro-Insta-V2` | `public/vo-common/follow-insta-v2.mp3` | «برای دیدنِ داستان‌های ناگفته‌ی تاریخ، پیجِ ما رو فالو کنید.» (صدام، قذافی و بشار؛ لوگو در حلقه‌ی چرخانِ استوری؛ «فالو» در ۴.۰۴ ثانیه) |
 | `videos/endings/follow-insta-fa.mp4` (۵ ثانیه، قدیمی؛ دیگر استفاده نشود) | `Outro-Insta` | `public/vo-common/follow-insta.mp3` | «برای دیدنِ ویدیوهای بعدی، پیجِ ما رو فالو کنید.» |
-| `videos/endings/subscribe-youtube-fa-v2.mp4` (۶ ثانیه) | `Outro-YT-FA-V2` | `public/vo-common/subscribe-fa.mp3` | همان طرحِ `follow-insta-fa-v2` با لوگو و نامِ Raze.Dastan و دکمه‌ی قرمزِ سابسکرایب («سابسکرایب» در ۳.۰۲ ثانیه) |
-| `videos/endings/subscribe-youtube-fa.mp4` (۵.۵ ثانیه) | `Outro-YT-FA` | `public/vo-common/subscribe-fa.mp3` | «برای دیدنِ ویدیوهای باحالِ تاریخی، کانالِ ما رو سابسکرایب کنید.» |
+| **`videos/endings/subscribe-youtube-fa-v2.mp4` (۶ ثانیه) — پایانِ همه‌ی نسخه‌های یوتیوبِ فارسی** | `Outro-YT-FA-V2` | `public/vo-common/subscribe-fa.mp3` | همان طرحِ `follow-insta-fa-v2` با لوگو و نامِ Raze.Dastan و دکمه‌ی قرمزِ سابسکرایب («سابسکرایب» در ۳.۰۲ ثانیه) |
+| `videos/endings/subscribe-youtube-fa.mp4` (۵.۵ ثانیه، قدیمی؛ دیگر استفاده نشود) | `Outro-YT-FA` | `public/vo-common/subscribe-fa.mp3` | «برای دیدنِ ویدیوهای باحالِ تاریخی، کانالِ ما رو سابسکرایب کنید.» |
 | `videos/endings/subscribe-youtube-en.mp4` (۴.۵ ثانیه) | `Outro-YT-EN` | `public/vo-common/subscribe-en.mp3` | "For more history videos, subscribe to our channel." |
 | `videos/endings/subscribe-youtube-ztd-en.mp4` (۵ ثانیه) | `Outro-ZTD` | `public/vo-common/subscribe-ztd-en.mp3` | "Want to see how it really happens? Subscribe." (کانالِ Zero To Done، ‏@0_to_done) |
 | `videos/endings/follow-insta-ztd-en.mp4` (۵ ثانیه) | `Outro-ZTD-Insta` | `public/vo-common/follow-ztd-en.mp3` | "Want to see how it really happens? Follow." (اینستاگرامِ Zero To Done، ‏@zer0.to.done) |
