@@ -152,9 +152,10 @@ export const OutroZTD: React.FC<{ withAudio?: boolean; insta?: boolean }> = ({ w
 // «برای دیدنِ داستان‌های ناگفته‌ی تاریخ، پیجِ ما رو فالو کنید.» The logo sits in a turning Instagram story ring;
 // Saddam, Bashar al-Assad and Gaddafi stand under the name and wave when the button is tapped on «فالو» (4.04 s).
 export const OUTRO_INSTA_V2_FRAMES = 180; // 6 s; the voice is 4.83 s
-export const OutroInstaV2: React.FC<{ withAudio?: boolean }> = ({ withAudio = true }) => {
+// yt: the Persian YouTube twin (Raze.Dastan logo and name, red subscribe button, public/vo-common/subscribe-fa.mp3, «سابسکرایب» at 3.02 s)
+export const OutroInstaV2: React.FC<{ withAudio?: boolean; yt?: boolean }> = ({ withAudio = true, yt = false }) => {
   const t = useCurrentFrame() / FPS;
-  const tF = 4.04; // «فالو»
+  const tF = yt ? 3.02 : 4.04; // «سابسکرایب» / «فالو»
   const press = t > tF - 0.1 && t < tF + 0.2;
   const done = t > tF + 0.05;
   const hx = k(t, tF - 0.6, tF - 0.1, 820, 600), hy = k(t, tF - 0.6, tF - 0.1, 1560, 1430);
@@ -170,6 +171,7 @@ export const OutroInstaV2: React.FC<{ withAudio?: boolean }> = ({ withAudio = tr
           <linearGradient id="iv2Btn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f58529" /><stop offset="0.5" stopColor="#dd2a7b" /><stop offset="1" stopColor="#8134af" /></linearGradient>
           <linearGradient id="iv2Ring" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#feda75" /><stop offset="0.35" stopColor="#fa7e1e" /><stop offset="0.65" stopColor="#d62976" /><stop offset="1" stopColor="#962fbf" /></linearGradient>
           <linearGradient id="iv2Fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c0808" stopOpacity="0" /><stop offset="1" stopColor="#0c0808" stopOpacity="1" /></linearGradient>
+          <clipPath id="iv2Raze"><circle r={112} /></clipPath>
           <clipPath id="iv2Clip"><rect x={0} y={0} width={1080} height={1320} /></clipPath>
         </defs>
         <rect width={1080} height={1920} fill="url(#iv2Bg)" />
@@ -177,9 +179,9 @@ export const OutroInstaV2: React.FC<{ withAudio?: boolean }> = ({ withAudio = tr
         <g transform={`translate(540 380) scale(${pop(t, 0.05)})`}>
           <circle r={124} fill="none" stroke="url(#iv2Ring)" strokeWidth={10} strokeLinecap="round" strokeDasharray="46 16" transform={`rotate(${t * 60})`} />
           <circle r={112} fill="#15111c" />
-          <g transform="translate(0 18)"><MajaraLogo s={0.3} /></g>
+          {yt ? <g clipPath="url(#iv2Raze)"><image href={staticFile("brand/raze-logo.png")} x={-112} y={-112} width={224} height={224} /></g> : <g transform="translate(0 18)"><MajaraLogo s={0.3} /></g>}
         </g>
-        <text x={540} y={590} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={58} letterSpacing={1} fill="#F4EAD5" opacity={k(t, 0.2, 0.6, 0, 1)}>MajaraStory</text>
+        <text x={540} y={590} textAnchor="middle" fontFamily="sans-serif" fontWeight={800} fontSize={58} letterSpacing={1} fill="#F4EAD5" opacity={k(t, 0.2, 0.6, 0, 1)}>{yt ? "Raze.Dastan" : "MajaraStory"}</text>
         <g clipPath="url(#iv2Clip)">
           <g opacity={op(0.45)} transform={`translate(0 ${rise(0.45)})`}><At x={225} y={1500} h={840}><Saddam variant="uniform" mood="neutral" blink={blink(1)} height={840} /></At></g>
           <g opacity={op(0.7)} transform={`translate(0 ${rise(0.7)})`}><At x={855} y={1500} h={840}><Bashar variant="power" mood="neutral" blink={blink(3)} height={840} /></At></g>
@@ -189,8 +191,9 @@ export const OutroInstaV2: React.FC<{ withAudio?: boolean }> = ({ withAudio = tr
         <rect x={0} y={1320} width={1080} height={600} fill="#0c0808" />
         <text x={540} y={1400} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={42} fill="#d8c8c0" opacity={k(t, 1.1, 1.5, 0, 1)}>داستان‌های ناگفته‌ی تاریخ</text>
         <g transform={`translate(540 1500) scale(${pop(t, 1.4) * (press ? 0.92 : 1)})`}>
-          <rect x={-200} y={-48} width={400} height={96} rx={48} fill={done ? "#3a3445" : "url(#iv2Btn)"} />
-          <text x={0} y={16} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={44} fill="#fff">{done ? "فالو شد" : "فالو کنید"}</text>
+          <rect x={-200} y={-48} width={400} height={96} rx={yt ? 20 : 48} fill={done ? "#3a3445" : yt ? "#e01e1e" : "url(#iv2Btn)"} />
+          {yt && !done && <path d="M -150 -20 L -150 20 L -116 0 Z" fill="#fff" />}
+          <text x={yt && !done ? 20 : 0} y={16} textAnchor="middle" direction="rtl" fontFamily={FONT_NUM} fontSize={44} fill="#fff">{yt ? (done ? "سابسکرایب شد" : "سابسکرایب") : done ? "فالو شد" : "فالو کنید"}</text>
         </g>
         {t > tF - 0.6 && t < tF + 1.4 && (
           <g transform={`translate(${hx} ${hy + 70})`}>
@@ -199,7 +202,7 @@ export const OutroInstaV2: React.FC<{ withAudio?: boolean }> = ({ withAudio = tr
           </g>
         )}
       </svg>
-      {withAudio && <Audio src={staticFile("vo-common/follow-insta-v2.mp3")} />}
+      {withAudio && <Audio src={staticFile(yt ? "vo-common/subscribe-fa.mp3" : "vo-common/follow-insta-v2.mp3")} />}
     </AbsoluteFill>
   );
 };

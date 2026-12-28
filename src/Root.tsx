@@ -203,6 +203,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="WW1-Soldier-Sheet" component={Ww1Sheet} width={1920} height={1080} fps={30} durationInFrames={150} />
     <Composition id="Outro-Insta" component={OutroInsta} width={1080} height={1920} fps={30} durationInFrames={OUTRO_INSTA_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Outro-YT-FA" component={OutroYTFa} width={1080} height={1920} fps={30} durationInFrames={OUTRO_YT_FA_FRAMES} defaultProps={{ withAudio: true }} />
+    <Composition id="Outro-YT-FA-V2" component={OutroInstaV2} width={1080} height={1920} fps={30} durationInFrames={OUTRO_INSTA_V2_FRAMES} defaultProps={{ withAudio: true, yt: true }} />
     <Composition id="Outro-Insta-V2" component={OutroInstaV2} width={1080} height={1920} fps={30} durationInFrames={OUTRO_INSTA_V2_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Outro-ZTD-Insta" component={OutroZTD} width={1080} height={1920} fps={30} durationInFrames={OUTRO_ZTD_FRAMES} defaultProps={{ withAudio: true, insta: true }} />
     <Composition id="Outro-ZTD" component={OutroZTD} width={1080} height={1920} fps={30} durationInFrames={OUTRO_ZTD_FRAMES} defaultProps={{ withAudio: true }} />
