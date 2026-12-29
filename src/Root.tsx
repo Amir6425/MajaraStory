@@ -37,7 +37,9 @@ import { V32Cover } from "./v32/Cover";
 import { HOOK_PALM_FRAMES, HookPalm } from "./v33/HookPalm";
 import { V33Cover } from "./v33/Cover";
 import { V33, V33_FRAMES } from "./v33/Video";
+import { V33N, V33N_FRAMES } from "./v33n/Video";
 import { KhmerSheet, KH_SHEET } from "./characters/KhmerSheet";
+import { KampucheaSheet, KAMPUCHEA_SHEET } from "./characters/KampucheaSheet";
 import { ErdoganSheet } from "./characters/ErdoganSheet";
 import { V20, V20_FRAMES, V20Cover } from "./v20/Video";
 import { V21, V21_FRAMES, V21Cover } from "./v21/Video";
@@ -242,12 +244,14 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Alcatraz-Sheet" component={AlcatrazSheet} width={ALC_SHEET.w} height={ALC_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V33-Hook-Palm" component={HookPalm} width={1080} height={1920} fps={30} durationInFrames={HOOK_PALM_FRAMES} />
     <Composition id="V33-Cover" component={V33Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V33N-Khmer" component={V33N} width={1080} height={1920} fps={30} durationInFrames={V33N_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V33-Khmer" component={V33} width={1080} height={1920} fps={30} durationInFrames={V33_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Khmer-Sheet" component={KhmerSheet} width={KH_SHEET.w} height={KH_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Saydnaya-Sheet" component={SaydnayaSheet} width={SAY_SHEET.w} height={SAY_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Saydnaya-Sets" component={SaydnayaSets} width={SAY_SETS.w} height={SAY_SETS.h} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Island" component={AlcatrazIslandSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Alcatraz-Night" component={AlcatrazNightSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="Kampuchea-Sheet" component={KampucheaSheet} width={KAMPUCHEA_SHEET.w} height={KAMPUCHEA_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="NK-Sheet" component={NKSheet} width={NK_SHEET.w} height={NK_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Carpet-Sheet" component={CarpetSheet} width={CARPET_SHEET.w} height={CARPET_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="Mubarak-Sheet" component={MubarakSheet} width={MUBARAK_SHEET.w} height={MUBARAK_SHEET.h} fps={30} durationInFrames={1} />
