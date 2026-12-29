@@ -20,7 +20,7 @@ export type HumanProps = {
   mood?: Mood; blink?: number; talk?: number; look?: number; tears?: boolean;
   shirt?: string; pants?: string; shoes?: "shoe" | "sandal" | "bare"; skirt?: string; coat?: string; collar?: "shirt" | "mao" | "round"; sleeves?: "long" | "short";
   krama?: boolean; tag?: string; tie?: string; belt?: boolean; pouch?: boolean; hs?: number; slim?: number;
-  propL?: React.ReactNode; propR?: React.ReactNode; overL?: boolean; handL?: HandK; handR?: HandK;
+  propL?: React.ReactNode; propR?: React.ReactNode; overL?: boolean; handL?: HandK; handR?: HandK; arms?: boolean;
 };
 const S = 770;
 const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1]];
@@ -52,7 +52,7 @@ const limb = (p: [V, V, V], w: V[], k: number, from = 0, to = 1) => {
   return { A, B };
 };
 const line = (q: V[]) => q.map((v) => `${v[0].toFixed(1)} ${v[1].toFixed(1)}`).join(" L ");
-const Limb: React.FC<{ p: [V, V, V]; w: V[]; k: number; c: string; from?: number; to?: number; outer?: number; open?: number; dark?: number }> = ({ p, w, k, c, from = 0, to = 1, outer = 0, open = 0, dark = 0.14 }) => {
+export const Limb: React.FC<{ p: [V, V, V]; w: V[]; k: number; c: string; from?: number; to?: number; outer?: number; open?: number; dark?: number }> = ({ p, w, k, c, from = 0, to = 1, outer = 0, open = 0, dark = 0.14 }) => {
   const { A, B } = limb(p, w, k, from, to), r = w[0][1], cut = Math.round(A.length * open), raised = p[1][1] - p[0][1] <= 0.55 * Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), top = raised ? Math.round(A.length * 0.09) : 0;
   const cap = `A ${r} ${r} 0 0 0 `, start = from === 0;
   const body = `M ${line(A)} L ${line([...B].reverse())} ${start ? cap + `${A[0][0]} ${A[0][1]}` : ""} Z`;
@@ -235,6 +235,7 @@ export const Human: React.FC<HumanProps> = (pp) => {
   };
   const leg = (hp: V, k: V, a: V, tilt: number, key: string) => <g key={key}><Foot a={a} tilt={tilt} /><Limb p={[hp, k, [a[0], a[1] - 2]]} w={[[0, 28 * slim], [0.25, 27 * slim], [0.5, 20 * slim], [0.68, 20 * slim], [1, 15]]} k={46} c={pants} dark={0.16} /></g>;
   const arm = (sh: V, e: V, w: V, key: string, m: number, prop?: React.ReactNode, over = true, kind?: HandK) => {
+    if (pp.arms === false) return null; // the scene draws its own (close-ups)
     let an = (Math.atan2(w[1] - e[1], w[0] - e[0]) * 180) / Math.PI - 90; if (an < -180) an += 360;
     const kd = kind ?? (prop || (run && side) ? "grip" : "relax"), short = sleeves === "short" && !coat, o = side ? 0 : key[1] === "l" ? 1 : -1;
     if (kd === "relax" && Math.abs(an) < 70) an *= 0.7; // a loose hand hangs

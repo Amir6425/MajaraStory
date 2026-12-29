@@ -124,11 +124,11 @@ export const Specs: React.FC<{ x: number; y: number; s?: number; rot?: number; c
   </g>
 );
 // an open palm, fingers up; worked = calluses, cuts, dirt
-export const Palm5: React.FC<{ x: number; y: number; s?: number; rot?: number; flip?: boolean; skin: string; sleeve: string; worked?: boolean }> = ({ x, y, s = 1, rot = 0, flip, skin, sleeve, worked }) => (
+export const Palm5: React.FC<{ x: number; y: number; s?: number; rot?: number; flip?: boolean; skin: string; sleeve: string; worked?: boolean; open?: number }> = ({ x, y, s = 1, rot = 0, flip, skin, sleeve, worked, open = 1 }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${flip ? -s : s} ${s})`} strokeLinejoin="round">
     <path d="M -62 150 L -100 900 H 100 L 62 150 Z" fill={sleeve} stroke={INK} strokeWidth={7} />
     <path d="M -54 110 V 170 H 54 V 110 Z" fill={skin} stroke={INK} strokeWidth={7} />
-    {[[-58, -52, 108, -9], [-20, -66, 128, -3], [19, -62, 118, 3], [55, -42, 92, 10]].map(([a, b, l, r], i) => <g key={i} transform={`translate(${a} ${b}) rotate(${r})`}><rect x={-18} y={-l} width={36} height={l + 40} rx={18} fill={skin} stroke={INK} strokeWidth={7} /><path d={`M -10 ${-l * 0.32} q 10 6 20 0 M -10 ${-l * 0.66} q 10 6 20 0`} stroke="#5a3420" strokeWidth={3.5} fill="none" opacity={0.6} /></g>)}
+    {[[-58, -52, 108, -9], [-20, -66, 128, -3], [19, -62, 118, 3], [55, -42, 92, 10]].map(([a, b, l0, r0], i) => [a, b, l0 * open, r0 * (0.4 + 0.6 * open)]).map(([a, b, l, r], i) => <g key={i} transform={`translate(${a} ${b}) rotate(${r})`}><rect x={-18} y={-l} width={36} height={l + 40} rx={18} fill={skin} stroke={INK} strokeWidth={7} /><path d={`M -10 ${-l * 0.32} q 10 6 20 0 M -10 ${-l * 0.66} q 10 6 20 0`} stroke="#5a3420" strokeWidth={3.5} fill="none" opacity={0.6} /></g>)}
     <path d="M -78 -56 C -90 20 -86 90 -56 136 H 54 C 74 110 84 60 78 -44 Q 40 -76 0 -76 Q -50 -76 -78 -56 Z" fill={skin} stroke={INK} strokeWidth={7} /><path d="M -74 -54 Q 0 -70 74 -44 L 72 -20 H -76 Z" fill={skin} />
     <path d="M 62 92 C 100 76 128 24 140 -14 C 148 -40 118 -52 106 -28 C 96 -4 84 14 68 26 Z" fill={skin} stroke={INK} strokeWidth={7} /><path d="M 40 110 Q 62 70 72 24 L 84 34 L 66 92 Z" fill={skin} />
     <path d="M 60 -2 Q 10 10 -20 100 M 66 -22 Q 0 -26 -66 18 M 40 -44 Q -20 -56 -70 -18" stroke="#5a3420" strokeWidth={5} fill="none" opacity={0.65} strokeLinecap="round" />
