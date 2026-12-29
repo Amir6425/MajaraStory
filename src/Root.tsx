@@ -36,6 +36,7 @@ import { V19Cover } from "./v19/Cover";
 import { V32Cover } from "./v32/Cover";
 import { HOOK_PALM_FRAMES, HookPalm } from "./v33/HookPalm";
 import { V33Cover } from "./v33/Cover";
+import { V33NCover } from "./v33n/Cover";
 import { V33, V33_FRAMES } from "./v33/Video";
 import { V33N, V33N_FRAMES } from "./v33n/Video";
 import { KhmerSheet, KH_SHEET } from "./characters/KhmerSheet";
@@ -244,6 +245,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Alcatraz-Sheet" component={AlcatrazSheet} width={ALC_SHEET.w} height={ALC_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="V33-Hook-Palm" component={HookPalm} width={1080} height={1920} fps={30} durationInFrames={HOOK_PALM_FRAMES} />
     <Composition id="V33-Cover" component={V33Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
+    <Composition id="V33N-Cover" component={V33NCover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V33N-Khmer" component={V33N} width={1080} height={1920} fps={30} durationInFrames={V33N_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="V33-Khmer" component={V33} width={1080} height={1920} fps={30} durationInFrames={V33_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Khmer-Sheet" component={KhmerSheet} width={KH_SHEET.w} height={KH_SHEET.h} fps={30} durationInFrames={1} />
