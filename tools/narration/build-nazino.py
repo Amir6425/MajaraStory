@@ -15,7 +15,12 @@ fx=load('out/nazino/fix1.mp3');FW=json.load(open('out/nazino/words-fix1.json'))
 # «بود.» is almost whispered: lift it to the level of the other sentence ends (smooth 30 ms edges)
 tt=np.arange(len(fx))/SR;fx*=(10**(np.interp(tt,[15.48,15.56,15.85,15.88,16.17,16.20],[0,5,5,14,14,0])/20)).astype(np.float32)
 fx*=10**(-2/20)
-oa,ob=mincut(out,50.45,50.85),mincut(out,62.16,62.38);na,nb=mincut(fx,3.95,4.22),mincut(fx,16.24,16.48)
+# newer take of the flour sentence («یه ذره آردی رو که بهشون رسیده بود»): out/nazino/fix2.mp3
+f2=load('out/nazino/fix2.mp3');j1,j2=mincut(fx,11.4,11.64),mincut(f2,12.34,12.6);dj=j2-j1
+lv=lambda x,a,b: rms(x[int(a*SR):int(b*SR)]);f2*=10**((lv(fx,4.24,11.3)-lv(f2,4.24,12.2))/20)
+fx=np.concatenate([f2[:int(j2*SR)],fx[int(j1*SR):]])
+FW=json.load(open('out/nazino/words-fix2.json'))+[(a+dj,b+dj,c) for a,b,c in FW if a>11.5]
+oa,ob=mincut(out,50.45,50.85),mincut(out,62.16,62.38);na,nb=mincut(fx,3.95,4.22),mincut(fx,16.24+dj,16.48+dj)
 print('joins',[round(v,2) for v in (oa,ob,na,nb)])
 out=np.concatenate([out[:int(oa*SR)],fx[int(na*SR):int(nb*SR)],out[int(ob*SR):]]);sh=(nb-na)-(ob-oa)
 W=[w for w in W if w[0]<oa-0.05 and not (w[2][0]=='[' and w[0]>50.6)]+[(s-na+oa,e-na+oa,t) for s,e,t in FW]+[(s+sh,e+sh,t) for s,e,t in W if s>ob]
@@ -67,7 +72,7 @@ for s,e in tr:
     parts.append(raw[int(p*SR):int(s*SR)]);op+=s-p;mp.append((s,op))
     kd=kind(s,e);dd=e-s;st[kd]=st.get(kd,0)+1
     tg=0.22 if kd=='X' else 0.18 if kd=='L' else PS if kd=='S' else PC if kd=='C' else min(dd,0.08)
-    if abs(s-(16.2-na+oa))<0.12: tg=0.24   # a clear pause after «با ارزش بود.»
+    if abs(s-(16.2+dj-na+oa))<0.12: tg=0.24   # a clear pause after «با ارزش بود.»
     if tg>=dd: parts.append(raw[int(s*SR):int(e*SR)]);tg=dd
     else:
         hh=tg/2;parts.append(fo(raw[int(s*SR):int((s+hh)*SR)]));parts.append(fi(raw[int((e-hh)*SR):int(e*SR)]))
