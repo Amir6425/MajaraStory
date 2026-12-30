@@ -25,7 +25,7 @@ const cl = (v: number) => Math.min(1, Math.max(0, v));
 const mix = (a: number, b: number, k: number) => a + (b - a) * cl(k);
 
 // a sleeve from the shoulder over the elbow to the hand
-const Sleeve: React.FC<{ s: [number, number]; e: [number, number]; h: [number, number]; color: string; skin: string; cuff?: string; w?: number }> = ({ s, e, h, color, skin, cuff, w = 25 }) => {
+export const Sleeve: React.FC<{ s: [number, number]; e: [number, number]; h: [number, number]; color: string; skin: string; cuff?: string; w?: number }> = ({ s, e, h, color, skin, cuff, w = 25 }) => {
   const d = `M ${s[0]} ${s[1]} Q ${e[0]} ${e[1]} ${h[0]} ${h[1]}`;
   const dx = h[0] - e[0], dy = h[1] - e[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
   return (
@@ -41,14 +41,14 @@ const Sleeve: React.FC<{ s: [number, number]; e: [number, number]; h: [number, n
 type P2 = [number, number];
 export const STRIDE = 44, STRIDE_RUN = 68;
 export const Rig = React.createContext<{ walk?: number; side?: boolean; run?: boolean; lh?: P2; rh?: P2 }>({});
-const Legs: React.FC<{ color: string; shoe?: string; slim?: boolean }> = (p) => {
+export const Legs: React.FC<{ color: string; shoe?: string; slim?: boolean }> = (p) => {
   const { walk, side, run } = React.useContext(Rig); if (walk === undefined) return <Legs0 {...p} />;
   const { color, shoe = "#121212" } = p;
   if (side) { const A = run ? STRIDE_RUN : STRIDE; return <g>{[1, 0].map((k) => { const ph = (walk + k) * Math.PI, fx = 200 + A * Math.cos(ph), u = Math.max(0, -Math.sin(ph)) * (run ? 58 : 24), hx = 200 + (k ? 11 : -11), kx = (hx + fx) / 2 + 12 + u * 0.5, d = `M ${hx} 646 Q ${kx} ${706 - u * 0.4} ${fx} ${756 - u}`; return <g key={k} style={k ? { filter: "brightness(0.78)" } : undefined}><path d={d} stroke={INK} strokeWidth={29} strokeLinecap="round" fill="none" /><path d={d} stroke={color} strokeWidth={21} strokeLinecap="round" fill="none" /><g transform={`translate(${fx + 8} ${766 - u}) rotate(${u > 0 ? -u * 0.4 + (Math.cos(ph) < 0 ? 24 : -8) : 0})`}><ellipse rx={26} ry={10.5} fill={shoe} stroke={INK} strokeWidth={3} /></g></g>; })}</g>; }
   const l = Math.max(0, Math.sin(walk * Math.PI)) * 28, r = Math.max(0, -Math.sin(walk * Math.PI)) * 28;
   return <g>{[[178, 168, 158, l], [222, 232, 242, r]].map(([a, b, f, u]) => <g key={a}><path d={`M ${a} 646 L ${b} ${758 - u}`} stroke={INK} strokeWidth={28} strokeLinecap="round" /><path d={`M ${a} 646 L ${b} ${758 - u}`} stroke={color} strokeWidth={20} strokeLinecap="round" /><ellipse cx={f} cy={766 - u} rx={24} ry={10} fill={shoe} stroke={INK} strokeWidth={3} /></g>)}</g>;
 };
-const Arms: React.FC<{ color: string; skin: string; wave: number; slim?: boolean; cuff?: string }> = (p) => {
+export const Arms: React.FC<{ color: string; skin: string; wave: number; slim?: boolean; cuff?: string }> = (p) => {
   const { walk, side, run, lh, rh } = React.useContext(Rig); if (walk === undefined && !lh && !rh) return <Arms0 {...p} />;
   const w = walk ?? 0, c = Math.cos(w * Math.PI), sn = Math.sin(w * Math.PI);
   const sw = (f: 1 | -1): P2 => walk === undefined ? [200 + f * 106, 606] : side ? (run ? [200 + f * 84 - f * c * 62, 548 - Math.abs(c) * 40] : [200 + f * 98 - f * c * 32, 604 - Math.abs(c) * 10]) : [200 + f * (106 - Math.max(0, -f * sn) * 14), 604 - Math.max(0, -f * sn) * 34];
@@ -80,7 +80,7 @@ export const PlateCamera: React.FC<{ x: number; y: number; s?: number; flash?: n
     {flash > 0 && <g opacity={cl(flash)}><circle cx={62} cy={-74} r={92} fill="#fff8d8" opacity={0.35} /><circle cx={62} cy={-74} r={56} fill="#fffbe8" opacity={0.75} /><circle cx={62} cy={-74} r={32} fill="#fff" /></g>}
   </g>
 );
-const Overcoat: React.FC<{ c: string; lapel: string; shirt?: string; tie?: string; long?: number }> = ({ c, lapel, shirt = "#e8e4d8", tie, long = 712 }) => (
+export const Overcoat: React.FC<{ c: string; lapel: string; shirt?: string; tie?: string; long?: number }> = ({ c, lapel, shirt = "#e8e4d8", tie, long = 712 }) => (
   <g>
     <path d={`M 200 396 C 288 396 304 484 300 570 L 306 ${long} L 94 ${long} L 100 570 C 96 484 112 396 200 396 Z`} fill={c} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
     <path d="M 170 402 L 200 492 L 230 402 Z" fill={shirt} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
@@ -91,10 +91,10 @@ const Overcoat: React.FC<{ c: string; lapel: string; shirt?: string; tie?: strin
     <path d="M 118 610 L 160 606 M 240 606 L 282 610" stroke={INK} strokeWidth={4} opacity={0.45} />
   </g>
 );
-const Ears: React.FC<{ skin: string; dx?: number; y?: number; ry?: number }> = ({ skin, dx = 86, y = 262, ry = 31 }) => (
+export const Ears: React.FC<{ skin: string; dx?: number; y?: number; ry?: number }> = ({ skin, dx = 86, y = 262, ry = 31 }) => (
   <g>{[-1, 1].map((f) => <g key={f}><ellipse cx={200 + f * dx} cy={y} rx={16} ry={ry} fill={skin} stroke={INK} strokeWidth={LINE} /><path d={`M ${200 + f * (dx - 4)} ${y - 15} q ${f * 9} 15 0 30`} stroke={INK} strokeWidth={2.5} fill="none" opacity={0.5} /></g>)}</g>
 );
-const Nose: React.FC<{ skin: string; y?: number; len?: number; w?: number; hump?: boolean }> = ({ skin, y = 258, len = 74, w = 1, hump }) => (
+export const Nose: React.FC<{ skin: string; y?: number; len?: number; w?: number; hump?: boolean }> = ({ skin, y = 258, len = 74, w = 1, hump }) => (
   <g>
     <path d={`M 194 ${y} C 194 ${y + len * 0.4} ${200 - 13 * w} ${y + len * 0.65} ${200 - 19 * w} ${y + len * 0.82} C ${200 - 22 * w} ${y + len * 0.98} ${200 - 9 * w} ${y + len + 5} 200 ${y + len + 4} C ${200 + 9 * w} ${y + len + 5} ${200 + 22 * w} ${y + len * 0.98} ${200 + 19 * w} ${y + len * 0.82} C ${200 + 13 * w} ${y + len * 0.65} 207 ${y + len * 0.4} 206 ${y}`} fill={skin} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
     {hump && <path d={`M 198 ${y + len * 0.3} q 7 8 2 ${len * 0.22}`} stroke={INK} strokeWidth={2.5} fill="none" opacity={0.45} />}
@@ -117,7 +117,7 @@ const Tunic: React.FC<{ c: string; dark: string; belt?: string; cross?: boolean;
     {[-1, 1].map((f) => <g key={f} transform={`translate(${200 + f * 68} 420) rotate(${f * 24})`}><rect x={-27} y={-9} width={54} height={18} rx={5} fill={gold ? "#d4af37" : dark} stroke={INK} strokeWidth={3} />{[-10, 6].map((d) => <circle key={d} cx={d} r={3.6} fill={gold ? "#8a1e26" : "#d4af37"} />)}</g>)}
   </g>
 );
-const PeakedCap: React.FC<{ c: string; band: string; gold?: boolean; holes?: number }> = ({ c, band, gold, holes = 0 }) => (
+export const PeakedCap: React.FC<{ c: string; band: string; gold?: boolean; holes?: number }> = ({ c, band, gold, holes = 0 }) => (
   <g>
     <path d="M 98 158 C 84 108 138 74 200 72 C 262 74 316 108 302 158 C 268 170 132 170 98 158 Z" fill={c} stroke={INK} strokeWidth={5.5} strokeLinejoin="round" />
     <path d="M 112 128 C 150 104 250 104 288 128" stroke="#000" strokeWidth={4} fill="none" opacity={0.16} />

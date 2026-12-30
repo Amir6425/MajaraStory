@@ -217,7 +217,7 @@ export const Lenin: React.FC<Base & { mood?: Mood; cap?: boolean }> = ({ mood = 
 };
 
 // Stalin -------------------------------------------------------------------------------------------------------
-export const Stalin: React.FC<Base & { mood?: Mood; pipe?: boolean }> = ({ mood = "neutral", pipe = true, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+export const Stalin: React.FC<Base & { mood?: Mood; pipe?: boolean; glare?: boolean }> = ({ mood = "neutral", pipe = true, blink = 0, talk = 0, look = 0, wave = 0, height = 800, glare = false }) => {
   const SKIN = "#e4b994", SHADE = "#c49470", HAIR = "#4a4642", TUNIC = "#c8c2b0";
   const open = 1 - cl(blink);
   return (
@@ -243,12 +243,19 @@ export const Stalin: React.FC<Base & { mood?: Mood; pipe?: boolean }> = ({ mood 
       <path d="M 104 220 C 92 150 132 96 204 96 C 272 96 312 146 298 220 C 292 186 282 166 268 156 C 240 146 220 150 200 152 C 176 150 156 148 136 158 C 120 170 110 190 104 220 Z" fill={HAIR} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
       <path d="M 140 150 Q 170 116 210 110 M 168 150 Q 196 116 240 114 M 200 150 Q 226 120 268 128 M 230 152 Q 256 132 284 150" stroke="#76706a" strokeWidth={3} fill="none" />
       {/* low heavy brows */}
-      <g stroke={HAIR} strokeWidth={9} strokeLinecap="round" fill="none">
+      {glare ? (
+        <g>
+          <Almond x={161} y={256} w={42} h={19} droop={5} f={-1} iris="#6a3a1c" px={look * 4} lid={0.22} id="stalin-gl" open={open} />
+          <Almond x={239} y={256} w={42} h={19} droop={5} f={1} iris="#6a3a1c" px={look * 4} lid={0.22} id="stalin-gr" open={open} />
+          <path d="M 128 224 Q 158 220 190 243 L 184 254 Q 156 236 130 238 Z M 272 224 Q 242 220 210 243 L 216 254 Q 244 236 270 238 Z" fill={HAIR} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <path d="M 195 232 L 193 214 M 205 232 L 207 214 M 142 276 Q 160 284 178 276 M 222 276 Q 240 284 258 276" stroke={SHADE} strokeWidth={4} fill="none" strokeLinecap="round" />
+        </g>
+      ) : (<><g stroke={HAIR} strokeWidth={9} strokeLinecap="round" fill="none">
         <path d={`M 134 ${238} Q 158 ${228} 184 ${236 + (mood === "stern" ? 4 : 0)}`} />
         <path d={`M 266 ${238} Q 242 ${228} 216 ${236 + (mood === "stern" ? 4 : 0)}`} />
       </g>
       <Almond x={162} y={258} w={30} h={8.5} droop={3} f={-1} iris="#6a4a2a" px={look * 3} lid={0.5} id="stalin-el" open={open} />
-      <Almond x={238} y={258} w={30} h={8.5} droop={3} f={1} iris="#6a4a2a" px={look * 3} lid={0.5} id="stalin-er" open={open} />
+      <Almond x={238} y={258} w={30} h={8.5} droop={3} f={1} iris="#6a4a2a" px={look * 3} lid={0.5} id="stalin-er" open={open} /></>)}
       <Nose skin={SKIN} y0={252} y1={310} w={19} />
       {/* the heavy drooping moustache */}
       <path d="M 148 344 C 160 318 186 316 200 324 C 214 316 240 318 252 344 C 244 350 232 346 222 340 C 214 344 206 344 200 340 C 194 344 186 344 178 340 C 168 346 156 350 148 344 Z" fill={HAIR} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
