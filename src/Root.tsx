@@ -24,6 +24,7 @@ import { V15, V15_FRAMES, V15_FRAMES_YT } from "./v15/Video";
 import { TalibanSheet, TALIBAN_SHEET } from "./characters/TalibanSheet";
 import { SadatSheet, SADAT_SHEET } from "./characters/SadatSheet";
 import { MubarakSheet, MUBARAK_SHEET } from "./characters/MubarakSheet";
+import { V34Preview, V34_FRAMES } from "./v34/Video";
 import { MojahedinSheet, MOJAHEDIN_SHEET } from "./characters/MojahedinSheet";
 import { V16, V16_FRAMES, V16_FRAMES_YT } from "./v16/Video";
 import { V17, V17_FRAMES, V17_FRAMES_YT } from "./v17/Video";
@@ -273,6 +274,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Libya-Sheet" component={LibyaSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
     <Composition id="Raid-Sheet" component={RaidSheet} width={1920} height={1080} fps={30} durationInFrames={90} />
     <Composition id="Erdogan-Sheet" component={ErdoganSheet} width={2160} height={1740} fps={30} durationInFrames={1} />
+    <Composition id="V34-Preview" component={V34Preview} width={1920} height={1080} fps={30} durationInFrames={V34_FRAMES} defaultProps={{ withAudio: true }} />
     {/* your videos */}
   </>
 );

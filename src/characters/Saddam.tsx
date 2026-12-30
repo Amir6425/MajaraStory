@@ -1,4 +1,5 @@
 import React from "react";
+import { HideRightArm } from "./SyriaCast";
 
 // Saddam Hussein — cartoon caricature (SVG). Draws in a 400x800 box; size it with `height`.
 // variant: "uniform" (olive general's uniform + black beret), "suit", "captured" (2003: grey beard, messy hair),
@@ -66,6 +67,7 @@ export const Saddam: React.FC<SaddamProps> = ({
   height = 800,
   style,
 }) => {
+  const hideR = React.useContext(HideRightArm);
   const c = palette(variant);
   const young = variant === "young";
   const captured = variant === "captured";
@@ -130,10 +132,10 @@ export const Saddam: React.FC<SaddamProps> = ({
       </g>
 
       {/* ── left arm (viewer's right), resting */}
-      <g transform={`rotate(${-surrender * 150} 300 470)`}>
+      {!hideR && <g transform={`rotate(${-surrender * 150} 300 470)`}>
         <path d="M 300 470 Q 330 540 318 610" stroke={INK} strokeWidth={LINE} fill="none" strokeLinecap="round" />
         <circle cx={318} cy={614} r={11} fill={c.skin} stroke={INK} strokeWidth={4} />
-      </g>
+      </g>}
 
       {/* ── body */}
       <path

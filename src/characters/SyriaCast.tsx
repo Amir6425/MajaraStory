@@ -86,14 +86,19 @@ export const torsoPath = (slim?: boolean, broad?: boolean) => slim
   : broad
     ? "M 200 396 C 300 396 320 482 314 566 C 310 640 268 678 200 678 C 132 678 90 640 86 566 C 80 482 100 396 200 396 Z"
     : "M 200 398 C 292 398 312 482 308 566 C 304 640 264 676 200 676 C 136 676 96 640 92 566 C 88 482 108 398 200 398 Z";
+// inside <HideRightArm.Provider value> the rig leaves out its right-hand (viewer's) arm, for scenes that draw their own
+export const HideRightArm = React.createContext(false);
 export const Arms: React.FC<{ color: string; skin: string; wave: number; vSign?: boolean; slim?: boolean; cuff?: string }> = ({ color, skin, wave, vSign, slim, cuff }) => {
+  const hideR = React.useContext(HideRightArm);
   const L = slim ? 112 : 104, R = slim ? 288 : 296;
   return (
     <g>
+      {!hideR && <g>
       <path d={`M ${R} 470 Q ${R + 24} 540 ${R + 14} 612`} stroke={color} strokeWidth={slim ? 23 : 26} fill="none" strokeLinecap="round" />
       <path d={`M ${R} 470 Q ${R + 24} 540 ${R + 14} 612`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.45} />
       {cuff && <path d={`M ${R + 6} 600 L ${R + 24} 602`} stroke={cuff} strokeWidth={6} />}
       <circle cx={R + 14} cy={618} r={13} fill={skin} stroke={INK} strokeWidth={4} />
+      </g>}
       <g transform={`rotate(${wave * 150} ${L} 470)`}>
         <path d={`M ${L} 470 Q ${L - 26} 540 ${L - 16} 612`} stroke={color} strokeWidth={slim ? 23 : 26} fill="none" strokeLinecap="round" />
         <path d={`M ${L} 470 Q ${L - 26} 540 ${L - 16} 612`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.45} />
