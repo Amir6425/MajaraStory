@@ -15,11 +15,11 @@ fx=load('out/nazino/fix1.mp3');FW=json.load(open('out/nazino/words-fix1.json'))
 # «بود.» is almost whispered: lift it to the level of the other sentence ends (smooth 30 ms edges)
 tt=np.arange(len(fx))/SR;fx*=(10**(np.interp(tt,[15.48,15.56,15.85,15.88,16.17,16.20],[0,5,5,14,14,0])/20)).astype(np.float32)
 fx*=10**(-2/20)
-# newer take of the flour sentence («یه ذره آردی رو که بهشون رسیده بود»): out/nazino/fix2.mp3
-f2=load('out/nazino/fix2.mp3');j1,j2=mincut(fx,11.4,11.64),mincut(f2,12.34,12.6);dj=j2-j1
-lv=lambda x,a,b: rms(x[int(a*SR):int(b*SR)]);f2*=10**((lv(fx,4.24,11.3)-lv(f2,4.24,12.2))/20)
+# newer take of the flour sentence («یه ذره آردی رو که بهشون رسیده بود … و می‌خوردن»): out/nazino/fix3.mp3
+f2=load('out/nazino/fix3.mp3');j1,j2=mincut(fx,11.4,11.64),mincut(f2,13.14,13.45);dj=j2-j1
+lv=lambda x,a,b: rms(x[int(a*SR):int(b*SR)]);f2*=10**((lv(fx,4.24,11.3)-lv(f2,4.24,13.0))/20)
 fx=np.concatenate([f2[:int(j2*SR)],fx[int(j1*SR):]])
-FW=json.load(open('out/nazino/words-fix2.json'))+[(a+dj,b+dj,c) for a,b,c in FW if a>11.5]
+FW=json.load(open('out/nazino/words-fix3.json'))+[(a+dj,b+dj,c) for a,b,c in FW if a>11.5]
 oa,ob=mincut(out,50.45,50.85),mincut(out,62.16,62.38);na,nb=mincut(fx,3.95,4.22),mincut(fx,16.24+dj,16.48+dj)
 print('joins',[round(v,2) for v in (oa,ob,na,nb)])
 out=np.concatenate([out[:int(oa*SR)],fx[int(na*SR):int(nb*SR)],out[int(ob*SR):]]);sh=(nb-na)-(ob-oa)
