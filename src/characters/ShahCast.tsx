@@ -1,5 +1,5 @@
 import React from "react";
-import { Arms, Brow, Eyes, Legs, Mouth, Suit, torsoPath } from "./SyriaCast";
+import { Arms as Arms0, Brow, Eyes, Legs as Legs0, Mouth, Suit, torsoPath } from "./SyriaCast";
 import { Box, Neck } from "./BagramCast";
 import { FONT_NUM } from "../fonts";
 
@@ -8,7 +8,7 @@ import { FONT_NUM } from "../fonts";
 //   YoungShah  — Mohammad Reza Pahlavi at 29: long oval face, thick jet-black hair combed back from a side parting,
 //                heavy straight brows, deep-set eyes, long humped nose, thin lips; olive army tunic, peaked cap
 //                (cap, holes = bullet holes 0..3), hurt (grazed cheek, torn shoulder), bandage (after the hospital).
-//   Fakhrarai  — Nasser Fakhrarai, 28: thin, hollow cheeks, stubble, tall black hair, worn overcoat, press card;
+//   Fakhrarai  — Nasser Fakhrarai, 28: thin, hollow cheeks, stubble, thin moustache (as on his press card), tall black hair, worn overcoat, press card;
 //                act "camera" | "aim" (0..1 raise of the pistol) | "stand".
 //   Press      — press photographers with plate cameras (seed 0..3), flash 0..1.
 //   Officer    — army/police officer of the 1320s: khaki, Sam Browne belt, moustache; aim 0..1. Soldier — guard, long rifle.
@@ -36,6 +36,25 @@ const Sleeve: React.FC<{ s: [number, number]; e: [number, number]; h: [number, n
     </g>
   );
 };
+// Movement comes from a context, so every character of the cast can walk, run or reach without extra props.
+// walk = phase in steps; side = a stride along +x in which the standing foot keeps its place (2 * STRIDE rig units a step).
+type P2 = [number, number];
+export const STRIDE = 44, STRIDE_RUN = 68;
+export const Rig = React.createContext<{ walk?: number; side?: boolean; run?: boolean; lh?: P2; rh?: P2 }>({});
+const Legs: React.FC<{ color: string; shoe?: string; slim?: boolean }> = (p) => {
+  const { walk, side, run } = React.useContext(Rig); if (walk === undefined) return <Legs0 {...p} />;
+  const { color, shoe = "#121212" } = p;
+  if (side) { const A = run ? STRIDE_RUN : STRIDE; return <g>{[1, 0].map((k) => { const ph = (walk + k) * Math.PI, fx = 200 + A * Math.cos(ph), u = Math.max(0, -Math.sin(ph)) * (run ? 58 : 24), hx = 200 + (k ? 11 : -11), kx = (hx + fx) / 2 + 12 + u * 0.5, d = `M ${hx} 646 Q ${kx} ${706 - u * 0.4} ${fx} ${756 - u}`; return <g key={k} style={k ? { filter: "brightness(0.78)" } : undefined}><path d={d} stroke={INK} strokeWidth={29} strokeLinecap="round" fill="none" /><path d={d} stroke={color} strokeWidth={21} strokeLinecap="round" fill="none" /><g transform={`translate(${fx + 8} ${766 - u}) rotate(${u > 0 ? -u * 0.4 + (Math.cos(ph) < 0 ? 24 : -8) : 0})`}><ellipse rx={26} ry={10.5} fill={shoe} stroke={INK} strokeWidth={3} /></g></g>; })}</g>; }
+  const l = Math.max(0, Math.sin(walk * Math.PI)) * 28, r = Math.max(0, -Math.sin(walk * Math.PI)) * 28;
+  return <g>{[[178, 168, 158, l], [222, 232, 242, r]].map(([a, b, f, u]) => <g key={a}><path d={`M ${a} 646 L ${b} ${758 - u}`} stroke={INK} strokeWidth={28} strokeLinecap="round" /><path d={`M ${a} 646 L ${b} ${758 - u}`} stroke={color} strokeWidth={20} strokeLinecap="round" /><ellipse cx={f} cy={766 - u} rx={24} ry={10} fill={shoe} stroke={INK} strokeWidth={3} /></g>)}</g>;
+};
+const Arms: React.FC<{ color: string; skin: string; wave: number; slim?: boolean; cuff?: string }> = (p) => {
+  const { walk, side, run, lh, rh } = React.useContext(Rig); if (walk === undefined && !lh && !rh) return <Arms0 {...p} />;
+  const w = walk ?? 0, c = Math.cos(w * Math.PI), sn = Math.sin(w * Math.PI);
+  const sw = (f: 1 | -1): P2 => walk === undefined ? [200 + f * 106, 606] : side ? (run ? [200 + f * 84 - f * c * 62, 548 - Math.abs(c) * 40] : [200 + f * 98 - f * c * 32, 604 - Math.abs(c) * 10]) : [200 + f * (106 - Math.max(0, -f * sn) * 14), 604 - Math.max(0, -f * sn) * 34];
+  const arm = (f: 1 | -1, to?: P2) => { const h = to ?? sw(f), s: P2 = [200 + f * 88, 468], dx = h[0] - s[0], dy = h[1] - s[1], L = Math.hypot(dx, dy) || 1, b = Math.max(12, 56 - L * 0.2); let nx = -dy / L, ny = dx / L; if (nx * f + ny * 0.6 < 0) { nx = -nx; ny = -ny; } return <Sleeve s={s} e={[(s[0] + h[0]) / 2 + nx * b, (s[1] + h[1]) / 2 + ny * b]} h={h} color={p.color} skin={p.skin} cuff={p.cuff} w={23} />; };
+  return <g>{arm(-1, lh)}{arm(1, rh)}</g>;
+};
 // a small revolver-like pistol, grip at the origin, barrel to the right
 export const Pistol: React.FC<{ x: number; y: number; rot?: number; fire?: number; flip?: boolean }> = ({ x, y, rot = 0, fire = 0, flip }) => (
   <g transform={`translate(${x} ${y}) ${flip ? "scale(-1 1)" : ""} rotate(${rot})`}>
@@ -46,7 +65,7 @@ export const Pistol: React.FC<{ x: number; y: number; rot?: number; fire?: numbe
   </g>
 );
 // a 1940s press camera seen from the front: bellows, lens, wooden body, round flash reflector
-export const PlateCamera: React.FC<{ x: number; y: number; s?: number; flash?: number; open?: number; bulb?: boolean }> = ({ x, y, s = 1, flash = 0, open = 0, bulb = true }) => (
+export const PlateCamera: React.FC<{ x: number; y: number; s?: number; flash?: number; open?: number; bulb?: boolean; gun?: boolean }> = ({ x, y, s = 1, flash = 0, open = 0, bulb = true, gun = true }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     {bulb && <g><rect x={56} y={-62} width={13} height={104} rx={4} fill="#b8bcc2" stroke={INK} strokeWidth={3.5} /><circle cx={62} cy={-74} r={33} fill="#dfe3e8" stroke={INK} strokeWidth={4} /><circle cx={62} cy={-74} r={23} fill="#f6f7f8" stroke="#a8adb4" strokeWidth={2.5} /><circle cx={62} cy={-74} r={9} fill="#ffe9a0" stroke={INK} strokeWidth={2.5} /></g>}
     <rect x={-52} y={-46} width={104} height={92} rx={7} fill="#2a2320" stroke={INK} strokeWidth={5} />
@@ -54,7 +73,7 @@ export const PlateCamera: React.FC<{ x: number; y: number; s?: number; flash?: n
     <rect x={-22} y={-62} width={44} height={16} rx={3} fill="#5a5e66" stroke={INK} strokeWidth={3.5} />
     {open > 0.02 ? (
       // the front swings down: the hidden pistol shows
-      <g><rect x={-32} y={-28} width={64} height={56} fill="#0c0a09" /><g transform="scale(0.72)"><Pistol x={-14} y={14} /></g><path d={`M -34 30 L 34 30 L ${34 + 6 * open} ${30 + 34 * open} L ${-34 - 6 * open} ${30 + 34 * open} Z`} fill="#4a3a30" stroke={INK} strokeWidth={3.5} /></g>
+      <g><rect x={-32} y={-28} width={64} height={56} fill="#0c0a09" />{gun && <g transform="scale(0.72)"><Pistol x={-14} y={14} /></g>}<path d={`M -34 30 L 34 30 L ${34 + 6 * open} ${30 + 34 * open} L ${-34 - 6 * open} ${30 + 34 * open} Z`} fill="#4a3a30" stroke={INK} strokeWidth={3.5} /></g>
     ) : (
       <g><path d="M -30 -28 H 30 V 28 H -30 Z" fill="#4e423a" stroke={INK} strokeWidth={3} /><path d="M -24 -22 H 24 V 22 H -24 Z" fill="#6a5a4e" stroke={INK} strokeWidth={2} /><circle r={20} fill="#c8ccd2" stroke={INK} strokeWidth={3.5} /><circle r={13} fill="#1c2836" stroke={INK} strokeWidth={2.5} /><circle cx={-4} cy={-5} r={4} fill="#a8c8e0" /></g>
     )}
@@ -115,14 +134,14 @@ const PeakedCap: React.FC<{ c: string; band: string; gold?: boolean; holes?: num
 );
 
 // Mohammad Reza Shah at 29 ------------------------------------------------------------------------------------------------
-export const YoungShah: React.FC<Base & { mood?: Mood; cap?: boolean; holes?: number; hurt?: boolean; bandage?: boolean; suit?: boolean }> = ({ mood = "neutral", cap = false, holes = 0, hurt, bandage, suit, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+export const YoungShah: React.FC<Base & { mood?: Mood; cap?: boolean; holes?: number; hurt?: number; bandage?: boolean; suit?: boolean; capY?: number; capRot?: number }> = ({ mood = "neutral", cap = false, holes = 0, capY = 0, capRot = 0, hurt = 0, bandage, suit, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const SKIN = "#dcb591", SHADE = "#b58c69", HAIR = "#17120f", COAT = "#6f6b48";
   const open = 11 * (1 - cl(blink)), st = mood === "stern", sc = mood === "scared";
   return (
     <Box height={height}>
       {suit ? <g><Legs color="#1c1e26" slim /><Suit jacket="#262a36" lapel="#1e212b" tie="#7a1e2a" slim /><Arms color="#262a36" skin={SKIN} wave={wave} cuff="#f4f4f0" slim /></g>
         : <g><Legs color="#5c583a" shoe="#14100c" slim /><Tunic c={COAT} dark="#5a5638" cross gold open /><Arms color={COAT} skin={SKIN} wave={wave} cuff="#5a5638" slim /></g>}
-      {hurt && <g><path d="M 262 424 L 276 418 L 280 432 L 292 436 L 280 446 L 270 440 L 258 446 L 264 434 Z" fill="#8a1218" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" /><path d="M 270 442 C 274 466 268 480 272 500" stroke="#a8161c" strokeWidth={9} fill="none" strokeLinecap="round" /></g>}
+      {hurt > 1 && <g><path d="M 262 424 L 276 418 L 280 432 L 292 436 L 280 446 L 270 440 L 258 446 L 264 434 Z" fill="#8a1218" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" /><path d="M 270 442 C 274 466 268 480 272 500" stroke="#a8161c" strokeWidth={9} fill="none" strokeLinecap="round" /></g>}
       {bandage && <g fill="none" strokeLinecap="round"><path d="M 236 420 Q 266 428 288 462" stroke={INK} strokeWidth={33} /><path d="M 236 420 Q 266 428 288 462" stroke="#f2eee2" strokeWidth={26} /><path d="M 246 410 L 240 432 M 266 416 L 254 438 M 284 432 L 268 450" stroke="#c4bba4" strokeWidth={3} /></g>}
       <path d="M 177 372 L 176 408 L 224 408 L 223 372 Z" fill={SHADE} stroke={INK} strokeWidth={4} />
       <Ears skin={SKIN} dx={85} y={264} ry={33} />
@@ -147,17 +166,17 @@ export const YoungShah: React.FC<Base & { mood?: Mood; cap?: boolean; holes?: nu
       <path d="M 198 284 q 8 8 2 20" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.45} />
       <path d="M 184 343 q 6 -5 10 2 M 206 345 q 4 -7 10 -2" stroke={INK} strokeWidth={2.5} fill="none" opacity={0.55} />
       {talk > 0.05 || mood === "smile" || sc ? <Mouth m={cl(talk)} y={384} w={17} mood={mood} /> : <g><path d="M 175 384 Q 200 380 225 384" stroke="#8a4a3c" strokeWidth={5} fill="none" strokeLinecap="round" /><path d="M 184 393 Q 200 397 216 393" stroke={SHADE} strokeWidth={3} fill="none" /></g>}
-      {hurt && <g><path d="M 236 332 L 268 316" stroke="#8a1218" strokeWidth={9} strokeLinecap="round" /><path d="M 246 330 C 248 350 242 360 246 376 M 258 324 C 260 336 257 342 259 352" stroke="#b01a20" strokeWidth={6} fill="none" strokeLinecap="round" /></g>}
+      {hurt > 0 && <g><path d="M 236 332 L 268 316" stroke="#8a1218" strokeWidth={9} strokeLinecap="round" /><path d="M 246 330 C 248 350 242 360 246 376 M 258 324 C 260 336 257 342 259 352" stroke="#b01a20" strokeWidth={6} fill="none" strokeLinecap="round" /></g>}
       {bandage && <g transform="translate(248 326) rotate(-20)"><rect x={-24} y={-17} width={48} height={34} rx={5} fill="#f6f2e6" stroke={INK} strokeWidth={3.5} /><path d="M -10 -4 H 10 M 0 -10 V 10" stroke="#d8cfb8" strokeWidth={3} /></g>}
-      {cap && <PeakedCap c={COAT} band="#8a1e26" gold holes={holes} />}
+      {cap && <g transform={`translate(0 ${capY}) rotate(${capRot} 200 190)`}><PeakedCap c={COAT} band="#8a1e26" gold holes={holes} /></g>}
     </Box>
   );
 };
 
 // Nasser Fakhrarai ---------------------------------------------------------------------------------------------------------
-export const Fakhrarai: React.FC<Base & { mood?: Mood; act?: "camera" | "aim" | "stand"; k?: number; fire?: number; hatch?: number }> = ({ mood = "stern", act = "stand", k = 1, fire = 0, hatch = 0, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
+export const Fakhrarai: React.FC<Base & { mood?: Mood; act?: "camera" | "aim" | "stand"; k?: number; up?: number; fire?: number; hatch?: number }> = ({ mood = "stern", act = "stand", k = 1, up = 0, fire = 0, hatch = 0, blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const SKIN = "#d2a57e", SHADE = "#a87c58", HAIR = "#120e0c", COAT = "#4a443e";
-  const open = 11 * (1 - cl(blink)), hx = mix(318, 366, k), hy = mix(610, 470, k);
+  const open = 11 * (1 - cl(blink)), hx = mix(318, 366, k), hy = mix(610, 470 - 110 * up, k);
   return (
     <Box height={height}>
       <Legs color="#2a2826" shoe="#2e1e14" slim />
@@ -181,9 +200,10 @@ export const Fakhrarai: React.FC<Base & { mood?: Mood; act?: "camera" | "aim" | 
       {[163, 237].map((x) => <ellipse key={x} cx={x} cy={268} rx={20} ry={14} fill="#6a4630" opacity={0.35} />)}
       <Eyes open={open} px={look * 4} iris="#1c120a" y={264} dx={37} rx={14} bags mood={mood} />
       <Nose skin={SKIN} y={260} len={72} w={0.85} hump />
+      <path d="M 168 359 C 178 345 192 343 200 349 C 208 343 222 345 232 359 C 218 356 208 358 200 357 C 192 358 182 356 168 359 Z" fill="#17110e" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
       {talk > 0.05 || mood === "scared" ? <Mouth m={cl(talk)} y={370} w={15} mood={mood} /> : <path d="M 180 372 Q 200 366 220 373" stroke="#6a3228" strokeWidth={5} fill="none" strokeLinecap="round" />}
       {act === "camera" && <g><PlateCamera x={200} y={512} open={hatch} /><Sleeve s={[110, 466]} e={[84, 590]} h={[142, 536]} color={COAT} skin={SKIN} /><Sleeve s={[290, 466]} e={[316, 590]} h={[258, 536]} color={COAT} skin={SKIN} /></g>}
-      {act === "aim" && <g><Sleeve s={[110, 466]} e={[80, 560]} h={[104, 610]} color={COAT} skin={SKIN} /><Pistol x={hx + 14} y={hy} rot={mix(70, 0, k)} fire={fire} /><Sleeve s={[290, 466]} e={[mix(320, 316, k), mix(540, 474, k)]} h={[hx, hy]} color={COAT} skin={SKIN} /></g>}
+      {act === "aim" && <g><Sleeve s={[110, 466]} e={[80, 560]} h={[104, 610]} color={COAT} skin={SKIN} /><Pistol x={hx + 14} y={hy} rot={mix(70, -20 * up, k)} fire={fire} /><Sleeve s={[290, 466]} e={[mix(320, 316 + 10 * up, k), mix(540, 474 - 20 * up, k)]} h={[hx, hy]} color={COAT} skin={SKIN} /></g>}
     </Box>
   );
 };
@@ -276,10 +296,10 @@ export const Soldier: React.FC<Base & { seed?: number; mood?: Mood }> = ({ seed 
 // Ayatollah Kashani -------------------------------------------------------------------------------------------------------------
 export const Kashani: React.FC<Base & { mood?: Mood }> = ({ mood = "stern", blink = 0, talk = 0, look = 0, wave = 0, height = 800 }) => {
   const SKIN = "#dcb48e", SHADE = "#b48a64", BEARD = "#dcd8ce", B2 = "#a8a298";
-  const open = 10 * (1 - cl(blink));
+  const open = 10 * (1 - cl(blink)), wk = React.useContext(Rig).walk, ft = wk === undefined ? 0 : Math.cos(wk * Math.PI) * 30;
   return (
     <Box height={height}>
-      <g fill="#2a1c12" stroke={INK} strokeWidth={2}><ellipse cx={164} cy={764} rx={25} ry={10} /><ellipse cx={236} cy={764} rx={25} ry={10} /></g>
+      <g fill="#2a1c12" stroke={INK} strokeWidth={2}><ellipse cx={wk === undefined ? 164 : 200 + ft} cy={764} rx={25} ry={10} /><ellipse cx={wk === undefined ? 236 : 200 - ft} cy={764} rx={25} ry={10} /></g>
       {/* long light labbada under a brown aba */}
       <path d="M 200 398 C 272 398 288 480 288 566 L 296 752 L 104 752 L 112 566 C 112 480 128 398 200 398 Z" fill="#d6cdb8" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
       <path d="M 200 440 L 212 752" stroke="#a89c80" strokeWidth={4} /><path d="M 120 596 H 280" stroke="#efe9da" strokeWidth={22} /><path d="M 120 586 H 280 M 120 607 H 280" stroke={INK} strokeWidth={2.5} opacity={0.6} />
