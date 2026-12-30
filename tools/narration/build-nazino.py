@@ -24,9 +24,14 @@ oa,ob=mincut(out,50.45,50.85),mincut(out,62.16,62.38);na,nb=mincut(fx,3.95,4.22)
 print('joins',[round(v,2) for v in (oa,ob,na,nb)])
 out=np.concatenate([out[:int(oa*SR)],fx[int(na*SR):int(nb*SR)],out[int(ob*SR):]]);sh=(nb-na)-(ob-oa)
 W=[w for w in W if w[0]<oa-0.05 and not (w[2][0]=='[' and w[0]>50.6)]+[(s-na+oa,e-na+oa,t) for s,e,t in FW]+[(s+sh,e+sh,t) for s,e,t in W if s>ob]
+# ── hook replaced (user approved hook 3, the Saydnaya tone): out/nazino/hook3.mp3, cut in the digital silence after it ──
+hk=load('out/nazino/hook3.mp3');h1,h2=3.90,3.80
+hk=hk[:int(h1*SR)]*10**((rms(out[int(.16*SR):int(3.5*SR)])-1-rms(hk[int(.2*SR):int(3.6*SR)]))/20)
+out=np.concatenate([hk,out[int(h2*SR):]]);hs=h1-h2
+W=[tuple(w) for w in json.load(open('out/nazino/words-hook3.json'))]+[(a+hs,b+hs,c) for a,b,c in W if a>h2]
 # ── rhythm (as build-mub.py) ──
 WS=W
-cut=int(mincut(out,100.0+sh,100.3+sh)*SR)   # inside the silence before the sacrificial line
+cut=int(mincut(out,100.0+sh+hs,100.3+sh+hs)*SR)   # inside the silence before the sacrificial line
 y=out[:cut].copy();fz=int(0.012*SR);y[-fz:]*=np.linspace(1,0,fz)
 Wn=[];LINES=[]
 for s,e,t in WS:
@@ -72,7 +77,7 @@ for s,e in tr:
     parts.append(raw[int(p*SR):int(s*SR)]);op+=s-p;mp.append((s,op))
     kd=kind(s,e);dd=e-s;st[kd]=st.get(kd,0)+1
     tg=0.22 if kd=='X' else 0.18 if kd=='L' else PS if kd=='S' else PC if kd=='C' else min(dd,0.08)
-    if abs(s-(16.2+dj-na+oa))<0.12: tg=0.24   # a clear pause after «با ارزش بود.»
+    if abs(s-(16.2+dj-na+oa+hs))<0.12: tg=0.24   # a clear pause after «با ارزش بود.»
     if tg>=dd: parts.append(raw[int(s*SR):int(e*SR)]);tg=dd
     else:
         hh=tg/2;parts.append(fo(raw[int(s*SR):int((s+hh)*SR)]));parts.append(fi(raw[int((e-hh)*SR):int(e*SR)]))
