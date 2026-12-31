@@ -1,4 +1,4 @@
-# Nazino island (1933) narration: single take, house rhythm (atempo 1.12, short pauses); the sacrificial last line is cut after «هیتلر؟».
+# Nazino island (1933) narration: single take, house rhythm (atempo 1.12, short pauses); the sacrificial last line is cut after «بشار اسد؟».
 # Inputs out/nazino/take.mp3, out/nazino/words-raw.json. Writes public/vo-nazino/narration.mp3 and src/v35/words.ts.
 import json,re,subprocess,numpy as np
 SR=44100;T=1.12
@@ -29,9 +29,17 @@ hk=load('out/nazino/hook3.mp3');h1,h2=3.90,3.80
 hk=hk[:int(h1*SR)]*10**((rms(out[int(.16*SR):int(3.5*SR)])-1-rms(hk[int(.2*SR):int(3.6*SR)]))/20)
 out=np.concatenate([hk,out[int(h2*SR):]]);hs=h1-h2
 W=[tuple(w) for w in json.load(open('out/nazino/words-hook3.json'))]+[(a+hs,b+hs,c) for a,b,c in W if a>h2]
+# ── last question replaced (user: «زندانِ کی وحشتناک‌تر بود؟ استالین، یا بشار اسد؟»): out/nazino/end1.mp3, joined in the silence before it ──
+en=load('out/nazino/end1.mp3');EW=[tuple(w) for w in json.load(open('out/nazino/words-end1.json'))]
+q=max(i for i,w in enumerate(W) if w[2].startswith('نظر'))-1;pe=max(w[1] for w in W[q-2:q] if w[2][0]!='[')
+e1=mincut(out,pe-0.05,W[q+1][0]-0.05);e2=4.35;ds=e1-e2
+lo=[w for w in W[q-9:q] if w[2][0]!='['];en*=10**((rms(out[int(lo[0][0]*SR):int(lo[-1][1]*SR)])-rms(en[int(.16*SR):int(4.05*SR)]))/20)
+print('end join',round(e1,2),'next',W[q:q+2])
+out=np.concatenate([out[:int(e1*SR)],en[int(e2*SR):]])
+W=[w for w in W[:q] if not(w[2][0]=='[' and w[0]>pe-0.1)]+[(a+ds,b+ds,c) for a,b,c in EW if a>4.4]
 # ── rhythm (as build-mub.py) ──
 WS=W
-cut=int(mincut(out,100.0+sh+hs,100.3+sh+hs)*SR)   # inside the silence before the sacrificial line
+cut=int((10.24+ds)*SR)   # inside the silence before the sacrificial line
 y=out[:cut].copy();fz=int(0.012*SR);y[-fz:]*=np.linspace(1,0,fz)
 Wn=[];LINES=[]
 for s,e,t in WS:

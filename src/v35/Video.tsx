@@ -5,14 +5,15 @@ import { Place } from "../v01/props";
 import { Card } from "../v02/props";
 import { Exile, Khanty, Ogpu, Velichko } from "../characters/NazinoCast";
 import { Stalin } from "../characters/PutinCast";
-import { Hitler } from "../characters/HitlerCast";
+import { Bashar } from "../characters/SyriaCast";
+import { PrisonIso } from "../v32/props";
 import { LINES, WORDS } from "./words";
 import { Cloud, INK, Lamp, Moon, rnd, Shelf, Sky, Snow, Stars, T } from "../v34/props";
 import { At, Badge, blinkAt, Bubble, Cam, flashAt, FPS, H, Info, kick, lerp, lin, march, ox, pop, Stage, Stamp, Start, talkAt, useT, Vig, W, walkX, YEL } from "./kit";
 import { Barge, BigTaiga, Birch, BLOOD, Cigs, Cross, Crow, DAWN, DAY, Fire, Floe, geo, GREY, Hand, Heap, Houses, ISLE, Isle, Kremlin, Marsh, Mini, Mist, NIGHT, Ob, Pal, Pliers, Puff, Rain, Reeds, Sack, Shoe, Snag, Taiga, Tooth, Ussr, Wagon, Wake, Water } from "./props";
 
 // Nazino, the island of death (Siberia, 1933). One scene per narrated sentence; every action sits on its word.
-export const V35_FRAMES = 2592;
+export const V35_FRAMES = 2610;
 const wn = (i: number) => WORDS[i][0], we = (i: number) => WORDS[i][1];
 const cutF = (k: number) => k === 0 ? 0 : k >= LINES.length ? V35_FRAMES : Math.round(Math.max(we(LINES[k] - 1) + 0.03, wn(LINES[k]) - 0.04) * FPS);
 const cl = (k: number) => cutF(k) / FPS;
@@ -209,13 +210,21 @@ const S21: React.FC = () => { const t = useT(), a = cl(21), p: Pal = { ...DAY, a
     <path d="M -300 1330 Q 200 1280 560 1350 T 1400 1330 V 2200 H -300 Z" fill={DAY.g} stroke={INK} strokeWidth={7} /><path d="M -300 1370 Q 200 1320 560 1390 T 1400 1370 V 1430 H -300 Z" fill={DAY.gd} opacity={0.6} /><g transform="translate(560 1420) rotate(-2)" stroke={INK} strokeWidth={7} strokeLinejoin="round"><path d="M -190 -60 Q 0 20 190 -60 L 150 24 Q 0 60 -150 24 Z" fill="#7a5636" /><path d="M -180 -44 Q 0 34 180 -44" fill="none" stroke="#a87c50" strokeWidth={9} /></g><Reeds x={70} y={1500} t={t} c={DAY.tuft} /><Reeds x={1010} y={1500} t={t} c={DAY.tuft} />
     <At x={260} y={1460} h={760} rig={{ rh: [330 + 40 * pt0, 520 - 190 * pt0], lh: [110, 590] }}><Khanty look={0.6} talk={t > wn(218) && t < we(223) ? talkAt(t) : 0} blink={blinkAt(t, 2)} /></At><At x={850} y={1460} h={800}><Khanty man look={-0.8} blink={blinkAt(t, 7)} /></At></Cam><Badge x={560} y={370} k={pop(t, wn(222))} text="جزیره‌ی مرگ" s={112} /><Info y={535} t={t} at={wn(219)} body="بومی‌های کنارِ رودِ اُب" s={46} /><Vig o={0.32} /></Stage>; };
 
-// ── 22 the question
-const S22: React.FC = () => { const t = useT(), a = cl(22), l = lerp(t, wn(230) - 0.1, wn(230) + 0.2, 0, 1), r = lerp(t, wn(232) - 0.12, wn(232) + 0.15, 0, 1), both = lerp(t, 85.2, 85.45, 0, 1), L = Math.max(both, l * (1 - r)), R = Math.max(both, r), in0 = lerp(t, a - 0.35, a + 0.35, 0, 1); const pre = 0.7 * (1 - lerp(t, wn(230) - 0.12, wn(230) + 0.1, 0, 1)), half = (o: number, on = Math.max(o, pre)) => ({ filter: `brightness(${0.55 + 0.45 * on}) saturate(${0.6 + 0.4 * on})` });
+// ── 22 the question: whose prison was worse? Stalin under his island of death, Bashar under Saydnaya
+const Rays: React.FC<{ x: number; t: number; c: string; o: number }> = ({ x, t, c, o }) => <g>{Array.from({ length: 14 }, (_, i) => { const q = i * 0.449 + t * 0.05, P = (r: number) => `${x + Math.cos(r) * 1500} ${800 + Math.sin(r) * 1500}`; return <path key={i} d={`M ${x} 800 L ${P(q)} L ${P(q + 0.2)} Z`} fill={c} opacity={o} />; })}</g>;
+const S22: React.FC = () => { const t = useT(), a = cl(22), l = lerp(t, wn(230) - 0.1, wn(230) + 0.2, 0, 1), r = lerp(t, wn(232) - 0.12, wn(232) + 0.15, 0, 1), both = lerp(t, we(233), we(233) + 0.25, 0, 1), L = Math.max(both, l * (1 - r)), R = Math.max(both, r), in0 = lerp(t, a - 0.3, a + 0.35, 0, 1), up = lerp(t, a - 0.1, a + 0.5, 60, 0);
+  const pre = 0.8 * (1 - lerp(t, wn(230) - 0.12, wn(230) + 0.1, 0, 1)), half = (o: number, on = Math.max(o, pre)) => ({ filter: `brightness(${0.55 + 0.45 * on}) saturate(${0.6 + 0.4 * on})` });
   return <Stage><rect width={W} height={H} fill="#14100e" /><clipPath id="hl"><path d="M 0 0 H 640 L 440 1920 H 0 Z" /></clipPath><clipPath id="hr"><path d="M 640 0 H 1080 V 1920 H 440 Z" /></clipPath>
-    <g clipPath="url(#hr)"><g style={half(L)}><rect width={W} height={H} fill="#8a2420" />{Array.from({ length: 14 }, (_, i) => { const q = i * 0.449 + t * 0.05; return <path key={i} d={`M 820 860 L ${820 + Math.cos(q) * 1500} ${860 + Math.sin(q) * 1500} L ${820 + Math.cos(q + 0.2) * 1500} ${860 + Math.sin(q + 0.2) * 1500} Z`} fill="#ffcc33" opacity={0.13} />; })}<Kremlin x={820} y={1320} s={0.66} c="#6a1a18" /><Place x={812 + (1 - in0) * 500} y={1620} h={1160 + 50 * L}><Stalin glare height={1160 + 50 * L} mood="stern" look={-1} blink={blinkAt(t, 2)} /></Place></g></g>
-    <g clipPath="url(#hl)"><g style={half(R)}><rect width={W} height={H} fill="#3a4654" />{Array.from({ length: 14 }, (_, i) => { const q = i * 0.449 - t * 0.05; return <path key={i} d={`M 270 860 L ${270 + Math.cos(q) * 1500} ${860 + Math.sin(q) * 1500} L ${270 + Math.cos(q + 0.2) * 1500} ${860 + Math.sin(q + 0.2) * 1500} Z`} fill="#fff" opacity={0.08} />; })}<Place x={262 - (1 - in0) * 500} y={1620} h={1160 + 50 * R}><Hitler height={1160 + 50 * R} variant="leader" mood="angry" look={1} blink={blinkAt(t, 5)} /></Place></g></g>
+    <g clipPath="url(#hr)"><g style={half(L)}><rect width={W} height={H} fill="#7a201c" /><Rays x={820} t={t} c="#ffcc33" o={0.12} />
+      <g transform={`translate(0 ${up})`}><Taiga y={735} p={BLOOD} /><Water y={735} h={330} p={BLOOD} t={t} floes={0} /><Isle x={812} y={850} s={0.5 + 0.02 * L} t={t} />{[[-120, -14, 0.36], [-40, 6, 0.42], [50, -8, 0.38], [128, 8, 0.4]].map(([x, y, s], i) => <Cross key={i} x={812 + x} y={850 + y} s={s} rot={(i - 1.5) * 3} />)}<Mist y={905} t={t} o={0.22} c="#ffd0b0" /></g>
+      <path d="M 400 1050 Q 760 1020 1120 1054 V 1920 H 400 Z" fill="#3a1614" stroke={INK} strokeWidth={7} /><At x={800 + (1 - in0) * 500} y={1740} h={870 + 24 * L}><Stalin glare mood="stern" look={-1} blink={blinkAt(t, 2)} /></At></g></g>
+    <g clipPath="url(#hl)"><g style={half(R)}><rect width={W} height={H} fill="#2c4256" /><Rays x={270} t={-t} c="#fff" o={0.07} />
+      <g transform={`translate(0 ${up})`}><path d="M -100 830 Q 60 700 250 706 Q 470 712 700 850 V 1920 H -100 Z" fill="#8f8058" stroke={INK} strokeWidth={7} /><PrisonIso x={272} y={850} s={0.52 + 0.02 * R} t={t} /></g>
+      <path d="M -40 1050 Q 300 1020 700 1054 V 1920 H -40 Z" fill="#4e4a38" stroke={INK} strokeWidth={7} /><At x={262 - (1 - in0) * 500} y={1740} h={870 + 24 * R}><Bashar variant="power" mood="stern" look={1} blink={blinkAt(t, 5)} /></At></g></g>
     <path d="M 640 0 L 440 1920" stroke={INK} strokeWidth={26} /><path d="M 640 0 L 440 1920" stroke="#ffcc33" strokeWidth={12} />
-    <g transform={`translate(540 960) scale(${pop(t, wn(226))}) rotate(${Math.sin(t * 3) * 6})`}><circle r={104} fill="#ffcc33" stroke={INK} strokeWidth={11} /><T x={0} y={62} s={180}>؟</T></g><Badge x={800} y={545} k={pop(t, wn(230))} text="استالین" s={76} /><Badge x={270} y={545} k={pop(t, wn(232))} text="هیتلر" s={76} rot={3} /><Badge x={560} y={360} k={pop(t, wn(228))} text="کدوم بی‌رحم‌تر بود؟" s={84} {...YEL} /><Info y={1400} t={t} at={85.35} body="نظرتو تو کامنتا بنویس" s={56} /><Vig o={0.4} /></Stage>; };
+    <Badge x={818} y={610} k={pop(t, wn(226) + 0.05)} text="جزیره‌ی مرگ" s={62} rot={3} bg="#1b1512" /><Badge x={286} y={610} k={pop(t, wn(226) + 0.25)} text="صیدنایا" s={70} bg="#1b1512" />
+    <g transform={`translate(536 1010) scale(${pop(t, wn(227)) * 0.86}) rotate(${Math.sin(t * 3) * 6})`}><circle r={104} fill="#ffcc33" stroke={INK} strokeWidth={11} /><T x={0} y={62} s={180}>؟</T></g>
+    <Badge x={800} y={1470} k={pop(t, wn(230))} text="استالین" s={74} /><Badge x={262} y={1470} k={pop(t, wn(232))} text="بشار اسد" s={74} rot={3} /><Badge x={540} y={350} k={pop(t, wn(228))} text="زندانِ کی وحشتناک‌تر بود؟" s={62} {...YEL} /><Info y={478} t={t} at={we(233) + 0.02} body="نظرتو تو کامنتا بنویس" s={50} /><Vig o={0.36} /></Stage>; };
 
 const SC: React.FC[] = [S0, S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22];
 
