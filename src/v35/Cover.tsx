@@ -9,10 +9,10 @@ import { BLOOD, Cross, GREY, Isle, Mist, Taiga, Water } from "./props";
 // Cover of the Nazino video, same layout as the Saydnaya cover (V32): left, Stalin against a blood-red night over his
 // island; right, a starving, frost-bitten exile in cold grey light with the graves of the island behind him.
 const Layer: React.FC<{ children: React.ReactNode }> = ({ children }) => <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>{children}</svg>;
-export const V35Cover: React.FC = () => (
+const Cover: React.FC<{ a: string; b: string; sizes: [number, number]; label: string }> = ({ a, b, sizes, label }) => (
   <SplitCover
     left={["#0a0612", "#3a0e14", "#6a1a1a"]} right={["#2a3038", "#4a525a", "#6a6e70"]}
-    title={[<span style={{ color: "#ffcc33", display: "inline-block", paddingBottom: 20 }}>جزیره‌ی مرگ</span>, <span style={{ color: "#fff" }}>زندانِ استالین</span>]} sizes={[165, 112]} label="نازینو، ۱۹۳۳"
+    title={[<span style={{ color: "#ffcc33", display: "inline-block", paddingBottom: 20 }}>{a}</span>, <span style={{ color: "#fff" }}>{b}</span>]} sizes={sizes} label={label}
     back={<g>
       <defs><clipPath id="cv35L"><path d="M 0 0 L 640 0 L 505 1300 L 0 1300 Z" /></clipPath><clipPath id="cv35R"><path d="M 640 0 L 1080 0 L 1080 1300 L 505 1300 Z" /></clipPath></defs>
       <g clipPath="url(#cv35L)"><Taiga y={795} p={BLOOD} /><Water y={795} h={510} p={BLOOD} t={2} floes={0} /><Isle x={268} y={852} s={0.44} t={1} night={0.3} /></g>
@@ -23,3 +23,5 @@ export const V35Cover: React.FC = () => (
     charRight={<Layer><Rig.Provider value={{ lh: [160, 520], rh: [240, 545] }}><Place x={800} y={1880} h={1060}><Exile seed={0} height={1060} gaunt={1} frost={0.7} bare mood="scared" look={-0.6} tears /></Place></Rig.Provider></Layer>}
   />
 );
+export const V35Cover: React.FC = () => <Cover a="جزیره‌ی مرگ" b="زندانِ استالین" sizes={[165, 112]} label="نازینو، ۱۹۳۳" />;
+export const V35CoverB: React.FC = () => <Cover a="نازینو" b="جزیره‌ی مرگِ استالین" sizes={[180, 96]} label="سیبری، ۱۹۳۳" />;

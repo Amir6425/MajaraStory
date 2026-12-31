@@ -70,7 +70,7 @@ import { V31Cover } from "./v31/Cover";
 import { V29, V29_FRAMES } from "./v29/Video";
 import { V34, V34_FRAMES } from "./v34/Video";
 import { V35, V35_FRAMES } from "./v35/Video";
-import { V35Cover } from "./v35/Cover";
+import { V35Cover, V35CoverB } from "./v35/Cover";
 import { V34Cover } from "./v34/Cover";
 import { NazinoSheet, NAZINO_SHEET } from "./characters/NazinoSheet";
 import { ShahSheet, SHAH_SHEET } from "./characters/ShahSheet";
@@ -261,6 +261,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Alcatraz-Night" component={AlcatrazNightSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="Kampuchea-Sheet" component={KampucheaSheet} width={KAMPUCHEA_SHEET.w} height={KAMPUCHEA_SHEET.h} fps={30} durationInFrames={1} />
     <Composition id="NK-Sheet" component={NKSheet} width={NK_SHEET.w} height={NK_SHEET.h} fps={30} durationInFrames={1} />
+    <Composition id="V35-Cover-B" component={V35CoverB} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V35-Cover" component={V35Cover} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="V35-Nazino" component={V35} width={1080} height={1920} fps={30} durationInFrames={V35_FRAMES} defaultProps={{ withAudio: true }} />
     <Composition id="Nazino-Sheet" component={NazinoSheet} width={NAZINO_SHEET.w} height={NAZINO_SHEET.h} fps={30} durationInFrames={1} />
